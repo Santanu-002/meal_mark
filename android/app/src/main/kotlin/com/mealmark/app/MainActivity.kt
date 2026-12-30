@@ -1,4 +1,4 @@
-package com.example.meal_mark
+package com.mealmark.app
 
 import io.flutter.embedding.android.FlutterActivity
 
