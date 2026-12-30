@@ -1,27 +1,29 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Material's text sizes in two fonts: Bricolage Grotesque for headings, and
-/// Atkinson Hyperlegible, made to be easy to read, for the rest. `AppTheme`
-/// adds the colors.
+/// Material's text sizes in Figtree, with bolder headings and larger button
+/// labels. `AppTheme` adds the colors.
 ///
 /// The font files are in `assets/google_fonts`, so text works offline. A new
-/// weight or font needs its file there.
+/// weight needs its file there.
 abstract final class AppTextTheme {
-  static final textTheme = _body.copyWith(
-    displayLarge: _heading(_body.displayLarge),
-    displayMedium: _heading(_body.displayMedium),
-    displaySmall: _heading(_body.displaySmall),
-    headlineLarge: _heading(_body.headlineLarge),
-    headlineMedium: _heading(_body.headlineMedium),
-    headlineSmall: _heading(_body.headlineSmall),
-    titleLarge: _heading(_body.titleLarge),
+  static const _heading = TextStyle(
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.5,
+    height: 1.1,
   );
 
-  static final _body = GoogleFonts.atkinsonHyperlegibleNextTextTheme(
+  static final textTheme = GoogleFonts.figtreeTextTheme(
     Typography.englishLike2021.merge(
       const TextTheme(
-        // These fonts need none of Material's extra spacing.
+        displayLarge: _heading,
+        displayMedium: _heading,
+        displaySmall: _heading,
+        headlineLarge: _heading,
+        headlineMedium: _heading,
+        headlineSmall: _heading,
+        titleLarge: _heading,
+        // Figtree needs none of Material's extra spacing.
         bodyLarge: TextStyle(letterSpacing: 0),
         bodyMedium: TextStyle(letterSpacing: 0),
         // Button labels.
@@ -32,12 +34,5 @@ abstract final class AppTextTheme {
         ),
       ),
     ),
-  );
-
-  static TextStyle _heading(TextStyle? size) => GoogleFonts.bricolageGrotesque(
-    textStyle: size,
-    fontWeight: FontWeight.w800,
-    letterSpacing: -0.02 * size!.fontSize!,
-    height: 1.1,
   );
 }

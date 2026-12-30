@@ -81,11 +81,14 @@ Service → data source → repository → provider → screen. Each layer uses 
 - Give `AppTextField` its `autofillHints` whenever the device may know the value. Its keyboard starts
   in sentence case; pass `TextCapitalization.none` for emails, codes and the like.
 - Show a running action with `isLoading` on its `AppButton`. A null `onPressed` disables the button.
-- Never hard-code colors. Use theme defaults or `context.colors`. Add new colors to `AppColors` for
+- Read the theme and screen size through `context`: `theme`, `colorScheme`, `textTheme`, `isDarkMode`,
+  `width` and `height`. Do not call `Theme.of` or `MediaQuery.sizeOf` in widgets.
+- Never hard-code colors. Use theme defaults, then `context.colorScheme`, then `context.colors` for
+  palette colors that Material has no role for. Add new colors to `AppColors` for
   both light and dark.
 - Use `context.textTheme`, `AppSpacing`, `AppRadius` and `AppSizes`, not raw font sizes, gaps or radii.
-- `AppTextTheme` sets the fonts: Bricolage Grotesque for headings, Atkinson Hyperlegible Next for the
-  rest. They are bundled for offline use, so a new weight needs its file in `assets/google_fonts/`.
+- All text is Figtree, from `AppTextTheme`. It is bundled for offline use, so a new weight needs its
+  file in `assets/google_fonts/`.
 - Keep text in the feature's strings file, or in `AppStrings` if shared. Keep image paths in
   `AppAssets`.
 - Extract widget classes. Do not write methods that return widgets. A widget used in one file may

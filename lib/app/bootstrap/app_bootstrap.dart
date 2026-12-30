@@ -21,15 +21,11 @@ abstract final class AppBootstrap {
     final binding = WidgetsFlutterBinding.ensureInitialized();
     FlutterNativeSplash.preserve(widgetsBinding: binding);
 
-    // 2. Load the bundled fonts, and include their licenses.
+    // 2. Load the bundled fonts, and include their license.
     GoogleFonts.config.allowRuntimeFetching = false;
     LicenseRegistry.addLicense(() async* {
-      for (final MapEntry(key: font, value: path)
-          in AppAssets.fontLicenses.entries) {
-        yield LicenseEntryWithLineBreaks([
-          font,
-        ], await rootBundle.loadString(path));
-      }
+      final license = await rootBundle.loadString(AppAssets.fontLicense);
+      yield LicenseEntryWithLineBreaks(['Figtree'], license);
     });
     await GoogleFonts.pendingFonts([AppTextTheme.textTheme]);
 
