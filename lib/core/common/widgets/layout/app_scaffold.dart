@@ -25,6 +25,7 @@ class AppScaffold extends StatelessWidget {
     this.actions = const [],
     this.backgroundColor,
     this.layout = AppScaffoldLayout.fixed,
+    this.hasSidePadding = true,
     super.key,
   });
 
@@ -36,11 +37,17 @@ class AppScaffold extends StatelessWidget {
   final Color? backgroundColor;
   final AppScaffoldLayout layout;
 
+  /// Turn off for a body with parts that reach the edges.
+  final bool hasSidePadding;
+
   @override
   Widget build(BuildContext context) {
     final title = this.title;
     final padded = Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: EdgeInsets.symmetric(
+        horizontal: hasSidePadding ? AppSpacing.lg : 0,
+        vertical: AppSpacing.lg,
+      ),
       child: body,
     );
 

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/widgets/layout/side_padding.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
@@ -20,6 +21,7 @@ class AppSheet extends StatelessWidget {
     required this.title,
     required this.children,
     this.subtitle,
+    this.hasSidePadding = true,
     super.key,
   });
 
@@ -27,30 +29,33 @@ class AppSheet extends StatelessWidget {
   final String? subtitle;
   final List<Widget> children;
 
+  /// Turn off for [children] with parts that reach the edges.
+  final bool hasSidePadding;
+
   @override
   Widget build(BuildContext context) {
     final subtitle = this.subtitle;
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        0,
-        AppSpacing.lg,
-        AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+      padding: EdgeInsets.only(
+        bottom: AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.lg,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.xs,
-            children: [
-              Text(title, style: context.textTheme.headlineSmall),
-              if (subtitle != null) Text(subtitle),
-            ],
+          SidePadding(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.xs,
+              children: [
+                Text(title, style: context.textTheme.headlineSmall),
+                if (subtitle != null) Text(subtitle),
+              ],
+            ),
           ),
-          ...children,
+          for (final child in children)
+            hasSidePadding ? SidePadding(child: child) : child,
         ],
       ),
     );
