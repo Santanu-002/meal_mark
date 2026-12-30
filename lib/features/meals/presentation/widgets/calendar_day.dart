@@ -57,16 +57,17 @@ class CalendarDay extends StatelessWidget {
       button: true,
       excludeSemantics: true,
       onTap: onTap,
-      child: InkWell(
+      // Its own Material, because an Ink would stay behind when the calendar
+      // moves on the page.
+      child: Material(
+        type: isToday ? MaterialType.canvas : MaterialType.transparency,
+        color: isToday ? context.colorScheme.secondaryContainer : null,
         borderRadius: AppRadius.md,
-        onTap: onTap,
-        child: Ink(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.md,
-            color: isToday ? context.colorScheme.secondaryContainer : null,
-          ),
-          child: ConstrainedBox(
+        child: InkWell(
+          borderRadius: AppRadius.md,
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             constraints: const BoxConstraints(minHeight: AppSizes.avatar),
             child: Column(
               spacing: AppSpacing.xs,
