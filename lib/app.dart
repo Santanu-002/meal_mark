@@ -8,6 +8,7 @@ class MealMarkApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Meal Mark',
+    debugShowCheckedModeBanner: false,
     theme: ThemeData(colorSchemeSeed: Colors.green),
     home: const AuthGate(child: ProfilePage()),
   );
