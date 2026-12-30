@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_theme.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
@@ -13,6 +14,9 @@ enum AppButtonVariant {
 
   /// Softly tinted, for secondary actions.
   tonal,
+
+  /// Tonal in the error colors, for removing something.
+  errorTonal,
 
   /// No background, for the least important actions.
   text,
@@ -79,6 +83,15 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.tonal => FilledButton.tonal(
         onPressed: onPressed,
         style: style,
+        child: child,
+      ),
+      AppButtonVariant.errorTonal => FilledButton.tonal(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: context.colorScheme.errorContainer,
+          foregroundColor: context.colorScheme.onErrorContainer,
+          shape: shape.border,
+        ),
         child: child,
       ),
       AppButtonVariant.text => TextButton(

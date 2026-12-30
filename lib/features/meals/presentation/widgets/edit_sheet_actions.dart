@@ -40,7 +40,7 @@ class EditSheetActions extends StatelessWidget {
         ? null
         : AppButton(
             label: MealsStrings.remove,
-            variant: AppButtonVariant.tonal,
+            variant: AppButtonVariant.errorTonal,
             onPressed: () => _confirmRemove(context),
           ),
     primary: AppButton(
