@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/widgets/buttons/app_button.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
@@ -46,9 +47,10 @@ class _ErrorMessage extends StatelessWidget {
         spacing: AppSpacing.md,
         children: [
           Text(message, textAlign: TextAlign.center),
-          FilledButton(
+          AppButton(
+            label: AppStrings.tryAgain,
+            variant: AppButtonVariant.tonal,
             onPressed: onRetry,
-            child: const Text(AppStrings.tryAgain),
           ),
         ],
       ),

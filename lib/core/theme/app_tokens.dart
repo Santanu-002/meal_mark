@@ -17,6 +17,9 @@ abstract final class AppRadius {
 }
 
 abstract final class AppSizes {
+  /// Icons and spinners inside controls.
+  static const double icon = 20;
+
   /// Height of main buttons, above the 48-point minimum touch target.
   static const double control = 52;
 

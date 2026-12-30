@@ -14,6 +14,23 @@ abstract final class AppTheme {
     height: 1.05,
   );
 
+  static const _button = ButtonStyle(
+    minimumSize: WidgetStatePropertyAll(Size(0, AppSizes.control)),
+    padding: WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    ),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: AppRadius.md),
+    ),
+  );
+
+  /// A text button without padding. Its touch area stays 48 points high.
+  static const plainButton = ButtonStyle(
+    minimumSize: WidgetStatePropertyAll(Size.zero),
+    padding: WidgetStatePropertyAll(EdgeInsets.zero),
+    overlayColor: WidgetStatePropertyAll(Colors.transparent),
+  );
+
   static ThemeData _build(Brightness brightness) {
     final colors = AppColors.of(brightness);
     return ThemeData(
@@ -27,6 +44,17 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colors.surface,
+        contentPadding: const EdgeInsets.all(AppSpacing.md),
+        hintStyle: TextStyle(color: colors.inkMuted),
+        labelStyle: WidgetStateTextStyle.resolveWith(
+          (states) => TextStyle(
+            color: states.contains(WidgetState.error)
+                ? colors.errorMessage.text
+                : null,
+          ),
+        ),
+        errorStyle: TextStyle(color: colors.errorMessage.text),
+        errorMaxLines: 2,
         border: OutlineInputBorder(
           borderRadius: AppRadius.md,
           borderSide: BorderSide(color: colors.lineStrong),
@@ -36,13 +64,10 @@ abstract final class AppTheme {
         backgroundColor: colors.brand,
         foregroundColor: colors.onBrand,
       ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(0, AppSizes.control),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.md),
-        ),
-      ),
+      // Tonal buttons use the filled button theme too.
+      filledButtonTheme: const FilledButtonThemeData(style: _button),
+      elevatedButtonTheme: const ElevatedButtonThemeData(style: _button),
+      textButtonTheme: const TextButtonThemeData(style: _button),
       cardTheme: const CardThemeData(
         shape: RoundedRectangleBorder(borderRadius: AppRadius.lg),
       ),

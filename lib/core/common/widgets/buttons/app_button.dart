@@ -1,0 +1,136 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:meal_mark/core/theme/app_theme.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
+
+/// How much a button stands out, from most to least.
+enum AppButtonVariant {
+  /// Solid. The main action, at most one per screen.
+  primary,
+
+  /// Raised, for actions on top of colored or busy backgrounds.
+  elevated,
+
+  /// Softly tinted, for secondary actions.
+  tonal,
+
+  /// No background, for the least important actions.
+  text,
+
+  /// A link: text with no padding, to place among other text.
+  plain,
+}
+
+enum AppButtonShape {
+  /// The shape set in [AppTheme].
+  rounded(null),
+  pill(StadiumBorder()),
+  square(RoundedRectangleBorder());
+
+  const AppButtonShape(this.border);
+
+  final OutlinedBorder? border;
+}
+
+/// The app's button. Its colors and sizes come from [AppTheme].
+///
+/// It is disabled while [onPressed] is null or [isLoading] is true.
+class AppButton extends StatelessWidget {
+  const AppButton({
+    required this.label,
+    required this.onPressed,
+    this.variant = AppButtonVariant.primary,
+    this.shape = AppButtonShape.rounded,
+    this.icon,
+    this.isLoading = false,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final AppButtonVariant variant;
+  final AppButtonShape shape;
+  final Widget? icon;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    final onPressed = isLoading ? null : this.onPressed;
+    final style = ButtonStyle(
+      shape: shape.border == null ? null : WidgetStatePropertyAll(shape.border),
+    );
+    final child = _ButtonContent(
+      label: label,
+      icon: icon,
+      isLoading: isLoading,
+    );
+
+    return switch (variant) {
+      AppButtonVariant.primary => FilledButton(
+        onPressed: onPressed,
+        style: style,
+        child: child,
+      ),
+      AppButtonVariant.elevated => ElevatedButton(
+        onPressed: onPressed,
+        style: style,
+        child: child,
+      ),
+      AppButtonVariant.tonal => FilledButton.tonal(
+        onPressed: onPressed,
+        style: style,
+        child: child,
+      ),
+      AppButtonVariant.text => TextButton(
+        onPressed: onPressed,
+        style: style,
+        child: child,
+      ),
+      AppButtonVariant.plain => TextButton(
+        onPressed: onPressed,
+        style: AppTheme.plainButton,
+        child: child,
+      ),
+    };
+  }
+}
+
+/// Covers the label with a spinner while loading, so the button keeps its size
+/// and screen readers still read the label.
+class _ButtonContent extends StatelessWidget {
+  const _ButtonContent({
+    required this.label,
+    required this.icon,
+    required this.isLoading,
+  });
+
+  final String label;
+  final Widget? icon;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.center,
+    children: [
+      Visibility.maintain(
+        visible: !isLoading,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.sm,
+          children: [
+            ?icon,
+            Flexible(child: Text(label, textAlign: TextAlign.center)),
+          ],
+        ),
+      ),
+      if (isLoading)
+        SizedBox.square(
+          dimension: AppSizes.icon,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: IconTheme.of(context).color,
+          ),
+        ),
+    ],
+  );
+}

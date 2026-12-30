@@ -73,7 +73,9 @@ Service → data source → repository → provider → screen. Each layer uses 
 
 ## UI
 
-- Prefer standard Material widgets styled in `AppTheme` over custom ones.
+- Build screens from `AppScaffold`, `AppButton` and `AppTextField`. Style them, and any other
+  Material widget, in `AppTheme` rather than where they are used.
+- Show a running action with `isLoading` on its `AppButton`. A null `onPressed` disables the button.
 - Never hard-code colors. Use theme defaults or `context.colors`. Add new colors to `AppColors` for
   both light and dark.
 - Use `context.textTheme`, `AppSpacing`, `AppRadius` and `AppSizes`, not raw font sizes, gaps or radii.
