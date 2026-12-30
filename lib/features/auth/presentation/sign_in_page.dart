@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/core/widgets/error_snack_bar.dart';
 import 'package:meal_mark/features/auth/presentation/auth_providers.dart';
 
@@ -15,7 +16,7 @@ class SignInPage extends ConsumerWidget {
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 32,
+          spacing: AppSpacing.xl,
           children: [
             Text('Meal Mark', style: Theme.of(context).textTheme.headlineLarge),
             FilledButton(

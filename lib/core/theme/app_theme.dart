@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/theme/app_colors.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Applies [AppColors] to Material, so standard widgets need no color setup.
 abstract final class AppTheme {
@@ -15,6 +16,20 @@ abstract final class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: colors.brand,
         foregroundColor: colors.onBrand,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, AppSizes.control),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.md),
+        ),
+      ),
+      cardTheme: const CardThemeData(
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.lg),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.sm),
       ),
     );
   }

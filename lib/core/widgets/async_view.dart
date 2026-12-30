@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/error/app_exception.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Shows the loading, error or data state of any [AsyncValue].
 class AsyncView<T> extends StatelessWidget {
@@ -37,10 +38,10 @@ class _ErrorMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: 16,
+        spacing: AppSpacing.md,
         children: [
           Text(message, textAlign: TextAlign.center),
           FilledButton(onPressed: onRetry, child: const Text('Try again')),
