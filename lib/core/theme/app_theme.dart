@@ -33,24 +33,32 @@ abstract final class AppTheme {
 
   static ThemeData _build(Brightness brightness) {
     final colors = AppColors.of(brightness);
+    final disabled = colors.ink.withValues(alpha: 0.38);
+
     return ThemeData(
       colorScheme: _scheme(brightness, colors),
       scaffoldBackgroundColor: colors.paper,
       canvasColor: colors.paper,
+      disabledColor: disabled,
       textTheme: const TextTheme(
         displayMedium: _headline,
         displaySmall: _headline,
+        // Button labels.
+        labelLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: colors.surface,
+        fillColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? colors.ink.withValues(alpha: 0.06)
+              : colors.surface,
+        ),
         contentPadding: const EdgeInsets.all(AppSpacing.md),
-        hintStyle: TextStyle(color: colors.inkMuted),
-        labelStyle: WidgetStateTextStyle.resolveWith(
+        hintStyle: WidgetStateTextStyle.resolveWith(
           (states) => TextStyle(
-            color: states.contains(WidgetState.error)
-                ? colors.errorMessage.text
-                : null,
+            color: states.contains(WidgetState.disabled)
+                ? disabled
+                : colors.inkMuted,
           ),
         ),
         errorStyle: TextStyle(color: colors.errorMessage.text),
