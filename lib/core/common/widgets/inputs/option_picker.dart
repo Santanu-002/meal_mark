@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/widgets/buttons/app_choice_button.dart';
 import 'package:meal_mark/core/common/widgets/inputs/labeled_field.dart';
-import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Picks one of several [options] shown as pictures, such as icons or colors.
@@ -33,37 +33,11 @@ class OptionPicker<T> extends StatelessWidget {
       runSpacing: AppSpacing.xs,
       children: [
         for (final option in options)
-          Semantics(
+          AppChoiceButton(
             label: labelOf(option),
-            selected: option == selected,
-            button: true,
-            child: Stack(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.xs),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      width: 2,
-                      color: option == selected
-                          ? context.colorScheme.primary
-                          : Colors.transparent,
-                    ),
-                  ),
-                  child: builder(option),
-                ),
-                // On top, so that the picture does not hide the splash.
-                Positioned.fill(
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => onSelected(option),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            isSelected: option == selected,
+            onPressed: () => onSelected(option),
+            child: builder(option),
           ),
       ],
     ),

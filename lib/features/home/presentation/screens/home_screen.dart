@@ -32,9 +32,9 @@ class HomeScreen extends ConsumerWidget {
       title: AppStrings.appName,
       layout: AppScaffoldLayout.scroll,
       actions: [
-        IconButton(
-          tooltip: HomeStrings.settings,
-          icon: const Icon(Icons.settings_rounded),
+        AppIconButton(
+          label: HomeStrings.settings,
+          icon: Icons.settings_rounded,
           onPressed: () => context.pushNamed(AppRoute.settings.name),
         ),
       ],

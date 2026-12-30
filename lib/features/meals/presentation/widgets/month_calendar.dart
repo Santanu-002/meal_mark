@@ -2,6 +2,7 @@ import 'package:dartx/dartx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
@@ -48,14 +49,14 @@ class _MonthCalendarState extends ConsumerState<MonthCalendar> {
                 style: context.textTheme.titleLarge,
               ),
             ),
-            IconButton(
-              tooltip: MealsStrings.previousMonth,
-              icon: const Icon(Icons.chevron_left_rounded),
+            AppIconButton(
+              label: MealsStrings.previousMonth,
+              icon: Icons.chevron_left_rounded,
               onPressed: () => _move(-1),
             ),
-            IconButton(
-              tooltip: MealsStrings.nextMonth,
-              icon: const Icon(Icons.chevron_right_rounded),
+            AppIconButton(
+              label: MealsStrings.nextMonth,
+              icon: Icons.chevron_right_rounded,
               onPressed: () => _move(1),
             ),
           ],

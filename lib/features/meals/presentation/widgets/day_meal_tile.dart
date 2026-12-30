@@ -71,15 +71,16 @@ class _MarkButtons extends ConsumerWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          tooltip: MealsStrings.skip,
-          icon: const Icon(Icons.remove_rounded),
+        AppIconButton(
+          label: MealsStrings.skip,
+          icon: Icons.remove_rounded,
           onPressed: () => save(MarkStatus.skipped),
         ),
         if (!isFuture)
-          IconButton.filledTonal(
-            tooltip: MealsStrings.eaten,
-            icon: const Icon(Icons.check_rounded),
+          AppIconButton(
+            variant: AppIconButtonVariant.tonal,
+            label: MealsStrings.eaten,
+            icon: Icons.check_rounded,
             onPressed: () => save(MarkStatus.eaten),
           ),
       ],

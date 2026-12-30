@@ -82,9 +82,9 @@ class _NoteFieldState extends State<_NoteField> {
       maxLength: MarkChange.maxNoteLength,
       textInputAction: TextInputAction.done,
       onSubmitted: (_) => _save(),
-      suffix: IconButton(
-        tooltip: MealsStrings.saveReason,
-        icon: const Icon(Icons.check_rounded),
+      suffix: AppIconButton(
+        label: MealsStrings.saveReason,
+        icon: Icons.check_rounded,
         onPressed: _save,
       ),
     ),
