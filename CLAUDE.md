@@ -88,7 +88,8 @@ Service → data source → repository → provider → screen. Each layer uses 
 
 - Build screens from `AppScaffold`, `AppButton`, `AppTextField`, `AppDropdown` and `OptionPicker`, and
   bottom sheets from `AppSheet`. Style them, and any other Material widget, in `AppTheme` rather than
-  where they are used. Ask with `showConfirmDialog` before removing something.
+  where they are used. Use `AppIconButton` for an action shown as an icon, and `AppChoiceButton` (or
+  `OptionPicker`, for a labeled set) to pick one of several. Ask with `showConfirmDialog` before removing something.
 - Field labels stay above the field. Do not use Material's floating `labelText`.
 - Put every input in a `Form`, and check it with `validate()` before submitting. Wrap related fields
   in an `AutofillGroup`.
