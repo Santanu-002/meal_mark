@@ -1,8 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'package:meal_mark/core/theme/app_theme.dart';
-import 'package:meal_mark/features/onboarding/presentation/welcome_page.dart';
+import 'package:meal_mark/features/onboarding/presentation/screens/welcome_screen.dart';
 
 void main() {
   const screens = {
@@ -24,7 +25,10 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          child: MaterialApp(theme: AppTheme.light, home: const WelcomePage()),
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const WelcomeScreen(),
+          ),
         ),
       );
       await tester.pumpAndSettle();
