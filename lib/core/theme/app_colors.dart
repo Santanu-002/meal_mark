@@ -102,7 +102,3 @@ class AppColors {
   final StatusColors warningMessage;
   final StatusColors infoMessage;
 }
-
-extension AppColorsContext on BuildContext {
-  AppColors get colors => AppColors.of(Theme.of(this).brightness);
-}

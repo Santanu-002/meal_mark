@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'package:meal_mark/core/theme/app_colors.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
@@ -7,12 +8,30 @@ abstract final class AppTheme {
   static final light = _build(Brightness.light);
   static final dark = _build(Brightness.dark);
 
+  static const _headline = TextStyle(
+    fontWeight: FontWeight.w800,
+    letterSpacing: -1.5,
+    height: 1.05,
+  );
+
   static ThemeData _build(Brightness brightness) {
     final colors = AppColors.of(brightness);
     return ThemeData(
       colorScheme: _scheme(brightness, colors),
       scaffoldBackgroundColor: colors.paper,
       canvasColor: colors.paper,
+      textTheme: const TextTheme(
+        displayMedium: _headline,
+        displaySmall: _headline,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: colors.surface,
+        border: OutlineInputBorder(
+          borderRadius: AppRadius.md,
+          borderSide: BorderSide(color: colors.lineStrong),
+        ),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: colors.brand,
         foregroundColor: colors.onBrand,

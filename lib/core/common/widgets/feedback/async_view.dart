@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:meal_mark/core/error/app_exception.dart';
+
+import 'package:meal_mark/core/constants/app_strings.dart';
+import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Shows the loading, error or data state of any [AsyncValue].
@@ -23,7 +25,7 @@ class AsyncView<T> extends StatelessWidget {
       child: CircularProgressIndicator(),
     ),
     AsyncValue(:final error) => _ErrorMessage(
-      message: AppException.messageFor(error!),
+      message: AppFailure.fromException(error!).message,
       onRetry: onRetry,
     ),
   };
@@ -44,7 +46,10 @@ class _ErrorMessage extends StatelessWidget {
         spacing: AppSpacing.md,
         children: [
           Text(message, textAlign: TextAlign.center),
-          FilledButton(onPressed: onRetry, child: const Text('Try again')),
+          FilledButton(
+            onPressed: onRetry,
+            child: const Text(AppStrings.tryAgain),
+          ),
         ],
       ),
     ),
