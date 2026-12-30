@@ -92,65 +92,53 @@ class _VendorFormState extends State<VendorForm> {
       title: vendor == null
           ? MealsStrings.addProvider
           : MealsStrings.editProvider,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.md,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Form(
-                key: _form,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpacing.md,
-                  children: [
-                    NameField(
-                      controller: _name,
-                      label: MealsStrings.providerName,
-                      hint: MealsStrings.providerNameHint,
-                      maxLength: Vendor.maxNameLength,
-                      takenNames: widget.others.map((vendor) => vendor.name),
-                    ),
-                    OptionPicker(
-                      label: MealsStrings.color,
-                      selected: _vendor.color,
-                      options: VendorColor.values,
-                      labelOf: MealsStrings.colorOf,
-                      builder: (color) => RoundIcon(null, color: color),
-                      onSelected: (color) => setState(
-                        () => _vendor = _vendor.copyWith(color: color),
-                      ),
-                    ),
-                    OptionPicker(
-                      label: MealsStrings.icon,
-                      selected: _vendor.icon,
-                      options: VendorIcon.values,
-                      labelOf: MealsStrings.vendorIconOf,
-                      builder: (icon) =>
-                          RoundIcon(icon.data, color: _vendor.color),
-                      onSelected: (icon) => setState(
-                        () => _vendor = _vendor.copyWith(icon: icon),
-                      ),
-                    ),
-                    if (widget.meals.isNotEmpty)
-                      VendorMealsField(
-                        meals: widget.meals,
-                        others: widget.others,
-                        times: _times,
-                        onChanged: (times) => setState(() => _times = times),
-                      ),
-                  ],
-                ),
-              ),
+      layout: AppScaffoldLayout.scroll,
+      footer: EditActions(
+        onSave: _save,
+        onRemove: vendor == null ? null : () => widget.onRemoved(vendor),
+        removeTitle: MealsStrings.removeProvider,
+        removeMessage: MealsStrings.removeProviderMessage,
+      ),
+      body: Form(
+        key: _form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.md,
+          children: [
+            NameField(
+              controller: _name,
+              label: MealsStrings.providerName,
+              hint: MealsStrings.providerNameHint,
+              maxLength: Vendor.maxNameLength,
+              takenNames: widget.others.map((vendor) => vendor.name),
             ),
-          ),
-          EditActions(
-            onSave: _save,
-            onRemove: vendor == null ? null : () => widget.onRemoved(vendor),
-            removeTitle: MealsStrings.removeProvider,
-            removeMessage: MealsStrings.removeProviderMessage,
-          ),
-        ],
+            OptionPicker(
+              label: MealsStrings.color,
+              selected: _vendor.color,
+              options: VendorColor.values,
+              labelOf: MealsStrings.colorOf,
+              builder: (color) => RoundIcon(null, color: color),
+              onSelected: (color) =>
+                  setState(() => _vendor = _vendor.copyWith(color: color)),
+            ),
+            OptionPicker(
+              label: MealsStrings.icon,
+              selected: _vendor.icon,
+              options: VendorIcon.values,
+              labelOf: MealsStrings.vendorIconOf,
+              builder: (icon) => RoundIcon(icon.data, color: _vendor.color),
+              onSelected: (icon) =>
+                  setState(() => _vendor = _vendor.copyWith(icon: icon)),
+            ),
+            if (widget.meals.isNotEmpty)
+              VendorMealsField(
+                meals: widget.meals,
+                others: widget.others,
+                times: _times,
+                onChanged: (times) => setState(() => _times = times),
+              ),
+          ],
+        ),
       ),
     );
   }

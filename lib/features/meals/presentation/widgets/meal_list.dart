@@ -16,6 +16,7 @@ class MealList extends StatelessWidget {
     required this.onReordered,
     this.header,
     this.footer,
+    this.padding = EdgeInsets.zero,
     super.key,
   });
 
@@ -24,6 +25,7 @@ class MealList extends StatelessWidget {
   final ValueChanged<List<Meal>> onReordered;
   final Widget? header;
   final Widget? footer;
+  final EdgeInsets padding;
 
   void _reorder(int from, int to) {
     final meals = [...this.meals];
@@ -33,6 +35,7 @@ class MealList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ReorderableListView.builder(
+    padding: padding,
     buildDefaultDragHandles: false,
     header: header,
     footer: footer,

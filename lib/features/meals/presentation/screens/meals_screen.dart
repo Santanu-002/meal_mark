@@ -31,10 +31,12 @@ class MealsScreen extends ConsumerWidget {
 
     return AppScaffold(
       title: MealsStrings.meals,
+      hasPadding: false,
       body: AsyncView(
         value: ref.watch(mealsProvider),
         onRetry: () => ref.invalidate(mealsProvider),
         builder: (_) => MealList(
+          padding: AppScaffold.padding,
           meals: meals,
           onTap: open,
           onReordered: editor.reorderMeals,

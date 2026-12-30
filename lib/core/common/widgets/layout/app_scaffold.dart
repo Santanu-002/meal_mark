@@ -25,7 +25,8 @@ class AppScaffold extends StatelessWidget {
     this.actions = const [],
     this.backgroundColor,
     this.layout = AppScaffoldLayout.fixed,
-    this.hasSidePadding = true,
+    this.hasPadding = true,
+    this.footer,
     super.key,
   });
 
@@ -37,22 +38,34 @@ class AppScaffold extends StatelessWidget {
   final Color? backgroundColor;
   final AppScaffoldLayout layout;
 
-  /// Turn off for a body with parts that reach the edges.
-  final bool hasSidePadding;
+  /// Turn off for a list, which then adds [padding] itself so that it scrolls up
+  /// to the edges.
+  final bool hasPadding;
+
+  /// Stays below the body while it scrolls, such as buttons.
+  final Widget? footer;
+
+  static const padding = EdgeInsets.all(AppSpacing.lg);
 
   @override
   Widget build(BuildContext context) {
     final title = this.title;
+    final footer = this.footer;
     // The same check with which the app bar adds its back button.
     final hasBackButton =
         ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
     final padded = Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: hasSidePadding ? AppSpacing.lg : 0,
-        vertical: AppSpacing.lg,
-      ),
+      padding: hasPadding ? padding : EdgeInsets.zero,
       child: body,
     );
+
+    final content = switch (layout) {
+      AppScaffoldLayout.fixed => padded,
+      AppScaffoldLayout.scroll => SingleChildScrollView(child: padded),
+      AppScaffoldLayout.fill => CustomScrollView(
+        slivers: [SliverFillRemaining(hasScrollBody: false, child: padded)],
+      ),
+    };
 
     return AnnotatedRegion(
       value: context.isDarkMode
@@ -76,17 +89,18 @@ class AppScaffold extends StatelessWidget {
                 maxWidth: AppSizes.contentMaxWidth,
               ),
               child: SizedBox.expand(
-                child: switch (layout) {
-                  AppScaffoldLayout.fixed => padded,
-                  AppScaffoldLayout.scroll => SingleChildScrollView(
-                    child: padded,
-                  ),
-                  AppScaffoldLayout.fill => CustomScrollView(
-                    slivers: [
-                      SliverFillRemaining(hasScrollBody: false, child: padded),
-                    ],
-                  ),
-                },
+                child: footer == null
+                    ? content
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: content),
+                          Padding(
+                            padding: padding.copyWith(top: AppSpacing.sm),
+                            child: footer,
+                          ),
+                        ],
+                      ),
               ),
             ),
           ),

@@ -38,4 +38,28 @@ void main() {
       tester.getTopRight(find.byType(BackButton)).dx,
     );
   });
+
+  testWidgets('a page scrolls up to the app bar, above a fixed footer', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: const AppScaffold(
+          title: 'Page',
+          layout: AppScaffoldLayout.scroll,
+          footer: Text('Footer'),
+          body: SizedBox(height: 2000, child: Text('Body')),
+        ),
+      ),
+    );
+    final footer = tester.getRect(find.text('Footer'));
+    final scroll = tester.getRect(find.byType(SingleChildScrollView));
+    expect(scroll.top, tester.getRect(find.byType(AppBar)).bottom);
+    expect(scroll.bottom, lessThanOrEqualTo(footer.top));
+
+    await tester.drag(find.text('Body'), const Offset(0, -300));
+    await tester.pump();
+    expect(tester.getRect(find.text('Footer')), footer);
+  });
 }
