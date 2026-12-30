@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:mocktail/mocktail.dart';
@@ -78,6 +80,19 @@ void main() {
 
     await source.signOut();
 
+    verify(() => google.signOut()).called(1);
+  });
+
+  testWidgets('does not wait long to sign out on a poor connection', (
+    tester,
+  ) async {
+    when(() => auth.signOut()).thenAnswer((_) => Completer<void>().future);
+
+    var isDone = false;
+    unawaited(source.signOut().then((_) => isDone = true));
+    await tester.pump(const Duration(seconds: 6));
+
+    expect(isDone, isTrue);
     verify(() => google.signOut()).called(1);
   });
 

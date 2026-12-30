@@ -5,7 +5,7 @@ import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
-import 'package:meal_mark/features/auth/presentation/widgets/guest_buttons.dart';
+import 'package:meal_mark/features/auth/presentation/widgets/guest_sign_in_button.dart';
 import 'package:meal_mark/features/auth/presentation/widgets/sign_out_button.dart';
 import 'package:meal_mark/features/home/constants/home_strings.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';

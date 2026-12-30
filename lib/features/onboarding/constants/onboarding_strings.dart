@@ -9,5 +9,7 @@ abstract final class OnboardingStrings {
   static const nameLabel = 'Your name';
   static const nameHint = 'Enter your name';
   static const nameRequired = 'Enter a name to continue';
+  static const nameTooLong = 'Enter a shorter name';
+  static const useDifferentAccount = 'Use a different account';
   static const continueLabel = 'Continue';
 }

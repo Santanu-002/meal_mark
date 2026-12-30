@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -13,6 +15,7 @@ import 'package:meal_mark/features/auth/domain/repositories/auth_repository.dart
 import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 import 'package:meal_mark/features/profile/domain/repositories/profile_repository.dart';
+import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
@@ -28,6 +31,8 @@ void main() {
   /// The profile on the device.
   late BehaviorSubject<Profile?> stored;
 
+  setUpAll(() => registerFallbackValue(Future<void>.value()));
+
   setUp(() {
     auth = MockAuthRepository();
     profiles = MockProfileRepository();
@@ -38,14 +43,16 @@ void main() {
   });
 
   void syncReturns(Result<Profile> result) =>
-      when(() => profiles.sync('1')).thenAnswer((_) async {
-        result.match((_) {}, stored.add);
-        return result.map((_) => unit);
-      });
+      when(() => profiles.sync('1', cancelled: any(named: 'cancelled')))
+          .thenAnswer((_) async {
+            result.match((_) {}, stored.add);
+            return result.map((_) => unit);
+          });
 
   Future<void> pumpApp(
     WidgetTester tester, {
     UserSession session = const SignedOut(),
+    Stream<UserSession>? changes,
     bool settle = true,
   }) async {
     tester.view
@@ -53,7 +60,8 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     when(() => auth.session).thenReturn(session);
-    when(() => auth.watchSession()).thenAnswer((_) => Stream.value(session));
+    when(() => auth.watchSession())
+        .thenAnswer((_) => changes ?? Stream.value(session));
     final container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
@@ -135,6 +143,18 @@ void main() {
       expect(find.text('Hello, Asha Roy!'), findsOneWidget);
     });
 
+    testWidgets('rejects a name the API counts as too long', (tester) async {
+      await pumpApp(tester, session: const SignedIn('1'));
+
+      // Two characters each for the API, but one on screen.
+      await tester.enterText(find.byType(TextFormField), '\u0915\u093F' * 30);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Enter a shorter name'), findsOneWidget);
+      verifyNever(() => profiles.saveName(any(), any()));
+    });
+
     testWidgets('requires a name', (tester) async {
       await pumpApp(
         tester,
@@ -174,6 +194,54 @@ void main() {
       expect(find.text('Hello, Asha!'), findsOneWidget);
       await tester.tap(find.text('Sign out'));
       verify(() => auth.signOut()).called(1);
+    });
+
+    testWidgets('can retry the first sync of a second account', (tester) async {
+      final sessions = StreamController<UserSession>();
+      addTearDown(sessions.close);
+      stored.add(asha);
+      syncReturns(right(asha));
+      when(() => profiles.watch('2')).thenAnswer((_) => Stream.value(null));
+      when(() => profiles.sync('2', cancelled: any(named: 'cancelled')))
+          .thenAnswer((_) async => left(const NetworkFailure()));
+      await pumpApp(
+        tester,
+        session: const SignedIn('1'),
+        changes: sessions.stream,
+      );
+      expect(find.text('Hello, Asha!'), findsOneWidget);
+
+      sessions.add(const SignedOut());
+      await tester.pumpAndSettle();
+      expect(find.text('Continue with Google'), findsOneWidget);
+
+      sessions.add(const SignedIn('2'));
+      await tester.pumpAndSettle();
+      expect(find.text(const NetworkFailure().message), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+    });
+
+    testWidgets('stops an old sync when the user signs out', (tester) async {
+      final sessions = StreamController<UserSession>();
+      addTearDown(sessions.close);
+      stored.add(asha);
+      var isCancelled = false;
+      when(() => profiles.sync('1', cancelled: any(named: 'cancelled')))
+          .thenAnswer((call) async {
+            await (call.namedArguments[#cancelled] as Future<void>);
+            isCancelled = true;
+            return left(const NetworkFailure());
+          });
+      await pumpApp(
+        tester,
+        session: const SignedIn('1'),
+        changes: sessions.stream,
+      );
+      expect(isCancelled, isFalse);
+
+      sessions.add(const SignedOut());
+      await tester.pumpAndSettle();
+      expect(isCancelled, isTrue);
     });
 
     testWidgets('can retry the first sync on a new device', (tester) async {

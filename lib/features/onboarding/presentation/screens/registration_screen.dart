@@ -20,7 +20,8 @@ class RegistrationScreen extends ConsumerWidget {
       return AppScaffold(
         actions: const [SignOutButton()],
         body: AsyncView(
-          value: ref.watch(profileSyncProvider),
+          // A finished sync of another account does not count.
+          value: ref.watch(profileSyncProvider).unwrapPrevious(),
           onRetry: () => ref.invalidate(profileSyncProvider),
           builder: (_) => const Center(child: CircularProgressIndicator()),
         ),

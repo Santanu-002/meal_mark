@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:google_sign_in/google_sign_in.dart';
@@ -10,6 +11,8 @@ import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 /// Signs in to Supabase with a Google account.
 class AuthRemoteDataSource {
   const AuthRemoteDataSource(this._auth, this._google);
+
+  static const _signOutTimeout = Duration(seconds: 5);
 
   final GoTrueClient _auth;
   final GoogleSignIn _google;
@@ -33,8 +36,9 @@ class AuthRemoteDataSource {
         idToken: idToken,
       );
     } on GoogleSignInException catch (error) {
-      if (error.code == GoogleSignInExceptionCode.canceled) return;
+      // Logged even when canceled, as Google reports some setup errors that way.
       log('Google sign-in failed', name: 'auth', error: error);
+      if (error.code == GoogleSignInExceptionCode.canceled) return;
       throw const ServerException(AuthStrings.googleSignInFailed);
     } on AuthException catch (error) {
       throw _toException(error);
@@ -43,9 +47,11 @@ class AuthRemoteDataSource {
 
   Future<void> signOut() async {
     try {
-      await _auth.signOut();
+      await _auth.signOut().timeout(_signOutTimeout);
     } on AuthRetryableFetchException {
       // Offline: Supabase has already signed this device out.
+    } on TimeoutException {
+      // The same, on a poor connection.
     } on AuthException catch (error) {
       throw _toException(error);
     }

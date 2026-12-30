@@ -18,15 +18,3 @@ class SkipSignInButton extends ConsumerWidget {
         : ref.read(sessionProvider.notifier).continueAsGuest,
   );
 }
-
-/// Takes a guest back to the welcome screen to sign in.
-class GuestSignInButton extends ConsumerWidget {
-  const GuestSignInButton({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => AppButton(
-    label: AuthStrings.signIn,
-    variant: AppButtonVariant.text,
-    onPressed: ref.read(sessionProvider.notifier).leaveGuest,
-  );
-}

@@ -4,7 +4,7 @@ import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/auth/presentation/widgets/google_sign_in_button.dart';
-import 'package:meal_mark/features/auth/presentation/widgets/guest_buttons.dart';
+import 'package:meal_mark/features/auth/presentation/widgets/skip_sign_in_button.dart';
 import 'package:meal_mark/features/onboarding/constants/onboarding_strings.dart';
 import 'package:meal_mark/features/onboarding/presentation/widgets/marked_plate.dart';
 
@@ -22,7 +22,9 @@ class WelcomeScreen extends StatelessWidget {
         children: [
           Expanded(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 200),
+              constraints: const BoxConstraints(
+                minHeight: AppSizes.illustrationMinHeight,
+              ),
               child: const MarkedPlate(),
             ),
           ),
