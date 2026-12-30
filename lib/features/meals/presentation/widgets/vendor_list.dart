@@ -37,14 +37,11 @@ class VendorList extends StatelessWidget {
     spacing: AppSpacing.sm,
     children: [
       for (final vendor in vendors)
-        Card(
+        AppCardTile(
           key: ValueKey(vendor.id),
-          child: ListTile(
-            leading: RoundIcon(vendor.icon.data, color: vendor.color),
-            title: Text(vendor.name),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => _open(context, vendor),
-          ),
+          leading: RoundIcon(vendor.icon.data, color: vendor.color),
+          title: vendor.name,
+          onTap: () => _open(context, vendor),
         ),
       AppButton(
         label: MealsStrings.addProvider,

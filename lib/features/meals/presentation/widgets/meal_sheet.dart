@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
+import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
@@ -60,7 +61,7 @@ class _MealSheetState extends State<MealSheet> {
   void _change(Meal meal) => setState(() => _meal = meal);
 
   bool _save() {
-    if (!_form.currentState!.validate()) return false;
+    if (!_form.validate()) return false;
     widget.onSaved(_meal.copyWith(name: _name.text.trim()));
     return true;
   }

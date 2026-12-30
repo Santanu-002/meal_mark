@@ -30,9 +30,9 @@ class ReasonPicker extends ConsumerWidget {
             spacing: AppSpacing.sm,
             children: [
               for (final reason in ChangeReason.optionsFor(change.mark.status))
-                ChoiceChip(
-                  label: Text(MealsStrings.reasonOf(reason)),
-                  selected: reason == change.reason,
+                AppChoiceChip(
+                  label: MealsStrings.reasonOf(reason),
+                  isSelected: reason == change.reason,
                   onSelected: (isSelected) => save(isSelected ? reason : null),
                 ),
             ],

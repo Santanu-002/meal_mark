@@ -48,12 +48,9 @@ class _SettingsTile extends StatelessWidget {
   final AppRoute route;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: ListTile(
-      leading: Icon(icon),
-      title: Text(label),
-      trailing: const Icon(Icons.chevron_right_rounded),
-      onTap: () => context.pushNamed(route.name),
-    ),
+  Widget build(BuildContext context) => AppCardTile(
+    leading: Icon(icon),
+    title: label,
+    onTap: () => context.pushNamed(route.name),
   );
 }

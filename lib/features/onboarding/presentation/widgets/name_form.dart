@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
+import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/auth/presentation/widgets/sign_out_button.dart';
 import 'package:meal_mark/features/onboarding/constants/onboarding_strings.dart';
@@ -37,7 +38,7 @@ class _NameFormState extends State<NameForm> {
   }
 
   void _submit() {
-    if (_form.currentState!.validate()) widget.onSubmitted(_name.text.trim());
+    if (_form.validate()) widget.onSubmitted(_name.text.trim());
   }
 
   @override

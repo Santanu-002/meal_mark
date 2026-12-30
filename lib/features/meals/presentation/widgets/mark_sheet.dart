@@ -76,9 +76,9 @@ class _StatusButtons extends ConsumerWidget {
       children: [
         for (final status in MarkStatus.values)
           if (status != MarkStatus.eaten || !isFuture)
-            ChoiceChip(
-              label: Text(MealsStrings.statusOf(status)),
-              selected: status == selected,
+            AppChoiceChip(
+              label: MealsStrings.statusOf(status),
+              isSelected: status == selected,
               onSelected: (_) =>
                   ref.read(markProvider.notifier).save(dayMeal.toMark(status)),
             ),

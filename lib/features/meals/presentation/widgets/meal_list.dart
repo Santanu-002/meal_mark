@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
@@ -36,6 +37,8 @@ class MealList extends StatelessWidget {
     footer: footer,
     itemCount: meals.length,
     onReorderItem: _reorder,
+    onReorderStart: (_) => AppHaptic.tap.play(),
+    onReorderEnd: (_) => AppHaptic.selection.play(),
     // The default draws a square background behind the card.
     proxyDecorator: (child, _, animation) => ScaleTransition(
       scale: animation.drive(Tween(begin: 1, end: 1.03)),
@@ -65,23 +68,21 @@ class _MealListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    child: Card(
-      child: ListTile(
-        leading: RoundIcon(meal.icon.data),
-        title: Text(meal.name),
-        subtitle: Text(MealsStrings.platesOf(meal.halfPlates)),
-        trailing: ReorderableDragStartListener(
-          index: index,
-          child: const SizedBox.square(
-            dimension: AppSizes.minTouchTarget,
-            child: Icon(
-              Icons.drag_handle_rounded,
-              semanticLabel: MealsStrings.reorder,
-            ),
+    child: AppCardTile(
+      leading: RoundIcon(meal.icon.data),
+      title: meal.name,
+      subtitle: Text(MealsStrings.platesOf(meal.halfPlates)),
+      trailing: ReorderableDragStartListener(
+        index: index,
+        child: const SizedBox.square(
+          dimension: AppSizes.minTouchTarget,
+          child: Icon(
+            Icons.drag_handle_rounded,
+            semanticLabel: MealsStrings.reorder,
           ),
         ),
-        onTap: () => onTap(meal),
       ),
+      onTap: () => onTap(meal),
     ),
   );
 }

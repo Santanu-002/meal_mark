@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
@@ -52,7 +53,7 @@ class _VendorSheetState extends State<VendorSheet> {
   }
 
   bool _save() {
-    if (!_form.currentState!.validate()) return false;
+    if (!_form.validate()) return false;
     widget.onSaved(_vendor.copyWith(name: _name.text.trim()));
     return true;
   }

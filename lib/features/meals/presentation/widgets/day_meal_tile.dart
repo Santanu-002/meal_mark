@@ -37,31 +37,29 @@ class DayMealTile extends ConsumerWidget {
         const AppTag(MealsStrings.edited),
     ];
 
-    return Card(
-      child: ListTile(
-        leading: RoundIcon(meal.icon.data, color: vendor?.color),
-        title: Text(meal.name),
-        subtitle: details.isEmpty && labels.isEmpty
-            ? null
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.xs,
-                children: [
-                  if (details.isNotEmpty) Text(details.join(' · ')),
-                  if (labels.isNotEmpty)
-                    Wrap(
-                      spacing: AppSpacing.xs,
-                      runSpacing: AppSpacing.xs,
-                      children: labels,
-                    ),
-                ],
-              ),
-        trailing: dayMeal.isMarked
-            ? const Icon(Icons.chevron_right_rounded)
-            : _MarkButtons(dayMeal),
-        onTap: () =>
-            showAppSheet(context, MarkSheet(mealId: meal.id, date: date)),
-      ),
+    return AppCardTile(
+      leading: RoundIcon(meal.icon.data, color: vendor?.color),
+      title: meal.name,
+      subtitle: details.isEmpty && labels.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.xs,
+              children: [
+                if (details.isNotEmpty) Text(details.join(' · ')),
+                if (labels.isNotEmpty)
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: labels,
+                  ),
+              ],
+            ),
+      trailing: dayMeal.isMarked
+          ? const Icon(Icons.chevron_right_rounded)
+          : _MarkButtons(dayMeal),
+      onTap: () =>
+          showAppSheet(context, MarkSheet(mealId: meal.id, date: date)),
     );
   }
 }
@@ -120,6 +118,7 @@ class _MarkButtons extends ConsumerWidget {
             variant: AppIconButtonVariant.tonal,
             label: MealsStrings.eaten,
             icon: Icons.check_rounded,
+            haptic: AppHaptic.success,
             onPressed: () => save(MarkStatus.eaten),
           ),
       ],

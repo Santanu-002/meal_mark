@@ -68,9 +68,9 @@ class _Suggestions extends ConsumerWidget {
         for (final icon in _icons)
           if (MealsStrings.mealIconOf(icon) case final name
               when !taken.contains(name.toLowerCase()))
-            ActionChip(
-              avatar: const Icon(Icons.add_rounded),
-              label: Text(name),
+            AppActionChip(
+              icon: Icons.add_rounded,
+              label: name,
               onPressed: () => ref
                   .read(surveyProvider.notifier)
                   .saveMeal(
@@ -82,9 +82,9 @@ class _Suggestions extends ConsumerWidget {
                     ),
                   ),
             ),
-        ActionChip(
-          avatar: const Icon(Icons.add_rounded),
-          label: const Text(MealsStrings.addMeal),
+        AppActionChip(
+          icon: Icons.add_rounded,
+          label: MealsStrings.addMeal,
           onPressed: onOtherTap,
         ),
       ],
