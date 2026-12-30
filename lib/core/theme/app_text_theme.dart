@@ -37,4 +37,10 @@ abstract final class AppTextTheme {
       ),
     ),
   );
+
+  /// Lighter than the headings on the page.
+  static final appBarTitle = GoogleFonts.figtree(
+    textStyle: textTheme.titleLarge,
+    fontWeight: FontWeight.w600,
+  );
 }

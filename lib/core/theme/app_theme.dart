@@ -59,6 +59,13 @@ abstract final class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: colors.brand,
         foregroundColor: colors.onBrand,
+        titleTextStyle: AppTextTheme.appBarTitle.copyWith(
+          color: colors.onBrand,
+        ),
+      ),
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) =>
+            const Icon(Icons.arrow_back_ios_new_rounded, size: AppSizes.icon),
       ),
       // Tonal buttons use the filled button theme too.
       filledButtonTheme: const FilledButtonThemeData(style: _button),

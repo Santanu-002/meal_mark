@@ -43,6 +43,9 @@ class AppScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = this.title;
+    // The same check with which the app bar adds its back button.
+    final hasBackButton =
+        ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
     final padded = Padding(
       padding: EdgeInsets.symmetric(
         horizontal: hasSidePadding ? AppSpacing.lg : 0,
@@ -60,6 +63,9 @@ class AppScaffold extends StatelessWidget {
         appBar: title == null && actions.isEmpty
             ? null
             : AppBar(
+                leadingWidth: AppSizes.minTouchTarget,
+                // Without a back button, the title lines up with the body.
+                titleSpacing: hasBackButton ? 0 : AppSpacing.lg,
                 title: title == null ? null : Text(title),
                 actions: actions,
               ),
