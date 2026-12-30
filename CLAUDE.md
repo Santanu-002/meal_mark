@@ -22,7 +22,7 @@ lib/
   main.dart            only AppBootstrap.init() and runApp
   app/                 root widget, startup steps (bootstrap/), screens and redirects (router/)
   core/                shared by every feature
-    common/            mixins/, and reusable widgets in widgets/<category>/
+    common/            AppHaptic, mixins/, and reusable widgets in widgets/<category>/
     config/            Env: build-time settings
     constants/         AppStrings, AppAssets
     database/          drift AppDatabase, with one file per table in tables/, and converters/
@@ -94,12 +94,15 @@ Service → data source → repository → provider → screen. Each layer uses 
 - End a page or sheet that has two buttons with `AppButtonRow`: the main one, and a
   `tonal` Back or an `errorTonal` Remove.
 - Use `AppIconButton` for an action shown as an icon, and `AppChoiceButton` (or `OptionPicker`, for a
-  labeled set) to pick one of several.
+  labeled set) to pick one of several. For short text use `AppActionChip` and `AppChoiceChip`, and
+  `AppCardTile` for an item of a list.
+- Shared widgets and snack bars already play an `AppHaptic`. Pass `haptic:` to a button that means more
+  than a tap, and wrap the callback of any other tappable widget in `AppHaptic.tap.on(...)`.
 - Show a state with `AppStatusBadge`, and any other small detail with `AppTag`.
 - Ask with `showConfirmDialog` before removing something.
 - Field labels stay above the field. Do not use Material's floating `labelText`.
-- Put every input in a `Form`, and check it with `validate()` before submitting. Wrap related fields
-  in an `AutofillGroup`.
+- Put every input in a `Form`, and check its key with `validate()` from `form_extensions.dart` before
+  submitting. Wrap related fields in an `AutofillGroup`.
 - Give `AppTextField` its `autofillHints` whenever the device may know the value. Its keyboard starts
   in sentence case; pass `TextCapitalization.none` for emails, codes and the like.
 - Show a running action with `isLoading` on its `AppButton`. A null `onPressed` disables the button.
