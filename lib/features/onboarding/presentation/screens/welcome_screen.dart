@@ -6,6 +6,7 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/auth/presentation/widgets/google_sign_in_button.dart';
 import 'package:meal_mark/features/auth/presentation/widgets/skip_sign_in_button.dart';
 import 'package:meal_mark/features/onboarding/constants/onboarding_strings.dart';
+import 'package:meal_mark/features/onboarding/presentation/widgets/fade_slide_in.dart';
 import 'package:meal_mark/features/onboarding/presentation/widgets/marked_plate.dart';
 
 /// The first screen for signed-out users. It continues from the splash screen.
@@ -52,13 +53,19 @@ class _Introduction extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.md,
       children: [
-        Text(
-          OnboardingStrings.welcomeTitle,
-          style: text.displayMedium?.copyWith(color: color),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 500),
+          child: Text(
+            OnboardingStrings.welcomeTitle,
+            style: text.displayMedium?.copyWith(color: color),
+          ),
         ),
-        Text(
-          OnboardingStrings.welcomeMessage,
-          style: text.bodyLarge?.copyWith(color: color),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 750),
+          child: Text(
+            OnboardingStrings.welcomeMessage,
+            style: text.bodyLarge?.copyWith(color: color),
+          ),
         ),
       ],
     );
