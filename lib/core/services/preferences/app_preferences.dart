@@ -13,4 +13,15 @@ class AppPreferences {
 
   Future<void> setGuest({required bool isGuest}) =>
       _prefs.setBool(_isGuestKey, isGuest);
+
+  /// The unfinished survey of [ownerId], as JSON.
+  String? surveyDraft(String ownerId) => _prefs.getString(_draftKey(ownerId));
+
+  Future<void> setSurveyDraft(String ownerId, String draft) =>
+      _prefs.setString(_draftKey(ownerId), draft);
+
+  Future<void> removeSurveyDraft(String ownerId) =>
+      _prefs.remove(_draftKey(ownerId));
+
+  static String _draftKey(String ownerId) => 'survey_draft_$ownerId';
 }
