@@ -102,7 +102,7 @@ class AppTextField extends StatelessWidget {
           child: Text(
             label,
             style: context.textTheme.titleSmall?.copyWith(
-              color: isEnabled ? null : Theme.of(context).disabledColor,
+              color: isEnabled ? null : context.theme.disabledColor,
             ),
           ),
         ),
@@ -126,8 +126,8 @@ class _Adornment extends StatelessWidget {
     child: DefaultTextStyle.merge(
       style: TextStyle(
         color: isEnabled
-            ? context.colors.inkMuted
-            : Theme.of(context).disabledColor,
+            ? context.colorScheme.onSurfaceVariant
+            : context.theme.disabledColor,
       ),
       child: child,
     ),
