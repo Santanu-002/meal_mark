@@ -47,6 +47,20 @@ void main() {
           files: (path) => path.contains('/core/'),
           bans: ['/features/', '/app/'],
         ),
+        'meals do not depend on the features built on them': (
+          files: (path) => path.contains('/features/meals/'),
+          bans: ['/features/survey/', '/features/home/', '/app/'],
+        ),
+        'auth depends on no other feature': (
+          files: (path) => path.contains('/features/auth/'),
+          bans: [
+            '/features/home/',
+            '/features/meals/',
+            '/features/onboarding/',
+            '/features/profile/',
+            '/features/survey/',
+          ],
+        ),
         'data does not depend on presentation': (
           files: (path) => path.contains('/data/'),
           bans: ['/presentation/', 'core/common/widgets/'],

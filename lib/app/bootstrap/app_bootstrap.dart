@@ -14,6 +14,7 @@ import 'package:meal_mark/core/config/env.dart';
 import 'package:meal_mark/core/constants/app_assets.dart';
 import 'package:meal_mark/core/di/core_providers.dart';
 import 'package:meal_mark/core/theme/app_text_theme.dart';
+import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 
 /// Prepares the app, one step at a time, behind the native splash screen.
@@ -59,9 +60,10 @@ abstract final class AppBootstrap {
       ],
     );
 
-    // 7. Read the saved profile, which decides the first screen.
+    // 7. Read the saved profile and meals, which decide the first screen.
     try {
       await container.listen(profileProvider.future, (_, _) {}).read();
+      await container.listen(mealsProvider.future, (_, _) {}).read();
     } catch (_) {
       container.dispose();
       rethrow;

@@ -1,29 +1,68 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/app/router/routes/app_route.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
-import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
-import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
-import 'package:meal_mark/features/auth/presentation/widgets/guest_sign_in_button.dart';
-import 'package:meal_mark/features/auth/presentation/widgets/sign_out_button.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
+import 'package:meal_mark/core/extensions/date_extensions.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/home/constants/home_strings.dart';
+import 'package:meal_mark/features/meals/constants/meals_strings.dart';
+import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/day_meals.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/guest_meals_card.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/month_calendar.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 
+/// Today's meals, ready to mark, and the month so far.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isGuest = ref.watch(sessionProvider) is Guest;
     final name = ref.watch(profileProvider).value?.displayName;
+    // While they load or fail to, DayMeals shows it.
+    final hasNoMeals =
+        ref.watch(mealsProvider).hasValue &&
+        ref.watch(activeMealsProvider).isEmpty;
 
     return AppScaffold(
       title: AppStrings.appName,
+      layout: AppScaffoldLayout.scroll,
       actions: [
-        if (isGuest) const GuestSignInButton() else const SignOutButton(),
+        IconButton(
+          tooltip: HomeStrings.settings,
+          icon: const Icon(Icons.settings_rounded),
+          onPressed: () => context.pushNamed(AppRoute.settings.name),
+        ),
       ],
-      body: Center(child: Text(HomeStrings.greeting(name))),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: [
+          Text(HomeStrings.greeting(name), style: context.textTheme.bodyLarge),
+          if (ref.watch(hasGuestMealsProvider).value ?? false)
+            const GuestMealsCard(),
+          Text(MealsStrings.today, style: context.textTheme.headlineMedium),
+          if (hasNoMeals)
+            AppButton(
+              label: MealsStrings.addMeal,
+              variant: AppButtonVariant.tonal,
+              onPressed: () => context.pushNamed(AppRoute.meals.name),
+            )
+          else
+            DayMeals(date: ref.watch(todayProvider)),
+          const SizedBox(height: AppSpacing.sm),
+          MonthCalendar(
+            onDayTap: (date) => context.pushNamed(
+              AppRoute.day.name,
+              pathParameters: {AppRoute.dateParameter: date.isoDate},
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
