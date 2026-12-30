@@ -89,7 +89,8 @@ Service → data source → repository → provider → screen. Each layer uses 
 - Build screens from `AppScaffold` and `AppButton`, bottom sheets from `AppSheet`, and inputs from
   `AppTextField`, `AppDropdown`, `AppDateField`, `AppTimeField` and `OptionPicker`. Style them, and any
   other Material widget, in `AppTheme` rather than where they are used.
-- End a page or sheet that has two buttons with `AppButtonRow`: the main one, and a tonal Back or Remove.
+- End a page or sheet that has two buttons with `AppButtonRow`: the main one, and a
+  `tonal` Back or an `errorTonal` Remove.
 - Use `AppIconButton` for an action shown as an icon, and `AppChoiceButton` (or `OptionPicker`, for a
   labeled set) to pick one of several.
 - Show a state with `AppStatusBadge`, and any other small detail with `AppTag`.
