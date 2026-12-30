@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+final _isDependency = RegExp('^(import|export) ');
+
 /// Service -> data source -> repository -> provider -> screen.
 void main() {
   const services = [
@@ -32,6 +34,19 @@ void main() {
           files: (path) => path.contains('/domain/'),
           bans: [...services, '/data/', '/presentation/', 'package:flutter'],
         ),
+        'screens and widgets reach repositories only through notifiers': (
+          files: (path) =>
+              path.contains('/screens/') ||
+              path.contains('/widgets/') ||
+              path.endsWith('_providers.dart') &&
+                  !path.endsWith('_di_providers.dart') &&
+                  path.contains('/features/'),
+          bans: ['_di_providers.dart'],
+        ),
+        'core does not depend on features': (
+          files: (path) => path.contains('/core/'),
+          bans: ['/features/', '/app/'],
+        ),
         'data does not depend on presentation': (
           files: (path) => path.contains('/data/'),
           bans: ['/presentation/', 'core/common/widgets/'],
@@ -49,7 +64,7 @@ void main() {
       final violations = [
         for (final (path, file) in checked)
           for (final line in file.readAsLinesSync())
-            if (line.startsWith('import ') && rule.bans.any(line.contains))
+            if (_isDependency.hasMatch(line) && rule.bans.any(line.contains))
               '$path: $line',
       ];
 

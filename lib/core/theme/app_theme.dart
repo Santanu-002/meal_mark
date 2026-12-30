@@ -28,13 +28,11 @@ abstract final class AppTheme {
 
   static ThemeData _build(Brightness brightness) {
     final colors = AppColors.of(brightness);
-    final disabled = colors.ink.withValues(alpha: 0.38);
-
     return ThemeData(
       colorScheme: _scheme(brightness, colors),
       scaffoldBackgroundColor: colors.paper,
       canvasColor: colors.paper,
-      disabledColor: disabled,
+      disabledColor: colors.ink.withValues(alpha: 0.38),
       textTheme: AppTextTheme.textTheme.apply(
         bodyColor: colors.ink,
         displayColor: colors.ink,
@@ -47,16 +45,10 @@ abstract final class AppTheme {
               : colors.surface,
         ),
         contentPadding: const EdgeInsets.all(AppSpacing.md),
-        hintStyle: WidgetStateTextStyle.resolveWith(
-          (states) => TextStyle(
-            color: states.contains(WidgetState.disabled)
-                ? disabled
-                : colors.inkMuted,
-          ),
-        ),
         errorStyle: TextStyle(color: colors.errorMessage.text),
         errorMaxLines: 2,
-        border: OutlineInputBorder(
+        border: const OutlineInputBorder(borderRadius: AppRadius.md),
+        enabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.md,
           borderSide: BorderSide(color: colors.lineStrong),
         ),

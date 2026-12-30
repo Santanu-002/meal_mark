@@ -18,23 +18,21 @@ enum AppSnackBarType {
   };
 }
 
-/// A short message fixed to the bottom of the screen.
-/// Show it with `context.showSnackBar`.
-abstract final class AppSnackBar {
-  /// Replaces any message already showing, so messages never queue up.
-  static void show(
-    BuildContext context,
+extension AppSnackBar on BuildContext {
+  /// Shows a short message fixed to the bottom of the screen. It replaces any
+  /// message already showing, so messages never queue up.
+  void showSnackBar(
     String message, {
     AppSnackBarType type = AppSnackBarType.info,
     Widget? prefix,
   }) {
-    final colors = type._colorsOf(context.colors);
+    final colors = type._colorsOf(this.colors);
     final text = Text(
       message,
-      style: context.textTheme.bodyMedium?.copyWith(color: colors.text),
+      style: textTheme.bodyMedium?.copyWith(color: colors.text),
     );
 
-    ScaffoldMessenger.of(context)
+    ScaffoldMessenger.of(this)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(

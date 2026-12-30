@@ -31,11 +31,7 @@ class AppColors {
   // The same in both modes.
   static const softBlack = Color(0xFF1B2015);
   static const softWhite = Color(0xFFFDFEFA);
-  static const success = Color(0xFF1D8049);
   static const error = Color(0xFFD0372B);
-  static const destructive = error;
-  static const warning = Color(0xFFF2A51F);
-  static const info = Color(0xFF2A6BD8);
   static const onStatus = softWhite;
 
   static const light = AppColors._(
