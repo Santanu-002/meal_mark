@@ -1,0 +1,24 @@
+import 'package:drift/drift.dart';
+
+import 'package:meal_mark/core/database/converters/date_converter.dart';
+import 'package:meal_mark/core/database/tables/meals.dart';
+import 'package:meal_mark/core/database/tables/vendors.dart';
+
+/// Every version of every mark. Rows are only added, except that a reason may
+/// come later.
+@DataClassName('MarkHistoryRow')
+@TableIndex(name: 'mark_history_meal_date', columns: {#mealId, #date})
+class MarkHistory extends Table {
+  TextColumn get id => text()();
+  TextColumn get mealId => text().references(Meals, #id)();
+  TextColumn get date => text().map(const DateConverter())();
+  DateTimeColumn get changedAt => dateTime()();
+  TextColumn get status => text()();
+  TextColumn get vendorId => text().nullable().references(Vendors, #id)();
+  IntColumn get halfPlates => integer()();
+  TextColumn get reason => text().nullable()();
+  TextColumn get note => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
