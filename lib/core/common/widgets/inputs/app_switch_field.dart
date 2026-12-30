@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/app_haptic.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Turns something on or off. All of it can be tapped, from edge to edge, so
@@ -30,7 +31,12 @@ class AppSwitchField extends StatelessWidget {
       type: MaterialType.transparency,
       child: SwitchListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        title: Text(label),
+        title: Text(
+          label,
+          style: context.textTheme.titleSmall?.copyWith(
+            color: onChanged == null ? context.theme.disabledColor : null,
+          ),
+        ),
         subtitle: help == null ? null : Text(help),
         value: value,
         onChanged: AppHaptic.selection.onValue(onChanged),

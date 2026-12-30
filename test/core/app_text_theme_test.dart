@@ -12,7 +12,7 @@ void main() {
 
     expect(text.displaySmall!.fontFamily, 'Figtree_800');
     expect(text.labelLarge!.fontFamily, 'Figtree_600');
-    expect(text.titleSmall!.fontFamily, 'Figtree_500');
+    expect(text.titleSmall!.fontFamily, 'Figtree_600');
     expect(text.bodyLarge!.fontFamily, 'Figtree_regular');
   });
 }

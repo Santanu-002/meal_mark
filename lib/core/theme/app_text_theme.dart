@@ -1,8 +1,8 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Material's text sizes in Figtree, with bolder headings and larger button
-/// labels. `AppTheme` adds the colors.
+/// Material's text sizes in Figtree, with bolder headings and field labels,
+/// and larger button labels. `AppTheme` adds the colors.
 ///
 /// The font files are in `assets/google_fonts`, so text works offline. A new
 /// weight needs its file there.
@@ -23,6 +23,8 @@ abstract final class AppTextTheme {
         headlineMedium: _heading,
         headlineSmall: _heading,
         titleLarge: _heading,
+        // Field labels, bold enough to stand apart from what is typed below.
+        titleSmall: TextStyle(fontWeight: FontWeight.w600, letterSpacing: 0),
         // Figtree needs none of Material's extra spacing.
         bodyLarge: TextStyle(letterSpacing: 0),
         bodyMedium: TextStyle(letterSpacing: 0),
