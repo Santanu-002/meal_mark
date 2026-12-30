@@ -86,10 +86,14 @@ Service → data source → repository → provider → screen. Each layer uses 
 
 ## UI
 
-- Build screens from `AppScaffold`, `AppButton`, `AppTextField`, `AppDropdown` and `OptionPicker`, and
-  bottom sheets from `AppSheet`. Style them, and any other Material widget, in `AppTheme` rather than
-  where they are used. Use `AppIconButton` for an action shown as an icon, and `AppChoiceButton` (or
-  `OptionPicker`, for a labeled set) to pick one of several. Ask with `showConfirmDialog` before removing something.
+- Build screens from `AppScaffold` and `AppButton`, bottom sheets from `AppSheet`, and inputs from
+  `AppTextField`, `AppDropdown`, `AppDateField`, `AppTimeField` and `OptionPicker`. Style them, and any
+  other Material widget, in `AppTheme` rather than where they are used.
+- End a page or sheet that has two buttons with `AppButtonRow`: the main one, and a tonal Back or Remove.
+- Use `AppIconButton` for an action shown as an icon, and `AppChoiceButton` (or `OptionPicker`, for a
+  labeled set) to pick one of several.
+- Show a state with `AppStatusBadge`, and any other small detail with `AppTag`.
+- Ask with `showConfirmDialog` before removing something.
 - Field labels stay above the field. Do not use Material's floating `labelText`.
 - Put every input in a `Form`, and check it with `validate()` before submitting. Wrap related fields
   in an `AutofillGroup`.
