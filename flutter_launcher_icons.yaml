@@ -1,0 +1,11 @@
+# Regenerate with: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  min_sdk_android: 24
+  image_path: assets/branding/launcher_icon.png
+  adaptive_icon_background: "#C5EC57"
+  adaptive_icon_foreground: assets/branding/logo_light.png
+  # Tinted to match the wallpaper when themed icons are on (Android 13+).
+  adaptive_icon_monochrome: assets/branding/logo_light.png
+  # The images already keep the logo inside Android's safe zone.
+  adaptive_icon_foreground_inset: 0

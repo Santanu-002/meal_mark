@@ -1,0 +1,14 @@
+# Regenerate with: dart run flutter_native_splash:create
+# Colors are brand in lib/core/theme/app_colors.dart.
+flutter_native_splash:
+  ios: false
+  web: false
+  color: "#C5EC57"
+  color_dark: "#123D2E"
+  image: assets/branding/logo_light.png
+  image_dark: assets/branding/logo_dark.png
+  android_12:
+    color: "#C5EC57"
+    color_dark: "#123D2E"
+    image: assets/branding/logo_light.png
+    image_dark: assets/branding/logo_dark.png
