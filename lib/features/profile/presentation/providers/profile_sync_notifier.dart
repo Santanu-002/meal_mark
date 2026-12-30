@@ -1,0 +1,33 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
+import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
+import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
+
+final profileSyncProvider = AsyncNotifierProvider<ProfileSyncNotifier, void>(
+  ProfileSyncNotifier.new,
+);
+
+/// Syncs the profile each time it is built: on sign-in, on resume and after
+/// the name changes.
+class ProfileSyncNotifier extends AsyncNotifier<void> {
+  @override
+  Future<void> build() async {
+    final session = ref.watch(sessionProvider);
+    if (session is! SignedIn) return;
+
+    final lifecycle = AppLifecycleListener(onResume: ref.invalidateSelf);
+    ref.onDispose(lifecycle.dispose);
+
+    final result = await ref
+        .watch(profileRepositoryProvider)
+        .sync(session.userId);
+    result.getOrElse((failure) => throw failure);
+  }
+
+  Future<void> saveName(String userId, String name) async {
+    await ref.read(profileRepositoryProvider).saveName(userId, name);
+    ref.invalidateSelf();
+  }
+}

@@ -3,6 +3,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/services/preferences/app_preferences.dart';
 
 export 'package:meal_mark/core/di/network_providers.dart';
@@ -19,6 +20,12 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 final appPreferencesProvider = Provider<AppPreferences>(
   (ref) => AppPreferences(ref.watch(sharedPreferencesProvider)),
 );
+
+final appDatabaseProvider = Provider<AppDatabase>((ref) {
+  final database = AppDatabase();
+  ref.onDispose(database.close);
+  return database;
+});
 
 final supabaseAuthProvider = Provider<GoTrueClient>(
   (ref) => Supabase.instance.client.auth,

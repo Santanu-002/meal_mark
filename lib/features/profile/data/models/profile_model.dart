@@ -5,7 +5,7 @@ import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 part 'profile_model.freezed.dart';
 part 'profile_model.g.dart';
 
-/// A [Profile] as the API sends it, also used to store it on the device.
+/// A [Profile] as the API sends it.
 @freezed
 abstract class ProfileModel with _$ProfileModel {
   const factory ProfileModel({
@@ -14,13 +14,6 @@ abstract class ProfileModel with _$ProfileModel {
     String? googleName,
     String? displayName,
   }) = _ProfileModel;
-
-  factory ProfileModel.fromEntity(Profile profile) => ProfileModel(
-    id: profile.id,
-    email: profile.email,
-    googleName: profile.googleName,
-    displayName: profile.displayName,
-  );
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) =>
       _$ProfileModelFromJson(json);

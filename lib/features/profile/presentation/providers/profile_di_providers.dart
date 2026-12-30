@@ -11,7 +11,7 @@ final profileRemoteDataSourceProvider = Provider<ProfileRemoteDataSource>(
 );
 
 final profileLocalDataSourceProvider = Provider<ProfileLocalDataSource>(
-  (ref) => ProfileLocalDataSource(ref.watch(appPreferencesProvider)),
+  (ref) => ProfileLocalDataSource(ref.watch(appDatabaseProvider)),
 );
 
 final profileRepositoryProvider = Provider<ProfileRepository>(

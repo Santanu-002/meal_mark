@@ -1,3 +1,5 @@
+import 'package:fpdart/fpdart.dart';
+
 import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/features/profile/data/datasources/profile_local_datasource.dart';
 import 'package:meal_mark/features/profile/data/datasources/profile_remote_datasource.dart';
@@ -11,27 +13,19 @@ class ProfileRepositoryImpl implements ProfileRepository {
   final ProfileLocalDataSource _local;
 
   @override
-  Profile? getLocal(String userId) => _local.getProfile(userId);
+  Stream<Profile?> watch(String userId) => _local.watchProfile(userId);
 
   @override
-  Future<Profile> saveName(Profile profile, String name) async {
-    final renamed = profile.copyWith(displayName: name);
-    await _local.saveUnsent(renamed);
-    return renamed;
-  }
+  Future<void> saveName(String userId, String name) =>
+      _local.saveUnsentName(userId, name);
 
   @override
-  Future<Result<Profile>> sync(String userId) => runCatching(() async {
-    final unsentName = _local.getUnsentName(userId);
+  Future<Result<Unit>> sync(String userId) => runCatching(() async {
+    final unsentName = await _local.getUnsentName(userId);
     final latest = unsentName == null
         ? await _remote.getProfile()
         : await _remote.saveName(unsentName);
-
-    // A name saved while waiting is newer than the API's answer.
-    if (_local.getUnsentName(userId) != unsentName) {
-      return _local.getProfile(userId)!;
-    }
-    await _local.saveSynced(latest);
-    return latest;
+    await _local.saveSynced(latest, sentName: unsentName);
+    return unit;
   });
 }

@@ -1,36 +1,58 @@
-import 'dart:convert';
+import 'package:drift/drift.dart';
 
-import 'package:meal_mark/core/network/model/api_response.dart';
-import 'package:meal_mark/core/services/preferences/app_preferences.dart';
-import 'package:meal_mark/features/profile/data/models/profile_model.dart';
+import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 
 /// Keeps each user's profile on this device, with any name not yet sent.
 class ProfileLocalDataSource {
-  const ProfileLocalDataSource(this._preferences);
+  const ProfileLocalDataSource(this._db);
 
-  final AppPreferences _preferences;
+  final AppDatabase _db;
 
-  Profile? getProfile(String userId) {
-    final json = _preferences.profile(userId);
-    if (json == null) return null;
-    return ProfileModel.fromJson(jsonDecode(json) as Json).toEntity();
+  Stream<Profile?> watchProfile(String userId) =>
+      _select(userId).watchSingleOrNull().map((row) => row?._toEntity());
+
+  /// The name chosen on this device that the API does not have yet.
+  Future<String?> getUnsentName(String userId) async {
+    final row = await _select(userId).getSingleOrNull();
+    return row != null && row.isNameUnsent ? row.displayName : null;
   }
 
-  String? getUnsentName(String userId) => _preferences.unsentName(userId);
+  Future<void> saveUnsentName(String userId, String name) =>
+      (_db.update(_db.profiles)..where((row) => row.id.equals(userId))).write(
+        ProfilesCompanion(
+          displayName: Value(name),
+          isNameUnsent: const Value(true),
+        ),
+      );
 
-  Future<void> saveSynced(Profile profile) async {
-    await _saveProfile(profile);
-    await _preferences.clearUnsentName(profile.id);
-  }
+  /// Saves the API's [profile], unless the user has chosen another name since
+  /// [sentName] was sent.
+  Future<void> saveSynced(Profile profile, {required String? sentName}) =>
+      _db.transaction(() async {
+        if (await getUnsentName(profile.id) != sentName) return;
+        await _db
+            .into(_db.profiles)
+            .insertOnConflictUpdate(
+              ProfileRow(
+                id: profile.id,
+                email: profile.email,
+                googleName: profile.googleName,
+                displayName: profile.displayName,
+                isNameUnsent: false,
+              ),
+            );
+      });
 
-  Future<void> saveUnsent(Profile profile) async {
-    await _preferences.setUnsentName(profile.id, profile.displayName!);
-    await _saveProfile(profile);
-  }
+  SimpleSelectStatement<$ProfilesTable, ProfileRow> _select(String userId) =>
+      _db.select(_db.profiles)..where((row) => row.id.equals(userId));
+}
 
-  Future<void> _saveProfile(Profile profile) => _preferences.setProfile(
-    profile.id,
-    jsonEncode(ProfileModel.fromEntity(profile)),
+extension on ProfileRow {
+  Profile _toEntity() => Profile(
+    id: id,
+    email: email,
+    googleName: googleName,
+    displayName: displayName,
   );
 }
