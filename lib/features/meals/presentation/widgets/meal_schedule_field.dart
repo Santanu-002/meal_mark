@@ -8,6 +8,7 @@ import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/entities/week_times.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/different_time_row.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/round_icon.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/time_chip.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/weekday_names.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/weekday_tile.dart';
@@ -18,11 +19,15 @@ class MealScheduleField extends StatefulWidget {
     required this.label,
     required this.times,
     required this.onChanged,
+    this.icon,
     this.takenBy = const {},
     super.key,
   });
 
   final String label;
+
+  /// Shown before the label, to tell several meals apart.
+  final IconData? icon;
   final WeekTimes times;
   final ValueChanged<WeekTimes> onChanged;
 
@@ -106,7 +111,19 @@ class _MealScheduleFieldState extends State<MealScheduleField> {
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: AppSpacing.sm,
           children: [
-            Text(widget.label, style: context.textTheme.titleSmall),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.sm,
+              children: [
+                if (widget.icon case final icon?) RoundIcon(icon),
+                Flexible(
+                  child: Text(
+                    widget.label,
+                    style: context.textTheme.titleSmall,
+                  ),
+                ),
+              ],
+            ),
             TimeChip(minute: _usual, onChanged: _setUsual),
           ],
         ),

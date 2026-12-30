@@ -7,6 +7,7 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/entities/week_times.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_schedule_field.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
 
 /// Chooses which meals a vendor provides, and the days and times of each.
 class VendorMealsField extends StatelessWidget {
@@ -65,6 +66,7 @@ class VendorMealsField extends StatelessWidget {
               padding: const EdgeInsets.all(AppSpacing.sm),
               child: MealScheduleField(
                 label: meal.name,
+                icon: meal.icon.data,
                 times: mealTimes,
                 takenBy: _takenBy(meal),
                 onChanged: (mealTimes) =>

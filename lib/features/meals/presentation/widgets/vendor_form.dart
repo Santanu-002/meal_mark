@@ -111,13 +111,6 @@ class _VendorFormState extends State<VendorForm> {
                       maxLength: Vendor.maxNameLength,
                       takenNames: widget.others.map((vendor) => vendor.name),
                     ),
-                    if (widget.meals.isNotEmpty)
-                      VendorMealsField(
-                        meals: widget.meals,
-                        others: widget.others,
-                        times: _times,
-                        onChanged: (times) => setState(() => _times = times),
-                      ),
                     OptionPicker(
                       label: MealsStrings.color,
                       selected: _vendor.color,
@@ -139,6 +132,13 @@ class _VendorFormState extends State<VendorForm> {
                         () => _vendor = _vendor.copyWith(icon: icon),
                       ),
                     ),
+                    if (widget.meals.isNotEmpty)
+                      VendorMealsField(
+                        meals: widget.meals,
+                        others: widget.others,
+                        times: _times,
+                        onChanged: (times) => setState(() => _times = times),
+                      ),
                   ],
                 ),
               ),
