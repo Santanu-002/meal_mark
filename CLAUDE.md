@@ -87,8 +87,10 @@ Service → data source → repository → provider → screen. Each layer uses 
 ## UI
 
 - Build screens from `AppScaffold` and `AppButton`, bottom sheets from `AppSheet`, and inputs from
-  `AppTextField`, `AppDropdown`, `AppDateField`, `AppTimeField` and `OptionPicker`. Style them, and any
-  other Material widget, in `AppTheme` rather than where they are used.
+  `AppTextField`, `AppDropdown`, `AppDateField`, `AppTimeField`, `AppSwitchField` and `OptionPicker`.
+  Style them, and any other Material widget, in `AppTheme` rather than where they are used.
+- Pages and sheets add the side padding. For a part that must reach the edges, such as `AppSwitchField`,
+  pass `hasSidePadding: false` and wrap the rest in `SidePadding`.
 - End a page or sheet that has two buttons with `AppButtonRow`: the main one, and a
   `tonal` Back or an `errorTonal` Remove.
 - Use `AppIconButton` for an action shown as an icon, and `AppChoiceButton` (or `OptionPicker`, for a
