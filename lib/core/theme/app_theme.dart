@@ -30,6 +30,22 @@ abstract final class AppTheme {
   static ThemeData _build(Brightness brightness) {
     final colors = AppColors.of(brightness);
     final chipLabel = AppTextTheme.textTheme.labelLarge!;
+    final fields = InputDecorationTheme(
+      filled: true,
+      fillColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? colors.ink.withValues(alpha: 0.06)
+            : colors.surface,
+      ),
+      contentPadding: const EdgeInsets.all(AppSpacing.md),
+      errorStyle: TextStyle(color: colors.errorMessage.text),
+      errorMaxLines: 2,
+      border: const OutlineInputBorder(borderRadius: AppRadius.md),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: AppRadius.md,
+        borderSide: BorderSide(color: colors.lineStrong),
+      ),
+    );
     return ThemeData(
       colorScheme: _scheme(brightness, colors),
       scaffoldBackgroundColor: colors.paper,
@@ -39,22 +55,7 @@ abstract final class AppTheme {
         bodyColor: colors.ink,
         displayColor: colors.ink,
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: WidgetStateColor.resolveWith(
-          (states) => states.contains(WidgetState.disabled)
-              ? colors.ink.withValues(alpha: 0.06)
-              : colors.surface,
-        ),
-        contentPadding: const EdgeInsets.all(AppSpacing.md),
-        errorStyle: TextStyle(color: colors.errorMessage.text),
-        errorMaxLines: 2,
-        border: const OutlineInputBorder(borderRadius: AppRadius.md),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: AppRadius.md,
-          borderSide: BorderSide(color: colors.lineStrong),
-        ),
-      ),
+      inputDecorationTheme: fields,
       appBarTheme: AppBarTheme(
         backgroundColor: colors.brand,
         foregroundColor: colors.onBrand,
@@ -92,7 +93,7 @@ abstract final class AppTheme {
         ),
       ),
       dialogTheme: AppPickerThemes.dialog(colors),
-      dropdownMenuTheme: AppPickerThemes.dropdown(colors),
+      dropdownMenuTheme: AppPickerThemes.dropdown(colors, fields),
       datePickerTheme: AppPickerThemes.date(colors),
       timePickerTheme: AppPickerThemes.time(colors),
       snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.fixed),
