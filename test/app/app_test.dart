@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:rxdart/rxdart.dart';
 
 import 'package:meal_mark/app/app.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
@@ -12,7 +13,7 @@ import 'package:meal_mark/features/auth/domain/repositories/auth_repository.dart
 import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 import 'package:meal_mark/features/profile/domain/repositories/profile_repository.dart';
-import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
+import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -24,14 +25,23 @@ void main() {
   late MockAuthRepository auth;
   late MockProfileRepository profiles;
 
+  /// The profile on the device.
+  late BehaviorSubject<Profile?> stored;
+
   setUp(() {
     auth = MockAuthRepository();
     profiles = MockProfileRepository();
+    stored = BehaviorSubject();
+    addTearDown(stored.close);
+    when(() => profiles.watch('1')).thenAnswer((_) => stored.stream);
     when(() => auth.signOut()).thenAnswer((_) async => right(unit));
   });
 
   void syncReturns(Result<Profile> result) =>
-      when(() => profiles.sync('1')).thenAnswer((_) async => result);
+      when(() => profiles.sync('1')).thenAnswer((_) async {
+        result.match((_) {}, stored.add);
+        return result.map((_) => unit);
+      });
 
   Future<void> pumpApp(
     WidgetTester tester, {
@@ -44,13 +54,20 @@ void main() {
     addTearDown(tester.view.reset);
     when(() => auth.session).thenReturn(session);
     when(() => auth.watchSession()).thenAnswer((_) => Stream.value(session));
+    final container = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        authRepositoryProvider.overrideWithValue(auth),
+        profileRepositoryProvider.overrideWithValue(profiles),
+      ],
+    );
+    addTearDown(container.dispose);
+    // Startup waits for this behind the splash screen.
+    await container.listen(profileProvider.future, (_, _) {}).read();
+
     await tester.pumpWidget(
-      ProviderScope(
-        retry: (_, _) => null,
-        overrides: [
-          authRepositoryProvider.overrideWithValue(auth),
-          profileRepositoryProvider.overrideWithValue(profiles),
-        ],
+      UncontrolledProviderScope(
+        container: container,
         child: const MealMarkApp(),
       ),
     );
@@ -98,13 +115,14 @@ void main() {
 
   group('registering', () {
     setUp(() {
-      when(() => profiles.getLocal('1')).thenReturn(null);
+      stored.add(null);
       syncReturns(right(newUser));
     });
 
     testWidgets('suggests the Google name and works offline', (tester) async {
-      when(() => profiles.saveName(newUser, 'Asha Roy'))
-          .thenAnswer((_) async => newUser.copyWith(displayName: 'Asha Roy'));
+      when(() => profiles.saveName('1', 'Asha Roy')).thenAnswer(
+        (_) async => stored.add(newUser.copyWith(displayName: 'Asha Roy')),
+      );
       await pumpApp(tester, session: const SignedIn('1'));
 
       syncReturns(left(const NetworkFailure()));
@@ -127,7 +145,7 @@ void main() {
 
   group('registered', () {
     testWidgets('opens on the first frame, without loading', (tester) async {
-      when(() => profiles.getLocal('1')).thenReturn(asha);
+      stored.add(asha);
       syncReturns(left(const NetworkFailure()));
       await pumpApp(tester, session: const SignedIn('1'), settle: false);
 
@@ -136,7 +154,7 @@ void main() {
     });
 
     testWidgets('opens offline and can sign out', (tester) async {
-      when(() => profiles.getLocal('1')).thenReturn(asha);
+      stored.add(asha);
       syncReturns(left(const NetworkFailure()));
       await pumpApp(tester, session: const SignedIn('1'));
 
@@ -146,7 +164,7 @@ void main() {
     });
 
     testWidgets('can retry the first sync on a new device', (tester) async {
-      when(() => profiles.getLocal('1')).thenReturn(null);
+      stored.add(null);
       syncReturns(left(const NetworkFailure()));
       await pumpApp(tester, session: const SignedIn('1'));
       expect(find.text(const NetworkFailure().message), findsOneWidget);
