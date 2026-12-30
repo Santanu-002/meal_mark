@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -39,9 +41,14 @@ abstract final class AppBootstrap {
     );
 
     // 5. Set up Google sign-in, which allows this only once per run.
-    await GoogleSignIn.instance.initialize(
-      serverClientId: Env.googleWebClientId,
-    );
+    // Without it, everything but signing in still works.
+    try {
+      await GoogleSignIn.instance.initialize(
+        serverClientId: Env.googleWebClientId,
+      );
+    } catch (error, stackTrace) {
+      log('Google setup failed', error: error, stackTrace: stackTrace);
+    }
 
     // 6. Create the providers.
     final container = ProviderContainer(
@@ -53,7 +60,12 @@ abstract final class AppBootstrap {
     );
 
     // 7. Read the saved profile, which decides the first screen.
-    await container.listen(profileProvider.future, (_, _) {}).read();
+    try {
+      await container.listen(profileProvider.future, (_, _) {}).read();
+    } catch (_) {
+      container.dispose();
+      rethrow;
+    }
 
     return container;
   }

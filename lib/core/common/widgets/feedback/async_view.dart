@@ -1,10 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:meal_mark/core/common/widgets/buttons/app_button.dart';
-import 'package:meal_mark/core/constants/app_strings.dart';
+import 'package:meal_mark/core/common/widgets/feedback/error_message.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
-import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Shows the loading, error or data state of any [AsyncValue].
 class AsyncView<T> extends StatelessWidget {
@@ -25,35 +23,9 @@ class AsyncView<T> extends StatelessWidget {
     AsyncValue(isLoading: true) => const Center(
       child: CircularProgressIndicator(),
     ),
-    AsyncValue(:final error) => _ErrorMessage(
+    AsyncValue(:final error) => ErrorMessage(
       message: AppFailure.fromException(error!).message,
       onRetry: onRetry,
     ),
   };
-}
-
-class _ErrorMessage extends StatelessWidget {
-  const _ErrorMessage({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.md,
-        children: [
-          Text(message, textAlign: TextAlign.center),
-          AppButton(
-            label: AppStrings.tryAgain,
-            variant: AppButtonVariant.tonal,
-            onPressed: onRetry,
-          ),
-        ],
-      ),
-    ),
-  );
 }
