@@ -95,7 +95,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   stay private to it.
 - Use `spacing:` on `Row` and `Column` when gaps are equal.
 - Build long lists with `ListView.builder` or `ListView.separated`, with stable keys.
-- Show loaded data with `AsyncView`, and failed actions with `ref.showErrorsOf`.
+- Show loaded data with `AsyncView`, and failed actions with `ref.showErrorsOf`. Show other messages with
+  `context.showSnackBar(message, type: ...)`.
 - Finish startup work in `AppBootstrap` behind the native splash, not on a loading screen.
 - Check screens in light and dark mode, with large text, and on small screens.
 

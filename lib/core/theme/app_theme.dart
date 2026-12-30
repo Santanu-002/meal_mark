@@ -72,10 +72,7 @@ abstract final class AppTheme {
       cardTheme: const CardThemeData(
         shape: RoundedRectangleBorder(borderRadius: AppRadius.lg),
       ),
-      snackBarTheme: const SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.sm),
-      ),
+      snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.fixed),
     );
   }
 
