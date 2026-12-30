@@ -22,7 +22,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'meal_mark'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -34,6 +34,8 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(mealMarks);
         await migrator.createTable(markHistory);
         await migrator.createIndex(markHistoryMealDate);
+      } else if (from < 3) {
+        await migrator.addColumn(mealDays, mealDays.minute);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

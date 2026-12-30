@@ -327,7 +327,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Hello!'), findsOneWidget);
-      expect(find.text('Sharma Tiffin'), findsOneWidget);
+      expect(find.text('1:00 PM · Sharma Tiffin'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Eaten'));
       await tester.pumpAndSettle();
@@ -349,6 +349,34 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Dinner'), findsOneWidget);
     });
+  });
+
+  testWidgets('a provider is added and removed on its own page', (
+    tester,
+  ) async {
+    await addMeal(Guest.id);
+    await pumpApp(tester, session: const Guest());
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Providers'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add a provider'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Sharma Tiffin');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lunch'), findsOneWidget);
+
+    await tester.tap(find.text('Sharma Tiffin'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit provider'), findsOneWidget);
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Sharma Tiffin'), findsNothing);
+    expect(find.text('Add a provider'), findsOneWidget);
   });
 
   testWidgets('unmarking keeps the history, with a reason', (tester) async {

@@ -85,13 +85,28 @@ void main() {
       expect(await mealsOf('1'), [dinner, renamed]);
     });
 
+    test(
+      'save a vendor together with the days and times it provides',
+      () async {
+        await setUpFor('1');
+        const gupta = Vendor(id: 'g', name: 'Gupta', color: VendorColor.green);
+        final changed = dinner.withTimesFrom('g', {1: 1200, 3: 1230});
+        await meals.saveVendor('1', gupta, meals: [changed]);
+        expect((await mealsOf('1')).last, changed);
+
+        final cleared = changed.withTimesFrom('g', {});
+        await meals.saveMeal('1', cleared);
+        expect((await mealsOf('1')).last, cleared);
+      },
+    );
+
     test('lose a vendor that is archived, but their marks do not', () async {
       await setUpFor('1');
       await marks.saveMark(eaten);
       await meals.archiveVendor('sharma');
 
       expect((await meals.watchVendors('1').first).single.isArchived, isTrue);
-      expect((await mealsOf('1')).first.days.usual.vendorId, isNull);
+      expect((await mealsOf('1')).first.usualVendorId, isNull);
       expect((await marksOf('1')).single.vendorId, 'sharma');
     });
 
@@ -119,6 +134,13 @@ void main() {
         [for (final change in await history()) change.mark],
         [cleared, eaten],
       );
+    });
+
+    test('can lose their vendor', () async {
+      await marks.saveMark(eaten);
+      await marks.saveMark(eaten.copyWith(vendorId: null));
+
+      expect((await marksOf('1')).single.vendorId, isNull);
     });
 
     test('add no history without a real change', () async {

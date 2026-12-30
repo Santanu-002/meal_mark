@@ -6,7 +6,8 @@ abstract final class SurveyStrings {
 
   static const vendorsTitle = 'Who are they from?';
   static const vendorsMessage =
-      'Add a tiffin service, mess, canteen or cook. You can also skip this.';
+      'Add a tiffin service, mess, canteen or cook, and what they provide. '
+      'You can also skip this.';
 
   static const continueLabel = 'Continue';
   static const skip = 'Skip';

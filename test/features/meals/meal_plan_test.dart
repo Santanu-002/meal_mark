@@ -54,7 +54,7 @@ void main() {
     expect(resolve(meal, yesterday).vendorId, 'b');
     expect(resolve(meal, today).vendorId, 'a');
     expect(resolve(meal, DateTime.utc(2027, 1, 3)).state, DayMealState.off);
-    expect(meal.days.usual.vendorId, 'a');
+    expect(meal.usualVendorId, 'a');
   });
 
   test('a mark keeps its own vendor and plates, even on a day off', () {

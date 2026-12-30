@@ -70,7 +70,8 @@ class MarkLocalDataSource {
             status: mark.status.name,
             vendorId: mark.vendorId,
             halfPlates: mark.halfPlates,
-          ),
+            // A row alone would skip the empty values instead of saving them.
+          ).toCompanion(false),
         );
     await _db
         .into(_db.markHistory)

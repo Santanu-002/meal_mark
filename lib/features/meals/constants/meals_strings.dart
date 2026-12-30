@@ -36,8 +36,12 @@ abstract final class MealsStrings {
   static const usualPlates = 'Usual plates';
   static const plates = 'Plates';
   static const usuallyFrom = 'Usually from';
-  static const differentDays = 'Different on some days';
-  static const asUsual = 'As usual';
+  static const daysAndTime = 'Days and time';
+  static const setTime = 'Set time';
+  static const differentTime = 'Different time on a day';
+  static const removeDifferentTime = 'Use the usual time';
+  static const providedMeals = 'Which meals do they provide?';
+  static const noProvidedMeals = 'No meals chosen';
   static const dayOff = 'Day off';
   static const blankNotTaken = 'Only count days I mark';
   static const blankNotTakenHelp = 'Days left blank will not ask to be marked.';
@@ -75,6 +79,9 @@ abstract final class MealsStrings {
   static const keepAccountMealsMessage =
       'The meals and providers from before you signed in will be removed.';
   static const keepAccountMeals = 'Keep this account’s meals';
+
+  static String takenDays(String provider, String days) =>
+      '$days: from $provider. Tap a day to change it.';
 
   /// Two half plates are one plate.
   static String platesOf(int halves) {

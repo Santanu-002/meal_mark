@@ -32,6 +32,7 @@ class DayMeal extends Equatable {
     required this.state,
     required this.halfPlates,
     required this.vendorId,
+    this.minute,
   });
 
   final Meal meal;
@@ -39,6 +40,9 @@ class DayMeal extends Equatable {
   final DayMealState state;
   final int halfPlates;
   final String? vendorId;
+
+  /// When it is planned for, in minutes after midnight, if known.
+  final int? minute;
 
   bool get isMarked =>
       state == DayMealState.eaten || state == DayMealState.skipped;
@@ -52,7 +56,7 @@ class DayMeal extends Equatable {
   );
 
   @override
-  List<Object?> get props => [meal, date, state, halfPlates, vendorId];
+  List<Object?> get props => [meal, date, state, halfPlates, vendorId, minute];
 }
 
 /// Works out which meals apply on a date. Every screen uses it, so they always
@@ -98,6 +102,7 @@ class MealPlan {
       },
       halfPlates: isMarked ? mark.halfPlates : meal.halfPlates,
       vendorId: isMarked ? mark.vendorId : day.vendorId,
+      minute: day.isOff ? null : day.minute,
     );
   }
 

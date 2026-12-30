@@ -23,18 +23,30 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ref.read(mealsProvider),
     ),
   );
+  // Only what the redirect depends on. A refresh while a page is closing, such
+  // as after saving a meal, would open it again.
   ref
     ..listen(sessionProvider, (_, _) => router.refresh())
-    ..listen(profileProvider, (_, _) => router.refresh())
-    ..listen(mealsProvider, (_, _) => router.refresh())
+    ..listen(
+      profileProvider.select(
+        (profile) => (profile.isLoading, profile.value?.isRegistered),
+      ),
+      (_, _) => router.refresh(),
+    )
+    ..listen(
+      mealsProvider.select((meals) => (meals.isLoading, meals.value?.isEmpty)),
+      (_, _) => router.refresh(),
+    )
     ..onDispose(router.dispose);
   return router;
 });
 
+final _surveyPaths = {AppRoute.survey.path, AppRoute.surveyVendor.path};
+
 final _setupPaths = {
   AppRoute.welcome.path,
   AppRoute.registration.path,
-  AppRoute.survey.path,
+  ..._surveyPaths,
 };
 
 /// Where to go instead of [location], or null to stay.
@@ -56,7 +68,9 @@ String? _redirect(
   // Removed meals count, so removing the last one does not start the survey.
   if (meals.isLoading) return null;
   final isSetUp = meals.value?.isNotEmpty ?? true;
-  if (!isSetUp) return _unlessAt(location, AppRoute.survey);
+  if (!isSetUp) {
+    return _surveyPaths.contains(location) ? null : AppRoute.survey.path;
+  }
 
   return _setupPaths.contains(location) ? AppRoute.home.path : null;
 }

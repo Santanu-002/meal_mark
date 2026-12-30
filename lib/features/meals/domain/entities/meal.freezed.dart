@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MealDay {
 
- String? get vendorId; bool get isOff;
+ String? get vendorId;/// Minutes after midnight, if known.
+ int? get minute; bool get isOff;
 /// Create a copy of MealDay
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +28,20 @@ $MealDayCopyWith<MealDay> get copyWith => _$MealDayCopyWithImpl<MealDay>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as MealDay;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MealDay&&(identical(other.vendorId, _this.vendorId) || other.vendorId == _this.vendorId)&&(identical(other.isOff, _this.isOff) || other.isOff == _this.isOff));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MealDay&&(identical(other.vendorId, _this.vendorId) || other.vendorId == _this.vendorId)&&(identical(other.minute, _this.minute) || other.minute == _this.minute)&&(identical(other.isOff, _this.isOff) || other.isOff == _this.isOff));
 }
 
 
 @override
 int get hashCode {
   final _this = this as MealDay;
-  return Object.hash(runtimeType,_this.vendorId,_this.isOff);
+  return Object.hash(runtimeType,_this.vendorId,_this.minute,_this.isOff);
 }
 
 @override
 String toString() {
   final _this = this as MealDay;
-  return 'MealDay(vendorId: ${_this.vendorId}, isOff: ${_this.isOff})';
+  return 'MealDay(vendorId: ${_this.vendorId}, minute: ${_this.minute}, isOff: ${_this.isOff})';
 }
 
 
@@ -51,7 +52,7 @@ abstract mixin class $MealDayCopyWith<$Res>  {
   factory $MealDayCopyWith(MealDay value, $Res Function(MealDay) _then) = _$MealDayCopyWithImpl;
 @useResult
 $Res call({
- String? vendorId, bool isOff
+ String? vendorId, int? minute, bool isOff
 });
 
 
@@ -68,10 +69,11 @@ class _$MealDayCopyWithImpl<$Res>
 
 /// Create a copy of MealDay
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? vendorId = freezed,Object? isOff = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? vendorId = freezed,Object? minute = freezed,Object? isOff = null,}) {
   return _then(MealDay(
 vendorId: freezed == vendorId ? _self.vendorId : vendorId // ignore: cast_nullable_to_non_nullable
-as String?,isOff: null == isOff ? _self.isOff : isOff // ignore: cast_nullable_to_non_nullable
+as String?,minute: freezed == minute ? _self.minute : minute // ignore: cast_nullable_to_non_nullable
+as int?,isOff: null == isOff ? _self.isOff : isOff // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -157,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? vendorId,  bool isOff)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? vendorId,  int? minute,  bool isOff)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MealDay() when $default != null:
-return $default(_that.vendorId,_that.isOff);case _:
+return $default(_that.vendorId,_that.minute,_that.isOff);case _:
   return orElse();
 
 }
@@ -178,10 +180,10 @@ return $default(_that.vendorId,_that.isOff);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? vendorId,  bool isOff)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? vendorId,  int? minute,  bool isOff)  $default,) {final _that = this;
 switch (_that) {
 case _MealDay():
-return $default(_that.vendorId,_that.isOff);case _:
+return $default(_that.vendorId,_that.minute,_that.isOff);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +200,10 @@ return $default(_that.vendorId,_that.isOff);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? vendorId,  bool isOff)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? vendorId,  int? minute,  bool isOff)?  $default,) {final _that = this;
 switch (_that) {
 case _MealDay() when $default != null:
-return $default(_that.vendorId,_that.isOff);case _:
+return $default(_that.vendorId,_that.minute,_that.isOff);case _:
   return null;
 
 }
@@ -213,10 +215,12 @@ return $default(_that.vendorId,_that.isOff);case _:
 
 
 class _MealDay implements MealDay {
-  const _MealDay({this.vendorId, this.isOff = false});
+  const _MealDay({this.vendorId, this.minute, this.isOff = false});
   
 
 @override final  String? vendorId;
+/// Minutes after midnight, if known.
+@override final  int? minute;
 @override@JsonKey() final  bool isOff;
 
 /// Create a copy of MealDay
@@ -229,18 +233,18 @@ _$MealDayCopyWith<_MealDay> get copyWith => __$MealDayCopyWithImpl<_MealDay>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MealDay&&(identical(other.vendorId, vendorId) || other.vendorId == vendorId)&&(identical(other.isOff, isOff) || other.isOff == isOff));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MealDay&&(identical(other.vendorId, vendorId) || other.vendorId == vendorId)&&(identical(other.minute, minute) || other.minute == minute)&&(identical(other.isOff, isOff) || other.isOff == isOff));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,vendorId,isOff);
+    return Object.hash(runtimeType,vendorId,minute,isOff);
 }
 
 @override
 String toString() {
-    return 'MealDay(vendorId: $vendorId, isOff: $isOff)';
+    return 'MealDay(vendorId: $vendorId, minute: $minute, isOff: $isOff)';
 }
 
 
@@ -251,7 +255,7 @@ abstract mixin class _$MealDayCopyWith<$Res> implements $MealDayCopyWith<$Res> {
   factory _$MealDayCopyWith(_MealDay value, $Res Function(_MealDay) _then) = __$MealDayCopyWithImpl;
 @override @useResult
 $Res call({
- String? vendorId, bool isOff
+ String? vendorId, int? minute, bool isOff
 });
 
 
@@ -268,10 +272,11 @@ class __$MealDayCopyWithImpl<$Res>
 
 /// Create a copy of MealDay
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? vendorId = freezed,Object? isOff = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? vendorId = freezed,Object? minute = freezed,Object? isOff = null,}) {
   return _then(_MealDay(
 vendorId: freezed == vendorId ? _self.vendorId : vendorId // ignore: cast_nullable_to_non_nullable
-as String?,isOff: null == isOff ? _self.isOff : isOff // ignore: cast_nullable_to_non_nullable
+as String?,minute: freezed == minute ? _self.minute : minute // ignore: cast_nullable_to_non_nullable
+as int?,isOff: null == isOff ? _self.isOff : isOff // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_status.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
+import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/survey/constants/survey_strings.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
@@ -13,7 +14,10 @@ import 'package:meal_mark/features/survey/presentation/widgets/vendors_step.dart
 
 /// Sets up the user's meals, one question at a time.
 class SurveyScreen extends ConsumerWidget {
-  const SurveyScreen({super.key});
+  const SurveyScreen({required this.onOpenVendor, super.key});
+
+  /// Null adds one.
+  final ValueChanged<Vendor?> onOpenVendor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,33 +33,30 @@ class SurveyScreen extends ConsumerWidget {
         if (!didPop) goBack();
       },
       child: AppScaffold(
-        hasSidePadding: false,
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.lg,
           children: [
-            SidePadding(child: _Progress(step)),
+            _Progress(step),
             Expanded(
               child: FadeSlideIn(
                 key: ValueKey(step),
                 delay: Duration.zero,
                 child: switch (step) {
-                  SurveyStep.meals => const SidePadding(child: MealsStep()),
-                  SurveyStep.vendors => const VendorsStep(),
+                  SurveyStep.meals => const MealsStep(),
+                  SurveyStep.vendors => VendorsStep(onOpenVendor: onOpenVendor),
                 },
               ),
             ),
-            SidePadding(
-              child: AppButtonRow(
-                secondary: isFirst
-                    ? null
-                    : AppButton(
-                        label: SurveyStrings.back,
-                        variant: AppButtonVariant.tonal,
-                        onPressed: goBack,
-                      ),
-                primary: const _NextButton(),
-              ),
+            AppButtonRow(
+              secondary: isFirst
+                  ? null
+                  : AppButton(
+                      label: SurveyStrings.back,
+                      variant: AppButtonVariant.tonal,
+                      onPressed: goBack,
+                    ),
+              primary: const _NextButton(),
             ),
           ],
         ),

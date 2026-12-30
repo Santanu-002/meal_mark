@@ -1351,6 +1351,15 @@ class $MealDaysTable extends MealDays
       'REFERENCES vendors (id)',
     ),
   );
+  static const VerificationMeta _minuteMeta = const VerificationMeta('minute');
+  @override
+  late final GeneratedColumn<int> minute = GeneratedColumn<int>(
+    'minute',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isOffMeta = const VerificationMeta('isOff');
   @override
   late final GeneratedColumn<bool> isOff = GeneratedColumn<bool>(
@@ -1364,7 +1373,13 @@ class $MealDaysTable extends MealDays
     ),
   );
   @override
-  List<GeneratedColumn> get $columns => [mealId, weekday, vendorId, isOff];
+  List<GeneratedColumn> get $columns => [
+    mealId,
+    weekday,
+    vendorId,
+    minute,
+    isOff,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1399,6 +1414,12 @@ class $MealDaysTable extends MealDays
         vendorId.isAcceptableOrUnknown(data['vendor_id']!, _vendorIdMeta),
       );
     }
+    if (data.containsKey('minute')) {
+      context.handle(
+        _minuteMeta,
+        minute.isAcceptableOrUnknown(data['minute']!, _minuteMeta),
+      );
+    }
     if (data.containsKey('is_off')) {
       context.handle(
         _isOffMeta,
@@ -1428,6 +1449,10 @@ class $MealDaysTable extends MealDays
         DriftSqlType.string,
         data['${effectivePrefix}vendor_id'],
       ),
+      minute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minute'],
+      ),
       isOff: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_off'],
@@ -1447,11 +1472,15 @@ class MealDayRow extends DataClass implements Insertable<MealDayRow> {
   /// From 1 for Monday to 7 for Sunday, as in [DateTime.weekday].
   final int weekday;
   final String? vendorId;
+
+  /// Minutes after midnight, if known.
+  final int? minute;
   final bool isOff;
   const MealDayRow({
     required this.mealId,
     required this.weekday,
     this.vendorId,
+    this.minute,
     required this.isOff,
   });
   @override
@@ -1461,6 +1490,9 @@ class MealDayRow extends DataClass implements Insertable<MealDayRow> {
     map['weekday'] = Variable<int>(weekday);
     if (!nullToAbsent || vendorId != null) {
       map['vendor_id'] = Variable<String>(vendorId);
+    }
+    if (!nullToAbsent || minute != null) {
+      map['minute'] = Variable<int>(minute);
     }
     map['is_off'] = Variable<bool>(isOff);
     return map;
@@ -1473,6 +1505,9 @@ class MealDayRow extends DataClass implements Insertable<MealDayRow> {
       vendorId: vendorId == null && nullToAbsent
           ? const Value.absent()
           : Value(vendorId),
+      minute: minute == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minute),
       isOff: Value(isOff),
     );
   }
@@ -1486,6 +1521,7 @@ class MealDayRow extends DataClass implements Insertable<MealDayRow> {
       mealId: serializer.fromJson<String>(json['mealId']),
       weekday: serializer.fromJson<int>(json['weekday']),
       vendorId: serializer.fromJson<String?>(json['vendorId']),
+      minute: serializer.fromJson<int?>(json['minute']),
       isOff: serializer.fromJson<bool>(json['isOff']),
     );
   }
@@ -1496,6 +1532,7 @@ class MealDayRow extends DataClass implements Insertable<MealDayRow> {
       'mealId': serializer.toJson<String>(mealId),
       'weekday': serializer.toJson<int>(weekday),
       'vendorId': serializer.toJson<String?>(vendorId),
+      'minute': serializer.toJson<int?>(minute),
       'isOff': serializer.toJson<bool>(isOff),
     };
   }
@@ -1504,11 +1541,13 @@ class MealDayRow extends DataClass implements Insertable<MealDayRow> {
     String? mealId,
     int? weekday,
     Value<String?> vendorId = const Value.absent(),
+    Value<int?> minute = const Value.absent(),
     bool? isOff,
   }) => MealDayRow(
     mealId: mealId ?? this.mealId,
     weekday: weekday ?? this.weekday,
     vendorId: vendorId.present ? vendorId.value : this.vendorId,
+    minute: minute.present ? minute.value : this.minute,
     isOff: isOff ?? this.isOff,
   );
   MealDayRow copyWithCompanion(MealDaysCompanion data) {
@@ -1516,6 +1555,7 @@ class MealDayRow extends DataClass implements Insertable<MealDayRow> {
       mealId: data.mealId.present ? data.mealId.value : this.mealId,
       weekday: data.weekday.present ? data.weekday.value : this.weekday,
       vendorId: data.vendorId.present ? data.vendorId.value : this.vendorId,
+      minute: data.minute.present ? data.minute.value : this.minute,
       isOff: data.isOff.present ? data.isOff.value : this.isOff,
     );
   }
@@ -1526,13 +1566,14 @@ class MealDayRow extends DataClass implements Insertable<MealDayRow> {
           ..write('mealId: $mealId, ')
           ..write('weekday: $weekday, ')
           ..write('vendorId: $vendorId, ')
+          ..write('minute: $minute, ')
           ..write('isOff: $isOff')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(mealId, weekday, vendorId, isOff);
+  int get hashCode => Object.hash(mealId, weekday, vendorId, minute, isOff);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1540,6 +1581,7 @@ class MealDayRow extends DataClass implements Insertable<MealDayRow> {
           other.mealId == this.mealId &&
           other.weekday == this.weekday &&
           other.vendorId == this.vendorId &&
+          other.minute == this.minute &&
           other.isOff == this.isOff);
 }
 
@@ -1547,12 +1589,14 @@ class MealDaysCompanion extends UpdateCompanion<MealDayRow> {
   final Value<String> mealId;
   final Value<int> weekday;
   final Value<String?> vendorId;
+  final Value<int?> minute;
   final Value<bool> isOff;
   final Value<int> rowid;
   const MealDaysCompanion({
     this.mealId = const Value.absent(),
     this.weekday = const Value.absent(),
     this.vendorId = const Value.absent(),
+    this.minute = const Value.absent(),
     this.isOff = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1560,6 +1604,7 @@ class MealDaysCompanion extends UpdateCompanion<MealDayRow> {
     required String mealId,
     required int weekday,
     this.vendorId = const Value.absent(),
+    this.minute = const Value.absent(),
     required bool isOff,
     this.rowid = const Value.absent(),
   }) : mealId = Value(mealId),
@@ -1569,6 +1614,7 @@ class MealDaysCompanion extends UpdateCompanion<MealDayRow> {
     Expression<String>? mealId,
     Expression<int>? weekday,
     Expression<String>? vendorId,
+    Expression<int>? minute,
     Expression<bool>? isOff,
     Expression<int>? rowid,
   }) {
@@ -1576,6 +1622,7 @@ class MealDaysCompanion extends UpdateCompanion<MealDayRow> {
       if (mealId != null) 'meal_id': mealId,
       if (weekday != null) 'weekday': weekday,
       if (vendorId != null) 'vendor_id': vendorId,
+      if (minute != null) 'minute': minute,
       if (isOff != null) 'is_off': isOff,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1585,6 +1632,7 @@ class MealDaysCompanion extends UpdateCompanion<MealDayRow> {
     Value<String>? mealId,
     Value<int>? weekday,
     Value<String?>? vendorId,
+    Value<int?>? minute,
     Value<bool>? isOff,
     Value<int>? rowid,
   }) {
@@ -1592,6 +1640,7 @@ class MealDaysCompanion extends UpdateCompanion<MealDayRow> {
       mealId: mealId ?? this.mealId,
       weekday: weekday ?? this.weekday,
       vendorId: vendorId ?? this.vendorId,
+      minute: minute ?? this.minute,
       isOff: isOff ?? this.isOff,
       rowid: rowid ?? this.rowid,
     );
@@ -1609,6 +1658,9 @@ class MealDaysCompanion extends UpdateCompanion<MealDayRow> {
     if (vendorId.present) {
       map['vendor_id'] = Variable<String>(vendorId.value);
     }
+    if (minute.present) {
+      map['minute'] = Variable<int>(minute.value);
+    }
     if (isOff.present) {
       map['is_off'] = Variable<bool>(isOff.value);
     }
@@ -1624,6 +1676,7 @@ class MealDaysCompanion extends UpdateCompanion<MealDayRow> {
           ..write('mealId: $mealId, ')
           ..write('weekday: $weekday, ')
           ..write('vendorId: $vendorId, ')
+          ..write('minute: $minute, ')
           ..write('isOff: $isOff, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3874,6 +3927,7 @@ typedef $$MealDaysTableCreateCompanionBuilder = MealDaysCompanion Function({
   required String mealId,
   required int weekday,
   Value<String?> vendorId,
+  Value<int?> minute,
   required bool isOff,
   Value<int> rowid,
 });
@@ -3881,6 +3935,7 @@ typedef $$MealDaysTableUpdateCompanionBuilder = MealDaysCompanion Function({
   Value<String> mealId,
   Value<int> weekday,
   Value<String?> vendorId,
+  Value<int?> minute,
   Value<bool> isOff,
   Value<int> rowid,
 });
@@ -3935,6 +3990,11 @@ class $$MealDaysTableFilterComposer
   });
   ColumnFilters<int> get weekday => $composableBuilder(
     column: $table.weekday,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minute => $composableBuilder(
+    column: $table.minute,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4004,6 +4064,11 @@ class $$MealDaysTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get minute => $composableBuilder(
+    column: $table.minute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isOff => $composableBuilder(
     column: $table.isOff,
     builder: (column) => ColumnOrderings(column),
@@ -4067,6 +4132,9 @@ class $$MealDaysTableAnnotationComposer
   });
   GeneratedColumn<int> get weekday =>
       $composableBuilder(column: $table.weekday, builder: (column) => column);
+
+  GeneratedColumn<int> get minute =>
+      $composableBuilder(column: $table.minute, builder: (column) => column);
 
   GeneratedColumn<bool> get isOff =>
       $composableBuilder(column: $table.isOff, builder: (column) => column);
@@ -4149,12 +4217,14 @@ class $$MealDaysTableTableManager
                 Value<String> mealId = const Value.absent(),
                 Value<int> weekday = const Value.absent(),
                 Value<String?> vendorId = const Value.absent(),
+                Value<int?> minute = const Value.absent(),
                 Value<bool> isOff = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealDaysCompanion(
                 mealId: mealId,
                 weekday: weekday,
                 vendorId: vendorId,
+                minute: minute,
                 isOff: isOff,
                 rowid: rowid,
               ),
@@ -4163,12 +4233,14 @@ class $$MealDaysTableTableManager
                 required String mealId,
                 required int weekday,
                 Value<String?> vendorId = const Value.absent(),
+                Value<int?> minute = const Value.absent(),
                 required bool isOff,
                 Value<int> rowid = const Value.absent(),
               }) => MealDaysCompanion.insert(
                 mealId: mealId,
                 weekday: weekday,
                 vendorId: vendorId,
+                minute: minute,
                 isOff: isOff,
                 rowid: rowid,
               ),

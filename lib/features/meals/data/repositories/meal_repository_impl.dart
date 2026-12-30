@@ -23,8 +23,13 @@ class MealRepositoryImpl implements MealRepository {
       runCatchingUnit(() => _local.saveMeal(ownerId, meal));
 
   @override
-  Future<Result<Unit>> saveVendor(String ownerId, Vendor vendor) =>
-      runCatchingUnit(() => _local.saveVendor(ownerId, vendor));
+  Future<Result<Unit>> saveVendor(
+    String ownerId,
+    Vendor vendor, {
+    List<Meal> meals = const [],
+  }) => runCatchingUnit(
+    () => _local.saveSetup(ownerId, meals: meals, vendors: [vendor]),
+  );
 
   @override
   Future<Result<Unit>> saveSetup(

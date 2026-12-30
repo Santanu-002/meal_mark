@@ -10,25 +10,27 @@ abstract final class AppPickerThemes {
     borderRadius: AppRadius.lg,
   );
 
+  static MenuStyle menu(AppColors colors) => MenuStyle(
+    backgroundColor: WidgetStatePropertyAll(colors.surface),
+    surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(
+        borderRadius: AppRadius.md,
+        side: BorderSide(color: colors.line),
+      ),
+    ),
+    padding: const WidgetStatePropertyAll(
+      EdgeInsets.symmetric(vertical: AppSpacing.sm),
+    ),
+  );
+
   /// The menu does not use the look of the other [fields] by itself.
   static DropdownMenuThemeData dropdown(
     AppColors colors,
     InputDecorationTheme fields,
   ) => DropdownMenuThemeData(
     inputDecorationTheme: fields,
-    menuStyle: MenuStyle(
-      backgroundColor: WidgetStatePropertyAll(colors.surface),
-      surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-      shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: AppRadius.md,
-          side: BorderSide(color: colors.line),
-        ),
-      ),
-      padding: const WidgetStatePropertyAll(
-        EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      ),
-    ),
+    menuStyle: menu(colors),
   );
 
   static DialogThemeData dialog(AppColors colors) =>

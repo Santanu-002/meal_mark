@@ -11,6 +11,9 @@ class MealDays extends Table {
   /// From 1 for Monday to 7 for Sunday, as in [DateTime.weekday].
   IntColumn get weekday => integer()();
   TextColumn get vendorId => text().nullable().references(Vendors, #id)();
+
+  /// Minutes after midnight, if known.
+  IntColumn get minute => integer().nullable()();
   BoolColumn get isOff => boolean()();
 
   @override

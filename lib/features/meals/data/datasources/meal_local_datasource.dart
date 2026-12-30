@@ -11,28 +11,25 @@ class MealLocalDataSource {
 
   final AppDatabase _db;
 
-  Stream<List<Meal>> watchMeals(String ownerId) {
-    final query =
-        _db.select(_db.meals).join([
-            innerJoin(
-              _db.mealDays,
-              _db.mealDays.mealId.equalsExp(_db.meals.id),
-            ),
-          ])
-          ..where(_db.meals.ownerId.equals(ownerId))
-          ..orderBy([
-            OrderingTerm.asc(_db.meals.position),
-            OrderingTerm.asc(_db.meals.rowId),
-            OrderingTerm.asc(_db.mealDays.weekday),
-          ]);
-    return query.watch().map(
-      (rows) => rows
-          .groupBy((row) => row.readTable(_db.meals))
-          .entries
-          .map((e) => e.key._toEntity(e.value.map(_toDay).toList()))
-          .toList(),
-    );
-  }
+  Stream<List<Meal>> watchMeals(String ownerId) =>
+      _mealsOf(ownerId).watch().map(_toMeals);
+
+  JoinedSelectStatement _mealsOf(String ownerId) =>
+      _db.select(_db.meals).join([
+          innerJoin(_db.mealDays, _db.mealDays.mealId.equalsExp(_db.meals.id)),
+        ])
+        ..where(_db.meals.ownerId.equals(ownerId))
+        ..orderBy([
+          OrderingTerm.asc(_db.meals.position),
+          OrderingTerm.asc(_db.meals.rowId),
+          OrderingTerm.asc(_db.mealDays.weekday),
+        ]);
+
+  List<Meal> _toMeals(List<TypedResult> rows) => rows
+      .groupBy((row) => row.readTable(_db.meals))
+      .entries
+      .map((e) => e.key._toEntity(e.value.map(_toDay).toList()))
+      .toList();
 
   Stream<List<Vendor>> watchVendors(String ownerId) =>
       (_db.select(_db.vendors)
@@ -66,8 +63,10 @@ class MealLocalDataSource {
               mealId: meal.id,
               weekday: index + 1,
               vendorId: day.vendorId,
+              minute: day.minute,
               isOff: day.isOff,
-            ),
+              // A row alone would skip the empty values instead of saving them.
+            ).toCompanion(false),
           );
     }
   });
@@ -112,11 +111,13 @@ class MealLocalDataSource {
       );
 
   Future<void> archiveVendor(String vendorId) => _db.transaction(() async {
-    await (_db.update(_db.vendors)..where((row) => row.id.equals(vendorId)))
-        .write(const VendorsCompanion(isArchived: Value(true)));
-    await (_db.update(_db.mealDays)
-          ..where((row) => row.vendorId.equals(vendorId)))
-        .write(const MealDaysCompanion(vendorId: Value(null)));
+    final vendor =
+        await (_db.update(_db.vendors)..where((row) => row.id.equals(vendorId)))
+            .writeReturning(const VendorsCompanion(isArchived: Value(true)));
+    final ownerId = vendor.single.ownerId;
+    for (final meal in _toMeals(await _mealsOf(ownerId).get())) {
+      await saveMeal(ownerId, meal.withoutVendor(vendorId));
+    }
   });
 
   /// Its current position, or one after the last meal's.
@@ -131,7 +132,11 @@ class MealLocalDataSource {
 
   MealDay _toDay(TypedResult row) {
     final day = row.readTable(_db.mealDays);
-    return MealDay(vendorId: day.vendorId, isOff: day.isOff);
+    return MealDay(
+      vendorId: day.vendorId,
+      minute: day.minute,
+      isOff: day.isOff,
+    );
   }
 }
 

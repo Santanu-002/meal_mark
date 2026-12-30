@@ -1,3 +1,4 @@
+import 'package:dartx/dartx.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
@@ -8,8 +9,8 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/edit_sheet_actions.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/meal_days_field.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/edit_actions.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/meal_schedule_field.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/name_field.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/plates_dropdown.dart';
@@ -108,15 +109,26 @@ class _MealSheetState extends State<MealSheet> {
                       onChanged: (halfPlates) =>
                           _change(_meal.copyWith(halfPlates: halfPlates)),
                     ),
+                    if (vendors != null && vendors.isNotEmpty)
+                      AppDropdown(
+                        label: MealsStrings.usuallyFrom,
+                        value: vendors.firstOrNullWhere(
+                          (vendor) => vendor.id == _meal.usualVendorId,
+                        ),
+                        options: [null, ...vendors],
+                        labelOf: (vendor) =>
+                            vendor?.name ?? MealsStrings.noProvider,
+                        onChanged: (vendor) =>
+                            _change(_meal.withVendor(vendor?.id)),
+                      ),
+                    MealScheduleField(
+                      label: MealsStrings.daysAndTime,
+                      times: _meal.times,
+                      onChanged: (times) => _change(_meal.withTimes(times)),
+                    ),
                   ],
                 ),
               ),
-              if (vendors != null)
-                MealDaysField(
-                  days: _meal.days,
-                  vendors: vendors,
-                  onChanged: (days) => _change(_meal.copyWith(days: days)),
-                ),
               AppSwitchField(
                 label: MealsStrings.blankNotTaken,
                 help: MealsStrings.blankNotTakenHelp,
@@ -128,7 +140,7 @@ class _MealSheetState extends State<MealSheet> {
           ),
         ),
         SidePadding(
-          child: EditSheetActions(
+          child: EditActions(
             onSave: _save,
             onRemove: meal == null || onRemoved == null
                 ? null

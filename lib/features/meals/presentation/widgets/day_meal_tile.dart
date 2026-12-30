@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/time_extensions.dart';
 import 'package:meal_mark/core/theme/app_status.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
@@ -27,6 +28,7 @@ class DayMealTile extends ConsumerWidget {
         .watch(markHistoryProvider((mealId: meal.id, date: date)))
         .value;
     final details = [
+      ?dayMeal.minute?.asTime.format(context),
       ?vendor?.name,
       if (state != DayMealState.skipped && halfPlates != Meal.onePlate)
         MealsStrings.platesOf(halfPlates),

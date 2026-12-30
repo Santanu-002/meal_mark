@@ -42,7 +42,12 @@ _MealDayModel _$MealDayModelFromJson(Map<String, dynamic> json) =>
     _MealDayModel(
       isOff: json['is_off'] as bool,
       vendorId: json['vendor_id'] as String?,
+      minute: (json['minute'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$MealDayModelToJson(_MealDayModel instance) =>
-    <String, dynamic>{'is_off': instance.isOff, 'vendor_id': instance.vendorId};
+    <String, dynamic>{
+      'is_off': instance.isOff,
+      'vendor_id': instance.vendorId,
+      'minute': instance.minute,
+    };

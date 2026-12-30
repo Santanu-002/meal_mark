@@ -38,8 +38,8 @@ class MealEditorNotifier extends AsyncNotifier<void> with ActionRunner {
   Future<void> archiveMeal(String mealId) =>
       run(() => _repository.archiveMeal(mealId));
 
-  Future<void> saveVendor(Vendor vendor) =>
-      run(() => _repository.saveVendor(_ownerId, vendor));
+  Future<void> saveVendor(Vendor vendor, List<Meal> meals) =>
+      run(() => _repository.saveVendor(_ownerId, vendor, meals: meals));
 
   Future<void> archiveVendor(String vendorId) =>
       run(() => _repository.archiveVendor(vendorId));

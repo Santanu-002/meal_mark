@@ -1,15 +1,19 @@
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/app/router/routes/app_route.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/home/presentation/screens/home_screen.dart';
 import 'package:meal_mark/features/home/presentation/screens/settings_screen.dart';
+import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/screens/day_screen.dart';
 import 'package:meal_mark/features/meals/presentation/screens/meals_screen.dart';
+import 'package:meal_mark/features/meals/presentation/screens/vendor_screen.dart';
 import 'package:meal_mark/features/meals/presentation/screens/vendors_screen.dart';
 import 'package:meal_mark/features/onboarding/presentation/screens/registration_screen.dart';
 import 'package:meal_mark/features/onboarding/presentation/screens/welcome_screen.dart';
 import 'package:meal_mark/features/survey/presentation/screens/survey_screen.dart';
+import 'package:meal_mark/features/survey/presentation/screens/survey_vendor_screen.dart';
 
 final appRoutes = [
   GoRoute(
@@ -37,7 +41,15 @@ final appRoutes = [
   GoRoute(
     path: AppRoute.vendors.path,
     name: AppRoute.vendors.name,
-    builder: (_, _) => const VendorsScreen(),
+    builder: (context, _) => VendorsScreen(
+      onOpen: (vendor) => _openVendor(context, AppRoute.vendor, vendor),
+    ),
+  ),
+  GoRoute(
+    path: AppRoute.vendor.path,
+    name: AppRoute.vendor.name,
+    builder: (_, state) =>
+        VendorScreen(vendorId: state.uri.queryParameters[AppRoute.idParameter]),
   ),
   GoRoute(
     path: AppRoute.welcome.path,
@@ -52,6 +64,22 @@ final appRoutes = [
   GoRoute(
     path: AppRoute.survey.path,
     name: AppRoute.survey.name,
-    builder: (_, _) => const SurveyScreen(),
+    builder: (context, _) => SurveyScreen(
+      onOpenVendor: (vendor) =>
+          _openVendor(context, AppRoute.surveyVendor, vendor),
+    ),
+  ),
+  GoRoute(
+    path: AppRoute.surveyVendor.path,
+    name: AppRoute.surveyVendor.name,
+    builder: (_, state) => SurveyVendorScreen(
+      vendorId: state.uri.queryParameters[AppRoute.idParameter],
+    ),
   ),
 ];
+
+void _openVendor(BuildContext context, AppRoute route, Vendor? vendor) =>
+    context.pushNamed(
+      route.name,
+      queryParameters: {AppRoute.idParameter: ?vendor?.id},
+    );

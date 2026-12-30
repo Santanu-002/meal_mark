@@ -39,12 +39,13 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
       if (meal.id != mealId) meal,
   ]);
 
-  /// Suggests the first vendor for every meal, as most people have one.
-  void saveVendor(Vendor vendor) => state = state.copyWith(
+  /// Saves [vendor] together with the [meals] it changes.
+  void saveVendor(Vendor vendor, List<Meal> meals) => state = state.copyWith(
     vendors: _upsert(state.vendors, vendor, (vendor) => vendor.id),
-    meals: state.vendors.isEmpty
-        ? [for (final meal in state.meals) meal.withVendor(vendor.id)]
-        : state.meals,
+    meals: meals.fold(
+      state.meals,
+      (all, meal) => _upsert(all, meal, (meal) => meal.id),
+    ),
   );
 
   void removeVendor(String vendorId) => state = state.copyWith(

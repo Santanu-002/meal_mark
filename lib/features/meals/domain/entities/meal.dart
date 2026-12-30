@@ -1,15 +1,34 @@
 import 'package:dartx/dartx.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:meal_mark/features/meals/domain/entities/week_times.dart';
+
 part 'meal.freezed.dart';
 
-enum MealIcon { breakfast, lunch, snacks, dinner, drink, fruit }
+enum MealIcon {
+  breakfast(usualMinute: 8 * 60),
+  lunch(usualMinute: 13 * 60),
+  snacks(usualMinute: 17 * 60),
+  dinner(usualMinute: 20 * 60),
+  drink,
+  fruit;
+
+  const MealIcon({this.usualMinute});
+
+  /// The time to suggest, in minutes after midnight.
+  final int? usualMinute;
+}
 
 /// What a meal looks like on one weekday.
 @freezed
 abstract class MealDay with _$MealDay {
-  const factory MealDay({String? vendorId, @Default(false) bool isOff}) =
-      _MealDay;
+  const factory MealDay({
+    String? vendorId,
+
+    /// Minutes after midnight, if known.
+    int? minute,
+    @Default(false) bool isOff,
+  }) = _MealDay;
 }
 
 /// A meal the user takes, such as lunch.
@@ -51,33 +70,85 @@ abstract class Meal with _$Meal {
 
   MealDay dayOn(DateTime date) => days[date.weekday - 1];
 
-  Meal withVendor(String vendorId) =>
-      copyWith(days: days.replaceUsual(MealDay(vendorId: vendorId)));
+  /// The days it is taken.
+  WeekTimes get times => _timesWhere((day) => !day.isOff);
 
-  Meal withoutVendor(String vendorId) => copyWith(
-    days: [
-      for (final day in days)
-        day.vendorId == vendorId ? day.copyWith(vendorId: null) : day,
-    ],
-  );
-}
+  /// The days [vendorId] provides it.
+  WeekTimes timesFrom(String vendorId) =>
+      _timesWhere((day) => !day.isOff && day.vendorId == vendorId);
 
-/// The seven weekdays of a meal, from Monday.
-extension MealWeek on List<MealDay> {
-  /// The most common day that is not off.
-  MealDay get usual =>
-      where((day) => !day.isOff)
-          .groupBy((day) => day)
-          .entries
-          .maxBy((entry) => entry.value.length)
-          ?.key ??
-      const MealDay();
-
-  bool get isSameEveryDay => every((day) => day == first);
-
-  /// Leaves the days that differ from the usual one alone.
-  List<MealDay> replaceUsual(MealDay day) {
-    final old = usual;
-    return [for (final other in this) other == old ? day : other];
+  /// What to suggest when another vendor starts to provide it: the days that
+  /// nobody does yet.
+  WeekTimes get openTimes {
+    final taken = _timesWhere((day) => !day.isOff && day.vendorId == null);
+    final open = taken.isEmpty
+        ? _timesWhere((day) => day.vendorId == null)
+        : taken;
+    return open.mapValues((entry) => entry.value ?? icon.usualMinute);
   }
+
+  /// The vendor of most days, if any.
+  String? get usualVendorId => days
+      .where((day) => !day.isOff)
+      .groupBy((day) => day.vendorId)
+      .entries
+      .maxBy((entry) => entry.value.length)
+      ?.key;
+
+  /// Replaces the usual vendor, and leaves the days of others alone.
+  Meal withVendor(String? vendorId) {
+    final usual = usualVendorId;
+    return _mapDays(
+      (_, day) =>
+          day.vendorId == usual ? day.copyWith(vendorId: vendorId) : day,
+    );
+  }
+
+  /// Takes it only on the days in [times].
+  Meal withTimes(WeekTimes times) => _mapDays(
+    (weekday, day) => times.containsKey(weekday)
+        ? day.copyWith(minute: times[weekday], isOff: false)
+        : day.copyWith(isOff: true),
+  );
+
+  /// Lets [vendorId] provide it on the days in [times], also if they were
+  /// another vendor's. Its other days are then off, and so are those of a meal
+  /// that nobody provided before.
+  Meal withTimesFrom(String vendorId, WeekTimes times) {
+    if (times.isEmpty) return withoutVendor(vendorId);
+
+    final isNew = days.every((day) => day.vendorId == null);
+    return _mapDays((weekday, day) {
+      if (times.containsKey(weekday)) {
+        return MealDay(vendorId: vendorId, minute: times[weekday]);
+      }
+      return isNew || day.vendorId == vendorId
+          ? day.copyWith(vendorId: null, isOff: true)
+          : day;
+    });
+  }
+
+  /// With no vendor left, it is taken every day again.
+  Meal withoutVendor(String vendorId) {
+    if (days.none((day) => day.vendorId == vendorId)) return this;
+
+    final isLast = days.every(
+      (day) => day.vendorId == null || day.vendorId == vendorId,
+    );
+    return _mapDays(
+      (_, day) => day.copyWith(
+        vendorId: day.vendorId == vendorId ? null : day.vendorId,
+        isOff: !isLast && day.isOff,
+      ),
+    );
+  }
+
+  WeekTimes _timesWhere(bool Function(MealDay day) test) => {
+    for (final (index, day) in days.indexed)
+      if (test(day)) index + 1: day.minute,
+  };
+
+  Meal _mapDays(MealDay Function(int weekday, MealDay day) change) => copyWith(
+    days: [for (final (index, day) in days.indexed) change(index + 1, day)],
+  );
 }

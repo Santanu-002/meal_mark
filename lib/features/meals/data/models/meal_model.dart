@@ -30,7 +30,11 @@ abstract class MealModel with _$MealModel {
     isBlankNotTaken: meal.isBlankNotTaken,
     days: [
       for (final day in meal.days)
-        MealDayModel(vendorId: day.vendorId, isOff: day.isOff),
+        MealDayModel(
+          vendorId: day.vendorId,
+          minute: day.minute,
+          isOff: day.isOff,
+        ),
     ],
   );
 
@@ -44,15 +48,19 @@ abstract class MealModel with _$MealModel {
     halfPlates: halfPlates,
     isBlankNotTaken: isBlankNotTaken,
     days: [
-      for (final day in days) MealDay(vendorId: day.vendorId, isOff: day.isOff),
+      for (final day in days)
+        MealDay(vendorId: day.vendorId, minute: day.minute, isOff: day.isOff),
     ],
   );
 }
 
 @freezed
 abstract class MealDayModel with _$MealDayModel {
-  const factory MealDayModel({required bool isOff, String? vendorId}) =
-      _MealDayModel;
+  const factory MealDayModel({
+    required bool isOff,
+    String? vendorId,
+    int? minute,
+  }) = _MealDayModel;
 
   factory MealDayModel.fromJson(Json json) => _$MealDayModelFromJson(json);
 }

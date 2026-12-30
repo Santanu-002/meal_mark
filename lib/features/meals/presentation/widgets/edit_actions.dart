@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 
-/// Save, and a remove button that asks first. Both close the sheet.
-class EditSheetActions extends StatelessWidget {
-  const EditSheetActions({
+/// Save, and a remove button that asks first. Both close the page or sheet.
+class EditActions extends StatelessWidget {
+  const EditActions({
     required this.onSave,
     required this.onRemove,
     required this.removeTitle,

@@ -15,7 +15,12 @@ abstract interface class MealRepository {
   /// Adds or changes [meal]. A new one goes last.
   Future<Result<Unit>> saveMeal(String ownerId, Meal meal);
 
-  Future<Result<Unit>> saveVendor(String ownerId, Vendor vendor);
+  /// Adds or changes [vendor], together with the [meals] it changes.
+  Future<Result<Unit>> saveVendor(
+    String ownerId,
+    Vendor vendor, {
+    List<Meal> meals = const [],
+  });
 
   /// Saves the first meals and vendors together.
   Future<Result<Unit>> saveSetup(

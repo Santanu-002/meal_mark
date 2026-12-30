@@ -93,6 +93,7 @@ abstract final class AppTheme {
         ),
       ),
       dialogTheme: AppPickerThemes.dialog(colors),
+      menuTheme: MenuThemeData(style: AppPickerThemes.menu(colors)),
       dropdownMenuTheme: AppPickerThemes.dropdown(colors, fields),
       datePickerTheme: AppPickerThemes.date(colors),
       timePickerTheme: AppPickerThemes.time(colors),
