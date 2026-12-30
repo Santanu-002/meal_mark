@@ -112,3 +112,9 @@ Service → data source → repository → provider → screen. Each layer uses 
 - Ask before pushing.
 - Commit generated `*.g.dart` and `*.freezed.dart` files. Never commit secrets: `Env` holds public
   values only.
+
+## Reviewers
+
+Three read-only agents in `.claude/agents/` check finished work: `structure-reviewer` (folders, files
+and layers), `flow-reviewer` (how things work and whether the approach is sound) and
+`ui-cleanup-reviewer` (dead code, duplication and use of the shared widgets, theme and tokens).
