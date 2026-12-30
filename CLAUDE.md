@@ -94,8 +94,10 @@ Service → data source → repository → provider → screen. Each layer uses 
 - Build screens from `AppScaffold` and `AppButton`, bottom sheets from `AppSheet`, and inputs from
   `AppTextField`, `AppDropdown`, `AppDateField`, `AppTimeField`, `AppSwitchField` and `OptionPicker`.
   Style them, and any other Material widget, in `AppTheme` rather than where they are used.
-- Pages and sheets add the side padding. For a part that must reach the edges, such as `AppSwitchField`,
-  pass `hasSidePadding: false` and wrap the rest in `SidePadding`.
+- Pages and sheets add their own padding, inside what scrolls, so that content never stops short of the
+  app bar. A list in an `AppScaffold` with `hasPadding: false` uses `AppScaffold.padding` itself. In an
+  `AppSheet`, a part that reaches the edges, such as `AppSwitchField`, needs `hasSidePadding: false` and
+  `SidePadding` around the rest. Buttons that stay in view go in the scaffold's `footer`.
 - End a page or sheet that has two buttons with `AppButtonRow`: the main one, and a
   `tonal` Back or an `errorTonal` Remove.
 - Use `AppIconButton` for an action shown as an icon, and `AppChoiceButton` (or `OptionPicker`, for a
