@@ -16,6 +16,9 @@ enum AppButtonVariant {
   /// Filled with the selection color, for secondary actions.
   tonal,
 
+  /// Only a border, for picking a value inside a form.
+  outlined,
+
   /// Tonal in the error colors, for removing something.
   errorTonal,
 
@@ -47,6 +50,7 @@ class AppButton extends StatelessWidget {
     this.variant = AppButtonVariant.primary,
     this.shape = AppButtonShape.rounded,
     this.icon,
+    this.trailingIcon,
     this.isLoading = false,
     this.haptic = AppHaptic.tap,
     super.key,
@@ -57,6 +61,9 @@ class AppButton extends StatelessWidget {
   final AppButtonVariant variant;
   final AppButtonShape shape;
   final Widget? icon;
+
+  /// After the label, such as an arrow for a menu.
+  final Widget? trailingIcon;
   final bool isLoading;
   final AppHaptic haptic;
 
@@ -69,6 +76,7 @@ class AppButton extends StatelessWidget {
     final child = _ButtonContent(
       label: label,
       icon: icon,
+      trailingIcon: trailingIcon,
       isLoading: isLoading,
     );
 
@@ -84,6 +92,11 @@ class AppButton extends StatelessWidget {
         child: child,
       ),
       AppButtonVariant.tonal => FilledButton.tonal(
+        onPressed: onPressed,
+        style: style,
+        child: child,
+      ),
+      AppButtonVariant.outlined => OutlinedButton(
         onPressed: onPressed,
         style: style,
         child: child,
@@ -117,11 +130,13 @@ class _ButtonContent extends StatelessWidget {
   const _ButtonContent({
     required this.label,
     required this.icon,
+    required this.trailingIcon,
     required this.isLoading,
   });
 
   final String label;
   final Widget? icon;
+  final Widget? trailingIcon;
   final bool isLoading;
 
   @override
@@ -136,6 +151,7 @@ class _ButtonContent extends StatelessWidget {
           children: [
             ?icon,
             Flexible(child: Text(label, textAlign: TextAlign.center)),
+            ?trailingIcon,
           ],
         ),
       ),

@@ -70,6 +70,14 @@ abstract final class AppTheme {
       // Tonal buttons use the filled button theme too.
       filledButtonTheme: const FilledButtonThemeData(style: _button),
       elevatedButtonTheme: const ElevatedButtonThemeData(style: _button),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: _button.copyWith(
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: colors.lineStrong)),
+        ),
+      ),
       textButtonTheme: const TextButtonThemeData(style: _button),
       cardTheme: const CardThemeData(
         margin: EdgeInsets.zero,

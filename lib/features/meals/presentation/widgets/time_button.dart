@@ -6,11 +6,17 @@ import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 
 /// Shows a time, and opens the time picker.
 class TimeButton extends StatelessWidget {
-  const TimeButton({required this.minute, required this.onChanged, super.key});
+  const TimeButton({
+    required this.minute,
+    required this.onChanged,
+    this.variant = AppButtonVariant.plain,
+    super.key,
+  });
 
   /// Minutes after midnight, if known.
   final int? minute;
   final ValueChanged<int> onChanged;
+  final AppButtonVariant variant;
 
   Future<void> _pick(BuildContext context) async {
     final time = await showTimePicker(
@@ -24,7 +30,7 @@ class TimeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppButton(
-    variant: AppButtonVariant.plain,
+    variant: variant,
     icon: const Icon(Icons.schedule_rounded),
     label: minute?.asTime.format(context) ?? MealsStrings.setTime,
     onPressed: () => _pick(context),
