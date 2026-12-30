@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/theme/app_colors.dart';
+import 'package:meal_mark/core/theme/app_picker_themes.dart';
 import 'package:meal_mark/core/theme/app_text_theme.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
@@ -71,9 +72,9 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         showCheckmark: false,
         backgroundColor: colors.surface,
-        selectedColor: colors.brand,
+        selectedColor: colors.selected,
         labelStyle: chipLabel.copyWith(color: colors.ink),
-        secondaryLabelStyle: chipLabel.copyWith(color: colors.onBrand),
+        secondaryLabelStyle: chipLabel.copyWith(color: colors.onSelected),
         shape: const StadiumBorder(),
         side: BorderSide(color: colors.lineStrong),
       ),
@@ -90,6 +91,10 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
       ),
+      dialogTheme: AppPickerThemes.dialog(colors),
+      dropdownMenuTheme: AppPickerThemes.dropdown(colors),
+      datePickerTheme: AppPickerThemes.date(colors),
+      timePickerTheme: AppPickerThemes.time(colors),
       snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.fixed),
     );
   }

@@ -1,0 +1,54 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:meal_mark/core/common/widgets/inputs/app_picker_field.dart';
+import 'package:meal_mark/core/constants/app_strings.dart';
+import 'package:meal_mark/core/extensions/date_extensions.dart';
+
+/// Picks a calendar date between [firstDate] and [lastDate].
+class AppDateField extends StatelessWidget {
+  const AppDateField({
+    required this.label,
+    required this.value,
+    required this.firstDate,
+    required this.lastDate,
+    required this.onChanged,
+    this.validator,
+    super.key,
+  });
+
+  final String label;
+  final DateTime? value;
+  final DateTime firstDate;
+  final DateTime lastDate;
+
+  /// Gets a `dateOnly` date.
+  final ValueChanged<DateTime> onChanged;
+  final FormFieldValidator<DateTime>? validator;
+
+  /// Opens on the value, or on today if that can be picked.
+  DateTime get _initialDate {
+    final date = value ?? DateTime.now().dateOnly;
+    if (date.isBefore(firstDate)) return firstDate;
+    return date.isAfter(lastDate) ? lastDate : date;
+  }
+
+  @override
+  Widget build(BuildContext context) => AppPickerField(
+    label: label,
+    value: value,
+    hint: AppStrings.chooseDate,
+    icon: Icons.calendar_today_rounded,
+    format: MaterialLocalizations.of(context).formatShortDate,
+    pick: () async {
+      final date = await showDatePicker(
+        context: context,
+        initialDate: _initialDate,
+        firstDate: firstDate,
+        lastDate: lastDate,
+      );
+      return date?.dateOnly;
+    },
+    onChanged: onChanged,
+    validator: validator,
+  );
+}

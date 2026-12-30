@@ -20,6 +20,12 @@ abstract final class AppSizes {
   /// Icons and spinners inside controls.
   static const double icon = 20;
 
+  /// Icons inside small labels.
+  static const double smallIcon = 14;
+
+  /// Longer menus scroll.
+  static const double menuMaxHeight = 320;
+
   static const double minTouchTarget = 48;
 
   /// Round icons for meals and providers.

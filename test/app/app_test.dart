@@ -11,6 +11,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:meal_mark/app/app.dart';
+import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/di/core_providers.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
@@ -330,7 +331,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Eaten'));
       await tester.pumpAndSettle();
-      expect(find.text('Eaten · Sharma Tiffin'), findsOneWidget);
+      expect(find.widgetWithText(AppStatusBadge, 'Eaten'), findsOneWidget);
     });
 
     testWidgets('continues where it stopped', (tester) async {

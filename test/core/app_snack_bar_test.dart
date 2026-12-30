@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_theme.dart';
+import 'package:meal_mark/core/theme/app_status.dart';
 
 void main() {
   testWidgets('is fixed to the bottom, and replaces the last message', (
@@ -25,7 +26,7 @@ void main() {
 
     context
       ..showSnackBar('First')
-      ..showSnackBar('Second', type: AppSnackBarType.error);
+      ..showSnackBar('Second', type: AppStatus.error);
     await tester.pumpAndSettle();
 
     expect(find.text('First'), findsNothing);

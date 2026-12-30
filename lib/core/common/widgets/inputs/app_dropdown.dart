@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/inputs/labeled_field.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
 
-/// Picks one of a few [options]. It looks like `AppTextField`.
+/// Picks one of a few [options] from a menu below the field. It looks like
+/// `AppTextField`.
 class AppDropdown<T> extends StatelessWidget {
   const AppDropdown({
     required this.label,
@@ -22,19 +24,25 @@ class AppDropdown<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LabeledField(
     label: label,
-    child: DropdownButtonFormField<T>(
-      // The field keeps its first value unless its key changes.
-      key: ValueKey(value),
-      initialValue: value,
-      isExpanded: true,
-      items: [
+    child: DropdownMenu<T>(
+      initialSelection: value,
+      // Fills the width, and never opens the keyboard.
+      expandedInsets: EdgeInsets.zero,
+      selectOnly: true,
+      menuHeight: AppSizes.menuMaxHeight,
+      trailingIcon: const Icon(Icons.expand_more_rounded),
+      selectedTrailingIcon: const Icon(Icons.expand_less_rounded),
+      dropdownMenuEntries: [
         for (final option in options)
-          DropdownMenuItem(
+          DropdownMenuEntry(
             value: option,
-            child: Text(labelOf(option), overflow: TextOverflow.ellipsis),
+            label: labelOf(option),
+            trailingIcon: option == value
+                ? const Icon(Icons.check_rounded, size: AppSizes.icon)
+                : null,
           ),
       ],
-      onChanged: (option) => onChanged(option as T),
+      onSelected: (option) => onChanged(option as T),
     ),
   );
 }

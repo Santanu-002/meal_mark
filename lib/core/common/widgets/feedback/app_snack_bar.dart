@@ -1,32 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/extensions/context_extensions.dart';
-import 'package:meal_mark/core/theme/app_colors.dart';
+import 'package:meal_mark/core/theme/app_status.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
-
-enum AppSnackBarType {
-  info,
-  success,
-  warning,
-  error;
-
-  StatusColors _colorsOf(AppColors colors) => switch (this) {
-    info => colors.infoMessage,
-    success => colors.successMessage,
-    warning => colors.warningMessage,
-    error => colors.errorMessage,
-  };
-}
 
 extension AppSnackBar on BuildContext {
   /// Shows a short message fixed to the bottom of the screen. It replaces any
   /// message already showing, so messages never queue up.
   void showSnackBar(
     String message, {
-    AppSnackBarType type = AppSnackBarType.info,
+    AppStatus type = AppStatus.info,
     Widget? prefix,
   }) {
-    final colors = type._colorsOf(this.colors);
+    final colors = type.colorsOf(this.colors);
     final text = Text(
       message,
       style: textTheme.bodyMedium?.copyWith(color: colors.text),

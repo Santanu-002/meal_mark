@@ -13,6 +13,8 @@ class AppColors {
     required this.brandText,
     required this.brandTint,
     required this.accent,
+    required this.selected,
+    required this.onSelected,
     required this.action,
     required this.onAction,
     required this.paper,
@@ -42,6 +44,8 @@ class AppColors {
     brandText: Color(0xFF4A6212),
     brandTint: Color(0xFFE9F8BD),
     accent: Color(0xFFFF8A5C),
+    selected: Color(0xFFC5EC57),
+    onSelected: softBlack,
     action: softBlack,
     onAction: softWhite,
     paper: Color(0xFFF5F7EE),
@@ -74,6 +78,8 @@ class AppColors {
     brandText: Color(0xFFA9D8BD),
     brandTint: Color(0xFF1B5440),
     accent: Color(0xFFF3C94B),
+    selected: Color(0xFFA9D8BD),
+    onSelected: softBlack,
     action: softWhite,
     onAction: softBlack,
     paper: Color(0xFF0C1A14),
@@ -108,6 +114,10 @@ class AppColors {
   final Color brandText;
   final Color brandTint;
   final Color accent;
+
+  /// The picked option among several, such as a chip or a date.
+  final Color selected;
+  final Color onSelected;
   final Color action;
   final Color onAction;
   final Color paper;

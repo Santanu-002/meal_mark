@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/theme/app_status.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/survey/constants/survey_strings.dart';
@@ -43,18 +44,15 @@ class SurveyScreen extends ConsumerWidget {
                 },
               ),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.sm,
-              children: [
-                const _NextButton(),
-                if (!isFirst)
-                  AppButton(
-                    label: SurveyStrings.back,
-                    variant: AppButtonVariant.text,
-                    onPressed: goBack,
-                  ),
-              ],
+            AppButtonRow(
+              secondary: isFirst
+                  ? null
+                  : AppButton(
+                      label: SurveyStrings.back,
+                      variant: AppButtonVariant.tonal,
+                      onPressed: goBack,
+                    ),
+              primary: const _NextButton(),
             ),
           ],
         ),
@@ -95,7 +93,7 @@ class _NextButton extends ConsumerWidget {
         onPressed: () => draft.meals.isEmpty
             ? context.showSnackBar(
                 SurveyStrings.mealsRequired,
-                type: AppSnackBarType.warning,
+                type: AppStatus.warning,
               )
             : survey.goTo(SurveyStep.vendors),
       ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart';
 
 import 'package:meal_mark/core/common/widgets/feedback/app_snack_bar.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
+import 'package:meal_mark/core/theme/app_status.dart';
 
 extension ErrorSnackBar on WidgetRef {
   /// Shows a snack bar whenever an action in [provider] fails.
@@ -11,7 +12,7 @@ extension ErrorSnackBar on WidgetRef {
       if (next case AsyncError(:final error)) {
         context.showSnackBar(
           AppFailure.fromException(error).message,
-          type: AppSnackBarType.error,
+          type: AppStatus.error,
         );
       }
     });

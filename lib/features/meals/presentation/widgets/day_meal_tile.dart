@@ -2,7 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
-import 'package:meal_mark/core/extensions/context_extensions.dart';
+import 'package:meal_mark/core/theme/app_status.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
@@ -26,19 +27,38 @@ class DayMealTile extends ConsumerWidget {
         .watch(markHistoryProvider((mealId: meal.id, date: date)))
         .value;
     final details = [
-      if (state != DayMealState.upcoming) MealsStrings.stateOf(state),
       ?vendor?.name,
       if (state != DayMealState.skipped && halfPlates != Meal.onePlate)
         MealsStrings.platesOf(halfPlates),
-      if (history != null && history.length > 1) MealsStrings.edited,
+    ];
+    final labels = [
+      if (state != DayMealState.upcoming) _StateLabel(state),
+      if (history != null && history.length > 1)
+        const AppTag(MealsStrings.edited),
     ];
 
     return Card(
       child: ListTile(
         leading: RoundIcon(meal.icon.data, color: vendor?.color),
         title: Text(meal.name),
-        subtitle: details.isEmpty ? null : Text(details.join(' · ')),
-        trailing: dayMeal.isMarked ? _StateIcon(state) : _MarkButtons(dayMeal),
+        subtitle: details.isEmpty && labels.isEmpty
+            ? null
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.xs,
+                children: [
+                  if (details.isNotEmpty) Text(details.join(' · ')),
+                  if (labels.isNotEmpty)
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: labels,
+                    ),
+                ],
+              ),
+        trailing: dayMeal.isMarked
+            ? const Icon(Icons.chevron_right_rounded)
+            : _MarkButtons(dayMeal),
         onTap: () =>
             showAppSheet(context, MarkSheet(mealId: meal.id, date: date)),
       ),
@@ -46,15 +66,34 @@ class DayMealTile extends ConsumerWidget {
   }
 }
 
-class _StateIcon extends StatelessWidget {
-  const _StateIcon(this.state);
+class _StateLabel extends StatelessWidget {
+  const _StateLabel(this.state);
 
   final DayMealState state;
 
   @override
-  Widget build(BuildContext context) => state == DayMealState.eaten
-      ? Icon(Icons.check_circle_rounded, color: context.colorScheme.secondary)
-      : const Icon(Icons.remove_circle_outline_rounded);
+  Widget build(BuildContext context) {
+    final label = MealsStrings.stateOf(state);
+
+    return switch (state) {
+      DayMealState.eaten => AppStatusBadge(
+        label: label,
+        status: AppStatus.success,
+        icon: Icons.check_rounded,
+      ),
+      DayMealState.skipped => AppStatusBadge(
+        label: label,
+        status: AppStatus.info,
+        icon: Icons.remove_rounded,
+      ),
+      DayMealState.unmarked => AppStatusBadge(
+        label: label,
+        status: AppStatus.warning,
+        icon: Icons.question_mark_rounded,
+      ),
+      _ => AppTag(label),
+    };
+  }
 }
 
 class _MarkButtons extends ConsumerWidget {
