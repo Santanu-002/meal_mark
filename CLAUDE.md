@@ -84,6 +84,8 @@ Service → data source → repository → provider → screen. Each layer uses 
 - Never hard-code colors. Use theme defaults or `context.colors`. Add new colors to `AppColors` for
   both light and dark.
 - Use `context.textTheme`, `AppSpacing`, `AppRadius` and `AppSizes`, not raw font sizes, gaps or radii.
+- Text is Inter, from `AppTextTheme`. Fonts are bundled for offline use, so a new weight needs its
+  file in `assets/google_fonts/`.
 - Keep text in the feature's strings file, or in `AppStrings` if shared. Keep image paths in
   `AppAssets`.
 - Extract widget classes. Do not write methods that return widgets. A widget used in one file may

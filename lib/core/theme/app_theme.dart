@@ -1,18 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/theme/app_colors.dart';
+import 'package:meal_mark/core/theme/app_text_theme.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Applies [AppColors] to Material, so standard widgets need no color setup.
 abstract final class AppTheme {
   static final light = _build(Brightness.light);
   static final dark = _build(Brightness.dark);
-
-  static const _headline = TextStyle(
-    fontWeight: FontWeight.w800,
-    letterSpacing: -1.5,
-    height: 1.05,
-  );
 
   static const _button = ButtonStyle(
     minimumSize: WidgetStatePropertyAll(Size(0, AppSizes.control)),
@@ -40,12 +35,7 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: colors.paper,
       canvasColor: colors.paper,
       disabledColor: disabled,
-      textTheme: const TextTheme(
-        displayMedium: _headline,
-        displaySmall: _headline,
-        // Button labels.
-        labelLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-      ),
+      textTheme: AppTextTheme.inter,
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: WidgetStateColor.resolveWith(
