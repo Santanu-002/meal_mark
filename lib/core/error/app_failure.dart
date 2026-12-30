@@ -13,10 +13,7 @@ sealed class AppFailure extends Equatable {
     NetworkException(:final message) => NetworkFailure(message),
     UnauthorizedException(:final message) => UnauthorizedFailure(message),
     ValidationException(:final message) => ValidationFailure(message),
-    ServerException(:final message, :final statusCode) => ServerFailure(
-      message,
-      statusCode: statusCode,
-    ),
+    ServerException(:final message) => ServerFailure(message),
     _ => const UnknownFailure(),
   };
 
@@ -41,12 +38,7 @@ final class ValidationFailure extends AppFailure {
 }
 
 final class ServerFailure extends AppFailure {
-  const ServerFailure(super.message, {this.statusCode});
-
-  final int? statusCode;
-
-  @override
-  List<Object?> get props => [message, statusCode];
+  const ServerFailure(super.message);
 }
 
 final class UnknownFailure extends AppFailure {

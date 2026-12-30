@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 
+import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/core/error/app_exception.dart';
 import 'package:meal_mark/core/network/model/api_response.dart';
 
@@ -16,10 +17,37 @@ mixin BaseRemoteDataSource {
       final response = await request();
       return ApiResponse.fromJson(response.data as Json, fromData).data;
     } on DioException catch (error) {
-      throw AppException.fromDio(error);
+      throw _toException(error);
     } catch (error, stackTrace) {
       log('Unreadable response', error: error, stackTrace: stackTrace);
       throw const UnknownException();
     }
+  }
+
+  /// Stops a request when [cancelled] completes.
+  CancelToken cancelTokenFrom(Future<void> cancelled) {
+    final token = CancelToken();
+    cancelled.then((_) => token.cancel()).ignore();
+    return token;
+  }
+
+  /// Uses the message in the API's `{"error": {"message": ...}}` response.
+  AppException _toException(DioException error) {
+    final response = error.response;
+    if (response == null) {
+      return error.type == DioExceptionType.unknown
+          ? const UnknownException()
+          : const NetworkException();
+    }
+
+    final message = switch (response.data) {
+      {'error': {'message': final String message}} => message,
+      _ => AppStrings.somethingWentWrong,
+    };
+    return switch (response.statusCode) {
+      401 => UnauthorizedException(message),
+      400 || 422 => ValidationException(message),
+      _ => ServerException(message),
+    };
   }
 }

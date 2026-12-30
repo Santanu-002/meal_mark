@@ -13,5 +13,6 @@ abstract interface class ProfileRepository {
   Future<void> saveName(String userId, String name);
 
   /// Sends an unsent name, then saves the latest profile on this device.
-  Future<Result<Unit>> sync(String userId);
+  /// Stops when [cancelled] completes, as the user or their name has changed.
+  Future<Result<Unit>> sync(String userId, {required Future<void> cancelled});
 }

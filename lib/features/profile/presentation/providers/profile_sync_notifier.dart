@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,20 +11,22 @@ final profileSyncProvider = AsyncNotifierProvider<ProfileSyncNotifier, void>(
   ProfileSyncNotifier.new,
 );
 
-/// Syncs the profile each time it is built: on sign-in, on resume and after
-/// the name changes.
+/// Syncs the profile each time it is built: on sign-in, on returning to
+/// the app and after the name changes.
 class ProfileSyncNotifier extends AsyncNotifier<void> {
   @override
   Future<void> build() async {
     final session = ref.watch(sessionProvider);
     if (session is! SignedIn) return;
 
-    final lifecycle = AppLifecycleListener(onResume: ref.invalidateSelf);
+    final lifecycle = AppLifecycleListener(onShow: ref.invalidateSelf);
     ref.onDispose(lifecycle.dispose);
+    final cancelled = Completer<void>();
+    ref.onDispose(cancelled.complete);
 
     final result = await ref
         .watch(profileRepositoryProvider)
-        .sync(session.userId);
+        .sync(session.userId, cancelled: cancelled.future);
     result.getOrElse((failure) => throw failure);
   }
 

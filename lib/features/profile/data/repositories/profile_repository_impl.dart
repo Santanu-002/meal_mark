@@ -20,12 +20,13 @@ class ProfileRepositoryImpl implements ProfileRepository {
       _local.saveUnsentName(userId, name);
 
   @override
-  Future<Result<Unit>> sync(String userId) => runCatching(() async {
-    final unsentName = await _local.getUnsentName(userId);
-    final latest = unsentName == null
-        ? await _remote.getProfile()
-        : await _remote.saveName(unsentName);
-    await _local.saveSynced(latest, sentName: unsentName);
-    return unit;
-  });
+  Future<Result<Unit>> sync(String userId, {required Future<void> cancelled}) =>
+      runCatching(() async {
+        final unsentName = await _local.getUnsentName(userId);
+        final latest = unsentName == null
+            ? await _remote.getProfile(cancelled: cancelled)
+            : await _remote.saveName(unsentName, cancelled: cancelled);
+        await _local.saveSynced(latest, sentName: unsentName);
+        return unit;
+      });
 }

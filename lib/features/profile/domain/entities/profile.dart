@@ -16,5 +16,8 @@ abstract class Profile with _$Profile {
 
   static const maxNameLength = 50;
 
+  /// Counts as the API does: some letters and emoji are several characters.
+  static bool isNameTooLong(String name) => name.runes.length > maxNameLength;
+
   bool get isRegistered => displayName != null;
 }

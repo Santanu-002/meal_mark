@@ -6,8 +6,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/services/preferences/app_preferences.dart';
 
-export 'package:meal_mark/core/di/network_providers.dart';
-
 // Services. Only data sources may use them.
 
 /// Overridden at startup with the result of `AppBootstrap`.

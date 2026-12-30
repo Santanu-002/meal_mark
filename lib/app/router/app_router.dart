@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:meal_mark/app/router/routes/app_routes.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
+import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 
 /// Moves between screens by itself when the user signs in, registers or
@@ -15,7 +16,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     redirect: (_, state) => _redirect(
       state.matchedLocation,
       ref.read(sessionProvider),
-      isRegistered: ref.read(profileProvider).value?.isRegistered ?? false,
+      ref.read(profileProvider),
     ),
   );
   ref
@@ -28,9 +29,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 /// Where to go instead of [location], or null to stay.
 String? _redirect(
   String location,
-  UserSession session, {
-  required bool isRegistered,
-}) {
+  UserSession session,
+  AsyncValue<Profile?> profile,
+) {
+  // Wait for the profile on this device, which takes a moment to read.
+  if (session is SignedIn && profile.isLoading) return null;
+
+  final isRegistered = profile.value?.isRegistered ?? false;
   final required = switch (session) {
     SignedOut() => AppRoute.welcome.path,
     SignedIn() when !isRegistered => AppRoute.registration.path,

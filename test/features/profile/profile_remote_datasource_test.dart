@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -37,6 +38,8 @@ ResponseBody json(Object body, int status) => ResponseBody.fromString(
 );
 
 void main() {
+  final never = Completer<void>().future;
+
   (ProfileRemoteDataSource, FakeAdapter) build(
     ResponseBody Function() respond,
   ) {
@@ -54,7 +57,7 @@ void main() {
     );
 
     expect(
-      await source.getProfile(),
+      await source.getProfile(cancelled: never),
       const Profile(id: '1', email: 'asha@example.com'),
     );
   });
@@ -66,11 +69,25 @@ void main() {
       }, 200),
     );
 
-    await source.saveName('Ash');
+    await source.saveName('Ash', cancelled: never);
 
     expect(adapter.request.method, 'PUT');
     expect(adapter.request.uri.toString(), 'https://api.test/api/v1/me');
     expect(adapter.request.data, {'display_name': 'Ash'});
+  });
+
+  test('sends nothing once cancelled', () async {
+    var requests = 0;
+    final (source, _) = build(() {
+      requests++;
+      return json({}, 200);
+    });
+
+    await expectLater(
+      source.getProfile(cancelled: Future.value()),
+      throwsA(isA<AppException>()),
+    );
+    expect(requests, 0);
   });
 
   final failures = <String, (ResponseBody Function(), Matcher)>{
@@ -86,7 +103,7 @@ void main() {
     ),
     'a response that is not from the API': (
       () => ResponseBody.fromString('<html>', 502),
-      isA<ServerException>().having((e) => e.statusCode, 'status', 502),
+      isA<ServerException>(),
     ),
     'data of the wrong shape': (
       () => json({'data': []}, 200),
@@ -104,7 +121,10 @@ void main() {
   for (final MapEntry(key: name, value: (respond, exception))
       in failures.entries) {
     test('turns $name into a typed exception', () {
-      expect(build(respond).$1.getProfile(), throwsA(exception));
+      expect(
+        build(respond).$1.getProfile(cancelled: never),
+        throwsA(exception),
+      );
     });
   }
 }

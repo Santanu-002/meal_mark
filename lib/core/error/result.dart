@@ -11,8 +11,8 @@ typedef Result<T> = Either<AppFailure, T>;
 /// Runs a repository's [action], returning anything it throws as a failure.
 Future<Result<T>> runCatching<T>(Future<T> Function() action) =>
     TaskEither.tryCatch(action, (error, stackTrace) {
-      if (error is! AppException) {
-        log('Unexpected error', error: error, stackTrace: stackTrace);
+      if (error is! NetworkException) {
+        log('Request failed', error: error, stackTrace: stackTrace);
       }
       return AppFailure.fromException(error);
     }).run();

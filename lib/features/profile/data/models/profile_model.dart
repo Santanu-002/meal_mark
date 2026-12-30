@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:meal_mark/core/network/model/api_response.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 
 part 'profile_model.freezed.dart';
@@ -14,8 +15,7 @@ abstract class ProfileModel with _$ProfileModel {
     String? displayName,
   }) = _ProfileModel;
 
-  factory ProfileModel.fromJson(Map<String, dynamic> json) =>
-      _$ProfileModelFromJson(json);
+  factory ProfileModel.fromJson(Json json) => _$ProfileModelFromJson(json);
 
   const ProfileModel._();
 

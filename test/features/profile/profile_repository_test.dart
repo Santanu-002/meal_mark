@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/error/app_exception.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
+import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/features/profile/data/datasources/profile_local_datasource.dart';
 import 'package:meal_mark/features/profile/data/datasources/profile_remote_datasource.dart';
 import 'package:meal_mark/features/profile/data/repositories/profile_repository_impl.dart';
@@ -18,7 +22,12 @@ void main() {
   late MockRemote remote;
   late ProfileRepositoryImpl repository;
 
+  Future<Result<Unit>> sync() =>
+      repository.sync('1', cancelled: Completer<void>().future);
+
   Future<Profile?> stored(String userId) => repository.watch(userId).first;
+
+  setUpAll(() => registerFallbackValue(Future<void>.value()));
 
   setUp(() {
     final database = AppDatabase(NativeDatabase.memory());
@@ -28,13 +37,14 @@ void main() {
       remote,
       ProfileLocalDataSource(database),
     );
-    when(() => remote.getProfile()).thenAnswer((_) async => asha);
+    when(() => remote.getProfile(cancelled: any(named: 'cancelled')))
+        .thenAnswer((_) async => asha);
   });
 
   test('keeps the synced profile for offline use', () async {
     expect(await stored('1'), isNull);
 
-    await repository.sync('1');
+    await sync();
 
     expect(await stored('1'), asha);
     expect(await stored('another user'), isNull);
@@ -46,38 +56,44 @@ void main() {
       emitsInOrder([null, asha, ash]),
     );
     await pumpEventQueue();
-    await repository.sync('1');
+    await sync();
     await pumpEventQueue();
     await repository.saveName('1', 'Ash');
     await changes;
   });
 
   test('saves a name offline and sends it on the next sync', () async {
-    await repository.sync('1');
-    when(() => remote.saveName('Ash')).thenThrow(const NetworkException());
+    await sync();
+    when(() => remote.saveName('Ash', cancelled: any(named: 'cancelled')))
+        .thenThrow(const NetworkException());
     await repository.saveName('1', 'Ash');
-    final offline = await repository.sync('1');
+    final offline = await sync();
 
     expect(offline.getLeft().toNullable(), const NetworkFailure());
     expect(await stored('1'), ash);
 
-    when(() => remote.saveName('Ash')).thenAnswer((_) async => ash);
-    when(() => remote.getProfile()).thenAnswer((_) async => ash);
-    await repository.sync('1');
-    await repository.sync('1');
+    when(() => remote.saveName('Ash', cancelled: any(named: 'cancelled')))
+        .thenAnswer((_) async => ash);
+    when(() => remote.getProfile(cancelled: any(named: 'cancelled')))
+        .thenAnswer((_) async => ash);
+    await sync();
+    await sync();
 
-    verify(() => remote.saveName('Ash')).called(2);
-    verify(() => remote.getProfile()).called(2);
+    verify(() => remote.saveName('Ash', cancelled: any(named: 'cancelled')))
+        .called(2);
+    verify(() => remote.getProfile(cancelled: any(named: 'cancelled')))
+        .called(2);
   });
 
   test('does not lose a name saved during a sync', () async {
-    await repository.sync('1');
-    when(() => remote.getProfile()).thenAnswer((_) async {
-      await repository.saveName('1', 'Ash');
-      return asha;
-    });
+    await sync();
+    when(() => remote.getProfile(cancelled: any(named: 'cancelled')))
+        .thenAnswer((_) async {
+          await repository.saveName('1', 'Ash');
+          return asha;
+        });
 
-    await repository.sync('1');
+    await sync();
 
     expect(await stored('1'), ash);
   });

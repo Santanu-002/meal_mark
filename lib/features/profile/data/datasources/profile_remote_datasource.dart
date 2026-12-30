@@ -11,15 +11,22 @@ class ProfileRemoteDataSource with BaseRemoteDataSource {
 
   final Dio _dio;
 
-  Future<Profile> getProfile() => performApiCall(
-    request: () => _dio.get(ApiEndpoints.me),
-    fromData: _fromJson,
-  );
+  Future<Profile> getProfile({required Future<void> cancelled}) =>
+      performApiCall(
+        request: () =>
+            _dio.get(ApiEndpoints.me, cancelToken: cancelTokenFrom(cancelled)),
+        fromData: _fromJson,
+      );
 
-  Future<Profile> saveName(String name) => performApiCall(
-    request: () => _dio.put(ApiEndpoints.me, data: {'display_name': name}),
-    fromData: _fromJson,
-  );
+  Future<Profile> saveName(String name, {required Future<void> cancelled}) =>
+      performApiCall(
+        request: () => _dio.put(
+          ApiEndpoints.me,
+          data: {'display_name': name},
+          cancelToken: cancelTokenFrom(cancelled),
+        ),
+        fromData: _fromJson,
+      );
 
   static Profile _fromJson(Json json) => ProfileModel.fromJson(json).toEntity();
 }
