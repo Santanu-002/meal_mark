@@ -4,6 +4,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
+enum AppScaffoldLayout {
+  /// Does not scroll. For a [AppScaffold.body] that is itself a list.
+  fixed,
+
+  /// Scrolls, starting from the top.
+  scroll,
+
+  /// Fills the screen, and scrolls when it does not fit. For a body that uses
+  /// [Spacer] or [Expanded].
+  fill,
+}
+
 /// The layout of every screen: an optional app bar, and a padded body that
 /// avoids system bars and stays readable on wide screens.
 class AppScaffold extends StatelessWidget {
@@ -12,7 +24,7 @@ class AppScaffold extends StatelessWidget {
     this.title,
     this.actions = const [],
     this.backgroundColor,
-    this.isScrollable = false,
+    this.layout = AppScaffoldLayout.fixed,
     super.key,
   });
 
@@ -22,10 +34,7 @@ class AppScaffold extends StatelessWidget {
   final String? title;
   final List<Widget> actions;
   final Color? backgroundColor;
-
-  /// Lets [body] fill the screen, and scroll when it does not fit. Leave this
-  /// off if [body] is itself a list.
-  final bool isScrollable;
+  final AppScaffoldLayout layout;
 
   @override
   Widget build(BuildContext context) {
@@ -54,16 +63,17 @@ class AppScaffold extends StatelessWidget {
                 maxWidth: AppSizes.contentMaxWidth,
               ),
               child: SizedBox.expand(
-                child: isScrollable
-                    ? CustomScrollView(
-                        slivers: [
-                          SliverFillRemaining(
-                            hasScrollBody: false,
-                            child: padded,
-                          ),
-                        ],
-                      )
-                    : padded,
+                child: switch (layout) {
+                  AppScaffoldLayout.fixed => padded,
+                  AppScaffoldLayout.scroll => SingleChildScrollView(
+                    child: padded,
+                  ),
+                  AppScaffoldLayout.fill => CustomScrollView(
+                    slivers: [
+                      SliverFillRemaining(hasScrollBody: false, child: padded),
+                    ],
+                  ),
+                },
               ),
             ),
           ),

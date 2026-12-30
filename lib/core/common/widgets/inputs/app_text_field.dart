@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/widgets/inputs/labeled_field.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
-import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// The app's text field. Its colors, borders and states come from `AppTheme`.
 ///
@@ -90,25 +90,9 @@ class AppTextField extends StatelessWidget {
         counterText: '',
       ),
     );
-    if (label == null) return field;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      spacing: AppSpacing.sm,
-      children: [
-        // Screen readers read the label as part of the field instead.
-        ExcludeSemantics(
-          child: Text(
-            label,
-            style: context.textTheme.titleSmall?.copyWith(
-              color: isEnabled ? null : context.theme.disabledColor,
-            ),
-          ),
-        ),
-        Semantics(label: label, child: field),
-      ],
-    );
+    return label == null
+        ? field
+        : LabeledField(label: label, isEnabled: isEnabled, child: field);
   }
 }
 

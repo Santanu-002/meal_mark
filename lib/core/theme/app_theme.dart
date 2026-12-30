@@ -28,6 +28,7 @@ abstract final class AppTheme {
 
   static ThemeData _build(Brightness brightness) {
     final colors = AppColors.of(brightness);
+    final chipLabel = AppTextTheme.textTheme.labelLarge!;
     return ThemeData(
       colorScheme: _scheme(brightness, colors),
       scaffoldBackgroundColor: colors.paper,
@@ -62,7 +63,32 @@ abstract final class AppTheme {
       elevatedButtonTheme: const ElevatedButtonThemeData(style: _button),
       textButtonTheme: const TextButtonThemeData(style: _button),
       cardTheme: const CardThemeData(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.lg),
+      ),
+      chipTheme: ChipThemeData(
+        showCheckmark: false,
+        backgroundColor: colors.surface,
+        selectedColor: colors.brand,
+        labelStyle: chipLabel.copyWith(color: colors.ink),
+        secondaryLabelStyle: chipLabel.copyWith(color: colors.onBrand),
+        shape: const StadiumBorder(),
+        side: BorderSide(color: colors.lineStrong),
+      ),
+      listTileTheme: const ListTileThemeData(
+        contentPadding: EdgeInsets.only(
+          left: AppSpacing.md,
+          right: AppSpacing.sm,
+        ),
+        horizontalTitleGap: AppSpacing.sm,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.paper,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
       ),
       snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.fixed),
     );

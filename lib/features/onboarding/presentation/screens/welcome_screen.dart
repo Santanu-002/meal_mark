@@ -6,7 +6,6 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/auth/presentation/widgets/google_sign_in_button.dart';
 import 'package:meal_mark/features/auth/presentation/widgets/skip_sign_in_button.dart';
 import 'package:meal_mark/features/onboarding/constants/onboarding_strings.dart';
-import 'package:meal_mark/features/onboarding/presentation/widgets/fade_slide_in.dart';
 import 'package:meal_mark/features/onboarding/presentation/widgets/marked_plate.dart';
 
 /// The first screen for signed-out users. It continues from the splash screen.
@@ -16,7 +15,7 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      isScrollable: true,
+      layout: AppScaffoldLayout.fill,
       backgroundColor: context.colors.brand,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

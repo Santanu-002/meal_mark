@@ -16,3 +16,7 @@ Future<Result<T>> runCatching<T>(Future<T> Function() action) =>
       }
       return AppFailure.fromException(error);
     }).run();
+
+/// [runCatching] for an [action] that returns nothing.
+Future<Result<Unit>> runCatchingUnit(Future<void> Function() action) =>
+    runCatching(() => action().then((_) => unit));

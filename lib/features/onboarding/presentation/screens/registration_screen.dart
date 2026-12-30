@@ -28,7 +28,7 @@ class RegistrationScreen extends ConsumerWidget {
       );
     }
     return AppScaffold(
-      isScrollable: true,
+      layout: AppScaffoldLayout.fill,
       body: NameForm(
         suggestion: switch (ref.watch(sessionProvider)) {
           SignedIn(:final googleName) => googleName,

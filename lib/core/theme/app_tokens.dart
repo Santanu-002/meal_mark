@@ -20,7 +20,15 @@ abstract final class AppSizes {
   /// Icons and spinners inside controls.
   static const double icon = 20;
 
-  /// Height of main buttons, above the 48-point minimum touch target.
+  static const double minTouchTarget = 48;
+
+  /// Round icons for meals and providers.
+  static const double avatar = 40;
+
+  /// A meal in the calendar.
+  static const double markDot = 10;
+
+  /// Height of main buttons, above [minTouchTarget].
   static const double control = 52;
 
   /// Below this, illustrations scroll instead of shrinking.

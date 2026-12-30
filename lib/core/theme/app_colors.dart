@@ -26,6 +26,8 @@ class AppColors {
     required this.errorMessage,
     required this.warningMessage,
     required this.infoMessage,
+    required this.vendors,
+    required this.onVendor,
   });
 
   // The same in both modes.
@@ -53,6 +55,17 @@ class AppColors {
     errorMessage: (text: Color(0xFFB32A20), tint: Color(0xFFFDE4E0)),
     warningMessage: (text: Color(0xFF855000), tint: Color(0xFFFDEECB)),
     infoMessage: (text: Color(0xFF1F56B3), tint: Color(0xFFE0EAFD)),
+    vendors: [
+      Color(0xFFC2530A),
+      Color(0xFF2E7D32),
+      Color(0xFF1F6FC4),
+      Color(0xFF7B3FB5),
+      Color(0xFFC2337A),
+      Color(0xFF0B7A75),
+      Color(0xFF8A6200),
+      Color(0xFF795548),
+    ],
+    onVendor: softWhite,
   );
 
   static const dark = AppColors._(
@@ -74,6 +87,17 @@ class AppColors {
     errorMessage: (text: Color(0xFFFF9D92), tint: Color(0xFF46201C)),
     warningMessage: (text: Color(0xFFF7C264), tint: Color(0xFF42310F)),
     infoMessage: (text: Color(0xFF93B9FF), tint: Color(0xFF1A2F52)),
+    vendors: [
+      Color(0xFFFF9D5C),
+      Color(0xFF7FD187),
+      Color(0xFF82B8FF),
+      Color(0xFFC79BF2),
+      Color(0xFFFF92C4),
+      Color(0xFF5ED3CB),
+      Color(0xFFF3C94B),
+      Color(0xFFC9A594),
+    ],
+    onVendor: softBlack,
   );
 
   static AppColors of(Brightness brightness) =>
@@ -97,4 +121,10 @@ class AppColors {
   final StatusColors errorMessage;
   final StatusColors warningMessage;
   final StatusColors infoMessage;
+
+  /// Orange, green, blue, purple, pink, teal, amber and brown.
+  final List<Color> vendors;
+
+  /// Icons on [vendors].
+  final Color onVendor;
 }
