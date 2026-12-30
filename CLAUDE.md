@@ -25,16 +25,16 @@ lib/
     common/            mixins/, and reusable widgets in widgets/<category>/
     config/            Env: build-time settings
     constants/         AppStrings, AppAssets
-    database/          drift AppDatabase, with one file per table in tables/
+    database/          drift AppDatabase, with one file per table in tables/, and converters/
     di/                providers for services
     error/             AppException, AppFailure, Result
-    extensions/        BuildContext shortcuts
+    extensions/        BuildContext and date shortcuts
     network/           Dio client, interceptors, endpoints, response envelope
     services/          wrappers around device storage and other packages
     theme/             colors, tokens, light and dark themes
   features/<name>/
     constants/         <name>_strings.dart
-    domain/            entities/, repositories/ (interfaces)
+    domain/            entities/, repositories/ (interfaces), and pure rules such as MealPlan
     data/              datasources/, models/, repositories/ (implementations)
     presentation/      providers/, screens/, widgets/
 ```
@@ -50,16 +50,29 @@ Service → data source → repository → provider → screen. Each layer uses 
   `x_local_datasource.dart`. They throw `AppException`. API calls go through `performApiCall` in
   `BaseRemoteDataSource`, with paths from `ApiEndpoints`.
 - **Repositories** wrap calls that can fail in `runCatching`, which returns
-  `Result<T>` (fpdart's `Either<AppFailure, T>`).
+  `Result<T>` (fpdart's `Either<AppFailure, T>`). Use `runCatchingUnit` if they return nothing.
 - **Providers:** `x_di_providers.dart` builds the feature's data sources and repository.
-  Notifiers hold state. Widgets import the `x_providers.dart` barrel.
-- **Storage:** app data goes in drift, and simple flags in `AppPreferences`. Repositories return
+  Notifiers hold state. Widgets import the `x_providers.dart` barrel. Notifiers that only run actions
+  use the `ActionRunner` mixin.
+- **Storage:** app data goes in drift, and simple flags and unfinished drafts in `AppPreferences`. Repositories return
   drift streams, so screens update when a sync writes to the database.
 - **Navigation:** add screens to `AppRoute` and `appRoutes`. Only the redirect in `app_router.dart`
   decides what signed-out, unregistered and signed-in users may see.
+- **Features** depend one way: any may use `auth`, and `home` and `survey` use `meals`. Never the reverse.
 - **Domain** imports no Flutter, service or data code.
 - **Models** (`data/models/`) handle JSON and convert with `toEntity` and `fromEntity`. Entities have
   no JSON code.
+
+## Meals
+
+- Meals belong to the user, and each weekday of a meal has a vendor or none. In code a food provider is
+  a **vendor**, because "provider" means Riverpod. The UI says "Provider".
+- `MealPlan.on(date)` alone decides what applies on a date. Do not work it out in widgets.
+- A mark keeps its own vendor and plates. Every change to it adds a `mark_history` row in the same
+  transaction.
+- Meals and vendors are archived, never deleted, because past marks need them.
+- Rows belong to `UserSession.ownerId`: a user ID, or the guest's.
+- Plates are counted in halves. Calendar dates are midnight UTC, from `DateTime.dateOnly`.
 
 ## Dart
 
@@ -73,8 +86,9 @@ Service → data source → repository → provider → screen. Each layer uses 
 
 ## UI
 
-- Build screens from `AppScaffold`, `AppButton` and `AppTextField`. Style them, and any other
-  Material widget, in `AppTheme` rather than where they are used.
+- Build screens from `AppScaffold`, `AppButton`, `AppTextField`, `AppDropdown` and `OptionPicker`, and
+  bottom sheets from `AppSheet`. Style them, and any other Material widget, in `AppTheme` rather than
+  where they are used. Ask with `showConfirmDialog` before removing something.
 - Field labels stay above the field. Do not use Material's floating `labelText`.
 - Put every input in a `Form`, and check it with `validate()` before submitting. Wrap related fields
   in an `AutofillGroup`.
@@ -103,7 +117,7 @@ Service → data source → repository → provider → screen. Each layer uses 
 ## Tests
 
 - Use `flutter_test` and `mocktail`. Mock services to test data sources, data sources to test
-  repositories, and repositories to test screens.
+  repositories, and repositories to test screens. For drift, use an in-memory database instead of a mock.
 
 ## Git
 
