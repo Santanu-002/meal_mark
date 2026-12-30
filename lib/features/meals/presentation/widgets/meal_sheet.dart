@@ -73,6 +73,7 @@ class _MealSheetState extends State<MealSheet> {
 
     return AppSheet(
       title: meal == null ? MealsStrings.addMeal : MealsStrings.editMeal,
+      hasSidePadding: false,
       children: [
         Form(
           key: _form,
@@ -80,26 +81,34 @@ class _MealSheetState extends State<MealSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.md,
             children: [
-              NameField(
-                controller: _name,
-                label: MealsStrings.mealName,
-                hint: MealsStrings.mealNameHint,
-                maxLength: Meal.maxNameLength,
-                takenNames: widget.others.map((meal) => meal.name),
-              ),
-              OptionPicker(
-                label: MealsStrings.icon,
-                selected: _meal.icon,
-                options: MealIcon.values,
-                labelOf: MealsStrings.mealIconOf,
-                builder: (icon) => RoundIcon(icon.data),
-                onSelected: (icon) => _change(_meal.copyWith(icon: icon)),
-              ),
-              PlatesDropdown(
-                label: MealsStrings.usualPlates,
-                halfPlates: _meal.halfPlates,
-                onChanged: (halfPlates) =>
-                    _change(_meal.copyWith(halfPlates: halfPlates)),
+              SidePadding(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.md,
+                  children: [
+                    NameField(
+                      controller: _name,
+                      label: MealsStrings.mealName,
+                      hint: MealsStrings.mealNameHint,
+                      maxLength: Meal.maxNameLength,
+                      takenNames: widget.others.map((meal) => meal.name),
+                    ),
+                    OptionPicker(
+                      label: MealsStrings.icon,
+                      selected: _meal.icon,
+                      options: MealIcon.values,
+                      labelOf: MealsStrings.mealIconOf,
+                      builder: (icon) => RoundIcon(icon.data),
+                      onSelected: (icon) => _change(_meal.copyWith(icon: icon)),
+                    ),
+                    PlatesDropdown(
+                      label: MealsStrings.usualPlates,
+                      halfPlates: _meal.halfPlates,
+                      onChanged: (halfPlates) =>
+                          _change(_meal.copyWith(halfPlates: halfPlates)),
+                    ),
+                  ],
+                ),
               ),
               if (vendors != null)
                 MealDaysField(
@@ -107,10 +116,9 @@ class _MealSheetState extends State<MealSheet> {
                   vendors: vendors,
                   onChanged: (days) => _change(_meal.copyWith(days: days)),
                 ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text(MealsStrings.blankNotTaken),
-                subtitle: const Text(MealsStrings.blankNotTakenHelp),
+              AppSwitchField(
+                label: MealsStrings.blankNotTaken,
+                help: MealsStrings.blankNotTakenHelp,
                 value: _meal.isBlankNotTaken,
                 onChanged: (isBlankNotTaken) =>
                     _change(_meal.copyWith(isBlankNotTaken: isBlankNotTaken)),
@@ -118,13 +126,15 @@ class _MealSheetState extends State<MealSheet> {
             ],
           ),
         ),
-        EditSheetActions(
-          onSave: _save,
-          onRemove: meal == null || onRemoved == null
-              ? null
-              : () => onRemoved(meal),
-          removeTitle: MealsStrings.removeMeal,
-          removeMessage: MealsStrings.removeMealMessage,
+        SidePadding(
+          child: EditSheetActions(
+            onSave: _save,
+            onRemove: meal == null || onRemoved == null
+                ? null
+                : () => onRemoved(meal),
+            removeTitle: MealsStrings.removeMeal,
+            removeMessage: MealsStrings.removeMealMessage,
+          ),
         ),
       ],
     );

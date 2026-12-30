@@ -8,6 +8,8 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 
 /// Chooses who a meal comes from, on every day or weekday by weekday.
+///
+/// It reaches the edges, so it needs a page without side padding.
 class MealDaysField extends StatefulWidget {
   const MealDaysField({
     required this.days,
@@ -56,28 +58,32 @@ class _MealDaysFieldState extends State<MealDaysField> {
       spacing: AppSpacing.md,
       children: [
         if (widget.vendors.isNotEmpty && !widget.days.every((day) => day.isOff))
-          AppDropdown(
-            label: widget.label,
-            value: widget.days.usual,
-            options: _choices,
-            labelOf: _labelOf,
-            onChanged: (day) => widget.onChanged(widget.days.replaceUsual(day)),
+          SidePadding(
+            child: AppDropdown(
+              label: widget.label,
+              value: widget.days.usual,
+              options: _choices,
+              labelOf: _labelOf,
+              onChanged: (day) =>
+                  widget.onChanged(widget.days.replaceUsual(day)),
+            ),
           ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text(MealsStrings.differentDays),
+        AppSwitchField(
+          label: MealsStrings.differentDays,
           value: _isExpanded,
           onChanged: _setExpanded,
         ),
         if (_isExpanded)
           for (final (index, day) in widget.days.indexed)
-            AppDropdown(
-              label: weekdays[index],
-              value: day,
-              options: [..._choices, const MealDay(isOff: true)],
-              labelOf: _labelOf,
-              onChanged: (day) =>
-                  widget.onChanged([...widget.days]..[index] = day),
+            SidePadding(
+              child: AppDropdown(
+                label: weekdays[index],
+                value: day,
+                options: [..._choices, const MealDay(isOff: true)],
+                labelOf: _labelOf,
+                onChanged: (day) =>
+                    widget.onChanged([...widget.days]..[index] = day),
+              ),
             ),
       ],
     );

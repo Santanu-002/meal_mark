@@ -29,30 +29,33 @@ class SurveyScreen extends ConsumerWidget {
         if (!didPop) goBack();
       },
       child: AppScaffold(
+        hasSidePadding: false,
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.lg,
           children: [
-            _Progress(step),
+            SidePadding(child: _Progress(step)),
             Expanded(
               child: FadeSlideIn(
                 key: ValueKey(step),
                 delay: Duration.zero,
                 child: switch (step) {
-                  SurveyStep.meals => const MealsStep(),
+                  SurveyStep.meals => const SidePadding(child: MealsStep()),
                   SurveyStep.vendors => const VendorsStep(),
                 },
               ),
             ),
-            AppButtonRow(
-              secondary: isFirst
-                  ? null
-                  : AppButton(
-                      label: SurveyStrings.back,
-                      variant: AppButtonVariant.tonal,
-                      onPressed: goBack,
-                    ),
-              primary: const _NextButton(),
+            SidePadding(
+              child: AppButtonRow(
+                secondary: isFirst
+                    ? null
+                    : AppButton(
+                        label: SurveyStrings.back,
+                        variant: AppButtonVariant.tonal,
+                        onPressed: goBack,
+                      ),
+                primary: const _NextButton(),
+              ),
             ),
           ],
         ),
