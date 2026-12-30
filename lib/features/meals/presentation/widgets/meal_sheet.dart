@@ -123,7 +123,7 @@ class _MealSheetState extends State<MealSheet> {
           onRemove: meal == null || onRemoved == null
               ? null
               : () => onRemoved(meal),
-          removeLabel: MealsStrings.removeMeal,
+          removeTitle: MealsStrings.removeMeal,
           removeMessage: MealsStrings.removeMealMessage,
         ),
       ],

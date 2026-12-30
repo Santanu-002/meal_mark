@@ -103,7 +103,7 @@ class _VendorSheetState extends State<VendorSheet> {
         EditSheetActions(
           onSave: _save,
           onRemove: vendor == null ? null : () => widget.onRemoved(vendor),
-          removeLabel: MealsStrings.removeProvider,
+          removeTitle: MealsStrings.removeProvider,
           removeMessage: MealsStrings.removeProviderMessage,
         ),
       ],
