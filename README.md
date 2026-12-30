@@ -18,6 +18,7 @@ lib/
   core/                shared by every feature
     network/           ApiClient: requests, response unwrapping, error mapping
     error/             AppException: failures that are safe to show
+    theme/             AppColors palette and the light and dark themes
     widgets/           AsyncView (loading, error, data) and error snack bars
   features/<name>/
     domain/            entities and repository interfaces; no Flutter or packages
@@ -29,5 +30,6 @@ lib/
 
 - Pages read providers, providers call repositories, and only repositories touch APIs or SDKs.
 - Repositories throw `AppException` for expected failures.
+- Use `context.colors` or theme defaults; never hard-code a color in a widget.
 - Show loaded data with `AsyncView`; report failed actions with `ref.showErrorsOf`.
 - Test repositories with mocked clients, and pages with mocked repositories.
