@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/app_haptic.dart';
+
 /// How much an icon button stands out, from most to least.
 enum AppIconButtonVariant {
   /// Softly tinted, for the main action of a row.
@@ -19,6 +21,7 @@ class AppIconButton extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     this.variant = AppIconButtonVariant.plain,
+    this.haptic = AppHaptic.tap,
     super.key,
   });
 
@@ -27,18 +30,19 @@ class AppIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onPressed;
   final AppIconButtonVariant variant;
+  final AppHaptic haptic;
 
   @override
   Widget build(BuildContext context) => switch (variant) {
     AppIconButtonVariant.tonal => IconButton.filledTonal(
       tooltip: label,
       icon: Icon(icon),
-      onPressed: onPressed,
+      onPressed: haptic.on(onPressed),
     ),
     AppIconButtonVariant.plain => IconButton(
       tooltip: label,
       icon: Icon(icon),
-      onPressed: onPressed,
+      onPressed: haptic.on(onPressed),
     ),
   };
 }

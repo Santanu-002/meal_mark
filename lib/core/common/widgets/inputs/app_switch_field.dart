@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/app_haptic.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Turns something on or off. All of it can be tapped, from edge to edge, so
@@ -32,7 +33,7 @@ class AppSwitchField extends StatelessWidget {
         title: Text(label),
         subtitle: help == null ? null : Text(help),
         value: value,
-        onChanged: onChanged,
+        onChanged: AppHaptic.selection.onValue(onChanged),
       ),
     );
   }

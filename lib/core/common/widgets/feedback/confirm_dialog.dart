@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/app_haptic.dart';
 import 'package:meal_mark/core/common/widgets/buttons/app_button.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
 
@@ -23,6 +24,7 @@ Future<bool> showConfirmDialog(
         ),
         AppButton(
           label: confirmLabel,
+          haptic: AppHaptic.warning,
           variant: AppButtonVariant.text,
           onPressed: () => Navigator.pop(context, true),
         ),

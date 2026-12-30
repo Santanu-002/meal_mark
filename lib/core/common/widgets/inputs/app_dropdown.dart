@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/app_haptic.dart';
 import 'package:meal_mark/core/common/widgets/inputs/labeled_field.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Picks one of a few [options] from a menu below the field. It looks like
 /// `AppTextField`.
-class AppDropdown<T> extends StatelessWidget {
+class AppDropdown<T> extends StatefulWidget {
   const AppDropdown({
     required this.label,
     required this.value,
@@ -22,10 +23,18 @@ class AppDropdown<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
+  State<AppDropdown<T>> createState() => _AppDropdownState<T>();
+}
+
+class _AppDropdownState<T> extends State<AppDropdown<T>> {
+  final _menu = _HapticMenuController();
+
+  @override
   Widget build(BuildContext context) => LabeledField(
-    label: label,
+    label: widget.label,
     child: DropdownMenu<T>(
-      initialSelection: value,
+      menuController: _menu,
+      initialSelection: widget.value,
       // Fills the width, and never opens the keyboard.
       expandedInsets: EdgeInsets.zero,
       selectOnly: true,
@@ -33,16 +42,27 @@ class AppDropdown<T> extends StatelessWidget {
       trailingIcon: const Icon(Icons.expand_more_rounded),
       selectedTrailingIcon: const Icon(Icons.expand_less_rounded),
       dropdownMenuEntries: [
-        for (final option in options)
+        for (final option in widget.options)
           DropdownMenuEntry(
             value: option,
-            label: labelOf(option),
-            trailingIcon: option == value
+            label: widget.labelOf(option),
+            trailingIcon: option == widget.value
                 ? const Icon(Icons.check_rounded, size: AppSizes.icon)
                 : null,
           ),
       ],
-      onSelected: (option) => onChanged(option as T),
+      onSelected: AppHaptic.selection.onValue(
+        (option) => widget.onChanged(option as T),
+      ),
     ),
   );
+}
+
+/// The menu has no callback for when it opens.
+class _HapticMenuController extends MenuController {
+  @override
+  void open({Offset? position}) {
+    AppHaptic.tap.play();
+    super.open(position: position);
+  }
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/app_haptic.dart';
 import 'package:meal_mark/core/common/widgets/inputs/labeled_field.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
@@ -35,6 +36,7 @@ class AppPickerField<T extends Object> extends StatelessWidget {
   Future<void> _open(FormFieldState<T> field) async {
     final picked = await pick();
     if (picked == null || !field.mounted) return;
+    AppHaptic.selection.play();
     field.didChange(picked);
     onChanged(picked);
   }
@@ -51,7 +53,7 @@ class AppPickerField<T extends Object> extends StatelessWidget {
         button: true,
         child: InkWell(
           borderRadius: AppRadius.md,
-          onTap: () => _open(field),
+          onTap: AppHaptic.tap.on(() => _open(field)),
           child: InputDecorator(
             isEmpty: field.value == null,
             decoration: InputDecoration(

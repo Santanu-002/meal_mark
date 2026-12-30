@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/app_haptic.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
@@ -48,7 +49,7 @@ class AppChoiceButton extends StatelessWidget {
             type: MaterialType.transparency,
             child: InkWell(
               customBorder: const CircleBorder(),
-              onTap: onPressed,
+              onTap: AppHaptic.selection.on(onPressed),
             ),
           ),
         ),

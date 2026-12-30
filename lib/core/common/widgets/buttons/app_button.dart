@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/app_haptic.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_theme.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
@@ -47,6 +48,7 @@ class AppButton extends StatelessWidget {
     this.shape = AppButtonShape.rounded,
     this.icon,
     this.isLoading = false,
+    this.haptic = AppHaptic.tap,
     super.key,
   });
 
@@ -56,10 +58,11 @@ class AppButton extends StatelessWidget {
   final AppButtonShape shape;
   final Widget? icon;
   final bool isLoading;
+  final AppHaptic haptic;
 
   @override
   Widget build(BuildContext context) {
-    final onPressed = isLoading ? null : this.onPressed;
+    final onPressed = haptic.on(isLoading ? null : this.onPressed);
     final style = ButtonStyle(
       shape: shape.border == null ? null : WidgetStatePropertyAll(shape.border),
     );
