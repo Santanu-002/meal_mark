@@ -6,7 +6,7 @@ through Supabase Auth, or skip sign-in and use the app as a guest.
 ```sh
 flutter analyze
 flutter test
-dart run build_runner build   # after changing a freezed or json_serializable class
+dart run build_runner build   # after changing a freezed or JSON class, or a drift table
 ```
 
 ## Principles
@@ -20,11 +20,12 @@ dart run build_runner build   # after changing a freezed or json_serializable cl
 ```
 lib/
   main.dart            only AppBootstrap.init() and runApp
-  app/                 root widget, which picks the first screen; startup steps in bootstrap/
+  app/                 root widget, startup steps (bootstrap/), screens and redirects (router/)
   core/                shared by every feature
     common/            mixins/, and reusable widgets in widgets/<category>/
     config/            Env: build-time settings
     constants/         AppStrings, AppAssets
+    database/          drift AppDatabase, with one file per table in tables/
     di/                providers for services
     error/             AppException, AppFailure, Result
     extensions/        BuildContext shortcuts
@@ -43,7 +44,7 @@ lib/
 Service → data source → repository → provider → screen. Each layer uses only the one before it.
 `test/architecture_test.dart` enforces this.
 
-- **Services** (Dio, Supabase, Google, `AppPreferences`) come from `core/di/`. Only data sources
+- **Services** (Dio, `AppDatabase`, Supabase, Google, `AppPreferences`) come from `core/di/`. Only data sources
   use them, never the UI.
 - **Data sources** are `XRemoteDataSource` and `XLocalDataSource`, in `x_remote_datasource.dart` and
   `x_local_datasource.dart`. They throw `AppException`. API calls go through `performApiCall` in
@@ -52,6 +53,10 @@ Service → data source → repository → provider → screen. Each layer uses 
   `Result<T>` (fpdart's `Either<AppFailure, T>`).
 - **Providers:** `x_di_providers.dart` builds the feature's data sources and repository.
   Notifiers hold state. Widgets import the `x_providers.dart` barrel.
+- **Storage:** app data goes in drift, and simple flags in `AppPreferences`. Repositories return
+  drift streams, so screens update when a sync writes to the database.
+- **Navigation:** add screens to `AppRoute` and `appRoutes`. Only the redirect in `app_router.dart`
+  decides what signed-out, unregistered and signed-in users may see.
 - **Domain** imports no Flutter, service or data code.
 - **Models** (`data/models/`) handle JSON and convert with `toEntity` and `fromEntity`. Entities have
   no JSON code.

@@ -9,6 +9,8 @@ void main() {
     'package:shared_preferences/',
     'package:supabase_flutter/',
     'package:google_sign_in/',
+    'package:drift',
+    'core/database/',
     'core/di/',
     'core/network/client/',
     'core/services/',
