@@ -1,15 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:meal_mark/app.dart';
-import 'package:meal_mark/core/config/env.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:meal_mark/app/app.dart';
+import 'package:meal_mark/app/bootstrap/app_bootstrap.dart';
+import 'package:meal_mark/core/di/core_providers.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Supabase.initialize(
-    url: Env.supabaseUrl,
-    publishableKey: Env.supabasePublishableKey,
+  final bootstrap = await AppBootstrap.init();
+
+  AppBootstrap.removeSplash();
+  runApp(
+    ProviderScope(
+      // Users retry failed requests themselves, so automatic retries are off.
+      retry: (_, _) => null,
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(
+          bootstrap.sharedPreferences,
+        ),
+      ],
+      child: const MealMarkApp(),
+    ),
   );
-  // Users retry failed requests themselves, so automatic retries are off.
-  runApp(ProviderScope(retry: (_, _) => null, child: const MealMarkApp()));
 }

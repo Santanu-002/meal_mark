@@ -1,0 +1,161 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import 'package:meal_mark/app/app.dart';
+import 'package:meal_mark/core/error/app_failure.dart';
+import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
+import 'package:meal_mark/features/auth/domain/repositories/auth_repository.dart';
+import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers.dart';
+import 'package:meal_mark/features/profile/domain/entities/profile.dart';
+import 'package:meal_mark/features/profile/domain/repositories/profile_repository.dart';
+import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
+
+class MockAuthRepository extends Mock implements AuthRepository {}
+
+class MockProfileRepository extends Mock implements ProfileRepository {}
+
+void main() {
+  const newUser = Profile(id: '1', googleName: 'Asha Roy');
+  const asha = Profile(id: '1', displayName: 'Asha');
+  late MockAuthRepository auth;
+  late MockProfileRepository profiles;
+
+  setUp(() {
+    auth = MockAuthRepository();
+    profiles = MockProfileRepository();
+    when(() => auth.signOut()).thenAnswer((_) async => right(unit));
+  });
+
+  void syncReturns(Result<Profile> result) =>
+      when(() => profiles.sync('1')).thenAnswer((_) async => result);
+
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    UserSession session = const SignedOut(),
+    bool settle = true,
+  }) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    when(() => auth.session).thenReturn(session);
+    when(() => auth.watchSession()).thenAnswer((_) => Stream.value(session));
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          profileRepositoryProvider.overrideWithValue(profiles),
+        ],
+        child: const MealMarkApp(),
+      ),
+    );
+    if (settle) await tester.pumpAndSettle();
+  }
+
+  group('signed out', () {
+    testWidgets('shows why sign-in failed', (tester) async {
+      when(() => auth.signInWithGoogle())
+          .thenAnswer((_) async => left(const ServerFailure('No luck')));
+      await pumpApp(tester);
+
+      await tester.tap(find.text('Continue with Google'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No luck'), findsOneWidget);
+    });
+
+    testWidgets('can skip sign-in, and return to it', (tester) async {
+      when(() => auth.setGuest(isGuest: any(named: 'isGuest')))
+          .thenAnswer((call) async {
+            final isGuest = call.namedArguments[#isGuest] as bool;
+            when(() => auth.session)
+                .thenReturn(isGuest ? const Guest() : const SignedOut());
+          });
+      await pumpApp(tester);
+
+      await tester.tap(find.text('Skip for now'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hello!'), findsOneWidget);
+      verify(() => auth.setGuest(isGuest: true)).called(1);
+
+      await tester.tap(find.text('Sign in'));
+      await tester.pumpAndSettle();
+      expect(find.text('Continue with Google'), findsOneWidget);
+      verify(() => auth.setGuest(isGuest: false)).called(1);
+    });
+
+    testWidgets('remembers a guest', (tester) async {
+      await pumpApp(tester, session: const Guest());
+
+      expect(find.text('Hello!'), findsOneWidget);
+    });
+  });
+
+  group('registering', () {
+    setUp(() {
+      when(() => profiles.getLocal('1')).thenReturn(null);
+      syncReturns(right(newUser));
+    });
+
+    testWidgets('suggests the Google name and works offline', (tester) async {
+      when(() => profiles.saveName(newUser, 'Asha Roy'))
+          .thenAnswer((_) async => newUser.copyWith(displayName: 'Asha Roy'));
+      await pumpApp(tester, session: const SignedIn('1'));
+
+      syncReturns(left(const NetworkFailure()));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hello, Asha Roy!'), findsOneWidget);
+    });
+
+    testWidgets('requires a name', (tester) async {
+      await pumpApp(tester, session: const SignedIn('1'));
+
+      await tester.enterText(find.byType(TextFormField), '   ');
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Enter a name to continue'), findsOneWidget);
+    });
+  });
+
+  group('registered', () {
+    testWidgets('opens on the first frame, without loading', (tester) async {
+      when(() => profiles.getLocal('1')).thenReturn(asha);
+      syncReturns(left(const NetworkFailure()));
+      await pumpApp(tester, session: const SignedIn('1'), settle: false);
+
+      expect(find.text('Hello, Asha!'), findsOneWidget);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('opens offline and can sign out', (tester) async {
+      when(() => profiles.getLocal('1')).thenReturn(asha);
+      syncReturns(left(const NetworkFailure()));
+      await pumpApp(tester, session: const SignedIn('1'));
+
+      expect(find.text('Hello, Asha!'), findsOneWidget);
+      await tester.tap(find.text('Sign out'));
+      verify(() => auth.signOut()).called(1);
+    });
+
+    testWidgets('can retry the first sync on a new device', (tester) async {
+      when(() => profiles.getLocal('1')).thenReturn(null);
+      syncReturns(left(const NetworkFailure()));
+      await pumpApp(tester, session: const SignedIn('1'));
+      expect(find.text(const NetworkFailure().message), findsOneWidget);
+
+      syncReturns(right(asha));
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hello, Asha!'), findsOneWidget);
+    });
+  });
+}
