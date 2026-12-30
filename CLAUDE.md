@@ -100,7 +100,7 @@ Service → data source → repository → provider → screen. Each layer uses 
   `tonal` Back or an `errorTonal` Remove.
 - Use `AppIconButton` for an action shown as an icon, and `AppChoiceButton` (or `OptionPicker`, for a
   labeled set) to pick one of several. For short text use `AppActionChip` and `AppChoiceChip`, and
-  `AppCardTile` for an item of a list.
+  `AppCardTile` for an item of a list. Put other grouped content in an `AppCard`.
 - Shared widgets and snack bars already play an `AppHaptic`. Pass `haptic:` to a button that means more
   than a tap, and wrap the callback of any other tappable widget in `AppHaptic.tap.on(...)`.
 - Show a state with `AppStatusBadge`, and any other small detail with `AppTag`.
