@@ -1,0 +1,31 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:meal_mark/core/services/preferences/app_preferences.dart';
+import 'package:meal_mark/features/auth/data/datasources/auth_local_datasource.dart';
+import 'package:meal_mark/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:meal_mark/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
+
+class MockRemote extends Mock implements AuthRemoteDataSource {}
+
+void main() {
+  test('remembers a guest until they sign in', () async {
+    SharedPreferences.setMockInitialValues({});
+    final remote = MockRemote();
+    final repository = AuthRepositoryImpl(
+      remote,
+      AuthLocalDataSource(
+        AppPreferences(await SharedPreferences.getInstance()),
+      ),
+    );
+    expect(repository.session, const SignedOut());
+
+    await repository.setGuest(isGuest: true);
+    expect(repository.session, const Guest());
+
+    when(() => remote.userId).thenReturn('1');
+    expect(repository.session, const SignedIn('1'));
+  });
+}

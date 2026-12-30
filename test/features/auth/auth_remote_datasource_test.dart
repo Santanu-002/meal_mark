@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:meal_mark/core/error/app_exception.dart';
-import 'package:meal_mark/features/auth/data/supabase_auth_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:meal_mark/core/error/app_exception.dart';
+import 'package:meal_mark/features/auth/data/datasources/auth_remote_datasource.dart';
 
 class MockAuth extends Mock implements GoTrueClient {}
 
@@ -14,18 +15,13 @@ class MockAccount extends Mock implements GoogleSignInAccount {}
 void main() {
   late MockAuth auth;
   late MockGoogle google;
-  late SupabaseAuthRepository repository;
+  late AuthRemoteDataSource source;
 
   setUp(() {
     auth = MockAuth();
     google = MockGoogle();
-    repository = SupabaseAuthRepository(
-      auth: auth,
-      google: google,
-      webClientId: 'web-client',
-    );
-    when(() => google.initialize(serverClientId: 'web-client'))
-        .thenAnswer((_) async {});
+    source = AuthRemoteDataSource(auth, google);
+    when(() => google.signOut()).thenAnswer((_) async {});
   });
 
   Future<AuthResponse> supabaseSignIn() => auth.signInWithIdToken(
@@ -44,47 +40,54 @@ void main() {
       when(() => google.authenticate())
           .thenThrow(GoogleSignInException(code: code));
 
-  test('exchanges the Google token, initializing Google once', () async {
+  test('exchanges the Google token for a Supabase session', () async {
     googleReturnsToken();
     when(supabaseSignIn).thenAnswer((_) async => AuthResponse());
 
-    await repository.signInWithGoogle();
-    await repository.signInWithGoogle();
+    await source.signInWithGoogle();
 
-    verify(supabaseSignIn).called(2);
-    verify(() => google.initialize(serverClientId: 'web-client')).called(1);
+    verify(supabaseSignIn).called(1);
   });
 
   test('treats a closed account picker as normal', () async {
     googleFailsWith(GoogleSignInExceptionCode.canceled);
 
-    await repository.signInWithGoogle();
+    await source.signInWithGoogle();
 
     verifyNever(supabaseSignIn);
   });
 
-  test('reports Google and Supabase failures as AppException', () async {
+  test('reports Google and Supabase failures', () async {
     googleFailsWith(GoogleSignInExceptionCode.unknownError);
     await expectLater(
-      repository.signInWithGoogle(),
-      throwsA(isA<AppException>()),
+      source.signInWithGoogle(),
+      throwsA(isA<ServerException>()),
     );
 
     googleReturnsToken();
-    when(supabaseSignIn).thenThrow(const AuthException('rejected'));
+    when(supabaseSignIn).thenThrow(AuthRetryableFetchException());
     await expectLater(
-      repository.signInWithGoogle(),
-      throwsA(isA<AppException>()),
+      source.signInWithGoogle(),
+      throwsA(isA<NetworkException>()),
     );
   });
 
-  test('signs out of Supabase and Google', () async {
-    when(() => auth.signOut()).thenAnswer((_) async {});
-    when(() => google.signOut()).thenAnswer((_) async {});
+  test('signs out while offline', () async {
+    when(() => auth.signOut()).thenThrow(AuthRetryableFetchException());
 
-    await repository.signOut();
+    await source.signOut();
 
-    verify(() => auth.signOut()).called(1);
     verify(() => google.signOut()).called(1);
+  });
+
+  test('stays signed in when a refresh fails offline', () {
+    when(() => auth.onAuthStateChange).thenAnswer(
+      (_) => Stream.fromFutures([
+        Future.value(const AuthState(AuthChangeEvent.initialSession, null)),
+        Future.error(AuthRetryableFetchException()),
+      ]),
+    );
+
+    expect(source.watchUserId(), emitsInOrder([null, emitsDone]));
   });
 }
