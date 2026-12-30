@@ -62,7 +62,8 @@ class AppButton extends StatelessWidget {
   final AppButtonShape shape;
   final Widget? icon;
 
-  /// After the label, such as an arrow for a menu.
+  /// At the far end, such as the arrow of a menu. The label then starts at the
+  /// other end, and the button fills its width, like a field.
   final Widget? trailingIcon;
   final bool isLoading;
   final AppHaptic haptic;
@@ -146,12 +147,18 @@ class _ButtonContent extends StatelessWidget {
       Visibility.maintain(
         visible: !isLoading,
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: trailingIcon == null
+              ? MainAxisSize.min
+              : MainAxisSize.max,
           spacing: AppSpacing.sm,
           children: [
             ?icon,
-            Flexible(child: Text(label, textAlign: TextAlign.center)),
-            ?trailingIcon,
+            if (trailingIcon == null)
+              Flexible(child: Text(label, textAlign: TextAlign.center))
+            else ...[
+              Expanded(child: Text(label)),
+              ?trailingIcon,
+            ],
           ],
         ),
       ),

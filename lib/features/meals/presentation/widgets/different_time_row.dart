@@ -28,7 +28,7 @@ class DifferentTimeRow extends StatelessWidget {
   final VoidCallback onRemoved;
 
   /// Below this, for normal text, the buttons go under each other.
-  static const _minWidth = 220.0;
+  static const _minWidth = 256.0;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +59,7 @@ class DifferentTimeRow extends StatelessWidget {
                     spacing: AppSpacing.sm,
                     children: [
                       Expanded(child: day),
-                      time,
+                      Expanded(child: time),
                     ],
                   ),
           ),
