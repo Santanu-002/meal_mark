@@ -35,7 +35,10 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: colors.paper,
       canvasColor: colors.paper,
       disabledColor: disabled,
-      textTheme: AppTextTheme.inter,
+      textTheme: AppTextTheme.textTheme.apply(
+        bodyColor: colors.ink,
+        displayColor: colors.ink,
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: WidgetStateColor.resolveWith(

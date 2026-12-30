@@ -62,6 +62,18 @@ void main() {
 
       expect(context.colors, same(colors));
       expect(Theme.of(context).scaffoldBackgroundColor, colors.paper);
+      final text = context.textTheme;
+      for (final style in [
+        text.displaySmall,
+        text.headlineSmall,
+        text.titleLarge,
+        text.titleSmall,
+        text.bodyLarge,
+        text.bodySmall,
+        text.labelLarge,
+      ]) {
+        expect(style!.color, colors.ink);
+      }
     });
   }
 }
