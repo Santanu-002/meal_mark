@@ -1,0 +1,96 @@
+# Meal Mark app
+
+Flutter app (Android first) with a FastAPI backend in a separate repo. Users sign in with Google
+through Supabase Auth, or skip sign-in and use the app as a guest.
+
+```sh
+flutter analyze
+flutter test
+dart run build_runner build   # after changing a freezed or json_serializable class
+```
+
+## Principles
+
+- KISS, YAGNI, DRY and SOLID. Keep files short, with one job each.
+- Follow the patterns below for every feature. Do not invent a second way to do the same thing.
+- Offline first: show and save on the device first, then sync with the API.
+
+## Structure
+
+```
+lib/
+  main.dart            only AppBootstrap.init() and runApp
+  app/                 root widget, which picks the first screen; startup steps in bootstrap/
+  core/                shared by every feature
+    common/            mixins/, and reusable widgets in widgets/<category>/
+    config/            Env: build-time settings
+    constants/         AppStrings, AppAssets
+    di/                providers for services
+    error/             AppException, AppFailure, Result
+    extensions/        BuildContext shortcuts
+    network/           Dio client, interceptors, endpoints, response envelope
+    services/          wrappers around device storage and other packages
+    theme/             colors, tokens, light and dark themes
+  features/<name>/
+    constants/         <name>_strings.dart
+    domain/            entities/, repositories/ (interfaces)
+    data/              datasources/, models/, repositories/ (implementations)
+    presentation/      providers/, screens/, widgets/
+```
+
+## Layers
+
+Service → data source → repository → provider → screen. Each layer uses only the one before it.
+`test/architecture_test.dart` enforces this.
+
+- **Services** (Dio, Supabase, Google, `AppPreferences`) come from `core/di/`. Only data sources
+  use them, never the UI.
+- **Data sources** are `XRemoteDataSource` and `XLocalDataSource`, in `x_remote_datasource.dart` and
+  `x_local_datasource.dart`. They throw `AppException`. API calls go through `performApiCall` in
+  `BaseRemoteDataSource`, with paths from `ApiEndpoints`.
+- **Repositories** wrap calls that can fail in `runCatching`, which returns
+  `Result<T>` (fpdart's `Either<AppFailure, T>`).
+- **Providers:** `x_di_providers.dart` builds the feature's data sources and repository.
+  Notifiers hold state. Widgets import the `x_providers.dart` barrel.
+- **Domain** imports no Flutter, service or data code.
+- **Models** (`data/models/`) handle JSON and convert with `toEntity` and `fromEntity`. Entities have
+  no JSON code.
+
+## Dart
+
+- Use package imports only: `dart:` first, then packages, then `package:meal_mark/`, with a blank
+  line between groups.
+- Import `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.
+- Use `freezed` for data classes, `Equatable` for small sealed types, and `dartx` before writing a
+  new extension. Prefer sealed classes, patterns and exhaustive `switch` expressions.
+- In `pubspec.yaml`, list Flutter's own packages first, then a blank line, then the rest a–z.
+- Comment only what the code cannot say.
+
+## UI
+
+- Prefer standard Material widgets styled in `AppTheme` over custom ones.
+- Never hard-code colors. Use theme defaults or `context.colors`. Add new colors to `AppColors` for
+  both light and dark.
+- Use `context.textTheme`, `AppSpacing`, `AppRadius` and `AppSizes`, not raw font sizes, gaps or radii.
+- Keep text in the feature's strings file, or in `AppStrings` if shared. Keep image paths in
+  `AppAssets`.
+- Extract widget classes. Do not write methods that return widgets. A widget used in one file may
+  stay private to it.
+- Use `spacing:` on `Row` and `Column` when gaps are equal.
+- Build long lists with `ListView.builder` or `ListView.separated`, with stable keys.
+- Show loaded data with `AsyncView`, and failed actions with `ref.showErrorsOf`.
+- Finish startup work in `AppBootstrap` behind the native splash, not on a loading screen.
+- Check screens in light and dark mode, with large text, and on small screens.
+
+## Tests
+
+- Use `flutter_test` and `mocktail`. Mock services to test data sources, data sources to test
+  repositories, and repositories to test screens.
+
+## Git
+
+- Commit each finished piece of work in logical groups, once `flutter analyze` and `flutter test`
+  pass.
+- Ask before pushing.
+- Commit generated `*.g.dart` and `*.freezed.dart` files. Never commit secrets: `Env` holds public
+  values only.

@@ -1,0 +1,58 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// Service -> data source -> repository -> provider -> screen.
+void main() {
+  const services = [
+    'package:dio/',
+    'package:shared_preferences/',
+    'package:supabase_flutter/',
+    'package:google_sign_in/',
+    'core/di/',
+    'core/network/client/',
+    'core/services/',
+  ];
+
+  final rules =
+      <String, ({bool Function(String path) files, List<String> bans})>{
+        'screens, widgets and notifiers use neither services nor data': (
+          files: (path) =>
+              path.contains('/presentation/') &&
+              !path.endsWith('_di_providers.dart'),
+          bans: [...services, '/data/'],
+        ),
+        'repositories reach services only through data sources': (
+          files: (path) => path.contains('/data/repositories/'),
+          bans: services,
+        ),
+        'domain depends on no other layer': (
+          files: (path) => path.contains('/domain/'),
+          bans: [...services, '/data/', '/presentation/', 'package:flutter'],
+        ),
+        'data does not depend on presentation': (
+          files: (path) => path.contains('/data/'),
+          bans: ['/presentation/', 'core/common/widgets/'],
+        ),
+      };
+
+  final sources = Directory('lib')
+      .listSync(recursive: true)
+      .whereType<File>()
+      .map((file) => (file.path.replaceAll(r'\', '/'), file));
+
+  for (final MapEntry(key: name, value: rule) in rules.entries) {
+    test(name, () {
+      final checked = sources.where((source) => rule.files(source.$1));
+      final violations = [
+        for (final (path, file) in checked)
+          for (final line in file.readAsLinesSync())
+            if (line.startsWith('import ') && rule.bans.any(line.contains))
+              '$path: $line',
+      ];
+
+      expect(checked, isNotEmpty);
+      expect(violations, isEmpty);
+    });
+  }
+}
