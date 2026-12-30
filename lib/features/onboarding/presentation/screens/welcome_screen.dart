@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
@@ -15,29 +14,25 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-
-    return AnnotatedRegion(
-      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-      child: FillPage(
-        backgroundColor: context.colors.brand,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 200),
-                child: const MarkedPlate(),
-              ),
+    return AppScaffold(
+      isScrollable: true,
+      backgroundColor: context.colors.brand,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 200),
+              child: const MarkedPlate(),
             ),
-            const SizedBox(height: AppSpacing.xl),
-            const _Introduction(),
-            const SizedBox(height: AppSpacing.xl),
-            const GoogleSignInButton(),
-            const SizedBox(height: AppSpacing.sm),
-            const SkipSignInButton(),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          const _Introduction(),
+          const SizedBox(height: AppSpacing.xl),
+          const GoogleSignInButton(),
+          const SizedBox(height: AppSpacing.sm),
+          const SkipSignInButton(),
+        ],
       ),
     );
   }

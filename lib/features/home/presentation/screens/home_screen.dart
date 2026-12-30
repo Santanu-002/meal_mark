@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
@@ -17,13 +18,11 @@ class HomeScreen extends ConsumerWidget {
     final isGuest = ref.watch(sessionProvider) is Guest;
     final name = ref.watch(profileProvider).value?.displayName;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(AppStrings.appName),
-        actions: [
-          if (isGuest) const GuestSignInButton() else const SignOutButton(),
-        ],
-      ),
+    return AppScaffold(
+      title: AppStrings.appName,
+      actions: [
+        if (isGuest) const GuestSignInButton() else const SignOutButton(),
+      ],
       body: Center(child: Text(HomeStrings.greeting(name))),
     );
   }

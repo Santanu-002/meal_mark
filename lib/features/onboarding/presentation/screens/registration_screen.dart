@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
+import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/auth/presentation/widgets/sign_out_button.dart';
 import 'package:meal_mark/features/onboarding/presentation/widgets/name_form.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
@@ -15,8 +17,8 @@ class RegistrationScreen extends ConsumerWidget {
     final profile = ref.watch(profileProvider).value;
 
     if (profile == null) {
-      return Scaffold(
-        appBar: AppBar(actions: const [SignOutButton()]),
+      return AppScaffold(
+        actions: const [SignOutButton()],
         body: AsyncView(
           value: ref.watch(profileSyncProvider),
           onRetry: () => ref.invalidate(profileSyncProvider),
@@ -24,9 +26,13 @@ class RegistrationScreen extends ConsumerWidget {
         ),
       );
     }
-    return FillPage(
-      child: NameForm(
-        suggestion: profile.googleName,
+    return AppScaffold(
+      isScrollable: true,
+      body: NameForm(
+        suggestion: switch (ref.watch(sessionProvider)) {
+          SignedIn(:final googleName) => googleName,
+          _ => null,
+        },
         onSubmitted: (name) =>
             ref.read(profileSyncProvider.notifier).saveName(profile.id, name),
       ),

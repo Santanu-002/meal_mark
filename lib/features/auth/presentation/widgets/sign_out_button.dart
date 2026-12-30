@@ -14,9 +14,10 @@ class SignOutButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.showErrorsOf(authProvider);
 
-    return TextButton(
+    return AppButton(
+      label: label,
+      variant: AppButtonVariant.text,
       onPressed: ref.read(authProvider.notifier).signOut,
-      child: Text(label),
     );
   }
 }
