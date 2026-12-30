@@ -19,6 +19,7 @@ export 'package:meal_mark/core/common/widgets/inputs/labeled_field.dart';
 export 'package:meal_mark/core/common/widgets/inputs/option_picker.dart';
 export 'package:meal_mark/core/common/widgets/labels/app_status_badge.dart';
 export 'package:meal_mark/core/common/widgets/labels/app_tag.dart';
+export 'package:meal_mark/core/common/widgets/layout/app_card.dart';
 export 'package:meal_mark/core/common/widgets/layout/app_card_tile.dart';
 export 'package:meal_mark/core/common/widgets/layout/app_scaffold.dart';
 export 'package:meal_mark/core/common/widgets/layout/app_sheet.dart';

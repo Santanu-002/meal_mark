@@ -60,18 +60,16 @@ class VendorMealsField extends StatelessWidget {
       ),
       for (final meal in meals)
         if (times[meal.id] case final mealTimes?)
-          Card(
+          AppCard(
             key: ValueKey(meal.id),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: MealScheduleField(
-                label: meal.name,
-                icon: meal.icon.data,
-                times: mealTimes,
-                takenBy: _takenBy(meal),
-                onChanged: (mealTimes) =>
-                    onChanged({...times, meal.id: mealTimes}),
-              ),
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: MealScheduleField(
+              label: meal.name,
+              icon: meal.icon.data,
+              times: mealTimes,
+              takenBy: _takenBy(meal),
+              onChanged: (mealTimes) =>
+                  onChanged({...times, meal.id: mealTimes}),
             ),
           ),
     ],

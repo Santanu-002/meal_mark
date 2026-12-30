@@ -57,9 +57,7 @@ class DayMealTile extends ConsumerWidget {
                   ),
               ],
             ),
-      trailing: dayMeal.isMarked
-          ? const Icon(Icons.chevron_right_rounded)
-          : _MarkButtons(dayMeal),
+      trailing: dayMeal.isMarked ? null : _MarkButtons(dayMeal),
       onTap: () =>
           showAppSheet(context, MarkSheet(mealId: meal.id, date: date)),
     );

@@ -31,41 +31,38 @@ class GuestMealsCard extends ConsumerWidget {
       if (isConfirmed) await choose();
     }
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.sm,
-          children: [
-            Text(
-              MealsStrings.guestMealsTitle,
-              style: context.textTheme.titleMedium,
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: [
+          Text(
+            MealsStrings.guestMealsTitle,
+            style: context.textTheme.titleMedium,
+          ),
+          const Text(MealsStrings.guestMealsMessage),
+          AppButton(
+            label: MealsStrings.keepAccountMeals,
+            variant: AppButtonVariant.tonal,
+            isLoading: isLoading,
+            onPressed: () => confirm(
+              MealsStrings.keepAccountMeals,
+              MealsStrings.keepAccountMealsMessage,
+              notifier.keepAccountMeals,
             ),
-            const Text(MealsStrings.guestMealsMessage),
-            AppButton(
-              label: MealsStrings.keepAccountMeals,
-              variant: AppButtonVariant.tonal,
-              isLoading: isLoading,
-              onPressed: () => confirm(
-                MealsStrings.keepAccountMeals,
-                MealsStrings.keepAccountMealsMessage,
-                notifier.keepAccountMeals,
-              ),
-            ),
-            AppButton(
-              label: MealsStrings.useGuestMeals,
-              variant: AppButtonVariant.text,
-              onPressed: isLoading
-                  ? null
-                  : () => confirm(
-                      MealsStrings.useGuestMeals,
-                      MealsStrings.useGuestMealsMessage,
-                      notifier.useGuestMeals,
-                    ),
-            ),
-          ],
-        ),
+          ),
+          AppButton(
+            label: MealsStrings.useGuestMeals,
+            variant: AppButtonVariant.text,
+            onPressed: isLoading
+                ? null
+                : () => confirm(
+                    MealsStrings.useGuestMeals,
+                    MealsStrings.useGuestMealsMessage,
+                    notifier.useGuestMeals,
+                  ),
+          ),
+        ],
       ),
     );
   }
