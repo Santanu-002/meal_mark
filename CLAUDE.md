@@ -56,8 +56,9 @@ Service → data source → repository → provider → screen. Each layer uses 
   use the `ActionRunner` mixin.
 - **Storage:** app data goes in drift, and simple flags and unfinished drafts in `AppPreferences`. Repositories return
   drift streams, so screens update when a sync writes to the database.
-- **Navigation:** add screens to `AppRoute` and `appRoutes`. Only the redirect in `app_router.dart`
-  decides what signed-out, unregistered and signed-in users may see.
+- **Navigation:** add screens to `AppRoute` and `appRoutes`. `meals` cannot import `app/`, so its
+  screens get callbacks such as `onOpen` from there. Only the redirect in `app_router.dart` decides what
+  signed-out, unregistered and signed-in users may see.
 - **Features** depend one way: any may use `auth`, and `home` and `survey` use `meals`. Never the reverse.
 - **Domain** imports no Flutter, service or data code.
 - **Models** (`data/models/`) handle JSON and convert with `toEntity` and `fromEntity`. Entities have
@@ -65,9 +66,13 @@ Service → data source → repository → provider → screen. Each layer uses 
 
 ## Meals
 
-- Meals belong to the user, and each weekday of a meal has a vendor or none. In code a food provider is
-  a **vendor**, because "provider" means Riverpod. The UI says "Provider".
+- Meals belong to the user, and each weekday of a meal has a vendor or none, a time if known,
+  and may be off. In code a food provider is a **vendor**, because "provider" means Riverpod. The UI
+  says "Provider".
 - `MealPlan.on(date)` alone decides what applies on a date. Do not work it out in widgets.
+- `Meal` alone changes its days, such as with `withTimesFrom`. Do not edit `days` in widgets. Times are
+  minutes after midnight, and `WeekTimes` maps weekdays to them.
+- To save a drift row that may lose a value, use `toCompanion(false)`. A plain row skips nulls on update.
 - A mark keeps its own vendor and plates. Every change to it adds a `mark_history` row in the same
   transaction.
 - Meals and vendors are archived, never deleted, because past marks need them.
