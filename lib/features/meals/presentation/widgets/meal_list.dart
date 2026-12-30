@@ -7,7 +7,8 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/round_icon.dart';
 
-/// Meals that can be opened, and dragged into another order.
+/// Meals that can be opened, and dragged into another order: by the handle, or
+/// anywhere after a long press.
 class MealList extends StatelessWidget {
   const MealList({
     required this.meals,
@@ -68,21 +69,24 @@ class _MealListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    child: AppCardTile(
-      leading: RoundIcon(meal.icon.data),
-      title: meal.name,
-      subtitle: Text(MealsStrings.platesOf(meal.halfPlates)),
-      trailing: ReorderableDragStartListener(
-        index: index,
-        child: const SizedBox.square(
-          dimension: AppSizes.minTouchTarget,
-          child: Icon(
-            Icons.drag_handle_rounded,
-            semanticLabel: MealsStrings.reorder,
+    child: ReorderableDelayedDragStartListener(
+      index: index,
+      child: AppCardTile(
+        leading: RoundIcon(meal.icon.data),
+        title: meal.name,
+        subtitle: Text(MealsStrings.platesOf(meal.halfPlates)),
+        trailing: ReorderableDragStartListener(
+          index: index,
+          child: const SizedBox.square(
+            dimension: AppSizes.minTouchTarget,
+            child: Icon(
+              Icons.drag_handle_rounded,
+              semanticLabel: MealsStrings.reorder,
+            ),
           ),
         ),
+        onTap: () => onTap(meal),
       ),
-      onTap: () => onTap(meal),
     ),
   );
 }

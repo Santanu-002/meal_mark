@@ -6,10 +6,12 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_list.dart';
 
 void main() {
-  testWidgets('a dragged meal is only its card, and can be dropped elsewhere', (
-    tester,
-  ) async {
-    List<Meal>? reordered;
+  List<Meal>? reordered;
+  Meal? tapped;
+
+  Future<void> pumpList(WidgetTester tester) async {
+    reordered = null;
+    tapped = null;
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
@@ -24,13 +26,18 @@ void main() {
                   startsOn: DateTime.utc(2026, 12),
                 ),
             ],
-            onTap: (_) {},
+            onTap: (meal) => tapped = meal,
             onReordered: (meals) => reordered = meals,
           ),
         ),
       ),
     );
+  }
 
+  testWidgets('a dragged meal is only its card, and can be dropped elsewhere', (
+    tester,
+  ) async {
+    await pumpList(tester);
     final drag = await tester.startGesture(
       tester.getCenter(find.byIcon(Icons.drag_handle_rounded).first),
     );
@@ -51,5 +58,28 @@ void main() {
     await drag.up();
     await tester.pumpAndSettle();
     expect(reordered?.map((meal) => meal.id), ['dinner', 'lunch']);
+  });
+
+  testWidgets('a long press anywhere drags a meal, and a tap opens it', (
+    tester,
+  ) async {
+    await pumpList(tester);
+    await tester.tap(find.text('lunch'));
+    expect(tapped?.id, 'lunch');
+
+    tapped = null;
+    final drag = await tester.startGesture(
+      tester.getCenter(find.text('lunch')),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await drag.moveBy(const Offset(0, 60));
+    await tester.pump(const Duration(milliseconds: 300));
+    await drag.moveBy(const Offset(0, 60));
+    await tester.pump(const Duration(milliseconds: 300));
+    await drag.up();
+    await tester.pumpAndSettle();
+
+    expect(reordered?.map((meal) => meal.id), ['dinner', 'lunch']);
+    expect(tapped, isNull);
   });
 }
