@@ -115,7 +115,8 @@ class AppColors {
   final Color brandTint;
   final Color accent;
 
-  /// The picked option among several, such as a chip or a date.
+  /// The picked option among several, such as a chip or a date. Also fills
+  /// meal icons and tonal buttons.
   final Color selected;
   final Color onSelected;
   final Color action;

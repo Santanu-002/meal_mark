@@ -22,6 +22,7 @@ void main() {
         'brand': (colors.onBrand, colors.brand),
         'brand text': (colors.brandText, colors.surface),
         'brand tint': (colors.ink, colors.brandTint),
+        'selected': (colors.onSelected, colors.selected),
         'accent': (AppColors.softBlack, colors.accent),
         'action': (colors.onAction, colors.action),
         'paper': (colors.ink, colors.paper),

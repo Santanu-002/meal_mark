@@ -13,7 +13,7 @@ enum AppButtonVariant {
   /// Raised, for actions on top of colored or busy backgrounds.
   elevated,
 
-  /// Softly tinted, for secondary actions.
+  /// Filled with the selection color, for secondary actions.
   tonal,
 
   /// Tonal in the error colors, for removing something.

@@ -97,6 +97,9 @@ abstract final class AppTheme {
       dropdownMenuTheme: AppPickerThemes.dropdown(colors, fields),
       datePickerTheme: AppPickerThemes.date(colors),
       timePickerTheme: AppPickerThemes.time(colors),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        linearTrackColor: colors.line,
+      ),
       snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.fixed),
     );
   }
@@ -113,8 +116,8 @@ abstract final class AppTheme {
         onPrimaryContainer: colors.onBrand,
         secondary: colors.brandText,
         onSecondary: colors.surface,
-        secondaryContainer: colors.brandTint,
-        onSecondaryContainer: colors.ink,
+        secondaryContainer: colors.selected,
+        onSecondaryContainer: colors.onSelected,
         tertiary: colors.accent,
         onTertiary: AppColors.softBlack,
         error: AppColors.error,

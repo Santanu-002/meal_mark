@@ -63,7 +63,7 @@ class CalendarDay extends StatelessWidget {
       // moves on the page.
       child: Material(
         type: isToday ? MaterialType.canvas : MaterialType.transparency,
-        color: isToday ? context.colorScheme.secondaryContainer : null,
+        color: isToday ? context.colors.brandTint : null,
         borderRadius: AppRadius.md,
         child: InkWell(
           borderRadius: AppRadius.md,

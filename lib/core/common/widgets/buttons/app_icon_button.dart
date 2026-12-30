@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/app_haptic.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 
 /// How much an icon button stands out, from most to least.
 enum AppIconButtonVariant {
-  /// Softly tinted, for the main action of a row.
+  /// Filled with the selection color, for the main action of a row.
   tonal,
 
   /// No background.
@@ -35,6 +36,10 @@ class AppIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (variant) {
     AppIconButtonVariant.tonal => IconButton.filledTonal(
+      // A list tile would otherwise use its own muted color.
+      style: IconButton.styleFrom(
+        foregroundColor: context.colorScheme.onSecondaryContainer,
+      ),
       tooltip: label,
       icon: Icon(icon),
       onPressed: haptic.on(onPressed),
