@@ -52,10 +52,10 @@ class _NameFormState extends State<NameForm> {
           const SizedBox(height: AppSpacing.xl),
           AppTextField(
             label: OnboardingStrings.nameLabel,
+            hint: OnboardingStrings.nameHint,
             controller: _name,
             autofocus: true,
             maxLength: Profile.maxNameLength,
-            textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.name],
             validator: (name) =>

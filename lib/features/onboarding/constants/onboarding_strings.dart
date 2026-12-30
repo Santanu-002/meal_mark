@@ -7,6 +7,7 @@ abstract final class OnboardingStrings {
   static const nameTitle = 'What should we call you?';
   static const nameMessage = 'This is the name you’ll see in Meal Mark.';
   static const nameLabel = 'Your name';
+  static const nameHint = 'Enter your name';
   static const nameRequired = 'Enter a name to continue';
   static const continueLabel = 'Continue';
 }

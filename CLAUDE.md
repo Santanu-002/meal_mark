@@ -75,6 +75,11 @@ Service → data source → repository → provider → screen. Each layer uses 
 
 - Build screens from `AppScaffold`, `AppButton` and `AppTextField`. Style them, and any other
   Material widget, in `AppTheme` rather than where they are used.
+- Field labels stay above the field. Do not use Material's floating `labelText`.
+- Put every input in a `Form`, and check it with `validate()` before submitting. Wrap related fields
+  in an `AutofillGroup`.
+- Give `AppTextField` its `autofillHints` whenever the device may know the value. Its keyboard starts
+  in sentence case; pass `TextCapitalization.none` for emails, codes and the like.
 - Show a running action with `isLoading` on its `AppButton`. A null `onPressed` disables the button.
 - Never hard-code colors. Use theme defaults or `context.colors`. Add new colors to `AppColors` for
   both light and dark.

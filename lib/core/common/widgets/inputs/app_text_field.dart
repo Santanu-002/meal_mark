@@ -1,22 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/extensions/context_extensions.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
+
 /// The app's text field. Its colors, borders and states come from `AppTheme`.
 ///
 /// Put it in a [Form] to show the message returned by [validator].
 class AppTextField extends StatelessWidget {
   const AppTextField({
-    required this.label,
+    this.label,
     this.controller,
     this.hint,
     this.helper,
-    this.prefixIcon,
-    this.suffixIcon,
+    this.errorText,
+    this.prefix,
+    this.suffix,
     this.validator,
     this.onChanged,
     this.onSubmitted,
     this.keyboardType,
     this.textInputAction,
-    this.textCapitalization = TextCapitalization.none,
+    this.textCapitalization = TextCapitalization.sentences,
     this.autofillHints,
     this.maxLength,
     this.maxLines = 1,
@@ -25,18 +29,27 @@ class AppTextField extends StatelessWidget {
     super.key,
   });
 
-  final String label;
+  /// Stays above the field.
+  final String? label;
   final TextEditingController? controller;
   final String? hint;
   final String? helper;
-  final Widget? prefixIcon;
-  final Widget? suffixIcon;
+
+  /// An error from outside the form, such as from the API. A message from
+  /// [validator] takes its place.
+  final String? errorText;
+
+  /// Icons or short text, such as a unit, inside the field's edges.
+  final Widget? prefix;
+  final Widget? suffix;
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final TextCapitalization textCapitalization;
+
+  /// What the device may fill in, from [AutofillHints].
   final Iterable<String>? autofillHints;
 
   /// Stops typing at this length, without showing a counter.
@@ -46,27 +59,77 @@ class AppTextField extends StatelessWidget {
   final bool isEnabled;
 
   @override
-  Widget build(BuildContext context) => TextFormField(
-    controller: controller,
-    enabled: isEnabled,
-    autofocus: autofocus,
-    maxLength: maxLength,
-    maxLines: maxLines,
-    keyboardType: keyboardType,
-    textInputAction: textInputAction,
-    textCapitalization: textCapitalization,
-    autofillHints: autofillHints,
-    validator: validator,
-    onChanged: onChanged,
-    onFieldSubmitted: onSubmitted,
-    onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-    decoration: InputDecoration(
-      labelText: label,
-      hintText: hint,
-      helperText: helper,
-      prefixIcon: prefixIcon,
-      suffixIcon: suffixIcon,
-      counterText: '',
+  Widget build(BuildContext context) {
+    final prefix = this.prefix;
+    final suffix = this.suffix;
+    final label = this.label;
+    final field = TextFormField(
+      controller: controller,
+      enabled: isEnabled,
+      autofocus: autofocus,
+      maxLength: maxLength,
+      maxLines: maxLines,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      textCapitalization: textCapitalization,
+      autofillHints: autofillHints,
+      validator: validator,
+      onChanged: onChanged,
+      onFieldSubmitted: onSubmitted,
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+      decoration: InputDecoration(
+        hintText: hint,
+        helperText: helper,
+        errorText: errorText,
+        prefixIcon: prefix == null
+            ? null
+            : _Adornment(isEnabled: isEnabled, child: prefix),
+        suffixIcon: suffix == null
+            ? null
+            : _Adornment(isEnabled: isEnabled, child: suffix),
+        counterText: '',
+      ),
+    );
+    if (label == null) return field;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      spacing: AppSpacing.sm,
+      children: [
+        // Screen readers read the label as part of the field instead.
+        ExcludeSemantics(
+          child: Text(
+            label,
+            style: context.textTheme.titleSmall?.copyWith(
+              color: isEnabled ? null : Theme.of(context).disabledColor,
+            ),
+          ),
+        ),
+        Semantics(label: label, child: field),
+      ],
+    );
+  }
+}
+
+/// Makes short text match how the field already shows icons.
+class _Adornment extends StatelessWidget {
+  const _Adornment({required this.isEnabled, required this.child});
+
+  final bool isEnabled;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    widthFactor: 1,
+    heightFactor: 1,
+    child: DefaultTextStyle.merge(
+      style: TextStyle(
+        color: isEnabled
+            ? context.colors.inkMuted
+            : Theme.of(context).disabledColor,
+      ),
+      child: child,
     ),
   );
 }
