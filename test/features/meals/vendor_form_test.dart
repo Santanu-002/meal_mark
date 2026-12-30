@@ -71,11 +71,11 @@ void main() {
     await tap(tester, tile(DateTime.tuesday));
 
     await tap(tester, find.text('Different time on a day'));
-    await tap(tester, find.widgetWithText(ActionChip, 'Sun'));
+    await tap(tester, find.widgetWithText(AppButton, 'Sun'));
     await tap(tester, find.widgetWithText(MenuItemButton, 'Wednesday'));
-    expect(find.widgetWithText(ActionChip, 'Wed'), findsOneWidget);
+    expect(find.widgetWithText(AppButton, 'Wed'), findsOneWidget);
 
-    await tap(tester, find.widgetWithText(ActionChip, '1:00 PM').last);
+    await tap(tester, find.widgetWithText(AppButton, '1:00 PM').last);
     await tap(tester, find.text('AM'));
     await tap(tester, find.text('OK'));
     await save(tester);

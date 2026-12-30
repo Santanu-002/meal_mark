@@ -5,8 +5,8 @@ import 'package:meal_mark/core/extensions/time_extensions.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 
 /// Shows a time, and opens the time picker.
-class TimeChip extends StatelessWidget {
-  const TimeChip({required this.minute, required this.onChanged, super.key});
+class TimeButton extends StatelessWidget {
+  const TimeButton({required this.minute, required this.onChanged, super.key});
 
   /// Minutes after midnight, if known.
   final int? minute;
@@ -23,8 +23,9 @@ class TimeChip extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => AppActionChip(
-    icon: Icons.schedule_rounded,
+  Widget build(BuildContext context) => AppButton(
+    variant: AppButtonVariant.plain,
+    icon: const Icon(Icons.schedule_rounded),
     label: minute?.asTime.format(context) ?? MealsStrings.setTime,
     onPressed: () => _pick(context),
   );

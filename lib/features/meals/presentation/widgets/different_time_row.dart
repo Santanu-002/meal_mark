@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/time_chip.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/time_button.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/weekday_names.dart';
 
 /// A weekday with its own time. The day, the time and the row can be changed.
@@ -35,7 +35,7 @@ class DifferentTimeRow extends StatelessWidget {
       children: [
         Expanded(
           child: Wrap(
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.lg,
             children: [
               MenuAnchor(
                 menuChildren: [
@@ -47,15 +47,16 @@ class DifferentTimeRow extends StatelessWidget {
                       child: Text(names.weekdayName(other)),
                     ),
                 ],
-                builder: (_, menu, _) => AppActionChip(
-                  icon: Icons.expand_more_rounded,
+                builder: (_, menu, _) => AppButton(
+                  variant: AppButtonVariant.plain,
+                  icon: const Icon(Icons.expand_more_rounded),
                   label: names.shortWeekdayName(weekday),
                   onPressed: otherWeekdays.isEmpty
                       ? null
                       : () => menu.isOpen ? menu.close() : menu.open(),
                 ),
               ),
-              TimeChip(minute: minute, onChanged: onMinuteChanged),
+              TimeButton(minute: minute, onChanged: onMinuteChanged),
             ],
           ),
         ),
