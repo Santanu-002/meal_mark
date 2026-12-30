@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_colors.dart';
 
-/// Decorative plate whose meal gets marked with a check when it appears.
+/// Decorative plate that sets itself when it appears: the plate zooms in, the
+/// fork and knife slide in from the edges, and a check marks the meal.
 class MarkedPlate extends StatelessWidget {
   const MarkedPlate({super.key});
 
@@ -15,7 +16,7 @@ class MarkedPlate extends StatelessWidget {
     return ExcludeSemantics(
       child: TweenAnimationBuilder(
         tween: Tween<double>(begin: 0, end: 1),
-        duration: isStill ? Duration.zero : const Duration(milliseconds: 1100),
+        duration: isStill ? Duration.zero : const Duration(milliseconds: 1600),
         builder: (_, progress, _) => CustomPaint(
           size: Size.infinite,
           painter: _MarkedPlatePainter(progress, colors),
@@ -29,22 +30,48 @@ class MarkedPlate extends StatelessWidget {
 class _MarkedPlatePainter extends CustomPainter {
   const _MarkedPlatePainter(this.progress, this.colors);
 
-  static const _settle = Interval(0, 0.55, curve: Curves.easeOutCubic);
-  static const _mark = Interval(0.5, 1, curve: Curves.easeInOutCubic);
+  // Each part starts before the last one ends.
+  static const _zoom = Interval(0, 0.5, curve: Curves.easeOutBack);
+  static const _slide = Interval(0.25, 0.7, curve: Curves.easeOutCubic);
+  static const _mark = Interval(0.65, 1, curve: Curves.easeInOutCubic);
+
+  /// Where the fork and knife rest, from the center.
+  static const _cutleryOffset = 0.44;
 
   final double progress;
   final AppColors colors;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final settled = _settle.transform(progress);
     canvas
       ..translate(size.width / 2, size.height / 2)
       ..scale(size.shortestSide);
-    _paintPlate(canvas, 0.85 + 0.15 * settled);
-    _paintFork(canvas, Offset(-0.44 - 0.1 * (1 - settled), 0));
-    _paintKnife(canvas, Offset(0.44 + 0.1 * (1 - settled), 0));
+
+    _paintFaded(canvas, const Interval(0, 0.3).transform(progress), () {
+      _paintPlate(canvas, 0.5 + 0.5 * _zoom.transform(progress));
+    });
+
+    final slide = _slide.transform(progress);
+    final edge = size.width / 2 / size.shortestSide + 0.1;
+    final x = edge + (_cutleryOffset - edge) * slide;
+    _paintFaded(canvas, slide, () {
+      _paintFork(canvas, Offset(-x, 0));
+      _paintKnife(canvas, Offset(x, 0));
+    });
+
     _paintCheck(canvas, _mark.transform(progress));
+  }
+
+  /// Fades shapes as one, so they do not show through each other.
+  void _paintFaded(Canvas canvas, double opacity, VoidCallback paint) {
+    if (opacity == 0) return;
+    if (opacity == 1) return paint();
+    canvas.saveLayer(
+      null,
+      Paint()..color = AppColors.softBlack.withValues(alpha: opacity),
+    );
+    paint();
+    canvas.restore();
   }
 
   void _paintPlate(Canvas canvas, double scale) {
