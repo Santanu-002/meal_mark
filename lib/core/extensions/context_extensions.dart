@@ -24,5 +24,6 @@ extension BuildContextX on BuildContext {
   void showSnackBar(
     String message, {
     AppSnackBarType type = AppSnackBarType.info,
-  }) => AppSnackBar.show(this, message, type: type);
+    Widget? prefix,
+  }) => AppSnackBar.show(this, message, type: type, prefix: prefix);
 }
