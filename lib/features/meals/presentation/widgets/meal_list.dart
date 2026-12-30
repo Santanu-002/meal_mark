@@ -36,6 +36,11 @@ class MealList extends StatelessWidget {
     footer: footer,
     itemCount: meals.length,
     onReorderItem: _reorder,
+    // The default draws a square background behind the card.
+    proxyDecorator: (child, _, animation) => ScaleTransition(
+      scale: animation.drive(Tween(begin: 1, end: 1.03)),
+      child: child,
+    ),
     itemBuilder: (_, index) => _MealListItem(
       key: ValueKey(meals[index].id),
       meal: meals[index],
