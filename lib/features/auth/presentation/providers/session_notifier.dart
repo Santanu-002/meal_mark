@@ -7,6 +7,11 @@ final sessionProvider = NotifierProvider<SessionNotifier, UserSession>(
   SessionNotifier.new,
 );
 
+/// Whose data on this device to show. Null when signed out.
+final ownerIdProvider = Provider<String?>(
+  (ref) => ref.watch(sessionProvider).ownerId,
+);
+
 /// Who is using the app: signed in, a guest, or signed out.
 class SessionNotifier extends Notifier<UserSession> {
   @override

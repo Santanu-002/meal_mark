@@ -1,0 +1,41 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
+import 'package:meal_mark/features/meals/constants/meals_strings.dart';
+import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/vendor_list.dart';
+
+/// Settings for who the user's meals come from.
+class VendorsScreen extends ConsumerWidget {
+  const VendorsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.showErrorsOf(mealEditorProvider);
+    final vendors = ref.watch(activeVendorsProvider);
+    final editor = ref.read(mealEditorProvider.notifier);
+
+    return AppScaffold(
+      title: MealsStrings.providers,
+      layout: AppScaffoldLayout.scroll,
+      body: AsyncView(
+        value: ref.watch(vendorsProvider),
+        onRetry: () => ref.invalidate(vendorsProvider),
+        builder: (_) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.md,
+          children: [
+            if (vendors.isEmpty) const Text(MealsStrings.noProviders),
+            VendorList(
+              vendors: vendors,
+              onSaved: editor.saveVendor,
+              onRemoved: (vendor) => editor.archiveVendor(vendor.id),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

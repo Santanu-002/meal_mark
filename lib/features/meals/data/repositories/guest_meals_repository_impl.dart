@@ -1,0 +1,32 @@
+import 'package:fpdart/fpdart.dart';
+
+import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
+import 'package:meal_mark/features/meals/data/datasources/guest_meals_local_datasource.dart';
+import 'package:meal_mark/features/meals/domain/repositories/guest_meals_repository.dart';
+
+class GuestMealsRepositoryImpl implements GuestMealsRepository {
+  const GuestMealsRepositoryImpl(this._local);
+
+  final GuestMealsLocalDataSource _local;
+
+  @override
+  Future<Result<Unit>> moveToEmptyAccount(String userId) =>
+      runCatchingUnit(() async {
+        if (!await _local.hasMeals(Guest.id) || await _local.hasMeals(userId)) {
+          return;
+        }
+        await _local.move(from: Guest.id, to: userId);
+      });
+
+  @override
+  Stream<bool> watchHasMeals() => _local.watchHasMeals(Guest.id);
+
+  @override
+  Future<Result<Unit>> replaceAccountMeals(String userId) =>
+      runCatchingUnit(() => _local.replace(from: Guest.id, to: userId));
+
+  @override
+  Future<Result<Unit>> dismiss() =>
+      runCatchingUnit(() => _local.archive(Guest.id));
+}

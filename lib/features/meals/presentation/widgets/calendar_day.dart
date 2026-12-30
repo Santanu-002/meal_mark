@@ -1,0 +1,98 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:meal_mark/core/extensions/context_extensions.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
+import 'package:meal_mark/features/meals/constants/meals_strings.dart';
+import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
+import 'package:meal_mark/features/meals/domain/meal_plan.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/mark_dot.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
+
+/// A date in the calendar, with a dot for each meal.
+class CalendarDay extends StatelessWidget {
+  const CalendarDay({
+    required this.date,
+    required this.dayMeals,
+    required this.vendors,
+    required this.isToday,
+    required this.onTap,
+    super.key,
+  });
+
+  /// Two rows of three, on a small phone.
+  static const _maxDots = 6;
+
+  final DateTime date;
+  final List<DayMeal> dayMeals;
+
+  /// By ID.
+  final Map<String, Vendor> vendors;
+  final bool isToday;
+  final VoidCallback onTap;
+
+  /// Nothing to show before the first meal was added.
+  List<DayMeal> get _shown =>
+      dayMeals.every((item) => item.state == DayMealState.notStarted)
+      ? const []
+      : dayMeals;
+
+  String _describe(BuildContext context) => [
+    if (isToday) MealsStrings.today,
+    MaterialLocalizations.of(context).formatFullDate(date),
+    for (final item in _shown)
+      if (item.state != DayMealState.notStarted)
+        [
+          item.meal.name,
+          MealsStrings.stateOf(item.state),
+          ?vendors[item.vendorId]?.name,
+        ].join(' '),
+  ].join(', ');
+
+  @override
+  Widget build(BuildContext context) {
+    final hidden = _shown.length - _maxDots;
+
+    return Semantics(
+      label: _describe(context),
+      button: true,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        borderRadius: AppRadius.md,
+        onTap: onTap,
+        child: Ink(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.md,
+            color: isToday ? context.colorScheme.secondaryContainer : null,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSizes.avatar),
+            child: Column(
+              spacing: AppSpacing.xs,
+              children: [
+                Text('${date.day}'),
+                Wrap(
+                  spacing: 2,
+                  runSpacing: 2,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (final item in _shown.take(_maxDots))
+                      MarkDot(
+                        item.state,
+                        color:
+                            vendors[item.vendorId]?.color.of(context) ??
+                            context.colorScheme.secondary,
+                      ),
+                  ],
+                ),
+                if (hidden > 0)
+                  Text('+$hidden', style: context.textTheme.labelSmall),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

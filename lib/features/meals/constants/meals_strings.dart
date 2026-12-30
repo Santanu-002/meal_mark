@@ -1,0 +1,147 @@
+import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
+import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
+import 'package:meal_mark/features/meals/domain/meal_plan.dart';
+
+/// Text for the meals feature.
+abstract final class MealsStrings {
+  static const meals = 'Meals';
+  static const addMeal = 'Add a meal';
+  static const editMeal = 'Edit meal';
+  static const mealName = 'Meal name';
+  static const mealNameHint = 'Such as Lunch';
+  static const noMealsOnDay = 'No meals on this day';
+  static const removeMeal = 'Remove meal';
+  static const removeMealMessage =
+      'It will no longer show up. Days you already marked are kept.';
+  static const reorder = 'Drag to reorder';
+
+  static const providers = 'Providers';
+  static const addProvider = 'Add a provider';
+  static const editProvider = 'Edit provider';
+  static const providerName = 'Provider name';
+  static const providerNameHint = 'Such as Sharma Tiffin';
+  static const provider = 'Provider';
+  static const noProvider = 'No provider';
+  static const noProviders =
+      'Add who your meals come from, such as a tiffin service, mess or canteen.';
+  static const removeProvider = 'Remove provider';
+  static const removeProviderMessage =
+      'Your meals will no longer come from them. Days you already marked are '
+      'kept.';
+
+  static const icon = 'Icon';
+  static const color = 'Color';
+  static const usualPlates = 'Usual plates';
+  static const plates = 'Plates';
+  static const usuallyFrom = 'Usually from';
+  static const differentDays = 'Different on some days';
+  static const asUsual = 'As usual';
+  static const dayOff = 'Day off';
+  static const blankNotTaken = 'Only count days I mark';
+  static const blankNotTakenHelp = 'Days left blank will not ask to be marked.';
+
+  static const save = 'Save';
+  static const remove = 'Remove';
+  static const nameRequired = 'Enter a name';
+  static const nameTaken = 'You already have one with this name';
+
+  static const today = 'Today';
+  static const previousMonth = 'Previous month';
+  static const nextMonth = 'Next month';
+  static const eaten = 'Eaten';
+  static const skip = 'Skip';
+  static const skipped = 'Skipped';
+  static const notMarked = 'Not marked';
+  static const comingUp = 'Coming up';
+  static const edited = 'Edited';
+
+  static const history = 'History';
+  static const reasonTitle = 'Why? (optional)';
+  static const reasonNote = 'Reason';
+  static const reasonHint = 'Such as Fasting';
+  static const saveReason = 'Save reason';
+  static const changedByYou = 'Changed by you';
+
+  static const guestMealsTitle = 'You have meals from before you signed in';
+  static const guestMealsMessage =
+      'This account already has meals too. Which would you like to use?';
+  static const useGuestMeals = 'Use the earlier meals';
+  static const chooseMealsTitle = 'Use these meals?';
+  static const useGuestMealsMessage =
+      'This account’s meals and providers will be removed. Days you already '
+      'marked are kept.';
+  static const keepAccountMealsMessage =
+      'The meals and providers from before you signed in will be removed.';
+  static const keepAccountMeals = 'Keep this account’s meals';
+
+  /// Two half plates are one plate.
+  static String platesOf(int halves) {
+    final whole = halves ~/ 2;
+    final amount = '${whole == 0 ? '' : whole}${halves.isOdd ? '½' : ''}';
+    return '$amount ${halves <= 2 ? 'plate' : 'plates'}';
+  }
+
+  static String stateOf(DayMealState state) => switch (state) {
+    DayMealState.eaten => eaten,
+    DayMealState.skipped => skipped,
+    DayMealState.upcoming => comingUp,
+    DayMealState.off => dayOff,
+    DayMealState.unmarked ||
+    DayMealState.notTaken ||
+    DayMealState.notStarted => notMarked,
+  };
+
+  static String statusOf(MarkStatus status) => switch (status) {
+    MarkStatus.eaten => eaten,
+    MarkStatus.skipped => skipped,
+    MarkStatus.cleared => notMarked,
+  };
+
+  static String changeOf(MarkStatus status) => switch (status) {
+    MarkStatus.eaten => 'Marked by you',
+    MarkStatus.skipped => 'Skipped by you',
+    MarkStatus.cleared => 'Unmarked by you',
+  };
+
+  static String reasonOf(ChangeReason reason) => switch (reason) {
+    ChangeReason.didNotEat => 'Didn’t eat',
+    ChangeReason.ateOutside => 'Ate outside',
+    ChangeReason.away => 'Away',
+    ChangeReason.notDelivered => 'Not delivered',
+    ChangeReason.extraPlate => 'Extra plate',
+    ChangeReason.otherVendor => 'Other provider',
+    ChangeReason.mistake => 'Marked by mistake',
+    ChangeReason.other => 'Other',
+  };
+
+  static String mealIconOf(MealIcon icon) => switch (icon) {
+    MealIcon.breakfast => 'Breakfast',
+    MealIcon.lunch => 'Lunch',
+    MealIcon.snacks => 'Snacks',
+    MealIcon.dinner => 'Dinner',
+    MealIcon.drink => 'Drink',
+    MealIcon.fruit => 'Fruit',
+  };
+
+  static String vendorIconOf(VendorIcon icon) => switch (icon) {
+    VendorIcon.tiffin => 'Tiffin',
+    VendorIcon.restaurant => 'Restaurant',
+    VendorIcon.home => 'Home',
+    VendorIcon.canteen => 'Canteen',
+    VendorIcon.cafe => 'Cafe',
+    VendorIcon.delivery => 'Delivery',
+  };
+
+  static String colorOf(VendorColor color) => switch (color) {
+    VendorColor.orange => 'Orange',
+    VendorColor.green => 'Green',
+    VendorColor.blue => 'Blue',
+    VendorColor.purple => 'Purple',
+    VendorColor.pink => 'Pink',
+    VendorColor.teal => 'Teal',
+    VendorColor.amber => 'Amber',
+    VendorColor.brown => 'Brown',
+  };
+}

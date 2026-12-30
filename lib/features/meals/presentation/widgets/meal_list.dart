@@ -1,0 +1,82 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:meal_mark/core/theme/app_tokens.dart';
+import 'package:meal_mark/features/meals/constants/meals_strings.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/round_icon.dart';
+
+/// Meals that can be opened, and dragged into another order.
+class MealList extends StatelessWidget {
+  const MealList({
+    required this.meals,
+    required this.onTap,
+    required this.onReordered,
+    this.header,
+    this.footer,
+    super.key,
+  });
+
+  final List<Meal> meals;
+  final ValueChanged<Meal> onTap;
+  final ValueChanged<List<Meal>> onReordered;
+  final Widget? header;
+  final Widget? footer;
+
+  void _reorder(int from, int to) {
+    final meals = [...this.meals];
+    meals.insert(to, meals.removeAt(from));
+    onReordered(meals);
+  }
+
+  @override
+  Widget build(BuildContext context) => ReorderableListView.builder(
+    buildDefaultDragHandles: false,
+    header: header,
+    footer: footer,
+    itemCount: meals.length,
+    onReorderItem: _reorder,
+    itemBuilder: (_, index) => _MealListItem(
+      key: ValueKey(meals[index].id),
+      meal: meals[index],
+      index: index,
+      onTap: onTap,
+    ),
+  );
+}
+
+class _MealListItem extends StatelessWidget {
+  const _MealListItem({
+    required this.meal,
+    required this.index,
+    required this.onTap,
+    super.key,
+  });
+
+  final Meal meal;
+  final int index;
+  final ValueChanged<Meal> onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+    child: Card(
+      child: ListTile(
+        leading: RoundIcon(meal.icon.data),
+        title: Text(meal.name),
+        subtitle: Text(MealsStrings.platesOf(meal.halfPlates)),
+        trailing: ReorderableDragStartListener(
+          index: index,
+          child: const SizedBox.square(
+            dimension: AppSizes.minTouchTarget,
+            child: Icon(
+              Icons.drag_handle_rounded,
+              semanticLabel: MealsStrings.reorder,
+            ),
+          ),
+        ),
+        onTap: () => onTap(meal),
+      ),
+    ),
+  );
+}
