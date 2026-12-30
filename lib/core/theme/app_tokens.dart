@@ -19,4 +19,7 @@ abstract final class AppRadius {
 abstract final class AppSizes {
   /// Height of main buttons, above the 48-point minimum touch target.
   static const double control = 52;
+
+  /// Keeps pages readable on tablets and in landscape.
+  static const double contentMaxWidth = 480;
 }
