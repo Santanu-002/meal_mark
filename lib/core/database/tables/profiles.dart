@@ -5,7 +5,6 @@ import 'package:drift/drift.dart';
 class Profiles extends Table {
   TextColumn get id => text()();
   TextColumn get email => text().nullable()();
-  TextColumn get googleName => text().nullable()();
   TextColumn get displayName => text().nullable()();
 
   /// Whether the API does not have [displayName] yet.

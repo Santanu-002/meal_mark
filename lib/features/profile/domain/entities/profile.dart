@@ -7,7 +7,6 @@ abstract class Profile with _$Profile {
   const factory Profile({
     required String id,
     String? email,
-    String? googleName,
 
     /// Null until the user completes registration.
     String? displayName,

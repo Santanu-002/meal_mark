@@ -20,7 +20,7 @@ class MockAuthRepository extends Mock implements AuthRepository {}
 class MockProfileRepository extends Mock implements ProfileRepository {}
 
 void main() {
-  const newUser = Profile(id: '1', googleName: 'Asha Roy');
+  const newUser = Profile(id: '1');
   const asha = Profile(id: '1', displayName: 'Asha');
   late MockAuthRepository auth;
   late MockProfileRepository profiles;
@@ -123,7 +123,10 @@ void main() {
       when(() => profiles.saveName('1', 'Asha Roy')).thenAnswer(
         (_) async => stored.add(newUser.copyWith(displayName: 'Asha Roy')),
       );
-      await pumpApp(tester, session: const SignedIn('1'));
+      await pumpApp(
+        tester,
+        session: const SignedIn('1', googleName: 'Asha Roy'),
+      );
 
       syncReturns(left(const NetworkFailure()));
       await tester.tap(find.text('Continue'));
@@ -133,7 +136,10 @@ void main() {
     });
 
     testWidgets('requires a name', (tester) async {
-      await pumpApp(tester, session: const SignedIn('1'));
+      await pumpApp(
+        tester,
+        session: const SignedIn('1', googleName: 'Asha Roy'),
+      );
 
       await tester.enterText(find.byType(TextFormField), '   ');
       await tester.tap(find.text('Continue'));
@@ -147,7 +153,11 @@ void main() {
     testWidgets('opens on the first frame, without loading', (tester) async {
       stored.add(asha);
       syncReturns(left(const NetworkFailure()));
-      await pumpApp(tester, session: const SignedIn('1'), settle: false);
+      await pumpApp(
+        tester,
+        session: const SignedIn('1', googleName: 'Asha Roy'),
+        settle: false,
+      );
 
       expect(find.text('Hello, Asha!'), findsOneWidget);
       await tester.pumpAndSettle();
@@ -156,7 +166,10 @@ void main() {
     testWidgets('opens offline and can sign out', (tester) async {
       stored.add(asha);
       syncReturns(left(const NetworkFailure()));
-      await pumpApp(tester, session: const SignedIn('1'));
+      await pumpApp(
+        tester,
+        session: const SignedIn('1', googleName: 'Asha Roy'),
+      );
 
       expect(find.text('Hello, Asha!'), findsOneWidget);
       await tester.tap(find.text('Sign out'));
@@ -166,7 +179,10 @@ void main() {
     testWidgets('can retry the first sync on a new device', (tester) async {
       stored.add(null);
       syncReturns(left(const NetworkFailure()));
-      await pumpApp(tester, session: const SignedIn('1'));
+      await pumpApp(
+        tester,
+        session: const SignedIn('1', googleName: 'Asha Roy'),
+      );
       expect(find.text(const NetworkFailure().message), findsOneWidget);
 
       syncReturns(right(asha));

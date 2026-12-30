@@ -37,7 +37,6 @@ class ProfileLocalDataSource {
               ProfileRow(
                 id: profile.id,
                 email: profile.email,
-                googleName: profile.googleName,
                 displayName: profile.displayName,
                 isNameUnsent: false,
               ),
@@ -49,10 +48,6 @@ class ProfileLocalDataSource {
 }
 
 extension on ProfileRow {
-  Profile _toEntity() => Profile(
-    id: id,
-    email: email,
-    googleName: googleName,
-    displayName: displayName,
-  );
+  Profile _toEntity() =>
+      Profile(id: id, email: email, displayName: displayName);
 }

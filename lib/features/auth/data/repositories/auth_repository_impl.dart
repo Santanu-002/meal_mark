@@ -13,10 +13,11 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthLocalDataSource _local;
 
   @override
-  UserSession get session => _sessionOf(_remote.userId);
+  UserSession get session => _remote.session ?? _withoutAccount;
 
   @override
-  Stream<UserSession> watchSession() => _remote.watchUserId().map(_sessionOf);
+  Stream<UserSession> watchSession() =>
+      _remote.watchSession().map((session) => session ?? _withoutAccount);
 
   @override
   Future<Result<Unit>> signInWithGoogle() =>
@@ -30,8 +31,6 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> setGuest({required bool isGuest}) =>
       _local.setGuest(isGuest: isGuest);
 
-  UserSession _sessionOf(String? userId) {
-    if (userId != null) return SignedIn(userId);
-    return _local.isGuest ? const Guest() : const SignedOut();
-  }
+  UserSession get _withoutAccount =>
+      _local.isGuest ? const Guest() : const SignedOut();
 }

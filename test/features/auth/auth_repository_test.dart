@@ -25,7 +25,7 @@ void main() {
     await repository.setGuest(isGuest: true);
     expect(repository.session, const Guest());
 
-    when(() => remote.userId).thenReturn('1');
+    when(() => remote.session).thenReturn(const SignedIn('1'));
     expect(repository.session, const SignedIn('1'));
   });
 }

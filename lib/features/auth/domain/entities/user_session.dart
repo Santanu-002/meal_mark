@@ -5,7 +5,7 @@ sealed class UserSession extends Equatable {
   const UserSession();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 final class SignedOut extends UserSession {
@@ -18,10 +18,11 @@ final class Guest extends UserSession {
 }
 
 final class SignedIn extends UserSession {
-  const SignedIn(this.userId);
+  const SignedIn(this.userId, {this.googleName});
 
   final String userId;
+  final String? googleName;
 
   @override
-  List<Object> get props => [userId];
+  List<Object?> get props => [userId, googleName];
 }

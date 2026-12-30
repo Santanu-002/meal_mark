@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:meal_mark/core/error/app_exception.dart';
 import 'package:meal_mark/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 
 class MockAuth extends Mock implements GoTrueClient {}
 
@@ -80,6 +81,20 @@ void main() {
     verify(() => google.signOut()).called(1);
   });
 
+  test('knows the name from Google', () {
+    when(() => auth.currentUser).thenReturn(
+      const User(
+        id: '1',
+        appMetadata: {},
+        userMetadata: {'full_name': 'Asha Roy'},
+        aud: 'authenticated',
+        createdAt: '',
+      ),
+    );
+
+    expect(source.session, const SignedIn('1', googleName: 'Asha Roy'));
+  });
+
   test('stays signed in when a refresh fails offline', () {
     when(() => auth.onAuthStateChange).thenAnswer(
       (_) => Stream.fromFutures([
@@ -88,6 +103,6 @@ void main() {
       ]),
     );
 
-    expect(source.watchUserId(), emitsInOrder([null, emitsDone]));
+    expect(source.watchSession(), emitsInOrder([null, emitsDone]));
   });
 }

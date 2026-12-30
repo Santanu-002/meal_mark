@@ -11,7 +11,6 @@ abstract class ProfileModel with _$ProfileModel {
   const factory ProfileModel({
     required String id,
     String? email,
-    String? googleName,
     String? displayName,
   }) = _ProfileModel;
 
@@ -20,10 +19,5 @@ abstract class ProfileModel with _$ProfileModel {
 
   const ProfileModel._();
 
-  Profile toEntity() => Profile(
-    id: id,
-    email: email,
-    googleName: googleName,
-    displayName: displayName,
-  );
+  Profile toEntity() => Profile(id: id, email: email, displayName: displayName);
 }

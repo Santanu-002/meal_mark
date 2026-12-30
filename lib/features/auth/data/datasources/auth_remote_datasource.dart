@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:meal_mark/core/error/app_exception.dart';
 import 'package:meal_mark/features/auth/constants/auth_strings.dart';
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 
 /// Signs in to Supabase with a Google account.
 class AuthRemoteDataSource {
@@ -13,12 +14,13 @@ class AuthRemoteDataSource {
   final GoTrueClient _auth;
   final GoogleSignIn _google;
 
-  String? get userId => _auth.currentUser?.id;
+  /// Null when signed out.
+  SignedIn? get session => _toSession(_auth.currentUser);
 
   /// Being offline does not sign anyone out, so refresh errors are ignored.
-  Stream<String?> watchUserId() => _auth.onAuthStateChange
+  Stream<SignedIn?> watchSession() => _auth.onAuthStateChange
       .handleError((_) {}, test: (error) => error is AuthException)
-      .map((state) => state.session?.user.id)
+      .map((state) => _toSession(state.session?.user))
       .distinct();
 
   Future<void> signInWithGoogle() async {
@@ -49,6 +51,13 @@ class AuthRemoteDataSource {
     }
     await _google.signOut();
   }
+
+  SignedIn? _toSession(User? user) => user == null
+      ? null
+      : SignedIn(
+          user.id,
+          googleName: user.userMetadata?['full_name'] as String?,
+        );
 
   AppException _toException(AuthException error) {
     if (error is AuthRetryableFetchException) return const NetworkException();

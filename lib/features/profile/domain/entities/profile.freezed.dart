@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Profile {
 
- String get id; String? get email; String? get googleName;/// Null until the user completes registration.
+ String get id; String? get email;/// Null until the user completes registration.
  String? get displayName;
 /// Create a copy of Profile
 /// with the given fields replaced by the non-null parameter values.
@@ -28,20 +28,20 @@ $ProfileCopyWith<Profile> get copyWith => _$ProfileCopyWithImpl<Profile>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Profile;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Profile&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.googleName, _this.googleName) || other.googleName == _this.googleName)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Profile&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Profile;
-  return Object.hash(runtimeType,_this.id,_this.email,_this.googleName,_this.displayName);
+  return Object.hash(runtimeType,_this.id,_this.email,_this.displayName);
 }
 
 @override
 String toString() {
   final _this = this as Profile;
-  return 'Profile(id: ${_this.id}, email: ${_this.email}, googleName: ${_this.googleName}, displayName: ${_this.displayName})';
+  return 'Profile(id: ${_this.id}, email: ${_this.email}, displayName: ${_this.displayName})';
 }
 
 
@@ -52,7 +52,7 @@ abstract mixin class $ProfileCopyWith<$Res>  {
   factory $ProfileCopyWith(Profile value, $Res Function(Profile) _then) = _$ProfileCopyWithImpl;
 @useResult
 $Res call({
- String id, String? email, String? googleName, String? displayName
+ String id, String? email, String? displayName
 });
 
 
@@ -69,11 +69,10 @@ class _$ProfileCopyWithImpl<$Res>
 
 /// Create a copy of Profile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = freezed,Object? googleName = freezed,Object? displayName = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = freezed,Object? displayName = freezed,}) {
   return _then(Profile(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
-as String?,googleName: freezed == googleName ? _self.googleName : googleName // ignore: cast_nullable_to_non_nullable
 as String?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -160,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? email,  String? googleName,  String? displayName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? email,  String? displayName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Profile() when $default != null:
-return $default(_that.id,_that.email,_that.googleName,_that.displayName);case _:
+return $default(_that.id,_that.email,_that.displayName);case _:
   return orElse();
 
 }
@@ -181,10 +180,10 @@ return $default(_that.id,_that.email,_that.googleName,_that.displayName);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? email,  String? googleName,  String? displayName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? email,  String? displayName)  $default,) {final _that = this;
 switch (_that) {
 case _Profile():
-return $default(_that.id,_that.email,_that.googleName,_that.displayName);case _:
+return $default(_that.id,_that.email,_that.displayName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +200,10 @@ return $default(_that.id,_that.email,_that.googleName,_that.displayName);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? email,  String? googleName,  String? displayName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? email,  String? displayName)?  $default,) {final _that = this;
 switch (_that) {
 case _Profile() when $default != null:
-return $default(_that.id,_that.email,_that.googleName,_that.displayName);case _:
+return $default(_that.id,_that.email,_that.displayName);case _:
   return null;
 
 }
@@ -216,12 +215,11 @@ return $default(_that.id,_that.email,_that.googleName,_that.displayName);case _:
 
 
 class _Profile extends Profile {
-  const _Profile({required this.id, this.email, this.googleName, this.displayName}): super._();
+  const _Profile({required this.id, this.email, this.displayName}): super._();
   
 
 @override final  String id;
 @override final  String? email;
-@override final  String? googleName;
 /// Null until the user completes registration.
 @override final  String? displayName;
 
@@ -235,18 +233,18 @@ _$ProfileCopyWith<_Profile> get copyWith => __$ProfileCopyWithImpl<_Profile>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Profile&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.googleName, googleName) || other.googleName == googleName)&&(identical(other.displayName, displayName) || other.displayName == displayName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Profile&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.displayName, displayName) || other.displayName == displayName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,email,googleName,displayName);
+    return Object.hash(runtimeType,id,email,displayName);
 }
 
 @override
 String toString() {
-    return 'Profile(id: $id, email: $email, googleName: $googleName, displayName: $displayName)';
+    return 'Profile(id: $id, email: $email, displayName: $displayName)';
 }
 
 
@@ -257,7 +255,7 @@ abstract mixin class _$ProfileCopyWith<$Res> implements $ProfileCopyWith<$Res> {
   factory _$ProfileCopyWith(_Profile value, $Res Function(_Profile) _then) = __$ProfileCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String? email, String? googleName, String? displayName
+ String id, String? email, String? displayName
 });
 
 
@@ -274,11 +272,10 @@ class __$ProfileCopyWithImpl<$Res>
 
 /// Create a copy of Profile
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = freezed,Object? googleName = freezed,Object? displayName = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = freezed,Object? displayName = freezed,}) {
   return _then(_Profile(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
-as String?,googleName: freezed == googleName ? _self.googleName : googleName // ignore: cast_nullable_to_non_nullable
 as String?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

@@ -49,13 +49,13 @@ void main() {
   test('reads a profile from the response data', () async {
     final (source, _) = build(
       () => json({
-        'data': {'id': '1', 'google_name': 'Asha Roy', 'display_name': null},
+        'data': {'id': '1', 'email': 'asha@example.com', 'display_name': null},
       }, 200),
     );
 
     expect(
       await source.getProfile(),
-      const Profile(id: '1', googleName: 'Asha Roy'),
+      const Profile(id: '1', email: 'asha@example.com'),
     );
   });
 

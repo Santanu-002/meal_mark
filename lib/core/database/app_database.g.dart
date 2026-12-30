@@ -27,17 +27,6 @@ class $ProfilesTable extends Profiles
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _googleNameMeta = const VerificationMeta(
-    'googleName',
-  );
-  @override
-  late final GeneratedColumn<String> googleName = GeneratedColumn<String>(
-    'google_name',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _displayNameMeta = const VerificationMeta(
     'displayName',
   );
@@ -65,13 +54,7 @@ class $ProfilesTable extends Profiles
     defaultValue: const Constant(false),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    email,
-    googleName,
-    displayName,
-    isNameUnsent,
-  ];
+  List<GeneratedColumn> get $columns => [id, email, displayName, isNameUnsent];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -93,12 +76,6 @@ class $ProfilesTable extends Profiles
       context.handle(
         _emailMeta,
         email.isAcceptableOrUnknown(data['email']!, _emailMeta),
-      );
-    }
-    if (data.containsKey('google_name')) {
-      context.handle(
-        _googleNameMeta,
-        googleName.isAcceptableOrUnknown(data['google_name']!, _googleNameMeta),
       );
     }
     if (data.containsKey('display_name')) {
@@ -136,10 +113,6 @@ class $ProfilesTable extends Profiles
         DriftSqlType.string,
         data['${effectivePrefix}email'],
       ),
-      googleName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}google_name'],
-      ),
       displayName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}display_name'],
@@ -160,7 +133,6 @@ class $ProfilesTable extends Profiles
 class ProfileRow extends DataClass implements Insertable<ProfileRow> {
   final String id;
   final String? email;
-  final String? googleName;
   final String? displayName;
 
   /// Whether the API does not have [displayName] yet.
@@ -168,7 +140,6 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
   const ProfileRow({
     required this.id,
     this.email,
-    this.googleName,
     this.displayName,
     required this.isNameUnsent,
   });
@@ -178,9 +149,6 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || email != null) {
       map['email'] = Variable<String>(email);
-    }
-    if (!nullToAbsent || googleName != null) {
-      map['google_name'] = Variable<String>(googleName);
     }
     if (!nullToAbsent || displayName != null) {
       map['display_name'] = Variable<String>(displayName);
@@ -195,9 +163,6 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       email: email == null && nullToAbsent
           ? const Value.absent()
           : Value(email),
-      googleName: googleName == null && nullToAbsent
-          ? const Value.absent()
-          : Value(googleName),
       displayName: displayName == null && nullToAbsent
           ? const Value.absent()
           : Value(displayName),
@@ -213,7 +178,6 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     return ProfileRow(
       id: serializer.fromJson<String>(json['id']),
       email: serializer.fromJson<String?>(json['email']),
-      googleName: serializer.fromJson<String?>(json['googleName']),
       displayName: serializer.fromJson<String?>(json['displayName']),
       isNameUnsent: serializer.fromJson<bool>(json['isNameUnsent']),
     );
@@ -224,7 +188,6 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'email': serializer.toJson<String?>(email),
-      'googleName': serializer.toJson<String?>(googleName),
       'displayName': serializer.toJson<String?>(displayName),
       'isNameUnsent': serializer.toJson<bool>(isNameUnsent),
     };
@@ -233,13 +196,11 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
   ProfileRow copyWith({
     String? id,
     Value<String?> email = const Value.absent(),
-    Value<String?> googleName = const Value.absent(),
     Value<String?> displayName = const Value.absent(),
     bool? isNameUnsent,
   }) => ProfileRow(
     id: id ?? this.id,
     email: email.present ? email.value : this.email,
-    googleName: googleName.present ? googleName.value : this.googleName,
     displayName: displayName.present ? displayName.value : this.displayName,
     isNameUnsent: isNameUnsent ?? this.isNameUnsent,
   );
@@ -247,9 +208,6 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     return ProfileRow(
       id: data.id.present ? data.id.value : this.id,
       email: data.email.present ? data.email.value : this.email,
-      googleName: data.googleName.present
-          ? data.googleName.value
-          : this.googleName,
       displayName: data.displayName.present
           ? data.displayName.value
           : this.displayName,
@@ -264,7 +222,6 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     return (StringBuffer('ProfileRow(')
           ..write('id: $id, ')
           ..write('email: $email, ')
-          ..write('googleName: $googleName, ')
           ..write('displayName: $displayName, ')
           ..write('isNameUnsent: $isNameUnsent')
           ..write(')'))
@@ -272,15 +229,13 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, email, googleName, displayName, isNameUnsent);
+  int get hashCode => Object.hash(id, email, displayName, isNameUnsent);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ProfileRow &&
           other.id == this.id &&
           other.email == this.email &&
-          other.googleName == this.googleName &&
           other.displayName == this.displayName &&
           other.isNameUnsent == this.isNameUnsent);
 }
@@ -288,14 +243,12 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
 class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
   final Value<String> id;
   final Value<String?> email;
-  final Value<String?> googleName;
   final Value<String?> displayName;
   final Value<bool> isNameUnsent;
   final Value<int> rowid;
   const ProfilesCompanion({
     this.id = const Value.absent(),
     this.email = const Value.absent(),
-    this.googleName = const Value.absent(),
     this.displayName = const Value.absent(),
     this.isNameUnsent = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -303,7 +256,6 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
   ProfilesCompanion.insert({
     required String id,
     this.email = const Value.absent(),
-    this.googleName = const Value.absent(),
     this.displayName = const Value.absent(),
     this.isNameUnsent = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -311,7 +263,6 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
   static Insertable<ProfileRow> custom({
     Expression<String>? id,
     Expression<String>? email,
-    Expression<String>? googleName,
     Expression<String>? displayName,
     Expression<bool>? isNameUnsent,
     Expression<int>? rowid,
@@ -319,7 +270,6 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (email != null) 'email': email,
-      if (googleName != null) 'google_name': googleName,
       if (displayName != null) 'display_name': displayName,
       if (isNameUnsent != null) 'is_name_unsent': isNameUnsent,
       if (rowid != null) 'rowid': rowid,
@@ -329,7 +279,6 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
   ProfilesCompanion copyWith({
     Value<String>? id,
     Value<String?>? email,
-    Value<String?>? googleName,
     Value<String?>? displayName,
     Value<bool>? isNameUnsent,
     Value<int>? rowid,
@@ -337,7 +286,6 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     return ProfilesCompanion(
       id: id ?? this.id,
       email: email ?? this.email,
-      googleName: googleName ?? this.googleName,
       displayName: displayName ?? this.displayName,
       isNameUnsent: isNameUnsent ?? this.isNameUnsent,
       rowid: rowid ?? this.rowid,
@@ -352,9 +300,6 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     }
     if (email.present) {
       map['email'] = Variable<String>(email.value);
-    }
-    if (googleName.present) {
-      map['google_name'] = Variable<String>(googleName.value);
     }
     if (displayName.present) {
       map['display_name'] = Variable<String>(displayName.value);
@@ -373,7 +318,6 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     return (StringBuffer('ProfilesCompanion(')
           ..write('id: $id, ')
           ..write('email: $email, ')
-          ..write('googleName: $googleName, ')
           ..write('displayName: $displayName, ')
           ..write('isNameUnsent: $isNameUnsent, ')
           ..write('rowid: $rowid')
@@ -396,7 +340,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 typedef $$ProfilesTableCreateCompanionBuilder = ProfilesCompanion Function({
   required String id,
   Value<String?> email,
-  Value<String?> googleName,
   Value<String?> displayName,
   Value<bool> isNameUnsent,
   Value<int> rowid,
@@ -404,7 +347,6 @@ typedef $$ProfilesTableCreateCompanionBuilder = ProfilesCompanion Function({
 typedef $$ProfilesTableUpdateCompanionBuilder = ProfilesCompanion Function({
   Value<String> id,
   Value<String?> email,
-  Value<String?> googleName,
   Value<String?> displayName,
   Value<bool> isNameUnsent,
   Value<int> rowid,
@@ -426,11 +368,6 @@ class $$ProfilesTableFilterComposer
 
   ColumnFilters<String> get email => $composableBuilder(
     column: $table.email,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get googleName => $composableBuilder(
-    column: $table.googleName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -464,11 +401,6 @@ class $$ProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get googleName => $composableBuilder(
-    column: $table.googleName,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get displayName => $composableBuilder(
     column: $table.displayName,
     builder: (column) => ColumnOrderings(column),
@@ -494,11 +426,6 @@ class $$ProfilesTableAnnotationComposer
 
   GeneratedColumn<String> get email =>
       $composableBuilder(column: $table.email, builder: (column) => column);
-
-  GeneratedColumn<String> get googleName => $composableBuilder(
-    column: $table.googleName,
-    builder: (column) => column,
-  );
 
   GeneratedColumn<String> get displayName => $composableBuilder(
     column: $table.displayName,
@@ -544,14 +471,12 @@ class $$ProfilesTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String?> email = const Value.absent(),
-                Value<String?> googleName = const Value.absent(),
                 Value<String?> displayName = const Value.absent(),
                 Value<bool> isNameUnsent = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProfilesCompanion(
                 id: id,
                 email: email,
-                googleName: googleName,
                 displayName: displayName,
                 isNameUnsent: isNameUnsent,
                 rowid: rowid,
@@ -560,14 +485,12 @@ class $$ProfilesTableTableManager
               ({
                 required String id,
                 Value<String?> email = const Value.absent(),
-                Value<String?> googleName = const Value.absent(),
                 Value<String?> displayName = const Value.absent(),
                 Value<bool> isNameUnsent = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProfilesCompanion.insert(
                 id: id,
                 email: email,
-                googleName: googleName,
                 displayName: displayName,
                 isNameUnsent: isNameUnsent,
                 rowid: rowid,
