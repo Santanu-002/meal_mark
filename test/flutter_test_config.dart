@@ -9,6 +9,6 @@ import 'package:meal_mark/core/theme/app_text_theme.dart';
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
-  await GoogleFonts.pendingFonts([AppTextTheme.inter]);
+  await GoogleFonts.pendingFonts([AppTextTheme.textTheme]);
   await testMain();
 }

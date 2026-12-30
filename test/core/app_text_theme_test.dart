@@ -10,9 +10,9 @@ void main() {
     // Throws if a font file is missing.
     await GoogleFonts.pendingFonts();
 
-    expect(text.displaySmall!.fontFamily, 'Inter_800');
-    expect(text.labelLarge!.fontFamily, 'Inter_600');
-    expect(text.titleSmall!.fontFamily, 'Inter_500');
-    expect(text.bodyLarge!.fontFamily, 'Inter_regular');
+    expect(text.displaySmall!.fontFamily, 'BricolageGrotesque_800');
+    expect(text.labelLarge!.fontFamily, 'AtkinsonHyperlegibleNext_600');
+    expect(text.titleSmall!.fontFamily, 'AtkinsonHyperlegibleNext_500');
+    expect(text.bodyLarge!.fontFamily, 'AtkinsonHyperlegibleNext_regular');
   });
 }

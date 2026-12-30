@@ -21,13 +21,17 @@ abstract final class AppBootstrap {
     final binding = WidgetsFlutterBinding.ensureInitialized();
     FlutterNativeSplash.preserve(widgetsBinding: binding);
 
-    // 2. Load the bundled fonts, and include their license.
+    // 2. Load the bundled fonts, and include their licenses.
     GoogleFonts.config.allowRuntimeFetching = false;
     LicenseRegistry.addLicense(() async* {
-      final license = await rootBundle.loadString(AppAssets.interLicense);
-      yield LicenseEntryWithLineBreaks(['Inter'], license);
+      for (final MapEntry(key: font, value: path)
+          in AppAssets.fontLicenses.entries) {
+        yield LicenseEntryWithLineBreaks([
+          font,
+        ], await rootBundle.loadString(path));
+      }
     });
-    await GoogleFonts.pendingFonts([AppTextTheme.inter]);
+    await GoogleFonts.pendingFonts([AppTextTheme.textTheme]);
 
     // 3. Load what is saved on the device.
     final sharedPreferences = await SharedPreferences.getInstance();
