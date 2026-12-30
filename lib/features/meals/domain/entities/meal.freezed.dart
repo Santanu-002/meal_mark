@@ -490,7 +490,7 @@ return $default(_that.id,_that.name,_that.icon,_that.startsOn,_that.halfPlates,_
 
 
 class _Meal extends Meal {
-  const _Meal({required this.id, required this.name, required this.icon, required this.startsOn, this.halfPlates = Meal.onePlate, this.isBlankNotTaken = false,  List<MealDay> days = Meal.everyDay, this.isArchived = false}): _days = days,super._();
+  const _Meal({required this.id, required this.name, required this.icon, required this.startsOn, this.halfPlates = Meal.onePlate, this.isBlankNotTaken = true,  List<MealDay> days = Meal.everyDay, this.isArchived = false}): _days = days,super._();
   
 
 @override final  String id;

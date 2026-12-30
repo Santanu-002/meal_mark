@@ -27,7 +27,7 @@ abstract class Meal with _$Meal {
     @Default(Meal.onePlate) int halfPlates,
 
     /// A day without a mark means the meal was not taken.
-    @Default(false) bool isBlankNotTaken,
+    @Default(true) bool isBlankNotTaken,
 
     /// Seven days, from Monday.
     @Default(Meal.everyDay) List<MealDay> days,

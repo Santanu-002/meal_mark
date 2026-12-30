@@ -30,7 +30,7 @@ void main() {
   );
 
   test('an unmarked meal depends on the date', () {
-    expect(resolve(lunch, yesterday).state, DayMealState.unmarked);
+    expect(resolve(lunch, yesterday).state, DayMealState.notTaken);
     expect(resolve(lunch, today).state, DayMealState.upcoming);
     expect(
       resolve(lunch, DateTime.utc(2026, 11, 30)).state,
@@ -38,10 +38,10 @@ void main() {
     );
   });
 
-  test('a blank day can mean not taken', () {
-    final meal = lunch.copyWith(isBlankNotTaken: true);
+  test('a blank day can ask to be marked', () {
+    final meal = lunch.copyWith(isBlankNotTaken: false);
 
-    expect(resolve(meal, yesterday).state, DayMealState.notTaken);
+    expect(resolve(meal, yesterday).state, DayMealState.unmarked);
     expect(resolve(meal, today).state, DayMealState.upcoming);
   });
 
@@ -71,7 +71,7 @@ void main() {
   test('a cleared mark goes back to the plan', () {
     final result = resolve(lunch, yesterday, [mark(MarkStatus.cleared)]);
 
-    expect(result.state, DayMealState.unmarked);
+    expect(result.state, DayMealState.notTaken);
     expect(result.vendorId, 'a');
   });
 
