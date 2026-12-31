@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import 'package:meal_mark/core/database/app_database.steps.dart';
 import 'package:meal_mark/core/database/converters/date_converter.dart';
+import 'package:meal_mark/core/database/sync/sync_queue.dart';
 import 'package:meal_mark/core/database/tables/holiday_rules.dart';
 import 'package:meal_mark/core/database/tables/mark_history.dart';
 import 'package:meal_mark/core/database/tables/meal_days.dart';
@@ -11,6 +12,9 @@ import 'package:meal_mark/core/database/tables/meals.dart';
 import 'package:meal_mark/core/database/tables/past_bill_plans.dart';
 import 'package:meal_mark/core/database/tables/payment_terms.dart';
 import 'package:meal_mark/core/database/tables/profiles.dart';
+import 'package:meal_mark/core/database/tables/sync_accounts.dart';
+import 'package:meal_mark/core/database/tables/sync_rows.dart';
+import 'package:meal_mark/core/database/tables/sync_runs.dart';
 import 'package:meal_mark/core/database/tables/vendor_entries.dart';
 import 'package:meal_mark/core/database/tables/vendor_prices.dart';
 import 'package:meal_mark/core/database/tables/vendors.dart';
@@ -18,6 +22,9 @@ import 'package:meal_mark/core/database/tables/vendors.dart';
 part 'app_database.g.dart';
 
 /// The database on this device. Local data sources query it.
+///
+/// A new table has to be in `syncTables`, or in the test's list of those that
+/// stay on the phone.
 ///
 /// After changing a table, raise [schemaVersion], run
 /// `dart run drift_dev make-migrations` and add a step to [_upgrade]. Never
@@ -35,6 +42,9 @@ part 'app_database.g.dart';
     PaymentTermsTable,
     PastBillPlans,
     VendorEntries,
+    SyncAccounts,
+    SyncRows,
+    SyncRuns,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -42,17 +52,19 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'meal_mark'));
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     // All or nothing, so that closing the app halfway leaves the old version.
     onUpgrade: (migrator, from, to) =>
         transaction(() => _upgrade(migrator, from, to)),
-    beforeOpen: (_) async {
+    beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       // Saves faster, with fewer writes to the phone's storage.
       await customStatement('PRAGMA journal_mode = WAL');
+      // Tests also open older versions, without all the tables.
+      if (details.versionNow == schemaVersion) await watchSyncTables();
     },
   );
 
@@ -98,5 +110,11 @@ class AppDatabase extends _$AppDatabase {
     from6To7: (migrator, schema) => migrator.createTable(schema.pastBillPlans),
     from7To8: (migrator, schema) =>
         migrator.addColumn(schema.meals, schema.meals.notifiesWhenMarked),
+    from8To9: (migrator, schema) async {
+      await migrator.createTable(schema.syncAccounts);
+      await migrator.createTable(schema.syncRows);
+      await migrator.createIndex(schema.syncRowsChangeNumber);
+      await migrator.createTable(schema.syncRuns);
+    },
   );
 }

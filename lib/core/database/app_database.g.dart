@@ -5569,6 +5569,1616 @@ class VendorEntriesCompanion extends UpdateCompanion<VendorEntryRow> {
   }
 }
 
+class $SyncAccountsTable extends SyncAccounts
+    with TableInfo<$SyncAccountsTable, SyncAccountRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncAccountsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isOnMeta = const VerificationMeta('isOn');
+  @override
+  late final GeneratedColumn<bool> isOn = GeneratedColumn<bool>(
+    'is_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_on" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _frequencyMeta = const VerificationMeta(
+    'frequency',
+  );
+  @override
+  late final GeneratedColumn<String> frequency = GeneratedColumn<String>(
+    'frequency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> syncedAt = GeneratedColumn<DateTime>(
+    'synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reservedUntilMeta = const VerificationMeta(
+    'reservedUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reservedUntil =
+      GeneratedColumn<DateTime>(
+        'reserved_until',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    ownerId,
+    isOn,
+    frequency,
+    revision,
+    syncedAt,
+    reservedUntil,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_accounts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncAccountRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('is_on')) {
+      context.handle(
+        _isOnMeta,
+        isOn.isAcceptableOrUnknown(data['is_on']!, _isOnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_isOnMeta);
+    }
+    if (data.containsKey('frequency')) {
+      context.handle(
+        _frequencyMeta,
+        frequency.isAcceptableOrUnknown(data['frequency']!, _frequencyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_frequencyMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    }
+    if (data.containsKey('reserved_until')) {
+      context.handle(
+        _reservedUntilMeta,
+        reservedUntil.isAcceptableOrUnknown(
+          data['reserved_until']!,
+          _reservedUntilMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerId};
+  @override
+  SyncAccountRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncAccountRow(
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      isOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_on'],
+      )!,
+      frequency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}frequency'],
+      )!,
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}synced_at'],
+      ),
+      reservedUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reserved_until'],
+      ),
+    );
+  }
+
+  @override
+  $SyncAccountsTable createAlias(String alias) {
+    return $SyncAccountsTable(attachedDatabase, alias);
+  }
+}
+
+class SyncAccountRow extends DataClass implements Insertable<SyncAccountRow> {
+  final String ownerId;
+  final bool isOn;
+  final String frequency;
+
+  /// The server's number of the last change this device has.
+  final int revision;
+  final DateTime? syncedAt;
+
+  /// Until then no one else may sync, unless whoever does finishes earlier.
+  final DateTime? reservedUntil;
+  const SyncAccountRow({
+    required this.ownerId,
+    required this.isOn,
+    required this.frequency,
+    required this.revision,
+    this.syncedAt,
+    this.reservedUntil,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_id'] = Variable<String>(ownerId);
+    map['is_on'] = Variable<bool>(isOn);
+    map['frequency'] = Variable<String>(frequency);
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || syncedAt != null) {
+      map['synced_at'] = Variable<DateTime>(syncedAt);
+    }
+    if (!nullToAbsent || reservedUntil != null) {
+      map['reserved_until'] = Variable<DateTime>(reservedUntil);
+    }
+    return map;
+  }
+
+  SyncAccountsCompanion toCompanion(bool nullToAbsent) {
+    return SyncAccountsCompanion(
+      ownerId: Value(ownerId),
+      isOn: Value(isOn),
+      frequency: Value(frequency),
+      revision: Value(revision),
+      syncedAt: syncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedAt),
+      reservedUntil: reservedUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reservedUntil),
+    );
+  }
+
+  factory SyncAccountRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncAccountRow(
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      isOn: serializer.fromJson<bool>(json['isOn']),
+      frequency: serializer.fromJson<String>(json['frequency']),
+      revision: serializer.fromJson<int>(json['revision']),
+      syncedAt: serializer.fromJson<DateTime?>(json['syncedAt']),
+      reservedUntil: serializer.fromJson<DateTime?>(json['reservedUntil']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ownerId': serializer.toJson<String>(ownerId),
+      'isOn': serializer.toJson<bool>(isOn),
+      'frequency': serializer.toJson<String>(frequency),
+      'revision': serializer.toJson<int>(revision),
+      'syncedAt': serializer.toJson<DateTime?>(syncedAt),
+      'reservedUntil': serializer.toJson<DateTime?>(reservedUntil),
+    };
+  }
+
+  SyncAccountRow copyWith({
+    String? ownerId,
+    bool? isOn,
+    String? frequency,
+    int? revision,
+    Value<DateTime?> syncedAt = const Value.absent(),
+    Value<DateTime?> reservedUntil = const Value.absent(),
+  }) => SyncAccountRow(
+    ownerId: ownerId ?? this.ownerId,
+    isOn: isOn ?? this.isOn,
+    frequency: frequency ?? this.frequency,
+    revision: revision ?? this.revision,
+    syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
+    reservedUntil: reservedUntil.present
+        ? reservedUntil.value
+        : this.reservedUntil,
+  );
+  SyncAccountRow copyWithCompanion(SyncAccountsCompanion data) {
+    return SyncAccountRow(
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      isOn: data.isOn.present ? data.isOn.value : this.isOn,
+      frequency: data.frequency.present ? data.frequency.value : this.frequency,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
+      reservedUntil: data.reservedUntil.present
+          ? data.reservedUntil.value
+          : this.reservedUntil,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncAccountRow(')
+          ..write('ownerId: $ownerId, ')
+          ..write('isOn: $isOn, ')
+          ..write('frequency: $frequency, ')
+          ..write('revision: $revision, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('reservedUntil: $reservedUntil')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(ownerId, isOn, frequency, revision, syncedAt, reservedUntil);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncAccountRow &&
+          other.ownerId == this.ownerId &&
+          other.isOn == this.isOn &&
+          other.frequency == this.frequency &&
+          other.revision == this.revision &&
+          other.syncedAt == this.syncedAt &&
+          other.reservedUntil == this.reservedUntil);
+}
+
+class SyncAccountsCompanion extends UpdateCompanion<SyncAccountRow> {
+  final Value<String> ownerId;
+  final Value<bool> isOn;
+  final Value<String> frequency;
+  final Value<int> revision;
+  final Value<DateTime?> syncedAt;
+  final Value<DateTime?> reservedUntil;
+  final Value<int> rowid;
+  const SyncAccountsCompanion({
+    this.ownerId = const Value.absent(),
+    this.isOn = const Value.absent(),
+    this.frequency = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.reservedUntil = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncAccountsCompanion.insert({
+    required String ownerId,
+    required bool isOn,
+    required String frequency,
+    this.revision = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.reservedUntil = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       isOn = Value(isOn),
+       frequency = Value(frequency);
+  static Insertable<SyncAccountRow> custom({
+    Expression<String>? ownerId,
+    Expression<bool>? isOn,
+    Expression<String>? frequency,
+    Expression<int>? revision,
+    Expression<DateTime>? syncedAt,
+    Expression<DateTime>? reservedUntil,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerId != null) 'owner_id': ownerId,
+      if (isOn != null) 'is_on': isOn,
+      if (frequency != null) 'frequency': frequency,
+      if (revision != null) 'revision': revision,
+      if (syncedAt != null) 'synced_at': syncedAt,
+      if (reservedUntil != null) 'reserved_until': reservedUntil,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncAccountsCompanion copyWith({
+    Value<String>? ownerId,
+    Value<bool>? isOn,
+    Value<String>? frequency,
+    Value<int>? revision,
+    Value<DateTime?>? syncedAt,
+    Value<DateTime?>? reservedUntil,
+    Value<int>? rowid,
+  }) {
+    return SyncAccountsCompanion(
+      ownerId: ownerId ?? this.ownerId,
+      isOn: isOn ?? this.isOn,
+      frequency: frequency ?? this.frequency,
+      revision: revision ?? this.revision,
+      syncedAt: syncedAt ?? this.syncedAt,
+      reservedUntil: reservedUntil ?? this.reservedUntil,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (isOn.present) {
+      map['is_on'] = Variable<bool>(isOn.value);
+    }
+    if (frequency.present) {
+      map['frequency'] = Variable<String>(frequency.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<DateTime>(syncedAt.value);
+    }
+    if (reservedUntil.present) {
+      map['reserved_until'] = Variable<DateTime>(reservedUntil.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncAccountsCompanion(')
+          ..write('ownerId: $ownerId, ')
+          ..write('isOn: $isOn, ')
+          ..write('frequency: $frequency, ')
+          ..write('revision: $revision, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('reservedUntil: $reservedUntil, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncRowsTable extends SyncRows with TableInfo<$SyncRowsTable, SyncRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _changeNumberMeta = const VerificationMeta(
+    'changeNumber',
+  );
+  @override
+  late final GeneratedColumn<int> changeNumber = GeneratedColumn<int>(
+    'change_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isAutomaticMeta = const VerificationMeta(
+    'isAutomatic',
+  );
+  @override
+  late final GeneratedColumn<bool> isAutomatic = GeneratedColumn<bool>(
+    'is_automatic',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_automatic" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _changedAtMeta = const VerificationMeta(
+    'changedAt',
+  );
+  @override
+  late final GeneratedColumn<int> changedAt = GeneratedColumn<int>(
+    'changed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _errorMeta = const VerificationMeta('error');
+  @override
+  late final GeneratedColumn<String> error = GeneratedColumn<String>(
+    'error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    kind,
+    key,
+    ownerId,
+    revision,
+    changeNumber,
+    isAutomatic,
+    changedAt,
+    error,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('change_number')) {
+      context.handle(
+        _changeNumberMeta,
+        changeNumber.isAcceptableOrUnknown(
+          data['change_number']!,
+          _changeNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_automatic')) {
+      context.handle(
+        _isAutomaticMeta,
+        isAutomatic.isAcceptableOrUnknown(
+          data['is_automatic']!,
+          _isAutomaticMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_isAutomaticMeta);
+    }
+    if (data.containsKey('changed_at')) {
+      context.handle(
+        _changedAtMeta,
+        changedAt.isAcceptableOrUnknown(data['changed_at']!, _changedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_changedAtMeta);
+    }
+    if (data.containsKey('error')) {
+      context.handle(
+        _errorMeta,
+        error.isAcceptableOrUnknown(data['error']!, _errorMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kind, key};
+  @override
+  SyncRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncRow(
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      changeNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_number'],
+      ),
+      isAutomatic: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_automatic'],
+      )!,
+      changedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}changed_at'],
+      )!,
+      error: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error'],
+      ),
+    );
+  }
+
+  @override
+  $SyncRowsTable createAlias(String alias) {
+    return $SyncRowsTable(attachedDatabase, alias);
+  }
+}
+
+class SyncRow extends DataClass implements Insertable<SyncRow> {
+  /// The name of its table.
+  final String kind;
+
+  /// Its primary key.
+  final String key;
+  final String ownerId;
+
+  /// The server's number of the version it is based on, or 0 if there is none.
+  final int revision;
+
+  /// Its place in the queue. Null if the server has this version.
+  final int? changeNumber;
+
+  /// Changed by the app rather than the user.
+  final bool isAutomatic;
+
+  /// In milliseconds, because the later of two changes wins.
+  final int changedAt;
+
+  /// Why the server refused it. It waits until it changes or the app opens.
+  final String? error;
+  const SyncRow({
+    required this.kind,
+    required this.key,
+    required this.ownerId,
+    required this.revision,
+    this.changeNumber,
+    required this.isAutomatic,
+    required this.changedAt,
+    this.error,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['kind'] = Variable<String>(kind);
+    map['key'] = Variable<String>(key);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || changeNumber != null) {
+      map['change_number'] = Variable<int>(changeNumber);
+    }
+    map['is_automatic'] = Variable<bool>(isAutomatic);
+    map['changed_at'] = Variable<int>(changedAt);
+    if (!nullToAbsent || error != null) {
+      map['error'] = Variable<String>(error);
+    }
+    return map;
+  }
+
+  SyncRowsCompanion toCompanion(bool nullToAbsent) {
+    return SyncRowsCompanion(
+      kind: Value(kind),
+      key: Value(key),
+      ownerId: Value(ownerId),
+      revision: Value(revision),
+      changeNumber: changeNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(changeNumber),
+      isAutomatic: Value(isAutomatic),
+      changedAt: Value(changedAt),
+      error: error == null && nullToAbsent
+          ? const Value.absent()
+          : Value(error),
+    );
+  }
+
+  factory SyncRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncRow(
+      kind: serializer.fromJson<String>(json['kind']),
+      key: serializer.fromJson<String>(json['key']),
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      revision: serializer.fromJson<int>(json['revision']),
+      changeNumber: serializer.fromJson<int?>(json['changeNumber']),
+      isAutomatic: serializer.fromJson<bool>(json['isAutomatic']),
+      changedAt: serializer.fromJson<int>(json['changedAt']),
+      error: serializer.fromJson<String?>(json['error']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kind': serializer.toJson<String>(kind),
+      'key': serializer.toJson<String>(key),
+      'ownerId': serializer.toJson<String>(ownerId),
+      'revision': serializer.toJson<int>(revision),
+      'changeNumber': serializer.toJson<int?>(changeNumber),
+      'isAutomatic': serializer.toJson<bool>(isAutomatic),
+      'changedAt': serializer.toJson<int>(changedAt),
+      'error': serializer.toJson<String?>(error),
+    };
+  }
+
+  SyncRow copyWith({
+    String? kind,
+    String? key,
+    String? ownerId,
+    int? revision,
+    Value<int?> changeNumber = const Value.absent(),
+    bool? isAutomatic,
+    int? changedAt,
+    Value<String?> error = const Value.absent(),
+  }) => SyncRow(
+    kind: kind ?? this.kind,
+    key: key ?? this.key,
+    ownerId: ownerId ?? this.ownerId,
+    revision: revision ?? this.revision,
+    changeNumber: changeNumber.present ? changeNumber.value : this.changeNumber,
+    isAutomatic: isAutomatic ?? this.isAutomatic,
+    changedAt: changedAt ?? this.changedAt,
+    error: error.present ? error.value : this.error,
+  );
+  SyncRow copyWithCompanion(SyncRowsCompanion data) {
+    return SyncRow(
+      kind: data.kind.present ? data.kind.value : this.kind,
+      key: data.key.present ? data.key.value : this.key,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      changeNumber: data.changeNumber.present
+          ? data.changeNumber.value
+          : this.changeNumber,
+      isAutomatic: data.isAutomatic.present
+          ? data.isAutomatic.value
+          : this.isAutomatic,
+      changedAt: data.changedAt.present ? data.changedAt.value : this.changedAt,
+      error: data.error.present ? data.error.value : this.error,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncRow(')
+          ..write('kind: $kind, ')
+          ..write('key: $key, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('revision: $revision, ')
+          ..write('changeNumber: $changeNumber, ')
+          ..write('isAutomatic: $isAutomatic, ')
+          ..write('changedAt: $changedAt, ')
+          ..write('error: $error')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    kind,
+    key,
+    ownerId,
+    revision,
+    changeNumber,
+    isAutomatic,
+    changedAt,
+    error,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncRow &&
+          other.kind == this.kind &&
+          other.key == this.key &&
+          other.ownerId == this.ownerId &&
+          other.revision == this.revision &&
+          other.changeNumber == this.changeNumber &&
+          other.isAutomatic == this.isAutomatic &&
+          other.changedAt == this.changedAt &&
+          other.error == this.error);
+}
+
+class SyncRowsCompanion extends UpdateCompanion<SyncRow> {
+  final Value<String> kind;
+  final Value<String> key;
+  final Value<String> ownerId;
+  final Value<int> revision;
+  final Value<int?> changeNumber;
+  final Value<bool> isAutomatic;
+  final Value<int> changedAt;
+  final Value<String?> error;
+  final Value<int> rowid;
+  const SyncRowsCompanion({
+    this.kind = const Value.absent(),
+    this.key = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.changeNumber = const Value.absent(),
+    this.isAutomatic = const Value.absent(),
+    this.changedAt = const Value.absent(),
+    this.error = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncRowsCompanion.insert({
+    required String kind,
+    required String key,
+    required String ownerId,
+    this.revision = const Value.absent(),
+    this.changeNumber = const Value.absent(),
+    required bool isAutomatic,
+    required int changedAt,
+    this.error = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : kind = Value(kind),
+       key = Value(key),
+       ownerId = Value(ownerId),
+       isAutomatic = Value(isAutomatic),
+       changedAt = Value(changedAt);
+  static Insertable<SyncRow> custom({
+    Expression<String>? kind,
+    Expression<String>? key,
+    Expression<String>? ownerId,
+    Expression<int>? revision,
+    Expression<int>? changeNumber,
+    Expression<bool>? isAutomatic,
+    Expression<int>? changedAt,
+    Expression<String>? error,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (kind != null) 'kind': kind,
+      if (key != null) 'key': key,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (revision != null) 'revision': revision,
+      if (changeNumber != null) 'change_number': changeNumber,
+      if (isAutomatic != null) 'is_automatic': isAutomatic,
+      if (changedAt != null) 'changed_at': changedAt,
+      if (error != null) 'error': error,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncRowsCompanion copyWith({
+    Value<String>? kind,
+    Value<String>? key,
+    Value<String>? ownerId,
+    Value<int>? revision,
+    Value<int?>? changeNumber,
+    Value<bool>? isAutomatic,
+    Value<int>? changedAt,
+    Value<String?>? error,
+    Value<int>? rowid,
+  }) {
+    return SyncRowsCompanion(
+      kind: kind ?? this.kind,
+      key: key ?? this.key,
+      ownerId: ownerId ?? this.ownerId,
+      revision: revision ?? this.revision,
+      changeNumber: changeNumber ?? this.changeNumber,
+      isAutomatic: isAutomatic ?? this.isAutomatic,
+      changedAt: changedAt ?? this.changedAt,
+      error: error ?? this.error,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (changeNumber.present) {
+      map['change_number'] = Variable<int>(changeNumber.value);
+    }
+    if (isAutomatic.present) {
+      map['is_automatic'] = Variable<bool>(isAutomatic.value);
+    }
+    if (changedAt.present) {
+      map['changed_at'] = Variable<int>(changedAt.value);
+    }
+    if (error.present) {
+      map['error'] = Variable<String>(error.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncRowsCompanion(')
+          ..write('kind: $kind, ')
+          ..write('key: $key, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('revision: $revision, ')
+          ..write('changeNumber: $changeNumber, ')
+          ..write('isAutomatic: $isAutomatic, ')
+          ..write('changedAt: $changedAt, ')
+          ..write('error: $error, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncRunsTable extends SyncRuns
+    with TableInfo<$SyncRunsTable, SyncRunRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncRunsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _causeMeta = const VerificationMeta('cause');
+  @override
+  late final GeneratedColumn<String> cause = GeneratedColumn<String>(
+    'cause',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _attemptMeta = const VerificationMeta(
+    'attempt',
+  );
+  @override
+  late final GeneratedColumn<int> attempt = GeneratedColumn<int>(
+    'attempt',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _finishedAtMeta = const VerificationMeta(
+    'finishedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> finishedAt = GeneratedColumn<DateTime>(
+    'finished_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sentMeta = const VerificationMeta('sent');
+  @override
+  late final GeneratedColumn<int> sent = GeneratedColumn<int>(
+    'sent',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _receivedMeta = const VerificationMeta(
+    'received',
+  );
+  @override
+  late final GeneratedColumn<int> received = GeneratedColumn<int>(
+    'received',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _errorMeta = const VerificationMeta('error');
+  @override
+  late final GeneratedColumn<String> error = GeneratedColumn<String>(
+    'error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _retryAtMeta = const VerificationMeta(
+    'retryAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> retryAt = GeneratedColumn<DateTime>(
+    'retry_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    cause,
+    attempt,
+    createdAt,
+    startedAt,
+    finishedAt,
+    sent,
+    received,
+    error,
+    retryAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_runs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncRunRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('cause')) {
+      context.handle(
+        _causeMeta,
+        cause.isAcceptableOrUnknown(data['cause']!, _causeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_causeMeta);
+    }
+    if (data.containsKey('attempt')) {
+      context.handle(
+        _attemptMeta,
+        attempt.isAcceptableOrUnknown(data['attempt']!, _attemptMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_attemptMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    }
+    if (data.containsKey('finished_at')) {
+      context.handle(
+        _finishedAtMeta,
+        finishedAt.isAcceptableOrUnknown(data['finished_at']!, _finishedAtMeta),
+      );
+    }
+    if (data.containsKey('sent')) {
+      context.handle(
+        _sentMeta,
+        sent.isAcceptableOrUnknown(data['sent']!, _sentMeta),
+      );
+    }
+    if (data.containsKey('received')) {
+      context.handle(
+        _receivedMeta,
+        received.isAcceptableOrUnknown(data['received']!, _receivedMeta),
+      );
+    }
+    if (data.containsKey('error')) {
+      context.handle(
+        _errorMeta,
+        error.isAcceptableOrUnknown(data['error']!, _errorMeta),
+      );
+    }
+    if (data.containsKey('retry_at')) {
+      context.handle(
+        _retryAtMeta,
+        retryAt.isAcceptableOrUnknown(data['retry_at']!, _retryAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncRunRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncRunRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      cause: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cause'],
+      )!,
+      attempt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempt'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      ),
+      finishedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}finished_at'],
+      ),
+      sent: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sent'],
+      )!,
+      received: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}received'],
+      )!,
+      error: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error'],
+      ),
+      retryAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}retry_at'],
+      ),
+    );
+  }
+
+  @override
+  $SyncRunsTable createAlias(String alias) {
+    return $SyncRunsTable(attachedDatabase, alias);
+  }
+}
+
+class SyncRunRow extends DataClass implements Insertable<SyncRunRow> {
+  final int id;
+  final String ownerId;
+
+  /// What asked for it, such as a change or the user.
+  final String cause;
+
+  /// From 1, and one more each time it is tried again.
+  final int attempt;
+  final DateTime createdAt;
+  final DateTime? startedAt;
+  final DateTime? finishedAt;
+  final int sent;
+  final int received;
+  final String? error;
+  final DateTime? retryAt;
+  const SyncRunRow({
+    required this.id,
+    required this.ownerId,
+    required this.cause,
+    required this.attempt,
+    required this.createdAt,
+    this.startedAt,
+    this.finishedAt,
+    required this.sent,
+    required this.received,
+    this.error,
+    this.retryAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['cause'] = Variable<String>(cause);
+    map['attempt'] = Variable<int>(attempt);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || startedAt != null) {
+      map['started_at'] = Variable<DateTime>(startedAt);
+    }
+    if (!nullToAbsent || finishedAt != null) {
+      map['finished_at'] = Variable<DateTime>(finishedAt);
+    }
+    map['sent'] = Variable<int>(sent);
+    map['received'] = Variable<int>(received);
+    if (!nullToAbsent || error != null) {
+      map['error'] = Variable<String>(error);
+    }
+    if (!nullToAbsent || retryAt != null) {
+      map['retry_at'] = Variable<DateTime>(retryAt);
+    }
+    return map;
+  }
+
+  SyncRunsCompanion toCompanion(bool nullToAbsent) {
+    return SyncRunsCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      cause: Value(cause),
+      attempt: Value(attempt),
+      createdAt: Value(createdAt),
+      startedAt: startedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startedAt),
+      finishedAt: finishedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(finishedAt),
+      sent: Value(sent),
+      received: Value(received),
+      error: error == null && nullToAbsent
+          ? const Value.absent()
+          : Value(error),
+      retryAt: retryAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(retryAt),
+    );
+  }
+
+  factory SyncRunRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncRunRow(
+      id: serializer.fromJson<int>(json['id']),
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      cause: serializer.fromJson<String>(json['cause']),
+      attempt: serializer.fromJson<int>(json['attempt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      startedAt: serializer.fromJson<DateTime?>(json['startedAt']),
+      finishedAt: serializer.fromJson<DateTime?>(json['finishedAt']),
+      sent: serializer.fromJson<int>(json['sent']),
+      received: serializer.fromJson<int>(json['received']),
+      error: serializer.fromJson<String?>(json['error']),
+      retryAt: serializer.fromJson<DateTime?>(json['retryAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'ownerId': serializer.toJson<String>(ownerId),
+      'cause': serializer.toJson<String>(cause),
+      'attempt': serializer.toJson<int>(attempt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'startedAt': serializer.toJson<DateTime?>(startedAt),
+      'finishedAt': serializer.toJson<DateTime?>(finishedAt),
+      'sent': serializer.toJson<int>(sent),
+      'received': serializer.toJson<int>(received),
+      'error': serializer.toJson<String?>(error),
+      'retryAt': serializer.toJson<DateTime?>(retryAt),
+    };
+  }
+
+  SyncRunRow copyWith({
+    int? id,
+    String? ownerId,
+    String? cause,
+    int? attempt,
+    DateTime? createdAt,
+    Value<DateTime?> startedAt = const Value.absent(),
+    Value<DateTime?> finishedAt = const Value.absent(),
+    int? sent,
+    int? received,
+    Value<String?> error = const Value.absent(),
+    Value<DateTime?> retryAt = const Value.absent(),
+  }) => SyncRunRow(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    cause: cause ?? this.cause,
+    attempt: attempt ?? this.attempt,
+    createdAt: createdAt ?? this.createdAt,
+    startedAt: startedAt.present ? startedAt.value : this.startedAt,
+    finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
+    sent: sent ?? this.sent,
+    received: received ?? this.received,
+    error: error.present ? error.value : this.error,
+    retryAt: retryAt.present ? retryAt.value : this.retryAt,
+  );
+  SyncRunRow copyWithCompanion(SyncRunsCompanion data) {
+    return SyncRunRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      cause: data.cause.present ? data.cause.value : this.cause,
+      attempt: data.attempt.present ? data.attempt.value : this.attempt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      finishedAt: data.finishedAt.present
+          ? data.finishedAt.value
+          : this.finishedAt,
+      sent: data.sent.present ? data.sent.value : this.sent,
+      received: data.received.present ? data.received.value : this.received,
+      error: data.error.present ? data.error.value : this.error,
+      retryAt: data.retryAt.present ? data.retryAt.value : this.retryAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncRunRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('cause: $cause, ')
+          ..write('attempt: $attempt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('finishedAt: $finishedAt, ')
+          ..write('sent: $sent, ')
+          ..write('received: $received, ')
+          ..write('error: $error, ')
+          ..write('retryAt: $retryAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    cause,
+    attempt,
+    createdAt,
+    startedAt,
+    finishedAt,
+    sent,
+    received,
+    error,
+    retryAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncRunRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.cause == this.cause &&
+          other.attempt == this.attempt &&
+          other.createdAt == this.createdAt &&
+          other.startedAt == this.startedAt &&
+          other.finishedAt == this.finishedAt &&
+          other.sent == this.sent &&
+          other.received == this.received &&
+          other.error == this.error &&
+          other.retryAt == this.retryAt);
+}
+
+class SyncRunsCompanion extends UpdateCompanion<SyncRunRow> {
+  final Value<int> id;
+  final Value<String> ownerId;
+  final Value<String> cause;
+  final Value<int> attempt;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> startedAt;
+  final Value<DateTime?> finishedAt;
+  final Value<int> sent;
+  final Value<int> received;
+  final Value<String?> error;
+  final Value<DateTime?> retryAt;
+  const SyncRunsCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.cause = const Value.absent(),
+    this.attempt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.finishedAt = const Value.absent(),
+    this.sent = const Value.absent(),
+    this.received = const Value.absent(),
+    this.error = const Value.absent(),
+    this.retryAt = const Value.absent(),
+  });
+  SyncRunsCompanion.insert({
+    this.id = const Value.absent(),
+    required String ownerId,
+    required String cause,
+    required int attempt,
+    required DateTime createdAt,
+    this.startedAt = const Value.absent(),
+    this.finishedAt = const Value.absent(),
+    this.sent = const Value.absent(),
+    this.received = const Value.absent(),
+    this.error = const Value.absent(),
+    this.retryAt = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       cause = Value(cause),
+       attempt = Value(attempt),
+       createdAt = Value(createdAt);
+  static Insertable<SyncRunRow> custom({
+    Expression<int>? id,
+    Expression<String>? ownerId,
+    Expression<String>? cause,
+    Expression<int>? attempt,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? finishedAt,
+    Expression<int>? sent,
+    Expression<int>? received,
+    Expression<String>? error,
+    Expression<DateTime>? retryAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (cause != null) 'cause': cause,
+      if (attempt != null) 'attempt': attempt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (startedAt != null) 'started_at': startedAt,
+      if (finishedAt != null) 'finished_at': finishedAt,
+      if (sent != null) 'sent': sent,
+      if (received != null) 'received': received,
+      if (error != null) 'error': error,
+      if (retryAt != null) 'retry_at': retryAt,
+    });
+  }
+
+  SyncRunsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? ownerId,
+    Value<String>? cause,
+    Value<int>? attempt,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? startedAt,
+    Value<DateTime?>? finishedAt,
+    Value<int>? sent,
+    Value<int>? received,
+    Value<String?>? error,
+    Value<DateTime?>? retryAt,
+  }) {
+    return SyncRunsCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      cause: cause ?? this.cause,
+      attempt: attempt ?? this.attempt,
+      createdAt: createdAt ?? this.createdAt,
+      startedAt: startedAt ?? this.startedAt,
+      finishedAt: finishedAt ?? this.finishedAt,
+      sent: sent ?? this.sent,
+      received: received ?? this.received,
+      error: error ?? this.error,
+      retryAt: retryAt ?? this.retryAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (cause.present) {
+      map['cause'] = Variable<String>(cause.value);
+    }
+    if (attempt.present) {
+      map['attempt'] = Variable<int>(attempt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (finishedAt.present) {
+      map['finished_at'] = Variable<DateTime>(finishedAt.value);
+    }
+    if (sent.present) {
+      map['sent'] = Variable<int>(sent.value);
+    }
+    if (received.present) {
+      map['received'] = Variable<int>(received.value);
+    }
+    if (error.present) {
+      map['error'] = Variable<String>(error.value);
+    }
+    if (retryAt.present) {
+      map['retry_at'] = Variable<DateTime>(retryAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncRunsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('cause: $cause, ')
+          ..write('attempt: $attempt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('finishedAt: $finishedAt, ')
+          ..write('sent: $sent, ')
+          ..write('received: $received, ')
+          ..write('error: $error, ')
+          ..write('retryAt: $retryAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5584,9 +7194,16 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $PaymentTermsTableTable(this);
   late final $PastBillPlansTable pastBillPlans = $PastBillPlansTable(this);
   late final $VendorEntriesTable vendorEntries = $VendorEntriesTable(this);
+  late final $SyncAccountsTable syncAccounts = $SyncAccountsTable(this);
+  late final $SyncRowsTable syncRows = $SyncRowsTable(this);
+  late final $SyncRunsTable syncRuns = $SyncRunsTable(this);
   late final Index markHistoryMealDate = Index(
     'mark_history_meal_date',
     'CREATE INDEX mark_history_meal_date ON mark_history (meal_id, date)',
+  );
+  late final Index syncRowsChangeNumber = Index(
+    'sync_rows_change_number',
+    'CREATE INDEX sync_rows_change_number ON sync_rows (change_number)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -5604,7 +7221,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     paymentTermsTable,
     pastBillPlans,
     vendorEntries,
+    syncAccounts,
+    syncRows,
+    syncRuns,
     markHistoryMealDate,
+    syncRowsChangeNumber,
   ];
 }
 
@@ -11002,6 +12623,812 @@ typedef $$VendorEntriesTableProcessedTableManager =
       VendorEntryRow,
       PrefetchHooks Function({bool vendorId})
     >;
+typedef $$SyncAccountsTableCreateCompanionBuilder =
+    SyncAccountsCompanion Function({
+      required String ownerId,
+      required bool isOn,
+      required String frequency,
+      Value<int> revision,
+      Value<DateTime?> syncedAt,
+      Value<DateTime?> reservedUntil,
+      Value<int> rowid,
+    });
+typedef $$SyncAccountsTableUpdateCompanionBuilder =
+    SyncAccountsCompanion Function({
+      Value<String> ownerId,
+      Value<bool> isOn,
+      Value<String> frequency,
+      Value<int> revision,
+      Value<DateTime?> syncedAt,
+      Value<DateTime?> reservedUntil,
+      Value<int> rowid,
+    });
+
+class $$SyncAccountsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncAccountsTable> {
+  $$SyncAccountsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isOn => $composableBuilder(
+    column: $table.isOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get frequency => $composableBuilder(
+    column: $table.frequency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get reservedUntil => $composableBuilder(
+    column: $table.reservedUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncAccountsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncAccountsTable> {
+  $$SyncAccountsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isOn => $composableBuilder(
+    column: $table.isOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get frequency => $composableBuilder(
+    column: $table.frequency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get reservedUntil => $composableBuilder(
+    column: $table.reservedUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncAccountsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncAccountsTable> {
+  $$SyncAccountsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isOn =>
+      $composableBuilder(column: $table.isOn, builder: (column) => column);
+
+  GeneratedColumn<String> get frequency =>
+      $composableBuilder(column: $table.frequency, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get reservedUntil => $composableBuilder(
+    column: $table.reservedUntil,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncAccountsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncAccountsTable,
+          SyncAccountRow,
+          $$SyncAccountsTableFilterComposer,
+          $$SyncAccountsTableOrderingComposer,
+          $$SyncAccountsTableAnnotationComposer,
+          $$SyncAccountsTableCreateCompanionBuilder,
+          $$SyncAccountsTableUpdateCompanionBuilder,
+          (
+            SyncAccountRow,
+            BaseReferences<_$AppDatabase, $SyncAccountsTable, SyncAccountRow>,
+          ),
+          SyncAccountRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncAccountsTableTableManager(_$AppDatabase db, $SyncAccountsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncAccountsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncAccountsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncAccountsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerId = const Value.absent(),
+                Value<bool> isOn = const Value.absent(),
+                Value<String> frequency = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
+                Value<DateTime?> reservedUntil = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncAccountsCompanion(
+                ownerId: ownerId,
+                isOn: isOn,
+                frequency: frequency,
+                revision: revision,
+                syncedAt: syncedAt,
+                reservedUntil: reservedUntil,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerId,
+                required bool isOn,
+                required String frequency,
+                Value<int> revision = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
+                Value<DateTime?> reservedUntil = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncAccountsCompanion.insert(
+                ownerId: ownerId,
+                isOn: isOn,
+                frequency: frequency,
+                revision: revision,
+                syncedAt: syncedAt,
+                reservedUntil: reservedUntil,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncAccountsTable, SyncAccountRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SyncAccountsTable,
+                    SyncAccountRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncAccountsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncAccountsTable,
+      SyncAccountRow,
+      $$SyncAccountsTableFilterComposer,
+      $$SyncAccountsTableOrderingComposer,
+      $$SyncAccountsTableAnnotationComposer,
+      $$SyncAccountsTableCreateCompanionBuilder,
+      $$SyncAccountsTableUpdateCompanionBuilder,
+      (
+        SyncAccountRow,
+        BaseReferences<_$AppDatabase, $SyncAccountsTable, SyncAccountRow>,
+      ),
+      SyncAccountRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SyncRowsTableCreateCompanionBuilder = SyncRowsCompanion Function({
+  required String kind,
+  required String key,
+  required String ownerId,
+  Value<int> revision,
+  Value<int?> changeNumber,
+  required bool isAutomatic,
+  required int changedAt,
+  Value<String?> error,
+  Value<int> rowid,
+});
+typedef $$SyncRowsTableUpdateCompanionBuilder = SyncRowsCompanion Function({
+  Value<String> kind,
+  Value<String> key,
+  Value<String> ownerId,
+  Value<int> revision,
+  Value<int?> changeNumber,
+  Value<bool> isAutomatic,
+  Value<int> changedAt,
+  Value<String?> error,
+  Value<int> rowid,
+});
+
+class $$SyncRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncRowsTable> {
+  $$SyncRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get changeNumber => $composableBuilder(
+    column: $table.changeNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isAutomatic => $composableBuilder(
+    column: $table.isAutomatic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get error => $composableBuilder(
+    column: $table.error,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncRowsTable> {
+  $$SyncRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get changeNumber => $composableBuilder(
+    column: $table.changeNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isAutomatic => $composableBuilder(
+    column: $table.isAutomatic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get error => $composableBuilder(
+    column: $table.error,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncRowsTable> {
+  $$SyncRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<int> get changeNumber => $composableBuilder(
+    column: $table.changeNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isAutomatic => $composableBuilder(
+    column: $table.isAutomatic,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get changedAt =>
+      $composableBuilder(column: $table.changedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get error =>
+      $composableBuilder(column: $table.error, builder: (column) => column);
+}
+
+class $$SyncRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncRowsTable,
+          SyncRow,
+          $$SyncRowsTableFilterComposer,
+          $$SyncRowsTableOrderingComposer,
+          $$SyncRowsTableAnnotationComposer,
+          $$SyncRowsTableCreateCompanionBuilder,
+          $$SyncRowsTableUpdateCompanionBuilder,
+          (SyncRow, BaseReferences<_$AppDatabase, $SyncRowsTable, SyncRow>),
+          SyncRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncRowsTableTableManager(_$AppDatabase db, $SyncRowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> kind = const Value.absent(),
+                Value<String> key = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<int?> changeNumber = const Value.absent(),
+                Value<bool> isAutomatic = const Value.absent(),
+                Value<int> changedAt = const Value.absent(),
+                Value<String?> error = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncRowsCompanion(
+                kind: kind,
+                key: key,
+                ownerId: ownerId,
+                revision: revision,
+                changeNumber: changeNumber,
+                isAutomatic: isAutomatic,
+                changedAt: changedAt,
+                error: error,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String kind,
+                required String key,
+                required String ownerId,
+                Value<int> revision = const Value.absent(),
+                Value<int?> changeNumber = const Value.absent(),
+                required bool isAutomatic,
+                required int changedAt,
+                Value<String?> error = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncRowsCompanion.insert(
+                kind: kind,
+                key: key,
+                ownerId: ownerId,
+                revision: revision,
+                changeNumber: changeNumber,
+                isAutomatic: isAutomatic,
+                changedAt: changedAt,
+                error: error,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncRowsTable, SyncRow>(table),
+                  BaseReferences<_$AppDatabase, $SyncRowsTable, SyncRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncRowsTable,
+      SyncRow,
+      $$SyncRowsTableFilterComposer,
+      $$SyncRowsTableOrderingComposer,
+      $$SyncRowsTableAnnotationComposer,
+      $$SyncRowsTableCreateCompanionBuilder,
+      $$SyncRowsTableUpdateCompanionBuilder,
+      (SyncRow, BaseReferences<_$AppDatabase, $SyncRowsTable, SyncRow>),
+      SyncRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SyncRunsTableCreateCompanionBuilder = SyncRunsCompanion Function({
+  Value<int> id,
+  required String ownerId,
+  required String cause,
+  required int attempt,
+  required DateTime createdAt,
+  Value<DateTime?> startedAt,
+  Value<DateTime?> finishedAt,
+  Value<int> sent,
+  Value<int> received,
+  Value<String?> error,
+  Value<DateTime?> retryAt,
+});
+typedef $$SyncRunsTableUpdateCompanionBuilder = SyncRunsCompanion Function({
+  Value<int> id,
+  Value<String> ownerId,
+  Value<String> cause,
+  Value<int> attempt,
+  Value<DateTime> createdAt,
+  Value<DateTime?> startedAt,
+  Value<DateTime?> finishedAt,
+  Value<int> sent,
+  Value<int> received,
+  Value<String?> error,
+  Value<DateTime?> retryAt,
+});
+
+class $$SyncRunsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncRunsTable> {
+  $$SyncRunsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cause => $composableBuilder(
+    column: $table.cause,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get attempt => $composableBuilder(
+    column: $table.attempt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sent => $composableBuilder(
+    column: $table.sent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get received => $composableBuilder(
+    column: $table.received,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get error => $composableBuilder(
+    column: $table.error,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get retryAt => $composableBuilder(
+    column: $table.retryAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncRunsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncRunsTable> {
+  $$SyncRunsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cause => $composableBuilder(
+    column: $table.cause,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attempt => $composableBuilder(
+    column: $table.attempt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sent => $composableBuilder(
+    column: $table.sent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get received => $composableBuilder(
+    column: $table.received,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get error => $composableBuilder(
+    column: $table.error,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get retryAt => $composableBuilder(
+    column: $table.retryAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncRunsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncRunsTable> {
+  $$SyncRunsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get cause =>
+      $composableBuilder(column: $table.cause, builder: (column) => column);
+
+  GeneratedColumn<int> get attempt =>
+      $composableBuilder(column: $table.attempt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sent =>
+      $composableBuilder(column: $table.sent, builder: (column) => column);
+
+  GeneratedColumn<int> get received =>
+      $composableBuilder(column: $table.received, builder: (column) => column);
+
+  GeneratedColumn<String> get error =>
+      $composableBuilder(column: $table.error, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get retryAt =>
+      $composableBuilder(column: $table.retryAt, builder: (column) => column);
+}
+
+class $$SyncRunsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncRunsTable,
+          SyncRunRow,
+          $$SyncRunsTableFilterComposer,
+          $$SyncRunsTableOrderingComposer,
+          $$SyncRunsTableAnnotationComposer,
+          $$SyncRunsTableCreateCompanionBuilder,
+          $$SyncRunsTableUpdateCompanionBuilder,
+          (
+            SyncRunRow,
+            BaseReferences<_$AppDatabase, $SyncRunsTable, SyncRunRow>,
+          ),
+          SyncRunRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncRunsTableTableManager(_$AppDatabase db, $SyncRunsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncRunsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncRunsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncRunsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> cause = const Value.absent(),
+                Value<int> attempt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> startedAt = const Value.absent(),
+                Value<DateTime?> finishedAt = const Value.absent(),
+                Value<int> sent = const Value.absent(),
+                Value<int> received = const Value.absent(),
+                Value<String?> error = const Value.absent(),
+                Value<DateTime?> retryAt = const Value.absent(),
+              }) => SyncRunsCompanion(
+                id: id,
+                ownerId: ownerId,
+                cause: cause,
+                attempt: attempt,
+                createdAt: createdAt,
+                startedAt: startedAt,
+                finishedAt: finishedAt,
+                sent: sent,
+                received: received,
+                error: error,
+                retryAt: retryAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String ownerId,
+                required String cause,
+                required int attempt,
+                required DateTime createdAt,
+                Value<DateTime?> startedAt = const Value.absent(),
+                Value<DateTime?> finishedAt = const Value.absent(),
+                Value<int> sent = const Value.absent(),
+                Value<int> received = const Value.absent(),
+                Value<String?> error = const Value.absent(),
+                Value<DateTime?> retryAt = const Value.absent(),
+              }) => SyncRunsCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                cause: cause,
+                attempt: attempt,
+                createdAt: createdAt,
+                startedAt: startedAt,
+                finishedAt: finishedAt,
+                sent: sent,
+                received: received,
+                error: error,
+                retryAt: retryAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncRunsTable, SyncRunRow>(table),
+                  BaseReferences<_$AppDatabase, $SyncRunsTable, SyncRunRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncRunsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncRunsTable,
+      SyncRunRow,
+      $$SyncRunsTableFilterComposer,
+      $$SyncRunsTableOrderingComposer,
+      $$SyncRunsTableAnnotationComposer,
+      $$SyncRunsTableCreateCompanionBuilder,
+      $$SyncRunsTableUpdateCompanionBuilder,
+      (SyncRunRow, BaseReferences<_$AppDatabase, $SyncRunsTable, SyncRunRow>),
+      SyncRunRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11028,4 +13455,10 @@ class $AppDatabaseManager {
       $$PastBillPlansTableTableManager(_db, _db.pastBillPlans);
   $$VendorEntriesTableTableManager get vendorEntries =>
       $$VendorEntriesTableTableManager(_db, _db.vendorEntries);
+  $$SyncAccountsTableTableManager get syncAccounts =>
+      $$SyncAccountsTableTableManager(_db, _db.syncAccounts);
+  $$SyncRowsTableTableManager get syncRows =>
+      $$SyncRowsTableTableManager(_db, _db.syncRows);
+  $$SyncRunsTableTableManager get syncRuns =>
+      $$SyncRunsTableTableManager(_db, _db.syncRuns);
 }

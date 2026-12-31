@@ -139,6 +139,20 @@ void main() {
     expect(meal.notifiesWhenMarked, isFalse);
   });
 
+  test('version 8 keeps its meals and marks, and syncs nobody yet', () async {
+    final database = await openFrom(8, [
+      ...version2Rows,
+      'UPDATE meals SET notifies_when_marked = 1',
+    ]);
+
+    final meal = await database.select(database.meals).getSingle();
+    expect(meal.name, 'Lunch');
+    expect(meal.notifiesWhenMarked, isTrue);
+    expect(await database.select(database.mealMarks).get(), hasLength(1));
+    expect(await database.select(database.syncAccounts).get(), isEmpty);
+    expect(await database.select(database.syncRows).get(), isEmpty);
+  });
+
   test('an upgrade that fails changes nothing', () async {
     final schema = await verifier.schemaAt(3);
     version2Rows.forEach(schema.rawDatabase.execute);
