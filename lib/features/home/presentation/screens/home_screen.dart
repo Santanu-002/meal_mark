@@ -46,6 +46,9 @@ class HomeScreen extends ConsumerWidget {
     return AppScaffold(
       title: AppStrings.appName,
       layout: AppScaffoldLayout.scroll,
+      header: ref.watch(activeVendorsProvider).length > 1
+          ? const VendorFilter()
+          : null,
       actions: [
         AppIconButton(
           label: HomeStrings.settings,
@@ -76,14 +79,7 @@ class HomeScreen extends ConsumerWidget {
                 _ => context.pushNamed(AppRoute.vendors.name),
               },
             ),
-          Row(
-            spacing: AppSpacing.md,
-            children: [
-              Text(MealsStrings.today, style: context.textTheme.headlineMedium),
-              if (ref.watch(activeVendorsProvider).length > 1)
-                const Expanded(child: VendorFilter()),
-            ],
-          ),
+          Text(MealsStrings.today, style: context.textTheme.headlineMedium),
           if (hasNoMeals)
             AppButton(
               label: MealsStrings.addMeal,

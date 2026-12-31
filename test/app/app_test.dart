@@ -1003,7 +1003,7 @@ void main() {
     expect(find.byType(CalendarDay), findsNWidgets(7));
   });
 
-  testWidgets('providers to filter by stay in one row next to today', (
+  testWidgets('providers to filter by stay in one row at the top', (
     tester,
   ) async {
     const names = ['Sharma Tiffin', 'Verma Mess', 'Office canteen', 'Gupta'];
@@ -1016,11 +1016,20 @@ void main() {
     await addMeal(Guest.id, vendorId: names.first);
     await pumpApp(tester, session: const Guest());
 
-    final today = tester.getCenter(find.text('Today')).dy;
-    for (final name in ['All', ...names]) {
-      final chip = find.widgetWithText(ChoiceChip, name);
-      expect(tester.getCenter(chip).dy, moreOrLessEquals(today, epsilon: 1));
-    }
+    final chips = find.byType(ChoiceChip);
+    Set<double> heights() => {
+      for (var index = 0; index <= names.length; index++)
+        tester.getCenter(chips.at(index)).dy,
+    };
+    final before = heights();
+    expect(before, hasLength(1));
+    tester.view.physicalSize = const Size(390, 500);
+    await tester.pumpAndSettle();
+    final today = tester.getTopLeft(find.text('Today')).dy;
+    await tester.drag(find.byType(AppMessageCard), const Offset(0, -100));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Today')).dy, lessThan(today));
+    expect(heights(), before);
 
     expect(find.text('Lunch'), findsOneWidget);
     final last = find.widgetWithText(ChoiceChip, names.last);
@@ -1029,6 +1038,18 @@ void main() {
     await tester.tap(last);
     await tester.pumpAndSettle();
     expect(find.text('Lunch'), findsNothing);
+  });
+
+  testWidgets('one provider needs no filter', (tester) async {
+    await MealLocalDataSource(database).saveVendor(
+      Guest.id,
+      const Vendor(id: 'sharma', name: 'Sharma', color: VendorColor.orange),
+    );
+    await addMeal(Guest.id, vendorId: 'sharma');
+    await pumpApp(tester, session: const Guest());
+
+    expect(find.text('Sharma'), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsNothing);
   });
 
   testWidgets('the page stays in place when the calendar changes', (

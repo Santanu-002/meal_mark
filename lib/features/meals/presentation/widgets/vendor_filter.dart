@@ -6,8 +6,8 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 
-/// Shows all meals on home, or only those from one vendor. One row, which
-/// scrolls sideways.
+/// Shows all meals on home, or only those from one vendor. One row above
+/// the page, which scrolls sideways up to the edges.
 class VendorFilter extends ConsumerWidget {
   const VendorFilter({super.key});
 
@@ -19,6 +19,10 @@ class VendorFilter extends ConsumerWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
       child: Row(
         spacing: AppSpacing.sm,
         children: [

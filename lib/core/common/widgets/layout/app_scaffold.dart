@@ -26,6 +26,7 @@ class AppScaffold extends StatelessWidget {
     this.backgroundColor,
     this.layout = AppScaffoldLayout.fixed,
     this.hasPadding = true,
+    this.header,
     this.footer,
     super.key,
   });
@@ -42,6 +43,10 @@ class AppScaffold extends StatelessWidget {
   /// to the edges.
   final bool hasPadding;
 
+  /// Stays above the body while it scrolls, such as a filter. It adds its own
+  /// padding, so that it can scroll sideways up to the edges.
+  final Widget? header;
+
   /// Stays below the body while it scrolls, such as buttons.
   final Widget? footer;
 
@@ -50,6 +55,7 @@ class AppScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = this.title;
+    final header = this.header;
     final footer = this.footer;
     // The same check with which the app bar adds its back button.
     final hasBackButton =
@@ -89,16 +95,18 @@ class AppScaffold extends StatelessWidget {
                 maxWidth: AppSizes.contentMaxWidth,
               ),
               child: SizedBox.expand(
-                child: footer == null
+                child: header == null && footer == null
                     ? content
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          ?header,
                           Expanded(child: content),
-                          Padding(
-                            padding: padding.copyWith(top: AppSpacing.sm),
-                            child: footer,
-                          ),
+                          if (footer != null)
+                            Padding(
+                              padding: padding.copyWith(top: AppSpacing.sm),
+                              child: footer,
+                            ),
                         ],
                       ),
               ),
