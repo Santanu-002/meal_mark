@@ -17,7 +17,7 @@ class EntryList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = MaterialLocalizations.of(context);
+    final localizations = context.localizations;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

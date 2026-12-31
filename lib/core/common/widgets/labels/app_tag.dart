@@ -19,7 +19,7 @@ class AppTag extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs / 2,
+        vertical: AppSpacing.xxs,
       ),
       child: Text(
         label,

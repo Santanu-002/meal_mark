@@ -43,7 +43,7 @@ class CalendarDay extends StatelessWidget {
 
   String _describe(BuildContext context) => [
     if (isToday) MealsStrings.today,
-    MaterialLocalizations.of(context).formatFullDate(date),
+    context.localizations.formatFullDate(date),
     for (final item in _shown)
       if (item.state != DayMealState.notStarted)
         [
@@ -70,7 +70,10 @@ class CalendarDay extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.md,
           side: isToday
-              ? BorderSide(color: context.colors.brandText, width: 1.5)
+              ? BorderSide(
+                  color: context.colorScheme.secondary,
+                  width: AppSizes.todayStroke,
+                )
               : BorderSide.none,
         ),
         child: InkWell(
@@ -148,8 +151,8 @@ class _MealDots extends StatelessWidget {
       spacing: AppSpacing.xs,
       children: [
         Wrap(
-          spacing: 2,
-          runSpacing: 2,
+          spacing: AppSpacing.xxs,
+          runSpacing: AppSpacing.xxs,
           alignment: WrapAlignment.center,
           children: [
             for (final item in dayMeals.take(_maxDots))

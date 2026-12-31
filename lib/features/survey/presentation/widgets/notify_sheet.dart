@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/survey/constants/survey_strings.dart';
 
@@ -18,11 +19,11 @@ class NotifySheet extends StatelessWidget {
         secondary: AppButton(
           label: MarkingStrings.notNow,
           variant: AppButtonVariant.tonal,
-          onPressed: () => Navigator.pop(context, false),
+          onPressed: () => context.navigator.pop(false),
         ),
         primary: AppButton(
           label: MarkingStrings.turnOn,
-          onPressed: () => Navigator.pop(context, true),
+          onPressed: () => context.navigator.pop(true),
         ),
       ),
     ],

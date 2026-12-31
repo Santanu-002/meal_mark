@@ -48,7 +48,7 @@ class _AppSkeletonState extends State<AppSkeleton> {
   PaintingEffect _effectOf(BuildContext context) {
     final colors = context.colors;
     if (!_isVisible) return const SolidColorEffect(color: Colors.transparent);
-    return MediaQuery.disableAnimationsOf(context)
+    return context.hasNoAnimations
         ? SolidColorEffect(color: colors.line)
         : ShimmerEffect(baseColor: colors.line, highlightColor: colors.paper);
   }

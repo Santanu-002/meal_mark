@@ -1,6 +1,7 @@
 import 'package:dartx/dartx.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/features/meals/constants/days_off_strings.dart';
 import 'package:meal_mark/core/extensions/time_extensions.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
@@ -27,7 +28,7 @@ extension HolidayLabels on HolidayRule {
   HolidayTarget get target => (mealId: mealId, vendorId: vendorId);
 
   String datesLabel(BuildContext context) {
-    final localizations = MaterialLocalizations.of(context);
+    final localizations = context.localizations;
     final dates = switch (this.dates) {
       HolidayRange(:final from, :final to) when from == to =>
         localizations.formatMediumDate(from),

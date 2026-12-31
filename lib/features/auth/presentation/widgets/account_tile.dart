@@ -42,7 +42,7 @@ class _Spinner extends StatelessWidget {
     padding: EdgeInsetsDirectional.only(end: AppSpacing.md),
     child: SizedBox.square(
       dimension: AppSizes.icon,
-      child: CircularProgressIndicator(strokeWidth: 2),
+      child: CircularProgressIndicator(),
     ),
   );
 }

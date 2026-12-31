@@ -12,6 +12,6 @@ class UnpricedText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     PaymentsStrings.unpriced(meals),
-    style: TextStyle(color: context.colorScheme.error),
+    style: TextStyle(color: context.colors.errorMessage.text),
   );
 }

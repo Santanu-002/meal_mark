@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/app_haptic.dart';
 import 'package:meal_mark/core/common/widgets/layout/app_dialog.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 
 /// Asks before something that is hard to undo. Returns whether to go ahead.
 /// Leave out [message] if the [title] says it all.
@@ -38,6 +39,6 @@ class _ConfirmDialog extends StatelessWidget {
     },
     confirmLabel: confirmLabel,
     confirmHaptic: AppHaptic.warning,
-    onConfirm: () => Navigator.pop(context, true),
+    onConfirm: () => context.navigator.pop(true),
   );
 }

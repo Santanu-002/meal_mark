@@ -38,8 +38,7 @@ class PastUseCard extends StatelessWidget {
           Text(
             PaymentsStrings.willBeMarked(
               start.pastMarks.length,
-              MaterialLocalizations.of(context)
-                  .formatShortMonthDay(start.setup.useFrom!),
+              context.localizations.formatShortMonthDay(start.setup.useFrom!),
             ),
           ),
         ],

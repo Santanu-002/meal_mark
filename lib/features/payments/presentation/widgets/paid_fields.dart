@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
@@ -25,7 +26,7 @@ class PaidFields extends StatelessWidget {
   Widget build(BuildContext context) {
     final start = setup.countFrom == today
         ? null
-        : MaterialLocalizations.of(context).formatShortDate(setup.countFrom);
+        : context.localizations.formatShortDate(setup.countFrom);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

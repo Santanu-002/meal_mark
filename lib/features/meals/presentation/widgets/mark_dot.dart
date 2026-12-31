@@ -29,7 +29,7 @@ class MarkDot extends StatelessWidget {
           ),
         ),
         DayMealState.skipped => Center(
-          child: Container(height: 2, color: color),
+          child: Container(height: AppSizes.stroke, color: color),
         ),
         DayMealState.unmarked => Icon(
           Icons.question_mark_rounded,
@@ -41,8 +41,8 @@ class MarkDot extends StatelessWidget {
         DayMealState.off ||
         DayMealState.notStarted => Center(
           child: Container(
-            width: 3,
-            height: 3,
+            width: AppSizes.emptyDot,
+            height: AppSizes.emptyDot,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: context.colorScheme.outlineVariant,

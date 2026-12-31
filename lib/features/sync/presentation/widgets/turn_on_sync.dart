@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/features/sync/constants/sync_strings.dart';
 import 'package:meal_mark/features/sync/domain/repositories/sync_repository.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
@@ -28,12 +29,12 @@ class _ChooseSheet extends StatelessWidget {
       AppButton(
         label: SyncStrings.useAccount,
         variant: AppButtonVariant.tonal,
-        onPressed: () => Navigator.pop(context, MealsToKeep.account),
+        onPressed: () => context.navigator.pop(MealsToKeep.account),
       ),
       AppButton(
         label: SyncStrings.useDevice,
         variant: AppButtonVariant.tonal,
-        onPressed: () => Navigator.pop(context, MealsToKeep.device),
+        onPressed: () => context.navigator.pop(MealsToKeep.device),
       ),
     ],
   );

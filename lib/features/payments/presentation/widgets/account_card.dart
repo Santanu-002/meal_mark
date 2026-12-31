@@ -18,7 +18,7 @@ class AccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = MaterialLocalizations.of(context);
+    final localizations = context.localizations;
     final Account(:due, :advance, :bill, :unpricedMeals) = account;
 
     return AppCard(

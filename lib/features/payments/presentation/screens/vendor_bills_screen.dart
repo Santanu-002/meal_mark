@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/payments/constants/bills_strings.dart';
 import 'package:meal_mark/features/payments/domain/bill.dart';
@@ -35,7 +36,7 @@ class VendorBillsScreen extends ConsumerWidget {
           final bill = bills[index];
           return AppCardTile(
             key: ValueKey(bill.dates),
-            title: MaterialLocalizations.of(context).formatRange(bill.dates),
+            title: context.localizations.formatRange(bill.dates),
             subtitle: Text(BillsStrings.summaryOf(bill)),
             onTap: () => onOpen(bill),
           );

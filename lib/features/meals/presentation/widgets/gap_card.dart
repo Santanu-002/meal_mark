@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
@@ -17,7 +18,7 @@ class GapCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final localizations = MaterialLocalizations.of(context);
+    final localizations = context.localizations;
     final notifier = ref.read(markProvider.notifier);
     final isLoading = ref.watch(markProvider).isLoading;
 

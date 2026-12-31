@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/extensions/money_extensions.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
@@ -57,7 +58,7 @@ class _PriceDialogState extends State<_PriceDialog> {
     ),
     confirmLabel: AppStrings.save,
     onConfirm: () {
-      if (_form.validate()) Navigator.pop(context, _paise);
+      if (_form.validate()) context.navigator.pop(_paise);
     },
   );
 }

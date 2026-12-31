@@ -54,7 +54,7 @@ class _RunItem extends ConsumerWidget {
                   ? SyncStrings.syncing
                   : SyncStrings.wasStopped),
           style: context.textTheme.titleMedium?.copyWith(
-            color: error == null ? null : context.colorScheme.error,
+            color: error == null ? null : context.colors.errorMessage.text,
           ),
         ),
         Text(

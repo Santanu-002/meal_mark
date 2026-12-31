@@ -50,7 +50,7 @@ class _HistoryItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final MarkChange(:mark, :reason, :note) = change;
     final vendor = ref.watch(vendorsByIdProvider)[mark.vendorId];
-    final localizations = MaterialLocalizations.of(context);
+    final localizations = context.localizations;
     final time = TimeOfDay.fromDateTime(change.changedAt);
 
     return Column(

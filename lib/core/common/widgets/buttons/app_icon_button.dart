@@ -61,7 +61,7 @@ class AppIconButton extends StatelessWidget {
         iconSize: AppSizes.smallIcon,
         side: BorderSide(
           color: context.theme.scaffoldBackgroundColor,
-          width: 2,
+          width: AppSizes.stroke,
         ),
         tapTargetSize: MaterialTapTargetSize.padded,
       ),

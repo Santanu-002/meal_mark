@@ -35,7 +35,7 @@ class AppChoiceButton extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              width: 2,
+              width: AppSizes.stroke,
               color: isSelected
                   ? context.colorScheme.primary
                   : Colors.transparent,

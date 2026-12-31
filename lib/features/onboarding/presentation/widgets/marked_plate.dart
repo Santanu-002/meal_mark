@@ -11,7 +11,7 @@ class MarkedPlate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final isStill = MediaQuery.disableAnimationsOf(context);
+    final isStill = context.hasNoAnimations;
 
     return ExcludeSemantics(
       child: TweenAnimationBuilder(

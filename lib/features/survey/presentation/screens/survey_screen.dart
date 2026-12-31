@@ -114,7 +114,6 @@ class _Progress extends ConsumerWidget {
 
     return LinearProgressIndicator(
       value: number / total,
-      borderRadius: AppRadius.sm,
       semanticsLabel: SurveyStrings.progress(number, total),
     );
   }

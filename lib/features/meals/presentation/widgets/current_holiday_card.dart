@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/features/meals/constants/days_off_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
@@ -20,7 +21,7 @@ class CurrentHolidayCard extends ConsumerWidget {
       title: DaysOffStrings.currentTitle,
       message: switch (rule.dates) {
         HolidayRange(:final to?) => DaysOffStrings.until(
-          MaterialLocalizations.of(context).formatMediumDate(to),
+          context.localizations.formatMediumDate(to),
         ),
         _ => DaysOffStrings.currentOpen,
       },

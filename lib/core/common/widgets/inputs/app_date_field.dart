@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/inputs/app_picker_field.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 
 /// Picks a calendar date between [firstDate] and [lastDate].
@@ -48,7 +49,7 @@ class AppDateField extends StatelessWidget {
     value: value,
     hint: AppStrings.select,
     icon: Icons.calendar_month_rounded,
-    format: MaterialLocalizations.of(context).formatShortDate,
+    format: context.localizations.formatShortDate,
     pick: () async {
       final date = await showDatePicker(
         context: context,

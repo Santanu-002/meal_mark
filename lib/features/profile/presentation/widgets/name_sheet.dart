@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/features/profile/constants/profile_strings.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
@@ -19,7 +20,7 @@ class _NameSheetState extends ConsumerState<NameSheet> {
   final _form = GlobalKey<FormState>();
 
   Future<void> _save(String name) async {
-    final navigator = Navigator.of(context);
+    final navigator = context.navigator;
     await ref.read(profileSyncProvider.notifier).saveName(name);
     navigator.pop();
   }

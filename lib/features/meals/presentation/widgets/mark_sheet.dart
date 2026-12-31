@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
@@ -27,7 +28,7 @@ class MarkSheet extends ConsumerWidget {
 
     return AppSheet(
       title: dayMeal.meal.name,
-      subtitle: MaterialLocalizations.of(context).formatFullDate(date),
+      subtitle: context.localizations.formatFullDate(date),
       hasSidePadding: false,
       children: [
         MarkForm(dayMeal, history: history),

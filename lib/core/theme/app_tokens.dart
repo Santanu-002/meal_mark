@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Gaps and padding, on a 4-point grid.
+/// Gaps and padding, on a 4-point grid. [xxs] is half a step, for tiny parts.
 abstract final class AppSpacing {
+  static const double xxs = 2;
   static const double xs = 4;
   static const double sm = 8;
   static const double md = 16;
@@ -40,8 +41,17 @@ abstract final class AppSizes {
   /// The user's picture, where they change it.
   static const double largeAvatar = 112;
 
+  /// Bold outlines, and the lines of spinners.
+  static const double stroke = 2;
+
+  /// The outline of today in the calendar.
+  static const double todayStroke = 1.5;
+
   /// A meal in the calendar.
   static const double markDot = 10;
+
+  /// In the place of a meal that was not due.
+  static const double emptyDot = 3;
 
   /// A meal in the week view.
   static const double markIcon = 32;

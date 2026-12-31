@@ -156,7 +156,7 @@ class _MenuSheetState extends State<MenuSheet> {
               for (final MapEntry(key: weekday, value: day) in _days.entries)
                 MenuDayFields(
                   key: ObjectKey(day),
-                  label: MaterialLocalizations.of(context).weekdayName(weekday),
+                  label: context.localizations.weekdayName(weekday),
                   day: day,
                   onChanged: () => setState(() {}),
                 ),
@@ -169,7 +169,9 @@ class _MenuSheetState extends State<MenuSheet> {
                     ? const SizedBox.shrink()
                     : Text(
                         field.errorText!,
-                        style: TextStyle(color: context.colorScheme.error),
+                        style: TextStyle(
+                          color: context.colors.errorMessage.text,
+                        ),
                       ),
               ),
             ],

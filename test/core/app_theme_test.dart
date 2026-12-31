@@ -29,6 +29,8 @@ void main() {
         'muted': (colors.inkMuted, colors.paper),
         'success': (colors.successMessage.text, colors.successMessage.tint),
         'error': (colors.errorMessage.text, colors.errorMessage.tint),
+        'error on a page': (colors.errorMessage.text, colors.paper),
+        'error on a card': (colors.errorMessage.text, colors.surface),
         'warning': (colors.warningMessage.text, colors.warningMessage.tint),
         'info': (colors.infoMessage.text, colors.infoMessage.tint),
       };

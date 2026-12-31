@@ -112,8 +112,8 @@ abstract final class AppTheme {
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.paper,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: AppRadius.lg.topLeft),
         ),
       ),
       dialogTheme: AppPickerThemes.dialog(colors),
@@ -123,6 +123,8 @@ abstract final class AppTheme {
       timePickerTheme: AppPickerThemes.time(colors),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         linearTrackColor: colors.line,
+        borderRadius: AppRadius.sm,
+        strokeWidth: AppSizes.stroke,
       ),
       snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.fixed),
     );

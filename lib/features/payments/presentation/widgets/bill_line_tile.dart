@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/money_extensions.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
@@ -47,10 +48,7 @@ class BillLineTile extends ConsumerWidget {
     return AppCardTile(
       title: title,
       subtitle: Text(
-        [
-          MaterialLocalizations.of(context).formatMediumDate(date),
-          ...details,
-        ].join(' · '),
+        [context.localizations.formatMediumDate(date), ...details].join(' · '),
       ),
       trailing: TileAmount(line.paise?.asRupees ?? BillsStrings.noPrice),
       onTap: () => switch (line) {

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/days_off_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
@@ -113,7 +114,7 @@ class _MonthlyFields extends StatelessWidget {
           label: DaysOffStrings.weekday,
           value: weekday,
           options: List.generate(DateTime.daysPerWeek, (index) => index + 1),
-          labelOf: MaterialLocalizations.of(context).weekdayName,
+          labelOf: context.localizations.weekdayName,
           onChanged: (weekday) => onChanged(monthly.copyWith(weekday: weekday)),
         ),
         LabeledField(
@@ -121,7 +122,7 @@ class _MonthlyFields extends StatelessWidget {
           child: Wrap(
             spacing: AppSpacing.sm,
             children: [
-              for (var week = 1; week <= 5; week++)
+              for (var week = 1; week <= HolidayDates.maxWeeks; week++)
                 AppChoiceChip(
                   label: DaysOffStrings.week(week),
                   isSelected: weeks.contains(week),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/common/app_haptic.dart';
 import 'package:meal_mark/core/common/widgets/buttons/app_button.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 
 /// Opens an [AppDialog] over the screen. Returns what it closes with, if
 /// anything.
@@ -39,7 +40,7 @@ class AppDialog extends StatelessWidget {
       AppButton(
         label: AppStrings.cancel,
         variant: AppButtonVariant.text,
-        onPressed: () => Navigator.pop(context),
+        onPressed: () => context.navigator.pop(),
       ),
       AppButton(
         label: confirmLabel,

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
@@ -24,7 +25,7 @@ class _GapSheetState extends ConsumerState<GapSheet> {
   late final _eatenOn = _days.keys.toSet();
 
   Future<void> _save() async {
-    final navigator = Navigator.of(context);
+    final navigator = context.navigator;
     final isSaved = await ref
         .read(markProvider.notifier)
         .confirm(widget.marks, eatenOn: _eatenOn);
@@ -33,7 +34,7 @@ class _GapSheetState extends ConsumerState<GapSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = MaterialLocalizations.of(context);
+    final localizations = context.localizations;
     final names = {
       for (final meal in ref.watch(mealsProvider).value ?? const <Meal>[])
         meal.id: meal.name,

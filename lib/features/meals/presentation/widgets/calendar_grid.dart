@@ -41,9 +41,7 @@ class CalendarGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final vendors = ref.watch(vendorsByIdProvider);
-    final dates = _datesFrom(
-      MaterialLocalizations.of(context).firstDayOfWeekIndex,
-    );
+    final dates = _datesFrom(context.localizations.firstDayOfWeekIndex);
 
     return Column(
       spacing: AppSpacing.xs,

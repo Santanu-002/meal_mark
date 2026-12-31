@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,21 +6,13 @@ import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_status.dart';
 import 'package:meal_mark/core/theme/app_theme.dart';
 
+import 'haptics.dart';
+
 void main() {
   late List<String> played;
 
   Future<void> pump(WidgetTester tester, Widget child) async {
-    played = [];
-    final messenger = tester.binding.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'HapticFeedback.vibrate') {
-        played.add('${call.arguments}'.split('.').last);
-      }
-      return null;
-    });
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-    );
+    played = recordHaptics(tester);
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
@@ -49,6 +40,23 @@ void main() {
     );
     await tester.tap(find.text('On'));
     expect(played, ['selectionClick']);
+  });
+
+  testWidgets('the back button of a page plays its haptic', (tester) async {
+    await pump(tester, const Text('Home'));
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push<void>(
+          MaterialPageRoute(
+            builder: (_) => const AppScaffold(title: 'Page', body: Text('')),
+          ),
+        )
+        .ignore();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(played, ['lightImpact']);
+    expect(find.text('Home'), findsOneWidget);
   });
 
   testWidgets('a dropdown plays when it opens and when an option is picked', (

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/app_haptic.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
@@ -91,6 +92,13 @@ class AppScaffold extends StatelessWidget {
         appBar: title == null && actions.isEmpty
             ? null
             : AppBar(
+                leading: hasBackButton
+                    ? BackButton(
+                        onPressed: AppHaptic.tap.on(
+                          () => context.navigator.maybePop(),
+                        ),
+                      )
+                    : null,
                 leadingWidth: AppSizes.minTouchTarget,
                 // Without a back button, the title lines up with the body.
                 titleSpacing: hasBackButton ? 0 : AppSpacing.lg,

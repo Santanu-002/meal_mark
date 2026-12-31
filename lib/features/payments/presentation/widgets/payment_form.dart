@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
@@ -181,7 +182,7 @@ class _PaymentFormState extends State<PaymentForm> {
               Text(
                 [
                   PaymentsStrings.appliesFrom(
-                    MaterialLocalizations.of(context).formatShortDate(startsOn),
+                    context.localizations.formatShortDate(startsOn),
                   ),
                   if (isFixed && !_original.isFixed) PaymentsStrings.pricesEnd,
                 ].join(' '),

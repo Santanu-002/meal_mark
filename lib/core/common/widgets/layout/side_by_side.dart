@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Two inputs of the same width in one row, or under each other if the text
@@ -16,7 +17,7 @@ class SideBySide extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) =>
-        constraints.maxWidth < MediaQuery.textScalerOf(context).scale(_minWidth)
+        constraints.maxWidth < context.textScaler.scale(_minWidth)
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.sm,

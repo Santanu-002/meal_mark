@@ -27,7 +27,7 @@ class BillSummary extends StatelessWidget {
       spacing: AppSpacing.sm,
       children: [
         Text(
-          MaterialLocalizations.of(context).formatRange(bill.dates),
+          context.localizations.formatRange(bill.dates),
           style: context.textTheme.titleMedium,
         ),
         if (bill.opening != 0)

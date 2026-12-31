@@ -195,10 +195,13 @@ Service → data source → repository → provider → screen. Each layer uses 
 - Give `AppTextField` its `autofillHints` whenever the device may know the value. Its keyboard starts
   in sentence case; pass `TextCapitalization.none` for emails, codes and the like.
 - Show a running action with `isLoading` on its `AppButton`. A null `onPressed` disables the button.
-- Read the theme and screen size through `context`: `theme`, `colorScheme`, `textTheme`, `isDarkMode`,
-  `width` and `height`. Do not call `Theme.of` or `MediaQuery.sizeOf` in widgets.
+- Look things up through `context`: `theme`, `colorScheme`, `textTheme`, `isDarkMode`, `width`, `height`,
+  `textScaler`, `hasNoAnimations`, `localizations` and `navigator`. Do not call `Theme.of`, `MediaQuery.sizeOf`,
+  `MaterialLocalizations.of` or `Navigator.of` in widgets. `test/design_rules_test.dart` checks this, and that
+  no widget has colors, radii, sizes or gaps of its own.
 - Never hard-code colors. Use theme defaults, then `context.colorScheme`, then `context.colors` for
-  palette colors that Material has no role for. Add new colors to `AppColors` for
+  palette colors that Material has no role for. Error text is `context.colors.errorMessage.text`:
+  `colorScheme.error` is too dark for text in dark mode. Add new colors to `AppColors` for
   both light and dark.
 - Use `context.textTheme`, `AppSpacing`, `AppRadius` and `AppSizes`, not raw font sizes, gaps or radii.
 - All text is Figtree, from `AppTextTheme`. It is bundled for offline use, so a new weight needs its

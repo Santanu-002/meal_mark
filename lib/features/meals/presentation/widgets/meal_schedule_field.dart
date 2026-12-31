@@ -93,7 +93,7 @@ class _MealScheduleFieldState extends State<MealScheduleField> {
   @override
   Widget build(BuildContext context) {
     final times = widget.times;
-    final names = MaterialLocalizations.of(context);
+    final names = context.localizations;
     final sameDays = _sameDays;
     final takenBy = {
       for (final MapEntry(key: weekday, value: vendor)

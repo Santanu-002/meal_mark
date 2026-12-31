@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/payments/constants/bills_strings.dart';
@@ -48,7 +49,7 @@ class _BillTotalSheetState extends State<BillTotalSheet> {
       today: widget.today,
     );
     if (correction != null) widget.onSaved(correction);
-    Navigator.pop(context);
+    context.navigator.pop();
   }
 
   @override
@@ -58,7 +59,7 @@ class _BillTotalSheetState extends State<BillTotalSheet> {
 
     return AppSheet(
       title: BillsStrings.totalOn(
-        MaterialLocalizations.of(context).formatShortMonthDay(date),
+        context.localizations.formatShortMonthDay(date),
       ),
       subtitle: BillsStrings.totalHelp,
       children: [

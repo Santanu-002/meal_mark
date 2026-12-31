@@ -58,11 +58,7 @@ class _Progress extends StatelessWidget {
             style: context.textTheme.titleLarge,
             textAlign: TextAlign.center,
           ),
-          LinearProgressIndicator(
-            value: value,
-            borderRadius: AppRadius.sm,
-            semanticsLabel: title,
-          ),
+          LinearProgressIndicator(value: value, semanticsLabel: title),
           Text(
             SyncStrings.openingHelp,
             style: TextStyle(color: context.colorScheme.onSurfaceVariant),

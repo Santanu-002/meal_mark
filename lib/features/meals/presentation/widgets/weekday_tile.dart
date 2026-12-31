@@ -34,12 +34,13 @@ class WeekdayTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final names = MaterialLocalizations.of(context);
+    final names = context.localizations;
     final colors = context.colorScheme;
     final time = isOn ? minute?.asTime : null;
+    final onTap = AppHaptic.selection.on(onPressed);
     final (background, foreground) = switch ((isOn, isDifferent)) {
       (true, true) => (colors.tertiary, colors.onTertiary),
-      (true, false) => (context.colors.selected, context.colors.onSelected),
+      (true, false) => (colors.secondaryContainer, colors.onSecondaryContainer),
       _ => (colors.surface, colors.onSurfaceVariant),
     };
 
@@ -52,7 +53,7 @@ class WeekdayTile extends StatelessWidget {
       selected: isOn,
       button: true,
       excludeSemantics: true,
-      onTap: onPressed,
+      onTap: onTap,
       child: Material(
         color: background,
         shape: RoundedRectangleBorder(
@@ -63,7 +64,7 @@ class WeekdayTile extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: AppHaptic.selection.on(onPressed),
+          onTap: onTap,
           child: SizedBox(
             height: AppSizes.control,
             // Seven fit in a row, so large text shrinks to stay inside.

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_settings.dart';
@@ -33,7 +34,7 @@ class _MealCalendarState extends ConsumerState<MealCalendar> {
   DateRange _rangeOf(DateTime date) => switch (_view) {
     CalendarView.month => date.wholeMonth,
     CalendarView.week => date.wholeWeek(
-      MaterialLocalizations.of(context).firstDayOfWeekIndex,
+      context.localizations.firstDayOfWeekIndex,
     ),
   };
 

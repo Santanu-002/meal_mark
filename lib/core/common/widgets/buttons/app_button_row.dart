@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// The buttons that end a page or sheet. The main one fills the space that the
@@ -15,7 +16,7 @@ class AppButtonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(1) > _maxTextScale
+      context.textScaler.scale(1) > _maxTextScale
       ? Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.sm,

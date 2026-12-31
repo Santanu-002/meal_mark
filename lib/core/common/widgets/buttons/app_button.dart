@@ -165,10 +165,7 @@ class _ButtonContent extends StatelessWidget {
       if (isLoading)
         SizedBox.square(
           dimension: AppSizes.icon,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: IconTheme.of(context).color,
-          ),
+          child: CircularProgressIndicator(color: IconTheme.of(context).color),
         ),
     ],
   );

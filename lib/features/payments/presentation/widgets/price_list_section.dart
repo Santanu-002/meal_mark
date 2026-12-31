@@ -28,7 +28,7 @@ class PriceListSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.showErrorsOf(priceProvider);
     final vendorId = terms.vendorId;
-    final localizations = MaterialLocalizations.of(context);
+    final localizations = context.localizations;
     final meals = ref.watch(mealsProvider).value ?? const [];
     final [
       menuPrices,

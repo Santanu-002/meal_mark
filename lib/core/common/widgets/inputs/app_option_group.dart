@@ -49,7 +49,7 @@ class AppOptionGroup<T extends Object> extends StatelessWidget {
           Text(
             error,
             style: context.textTheme.bodySmall?.copyWith(
-              color: context.colorScheme.error,
+              color: context.colors.errorMessage.text,
             ),
           ),
       ],

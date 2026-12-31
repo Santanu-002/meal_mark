@@ -4,6 +4,7 @@ import 'package:meal_mark/core/common/widgets/buttons/app_button.dart';
 import 'package:meal_mark/core/common/widgets/buttons/app_button_row.dart';
 import 'package:meal_mark/core/common/widgets/feedback/confirm_dialog.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
+import 'package:meal_mark/core/extensions/context_extensions.dart';
 
 /// Save, and a remove button that asks first. Both close the page or sheet.
 class EditActions extends StatelessWidget {
@@ -24,7 +25,7 @@ class EditActions extends StatelessWidget {
   final String removeMessage;
 
   Future<void> _confirmRemove(BuildContext context) async {
-    final navigator = Navigator.of(context);
+    final navigator = context.navigator;
     final isConfirmed = await showConfirmDialog(
       context,
       title: removeTitle,
@@ -48,7 +49,7 @@ class EditActions extends StatelessWidget {
     primary: AppButton(
       label: AppStrings.save,
       onPressed: () {
-        if (onSave()) Navigator.pop(context);
+        if (onSave()) context.navigator.pop();
       },
     ),
   );
