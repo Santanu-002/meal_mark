@@ -9,4 +9,9 @@ extension FormKey on GlobalKey<FormState> {
     if (!isValid) AppHaptic.error.play();
     return isValid;
   }
+
+  /// Saves the form's fields if they have no errors.
+  void submit() {
+    if (validate()) currentState!.save();
+  }
 }
