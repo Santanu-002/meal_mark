@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/services/preferences/app_preferences.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/meals/data/datasources/guest_meals_local_datasource.dart';
@@ -142,8 +143,7 @@ void main() {
   group('marks', () {
     setUp(() => setUpFor('1'));
 
-    Future<List<MarkChange>> history() =>
-        marks.watchHistory('lunch', today).first;
+    Future<List<MarkChange>> history() => marks.watchHistory('1', today).first;
 
     test('keep every change, newest first', () async {
       final cleared = eaten.copyWith(status: MarkStatus.cleared);
@@ -155,6 +155,35 @@ void main() {
         [for (final change in await history()) change.mark],
         [cleared, eaten],
       );
+    });
+
+    test('are saved many at once, each with its own history', () async {
+      final yesterday = eaten.copyWith(date: today.plusDays(-1));
+      await marks.saveMarks([yesterday, eaten]);
+      await marks.saveMarks([
+        yesterday,
+        eaten.copyWith(status: MarkStatus.skipped),
+      ]);
+
+      expect(await history(), hasLength(2));
+      expect(await marks.watchHistory('1', yesterday.date).first, hasLength(1));
+      expect(await marks.watchHistory('2', today).first, isEmpty);
+    });
+
+    test('of other dates do not send the same list again', () async {
+      final lists = <List<MealMark>>[];
+      final subscription = marks
+          .watchMarks('1', from: today, to: today)
+          .listen(lists.add);
+      addTearDown(subscription.cancel);
+      await marks.saveMarks([eaten]);
+      await pumpEventQueue();
+      final count = lists.length;
+
+      await marks.saveMarks([eaten.copyWith(date: today.plusDays(-1))]);
+      await pumpEventQueue();
+      expect(lists.last, [eaten]);
+      expect(lists, hasLength(count));
     });
 
     test('can lose their vendor', () async {
@@ -212,14 +241,14 @@ void main() {
       expect((await marksOf('1')).single.status, MarkStatus.eaten);
       expect((await mealsOf('1')).single.autoFrom, DateTime(2026, 12, 30));
       final gapDate = (await unconfirmed()).first.date;
-      expect(await marks.watchHistory('lunch', gapDate).first, isEmpty);
+      expect(await marks.watchHistory('1', gapDate).first, isEmpty);
 
       await marks.saveMarks([
         for (final mark in await unconfirmed())
           mark.copyWith(status: MarkStatus.skipped, isAutomatic: false),
       ], reason: ChangeReason.away);
       expect(await unconfirmed(), isEmpty);
-      final history = await marks.watchHistory('lunch', gapDate).first;
+      final history = await marks.watchHistory('1', gapDate).first;
       expect(history.single.reason, ChangeReason.away);
     });
 
@@ -232,7 +261,7 @@ void main() {
       await marks.catchUp('1', now);
 
       expect((await marksOf('1')).single.status, MarkStatus.cleared);
-      expect(await marks.watchHistory('lunch', today).first, hasLength(2));
+      expect(await marks.watchHistory('1', today).first, hasLength(2));
     });
 
     test('finds the marks made by the app', () async {
@@ -266,7 +295,7 @@ void main() {
 
       await marks.saveMarks([mark.copyWith(status: MarkStatus.cleared)]);
       expect(await saved(), isEmpty);
-      expect(await marks.watchHistory('lunch', mark.date).first, hasLength(2));
+      expect(await marks.watchHistory('1', mark.date).first, hasLength(2));
     });
 
     test('does not mark today by a plan that changed after the meal', () async {

@@ -49,7 +49,11 @@ class AppDatabase extends _$AppDatabase {
     // All or nothing, so that closing the app halfway leaves the old version.
     onUpgrade: (migrator, from, to) =>
         transaction(() => _upgrade(migrator, from, to)),
-    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+    beforeOpen: (_) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+      // Saves faster, with fewer writes to the phone's storage.
+      await customStatement('PRAGMA journal_mode = WAL');
+    },
   );
 
   static final OnUpgrade _upgrade = stepByStep(

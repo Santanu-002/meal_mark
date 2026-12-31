@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/core/extensions/stream_extensions.dart';
 import 'package:meal_mark/core/network/model/api_response.dart';
 import 'package:meal_mark/features/meals/data/models/holiday_rule_model.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
@@ -14,7 +15,7 @@ class HolidayLocalDataSource {
   final AppDatabase _db;
 
   Stream<List<HolidayRule>> watchRules(String ownerId) =>
-      _rulesOf(ownerId).watch().map(_toRules);
+      _rulesOf(ownerId).watch().map(_toRules).distinctLists;
 
   Future<List<HolidayRule>> getRules(String ownerId) async =>
       _toRules(await _rulesOf(ownerId).get());

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
+import 'package:meal_mark/core/extensions/stream_extensions.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 
 /// Keeps what vendors ask for a plate on this device.
@@ -26,7 +27,8 @@ class PriceLocalDataSource {
               for (final row in rows)
                 row.readTable(_db.vendorPrices)._toEntity(),
             ],
-          );
+          )
+          .distinctLists;
 
   /// Adds [prices] in place of those with an ID in [removed], and of others
   /// that they replace.

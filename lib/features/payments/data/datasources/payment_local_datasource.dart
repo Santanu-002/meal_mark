@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
+import 'package:meal_mark/core/extensions/stream_extensions.dart';
 import 'package:meal_mark/features/meals/data/datasources/mark_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/price_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
@@ -18,7 +19,10 @@ class PaymentLocalDataSource {
   final AppDatabase _db;
 
   Stream<List<PaymentTerms>> watchTerms(String ownerId) =>
-      _termsWhere(_db.vendors.ownerId.equals(ownerId)).watch().map(_toTerms);
+      _termsWhere(_db.vendors.ownerId.equals(ownerId))
+          .watch()
+          .map(_toTerms)
+          .distinctLists;
 
   Stream<List<VendorEntry>> watchEntries(String ownerId) =>
       (_db.select(_db.vendorEntries).join([
@@ -39,7 +43,8 @@ class PaymentLocalDataSource {
               for (final row in rows)
                 row.readTable(_db.vendorEntries)._toEntity(),
             ],
-          );
+          )
+          .distinctLists;
 
   Future<void> save({
     required List<PaymentTerms> terms,

@@ -71,8 +71,8 @@ class MarkRepositoryImpl implements MarkRepository {
   );
 
   @override
-  Stream<List<MarkChange>> watchHistory(String mealId, DateTime date) =>
-      _local.watchHistory(mealId, date);
+  Stream<List<MarkChange>> watchHistory(String ownerId, DateTime date) =>
+      _local.watchHistory(ownerId, date);
 
   @override
   Future<Result<Unit>> saveMarks(

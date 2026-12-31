@@ -31,8 +31,8 @@ abstract interface class MarkRepository {
     bool isPlanChanging = false,
   });
 
-  /// Newest first.
-  Stream<List<MarkChange>> watchHistory(String mealId, DateTime date);
+  /// The changes to every meal on [date], newest first.
+  Stream<List<MarkChange>> watchHistory(String ownerId, DateTime date);
 
   /// Saves [marks] and adds them to the history, with a [reason] if there is
   /// one. Skips those that are unchanged.

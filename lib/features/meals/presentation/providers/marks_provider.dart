@@ -1,3 +1,4 @@
+import 'package:dartx/dartx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:meal_mark/core/extensions/async_extensions.dart';
@@ -21,18 +22,32 @@ final marksProvider = StreamProvider.autoDispose
                 .watchMarks(ownerId, from: range.from, to: range.to);
     });
 
-/// What to show on any date of a range.
+/// Loads the marks of the month that starts on a date, and of those next to it.
+/// While it is listened to, the calendar can move on without waiting.
+final marksAroundProvider = Provider.autoDispose
+    .family<AsyncValue<void>, DateTime>(
+      (ref, month) => [
+        for (final count in const [-1, 0, 1])
+          ref.watch(marksProvider(month.monthAfter(count).wholeMonth)),
+      ].whenAllLoaded(() {}),
+    );
+
+/// What to show on any date of a range within two months.
 final mealPlanProvider = Provider.autoDispose
     .family<AsyncValue<MealPlan>, DateRange>((ref, range) {
       final today = ref.watch(todayProvider);
       final meals = ref.watch(mealsProvider);
       final rules = ref.watch(holidayRulesProvider);
-      final marks = ref.watch(marksProvider(range));
+      // By whole months, so that every range in one shares its marks.
+      final marks = [
+        for (final month in {range.from.wholeMonth, range.to.wholeMonth})
+          ref.watch(marksProvider(month)),
+      ];
 
-      return [meals, rules, marks].whenAllLoaded(
+      return [meals, rules, ...marks].whenAllLoaded(
         () => MealPlan(
           meals: meals.requireValue,
-          marks: marks.requireValue,
+          marks: marks.expand((marks) => marks.requireValue),
           rules: rules.requireValue,
           today: today,
         ),
@@ -47,11 +62,16 @@ final unconfirmedMarksProvider = StreamProvider<List<MealMark>>((ref) {
       : ref.watch(markRepositoryProvider).watchUnconfirmed(ownerId);
 });
 
-typedef MealDate = ({String mealId, DateTime date});
-
-/// The history of a meal on a date, newest first.
+/// The history of each meal on a date, by meal ID, newest first.
 final markHistoryProvider = StreamProvider.autoDispose
-    .family<List<MarkChange>, MealDate>(
-      (ref, key) =>
-          ref.watch(markRepositoryProvider).watchHistory(key.mealId, key.date),
-    );
+    .family<Map<String, List<MarkChange>>, DateTime>((ref, date) {
+      final ownerId = ref.watch(ownerIdProvider);
+      return ownerId == null
+          ? Stream.value(const {})
+          : ref
+                .watch(markRepositoryProvider)
+                .watchHistory(ownerId, date)
+                .map(
+                  (changes) => changes.groupBy((change) => change.mark.mealId),
+                );
+    });

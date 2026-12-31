@@ -25,9 +25,10 @@ class DayMealTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final DayMeal(:meal, :date, :state, :halfPlates) = dayMeal;
     final vendor = ref.watch(vendorsByIdProvider)[dayMeal.vendorId];
-    final history = ref
-        .watch(markHistoryProvider((mealId: meal.id, date: date)))
-        .value;
+    final isEdited = ref.watch(
+      markHistoryProvider(date)
+          .select((history) => history.value?[meal.id]?.isEdited ?? false),
+    );
     final dish = switch (dayMeal.vendorId) {
       final vendorId? when state != DayMealState.skipped =>
         ref
@@ -47,8 +48,7 @@ class DayMealTile extends ConsumerWidget {
       if (state != DayMealState.upcoming) _StateLabel(state),
       if (dayMeal.isAutomatic) const AppTag(MealsStrings.automatic),
       if (dayMeal.isPlanned) const AppTag(MealsStrings.planned),
-      if (history != null && history.isEdited)
-        const AppTag(MealsStrings.edited),
+      if (isEdited) const AppTag(MealsStrings.edited),
     ];
 
     return AppCardTile(

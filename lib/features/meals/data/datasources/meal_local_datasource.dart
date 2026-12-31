@@ -2,6 +2,7 @@ import 'package:dartx/dartx.dart';
 import 'package:drift/drift.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/core/extensions/stream_extensions.dart';
 import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
@@ -15,7 +16,7 @@ class MealLocalDataSource {
   final AppDatabase _db;
 
   Stream<List<Meal>> watchMeals(String ownerId) =>
-      _mealsOf(ownerId).watch().map(_toMeals);
+      _mealsOf(ownerId).watch().map(_toMeals).distinctLists;
 
   Future<List<Meal>> getMeals(String ownerId) async =>
       _toMeals(await _mealsOf(ownerId).get());
@@ -42,7 +43,8 @@ class MealLocalDataSource {
             ..where((row) => row.ownerId.equals(ownerId))
             ..orderBy([(row) => OrderingTerm.asc(row.rowId)]))
           .watch()
-          .map((rows) => rows.map((row) => row._toEntity()).toList());
+          .map((rows) => rows.map((row) => row._toEntity()).toList())
+          .distinctLists;
 
   Future<void> saveMeal(String ownerId, Meal meal) => _db.transaction(() async {
     final saved = await (_db.select(
@@ -67,19 +69,18 @@ class MealLocalDataSource {
             // A row alone would skip the empty values instead of saving them.
           ).toCompanion(false),
         );
-    for (final (index, day) in meal.days.indexed) {
-      await _db
-          .into(_db.mealDays)
-          .insertOnConflictUpdate(
-            MealDayRow(
-              mealId: meal.id,
-              weekday: index + 1,
-              vendorId: day.vendorId,
-              minute: day.minute,
-              isOff: day.isOff,
-            ).toCompanion(false),
-          );
-    }
+    await _db.batch(
+      (batch) => batch.insertAllOnConflictUpdate(_db.mealDays, [
+        for (final (index, day) in meal.days.indexed)
+          MealDayRow(
+            mealId: meal.id,
+            weekday: index + 1,
+            vendorId: day.vendorId,
+            minute: day.minute,
+            isOff: day.isOff,
+          ).toCompanion(false),
+      ]),
+    );
   });
 
   Future<void> saveVendor(String ownerId, Vendor vendor) => _db
