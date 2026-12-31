@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
+import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/onboarding/constants/onboarding_strings.dart';
 import 'package:meal_mark/features/onboarding/presentation/widgets/account_loading_view.dart';
 import 'package:meal_mark/features/onboarding/presentation/widgets/name_question.dart';
@@ -26,9 +27,13 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final opened = ref.watch(accountOpenerProvider);
+    final isAuthBusy = ref.watch(authProvider).isLoading;
     final isLoading =
         ref.watch(needsProfileProvider) ||
-        !ref.watch(accountOpenerProvider).hasValue;
+        opened.isLoading ||
+        !opened.hasValue ||
+        isAuthBusy;
     if (isLoading) return const AccountLoadingView();
 
     return AppScaffold(

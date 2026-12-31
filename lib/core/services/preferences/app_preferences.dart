@@ -5,6 +5,7 @@ class AppPreferences {
   const AppPreferences(this._prefs);
 
   static const _isGuestKey = 'is_guest';
+  static const _hasFinishedSetupKey = 'has_finished_setup';
   static const _launchesKey = 'launches';
 
   final SharedPreferences _prefs;
@@ -14,6 +15,12 @@ class AppPreferences {
 
   Future<void> setGuest({required bool isGuest}) =>
       _prefs.setBool(_isGuestKey, isGuest);
+
+  /// Whether first-time setup (Welcome and Survey) has finished on this device.
+  bool get hasFinishedSetup => _prefs.getBool(_hasFinishedSetupKey) ?? false;
+
+  Future<void> markSetupFinished() =>
+      _prefs.setBool(_hasFinishedSetupKey, true);
 
   /// The unfinished survey of [ownerId], as JSON.
   String? surveyDraft(String ownerId) => _prefs.getString(_draftKey(ownerId));

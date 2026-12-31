@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:meal_mark/app/router/routes/app_route.dart';
 import 'package:meal_mark/app/router/routes/app_routes.dart';
+import 'package:meal_mark/core/di/core_providers.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
@@ -14,21 +15,51 @@ import 'package:meal_mark/features/sync/presentation/providers/sync_providers.da
 /// Moves between screens by itself when the user signs in, registers, finishes
 /// the survey or signs out.
 final goRouterProvider = Provider<GoRouter>((ref) {
+  final preferences = ref.watch(appPreferencesProvider);
   final router = GoRouter(
     initialLocation: AppRoute.home.path,
     routes: appRoutes,
-    redirect: (_, state) => _redirect(
-      state.matchedLocation,
-      ref.read(sessionProvider),
-      ref.read(profileProvider),
-      ref.read(mealsProvider),
-      ref.read(accountOpenerProvider),
-    ),
+    redirect: (_, state) {
+      final location = state.matchedLocation;
+      final session = ref.read(sessionProvider);
+      final profile = ref.read(profileProvider);
+      final meals = ref.read(mealsProvider);
+      final opened = ref.read(accountOpenerProvider);
+      final isAuthBusy = ref.read(authProvider).isLoading;
+
+      final isSetupFinished = preferences.hasFinishedSetup;
+      final target = _redirect(
+        location,
+        session,
+        profile,
+        meals,
+        opened,
+        isAuthBusy: isAuthBusy,
+        isSetupFinished: isSetupFinished,
+      );
+
+      // Once a user finishes setup (or already has meals and a name), Welcome
+      // and Survey are never shown again on this device.
+      if (!isSetupFinished &&
+          !isAuthBusy &&
+          session is! SignedOut &&
+          !profile.isLoading &&
+          !meals.isLoading &&
+          (meals.value?.isNotEmpty ?? false) &&
+          (profile.value?.isRegistered ?? false)) {
+        preferences.markSetupFinished();
+      }
+      return target;
+    },
   );
   // Only what the redirect depends on. A refresh while a page is closing, such
   // as after saving a meal, would open it again.
   ref
     ..listen(sessionProvider, (_, _) => router.refresh())
+    ..listen(
+      authProvider.select((auth) => auth.isLoading),
+      (_, _) => router.refresh(),
+    )
     ..listen(
       profileProvider.select(
         (profile) => (
@@ -44,7 +75,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       (_, _) => router.refresh(),
     )
     ..listen(
-      accountOpenerProvider.select((opened) => opened.hasValue),
+      accountOpenerProvider.select(
+        (opened) => !opened.isLoading && opened.hasValue,
+      ),
       (_, _) => router.refresh(),
     )
     ..onDispose(router.dispose);
@@ -69,9 +102,20 @@ String? _redirect(
   UserSession session,
   AsyncValue<Profile?> profile,
   AsyncValue<List<Meal>> meals,
-  AsyncValue<void> opened,
-) {
-  if (session is SignedOut) return _unlessAt(location, AppRoute.welcome);
+  AsyncValue<void> opened, {
+  bool isAuthBusy = false,
+  bool isSetupFinished = false,
+}) {
+  // Hold the current screen while signing in, signing out, or switching
+  // accounts so nothing flashes underneath the native Google picker.
+  if (isAuthBusy) return null;
+
+  if (session is SignedOut) {
+    if (isSetupFinished) {
+      return _setupPaths.contains(location) ? AppRoute.home.path : null;
+    }
+    return _unlessAt(location, AppRoute.welcome);
+  }
 
   // Wait for what is on this device, which takes a moment to read.
   if (profile.isLoading) return null;
@@ -79,13 +123,23 @@ String? _redirect(
     return _unlessAt(location, AppRoute.registration);
   }
 
+  // Wait while accountOpener runs for the current account; Riverpod keeps the
+  // previous Guest's AsyncData value while rebuilding to SignedIn.
+  final isAccountReady = !opened.isLoading && opened.hasValue;
+  if (session is SignedIn && !isAccountReady) {
+    return _unlessAt(location, AppRoute.registration);
+  }
+
+  // Once first-time setup is done, Welcome, Survey and Name never reappear.
+  if (isSetupFinished) {
+    return _setupPaths.contains(location) ? AppRoute.home.path : null;
+  }
+
   // Removed meals count, so removing the last one does not start the survey,
   // which also asks for a name.
   if (meals.isLoading) return null;
   final isSetUp = meals.value?.isNotEmpty ?? true;
   if (!isSetUp) {
-    // They may be on the server, or a guest's that are about to move.
-    if (!opened.hasValue) return _unlessAt(location, AppRoute.registration);
     return _surveyPaths.contains(location) ? null : AppRoute.survey.path;
   }
 

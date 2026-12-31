@@ -194,9 +194,10 @@ void main() {
       );
       expect(find.byTooltip('Settings'), findsOneWidget);
 
+      // Once setup finished, signing out never returns to Welcome.
       sessions.add(const SignedOut());
       await tester.pumpAndSettle();
-      expect(find.text('Continue with Google'), findsOneWidget);
+      expect(find.text('Continue with Google'), findsNothing);
 
       sessions.add(const SignedIn('2'));
       await tester.pumpAndSettle();
@@ -351,6 +352,9 @@ void main() {
 
       await app.database.delete(app.database.mealDays).go();
       await app.database.delete(app.database.meals).go();
+      await (await SharedPreferences.getInstance()).remove(
+        'has_finished_setup',
+      );
       await tester.pumpWidget(const SizedBox());
       await app.pump(tester, session: const SignedIn('1'));
       await finish(syncs: false);
