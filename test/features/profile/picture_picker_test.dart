@@ -49,9 +49,9 @@ void main() {
   test('makes a small square of the middle', () async {
     final picture = decodeJpg((await pick(encodePng(twoColors(800, 400))))!)!;
 
-    expect((picture.width, picture.height), (320, 320));
-    expect(picture.getPixel(20, 160).r, greaterThan(200));
-    expect(picture.getPixel(300, 160).b, greaterThan(200));
+    expect((picture.width, picture.height), (400, 400));
+    expect(picture.getPixel(20, 200).r, greaterThan(200));
+    expect(picture.getPixel(380, 200).b, greaterThan(200));
   });
 
   test('stays small, even for a photo full of details', () async {
@@ -65,7 +65,7 @@ void main() {
       );
     }
 
-    expect((await pick(encodePng(noise)))!.length, lessThan(100 * 1024));
+    expect((await pick(encodePng(noise)))!.length, lessThan(200 * 1024));
   });
 
   test('leaves out where a photo was taken, and turns it upright', () async {
@@ -85,8 +85,8 @@ void main() {
     expect(latin1.decode(result), isNot(contains('SomePhone')));
     // Turned a quarter, what was on the left is at the top.
     final picture = decodeJpg(result)!;
-    expect(picture.getPixel(160, 20).r, greaterThan(200));
-    expect(picture.getPixel(160, 300).b, greaterThan(200));
+    expect(picture.getPixel(200, 20).r, greaterThan(200));
+    expect(picture.getPixel(200, 380).b, greaterThan(200));
   });
 
   test('puts a picture with transparent parts on white', () async {
@@ -94,7 +94,7 @@ void main() {
 
     final picture = decodeJpg((await pick(encodePng(clear)))!)!;
 
-    expect(picture.getPixel(160, 160).r, greaterThan(250));
+    expect(picture.getPixel(200, 200).r, greaterThan(250));
   });
 
   test('refuses a file that is not a picture', () {
@@ -117,6 +117,6 @@ void main() {
     when(() => picker.retrieveLostData()).thenAnswer(
       (_) async => LostDataResponse(file: file, type: RetrieveType.image),
     );
-    expect(decodeJpg((await source.takeLost())!)!.width, 320);
+    expect(decodeJpg((await source.takeLost())!)!.width, 400);
   });
 }

@@ -49,7 +49,7 @@ class PicturePickerLocalDataSource {
 @visibleForTesting
 Uint8List? toProfilePicture(Uint8List photo) {
   // As large as the app ever shows it.
-  const size = 320;
+  const size = 400;
   const quality = 80;
   final Image? decoded;
   try {

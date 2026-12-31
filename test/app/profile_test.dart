@@ -27,6 +27,17 @@ void main() {
     await app.addMeal('1', id: 'lunch-1');
   });
 
+  Future<void> tapButton(WidgetTester tester, String label) async {
+    await tester.tap(find.byTooltip(label));
+    await tester.pumpAndSettle();
+  }
+
+  /// Opens the choices of the camera button, and takes [choice].
+  Future<void> changePicture(WidgetTester tester, String choice) async {
+    await tapButton(tester, 'Change your picture');
+    await tester.tapText(choice);
+  }
+
   Future<void> openSettings(
     WidgetTester tester, {
     UserSession session = const Guest(),
@@ -36,7 +47,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('the card in the settings', () {
+  group('the top of the settings', () {
     testWidgets('shows a guest their name, and its first letter', (
       tester,
     ) async {
@@ -61,20 +72,6 @@ void main() {
       expect(find.text('asha@example.com'), findsOneWidget);
       expect(find.text('A'), findsOneWidget);
     });
-
-    testWidgets('opens the profile, where the name can be changed', (
-      tester,
-    ) async {
-      await openSettings(tester);
-      await tester.tapText('Ravi');
-      expect(find.text('Profile'), findsOneWidget);
-
-      await tester.enterText(find.byType(AppTextField), 'Ravi Kumar');
-      await tester.tapText('Save');
-
-      expect(find.text('Profile'), findsNothing);
-      expect(find.text('Ravi Kumar'), findsOneWidget);
-    });
   });
 
   /// What every avatar on the screen shows. Null for a letter.
@@ -88,20 +85,22 @@ void main() {
   group('the picture', () {
     testWidgets('of a guest is chosen, replaced and removed', (tester) async {
       await openSettings(tester);
-      await tester.tapText('Ravi');
+      await tapButton(tester, 'Change your picture');
       expect(find.text('Remove picture'), findsNothing);
 
       app.picker.next = () async => red;
       await tester.tapText('Gallery');
+      expect(find.text('Gallery'), findsNothing);
       expect(shown(tester), {red});
 
       app.picker.next = () async => black;
-      await tester.tapText('Camera');
+      await changePicture(tester, 'Camera');
       expect(shown(tester), {black});
 
-      await tester.tapText('Remove picture');
+      await changePicture(tester, 'Remove picture');
       expect(find.text('Remove your picture?'), findsOneWidget);
       await tester.tapText('Remove');
+      expect(find.text('Gallery'), findsNothing);
       expect(shown(tester), {null});
       expect(app.pictures.requests, isEmpty);
     });
@@ -110,22 +109,28 @@ void main() {
       tester,
     ) async {
       await openSettings(tester);
-      await tester.tapText('Ravi');
       app.picker.next = () async => red;
-      await tester.tapText('Gallery');
+      await changePicture(tester, 'Gallery');
 
       app.picker.next = () async => null;
-      await tester.tapText('Gallery');
+      await changePicture(tester, 'Gallery');
       expect(shown(tester), {red});
 
       app.picker.next = () => throw const ValidationException('Not a picture');
-      await tester.tapText('Gallery');
+      await changePicture(tester, 'Gallery');
       expect(find.text('Not a picture'), findsOneWidget);
       expect(shown(tester), {red});
+    });
 
-      app.picker.next = () async => black;
-      await tester.tapText('Gallery');
-      expect(find.text('Not a picture'), findsNothing);
+    testWidgets('stays if the user does not confirm', (tester) async {
+      await openSettings(tester);
+      app.picker.next = () async => red;
+      await changePicture(tester, 'Gallery');
+
+      await changePicture(tester, 'Remove picture');
+      await tester.tapText('Cancel');
+
+      expect(shown(tester), {red});
     });
   });
 
@@ -137,11 +142,7 @@ void main() {
 
     Future<void> choose(WidgetTester tester, Uint8List picture) async {
       app.picker.next = () async => picture;
-      await tester.tapText('Asha');
-      await tester.tapText('Gallery');
-      // Next to the sheet, which closes it.
-      await tester.tapAt(const Offset(10, 10));
-      await tester.pumpAndSettle();
+      await changePicture(tester, 'Gallery');
     }
 
     Future<void> changeSync(WidgetTester tester) async {

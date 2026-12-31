@@ -35,7 +35,7 @@ abstract final class AppSizes {
   static const double avatar = 40;
 
   /// The user's picture, where they change it.
-  static const double largeAvatar = 88;
+  static const double largeAvatar = 112;
 
   /// A meal in the calendar.
   static const double markDot = 10;

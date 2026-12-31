@@ -1,7 +1,5 @@
 /// Text for the profile feature.
 abstract final class ProfileStrings {
-  static const profile = 'Profile';
-
   static const nameTitle = 'What should we call you?';
   static const nameMessage = 'This is the name you’ll see in Meal Mark.';
   static const nameLabel = 'Your name';
@@ -10,6 +8,9 @@ abstract final class ProfileStrings {
   static const nameTooLong = 'Enter a shorter name';
   static const save = 'Save';
 
+  static const changeName = 'Change your name';
+  static const changePicture = 'Change your picture';
+  static const pictureTitle = 'Your picture';
   static const gallery = 'Gallery';
   static const camera = 'Camera';
   static const removePicture = 'Remove picture';
