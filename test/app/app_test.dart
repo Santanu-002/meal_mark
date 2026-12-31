@@ -177,7 +177,7 @@ void main() {
 
       await tester.tap(find.text('Skip for now'));
       await tester.pumpAndSettle();
-      expect(find.text('Hello, Ravi!'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
       verify(() => auth.setGuest(isGuest: true)).called(1);
 
       await tester.tap(find.byTooltip('Settings'));
@@ -192,7 +192,7 @@ void main() {
       await addMeal(Guest.id);
       await pumpApp(tester, session: const Guest());
 
-      expect(find.text('Hello, Ravi!'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
     });
   });
 
@@ -243,7 +243,7 @@ void main() {
 
       expect(find.text('Sign out'), findsNothing);
       await tapText(tester, 'Continue');
-      expect(find.text('Hello, Asha!'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
     });
 
     testWidgets('rejects a name the API counts as too long', (tester) async {
@@ -284,7 +284,7 @@ void main() {
         settle: false,
       );
 
-      expect(find.text('Hello, Asha!'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
       await tester.pumpAndSettle();
     });
 
@@ -296,7 +296,7 @@ void main() {
         session: const SignedIn('1', googleName: 'Asha Roy'),
       );
 
-      expect(find.text('Hello, Asha!'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Sign out'));
@@ -316,7 +316,7 @@ void main() {
         session: const SignedIn('1'),
         changes: sessions.stream,
       );
-      expect(find.text('Hello, Asha!'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
 
       sessions.add(const SignedOut());
       await tester.pumpAndSettle();
@@ -364,7 +364,7 @@ void main() {
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Hello, Asha!'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
     });
   });
 
@@ -390,7 +390,7 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField), 'Meera');
       await tapText(tester, 'Continue');
-      expect(find.text('Hello, Meera!'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
     });
 
     testWidgets('can change their name in the settings', (tester) async {
@@ -436,7 +436,7 @@ void main() {
       expect(find.text('30 minutes after its time'), findsNothing);
       await tapText(tester, 'Finish');
 
-      expect(find.text('Hello, Ravi!'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
       expect(find.text('1:00 PM · Sharma Tiffin'), findsOneWidget);
       expect(find.text('Track what you pay?'), findsNothing);
 
@@ -1059,7 +1059,7 @@ void main() {
     syncReturns(right(asha));
     await pumpApp(tester, session: const SignedIn('1'));
 
-    expect(find.text('Hello, Asha!'), findsOneWidget);
+    expect(find.byTooltip('Settings'), findsOneWidget);
     expect(find.text('Lunch'), findsOneWidget);
   });
 

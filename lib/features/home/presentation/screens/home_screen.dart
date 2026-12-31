@@ -22,7 +22,6 @@ import 'package:meal_mark/features/meals/presentation/widgets/vendor_filter.dart
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/balance_list.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/payments_offer_card.dart';
-import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 
 /// Today's meals, ready to mark, and the month so far.
 class HomeScreen extends ConsumerWidget {
@@ -39,7 +38,6 @@ class HomeScreen extends ConsumerWidget {
         }
       });
     final vendorId = ref.watch(vendorFilterProvider);
-    final name = ref.watch(profileProvider).value?.displayName;
     // While they load or fail to, DayMeals shows it.
     final hasNoMeals =
         ref.watch(mealsProvider).hasValue &&
@@ -59,7 +57,6 @@ class HomeScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.md,
         children: [
-          Text(HomeStrings.greeting(name), style: context.textTheme.bodyLarge),
           if (ref.watch(hasGuestMealsProvider).value ?? false)
             const GuestMealsCard(),
           if (ref.watch(currentHolidayProvider) case final rule?)
