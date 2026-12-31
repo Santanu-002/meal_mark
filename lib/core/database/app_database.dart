@@ -42,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'meal_mark'));
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -96,5 +96,7 @@ class AppDatabase extends _$AppDatabase {
       await migrator.addColumn(vendorPrices, vendorPrices.dish);
     },
     from6To7: (migrator, schema) => migrator.createTable(schema.pastBillPlans),
+    from7To8: (migrator, schema) =>
+        migrator.addColumn(schema.meals, schema.meals.notifiesWhenMarked),
   );
 }

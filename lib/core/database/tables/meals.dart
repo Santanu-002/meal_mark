@@ -21,6 +21,10 @@ class Meals extends Table {
   /// Minutes between the meal and its automatic mark.
   IntColumn get autoDelay => integer().withDefault(const Constant(30))();
 
+  /// Tells the user once it is marked automatically.
+  BoolColumn get notifiesWhenMarked =>
+      boolean().withDefault(const Constant(false))();
+
   /// Kept for past marks, and hidden everywhere else.
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
 

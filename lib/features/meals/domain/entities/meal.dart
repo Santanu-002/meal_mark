@@ -55,6 +55,9 @@ abstract class Meal with _$Meal {
     /// Minutes between the meal and its automatic mark.
     @Default(Meal.usualAutoDelay) int autoDelay,
 
+    /// Tells the user once it is marked automatically.
+    @Default(false) bool notifiesWhenMarked,
+
     /// Seven days, from Monday.
     @Default(Meal.everyDay) List<MealDay> days,
     @Default(false) bool isArchived,

@@ -1733,6 +1733,267 @@ i1.GeneratedColumn<String> _column_46(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NOT NULL',
     );
+
+final class Schema8 extends i0.VersionedSchema {
+  Schema8({required super.database}) : super(version: 8);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    profiles,
+    vendors,
+    meals,
+    mealDays,
+    mealMarks,
+    markHistory,
+    holidayRules,
+    vendorPrices,
+    paymentTerms,
+    pastBillPlans,
+    vendorEntries,
+    markHistoryMealDate,
+  ];
+  late final Shape0 profiles = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'profiles',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [_column_0, _column_1, _column_2, _column_3],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 vendors = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'vendors',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape18 meals = Shape18(
+    source: i0.VersionedTable(
+      entityName: 'meals',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_4,
+        _column_5,
+        _column_7,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_23,
+        _column_24,
+        _column_47,
+        _column_8,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 mealDays = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'meal_days',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (meal_id, weekday)'],
+      columns: [_column_13, _column_14, _column_15, _column_22, _column_16],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape11 mealMarks = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'meal_marks',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (meal_id, date)'],
+      columns: [
+        _column_13,
+        _column_17,
+        _column_18,
+        _column_15,
+        _column_10,
+        _column_22,
+        _column_25,
+        _column_28,
+        _column_29,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 markHistory = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'mark_history',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_13,
+        _column_17,
+        _column_19,
+        _column_18,
+        _column_15,
+        _column_10,
+        _column_22,
+        _column_25,
+        _column_28,
+        _column_29,
+        _column_20,
+        _column_21,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape10 holidayRules = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'holiday_rules',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_4,
+        _column_26,
+        _column_15,
+        _column_27,
+        _column_22,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape16 vendorPrices = Shape16(
+    source: i0.VersionedTable(
+      entityName: 'vendor_prices',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_30,
+        _column_26,
+        _column_43,
+        _column_11,
+        _column_44,
+        _column_45,
+        _column_31,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape14 paymentTerms = Shape14(
+    source: i0.VersionedTable(
+      entityName: 'payment_terms',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (vendor_id)'],
+      columns: [
+        _column_30,
+        _column_32,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_37,
+        _column_38,
+        _column_39,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape17 pastBillPlans = Shape17(
+    source: i0.VersionedTable(
+      entityName: 'past_bill_plans',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (vendor_id, until)'],
+      columns: [_column_30, _column_46, _column_35, _column_36, _column_37],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape15 vendorEntries = Shape15(
+    source: i0.VersionedTable(
+      entityName: 'vendor_entries',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_30,
+        _column_40,
+        _column_41,
+        _column_17,
+        _column_42,
+        _column_21,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index markHistoryMealDate = i1.Index(
+    'mark_history_meal_date',
+    'CREATE INDEX mark_history_meal_date ON mark_history (meal_id, date)',
+  );
+}
+
+class Shape18 extends i0.VersionedTable {
+  Shape18({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get ownerId =>
+      columnsByName['owner_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get name =>
+      columnsByName['name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get icon =>
+      columnsByName['icon']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get position =>
+      columnsByName['position']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get halfPlates =>
+      columnsByName['half_plates']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get startsOn =>
+      columnsByName['starts_on']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get isBlankNotTaken =>
+      columnsByName['is_blank_not_taken']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get autoFrom =>
+      columnsByName['auto_from']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get autoDelay =>
+      columnsByName['auto_delay']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get notifiesWhenMarked =>
+      columnsByName['notifies_when_marked']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get isArchived =>
+      columnsByName['is_archived']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_47(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'notifies_when_marked',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints:
+          'NOT NULL DEFAULT 0 CHECK (notifies_when_marked IN (0, 1))',
+      defaultValue: const i1.CustomExpression('0'),
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
@@ -1740,6 +2001,7 @@ i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
   required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
   required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
+  required Future<void> Function(i1.Migrator m, Schema8 schema) from7To8,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -1773,6 +2035,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from6To7(migrator, schema);
         return 7;
+      case 7:
+        final schema = Schema8(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from7To8(migrator, schema);
+        return 8;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -1786,6 +2053,7 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
   required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
   required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
+  required Future<void> Function(i1.Migrator m, Schema8 schema) from7To8,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
@@ -1794,5 +2062,6 @@ i1.OnUpgrade stepByStep({
     from4To5: from4To5,
     from5To6: from5To6,
     from6To7: from6To7,
+    from7To8: from7To8,
   ),
 );

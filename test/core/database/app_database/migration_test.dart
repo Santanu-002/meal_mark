@@ -126,6 +126,19 @@ void main() {
     expect(await database.select(database.pastBillPlans).get(), isEmpty);
   });
 
+  test('version 7 keeps its automatic meals, without notifying', () async {
+    final database = await openFrom(7, [
+      ...version2Rows,
+      'UPDATE meals SET auto_from = 1798569000, auto_delay = 60',
+    ]);
+
+    final meal = await database.select(database.meals).getSingle();
+    expect(meal.name, 'Lunch');
+    expect(meal.autoFrom!.millisecondsSinceEpoch, 1798569000 * 1000);
+    expect(meal.autoDelay, 60);
+    expect(meal.notifiesWhenMarked, isFalse);
+  });
+
   test('an upgrade that fails changes nothing', () async {
     final schema = await verifier.schemaAt(3);
     version2Rows.forEach(schema.rawDatabase.execute);

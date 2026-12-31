@@ -65,6 +65,7 @@ class MealLocalDataSource {
             isBlankNotTaken: meal.isBlankNotTaken,
             autoFrom: _latest(meal.autoFrom, saved?.autoFrom),
             autoDelay: meal.autoDelay,
+            notifiesWhenMarked: meal.notifiesWhenMarked,
             isArchived: meal.isArchived,
             // A row alone would skip the empty values instead of saving them.
           ).toCompanion(false),
@@ -197,6 +198,7 @@ extension on MealRow {
     isBlankNotTaken: isBlankNotTaken,
     autoFrom: autoFrom,
     autoDelay: autoDelay,
+    notifiesWhenMarked: notifiesWhenMarked,
     days: days,
     isArchived: isArchived,
   );
