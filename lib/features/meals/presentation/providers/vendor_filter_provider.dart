@@ -1,4 +1,3 @@
-import 'package:dartx/dartx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:meal_mark/features/meals/presentation/providers/meals_provider.dart';
@@ -12,10 +11,9 @@ class VendorFilterNotifier extends Notifier<String?> {
   @override
   String? build() {
     // A vendor that is removed would leave nothing to show.
-    ref.listen(activeVendorsProvider, (_, vendors) {
-      if (vendors.none((vendor) => vendor.id == state)) state = null;
-    });
-    return null;
+    final vendors = ref.watch(activeVendorsProvider);
+    final chosen = stateOrNull;
+    return vendors.any((vendor) => vendor.id == chosen) ? chosen : null;
   }
 
   void show(String? vendorId) => state = vendorId;
