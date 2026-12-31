@@ -9,6 +9,7 @@ import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
+import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/price_effect_text.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/priced_meal_dropdown.dart';
 
@@ -104,7 +105,7 @@ class _PriceSheetState extends State<PriceSheet> {
                   firstDate: widget.earliest,
                   lastDate: widget.today
                       .orLater(widget.earliest)
-                      .monthAfter(12),
+                      .monthAfter(PaymentSetup.maxMonths),
                   validator: AppDateField.required,
                   onChanged: (date) => setState(() => _startsOn = date),
                 ),

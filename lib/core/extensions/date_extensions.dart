@@ -17,8 +17,8 @@ extension DateExtensions on DateTime {
 
   /// The week it is in, which starts on [firstWeekday], from 0 for Sunday.
   DateRange wholeWeek(int firstWeekday) {
-    final from = plusDays(-((weekday - firstWeekday) % 7));
-    return (from: from, to: from.plusDays(6));
+    final from = plusDays(-((weekday - firstWeekday) % DateTime.daysPerWeek));
+    return (from: from, to: from.plusDays(DateTime.daysPerWeek - 1));
   }
 
   /// The calendar date as text, such as 2026-01-31.

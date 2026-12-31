@@ -14,6 +14,9 @@ class HolidayDateField extends StatelessWidget {
     super.key,
   });
 
+  static const _monthsBack = 12;
+  static const _monthsAhead = 24;
+
   final String label;
   final DateTime? value;
   final ValueChanged<DateTime> onChanged;
@@ -29,8 +32,8 @@ class HolidayDateField extends StatelessWidget {
       value: value,
       isEnabled: isEnabled,
       // Always wide enough for a date that was picked long ago.
-      firstDate: firstDate ?? (value ?? today).monthAfter(-12),
-      lastDate: today.monthAfter(24),
+      firstDate: firstDate ?? (value ?? today).monthAfter(-_monthsBack),
+      lastDate: today.monthAfter(_monthsAhead),
       validator: AppDateField.required,
       onChanged: onChanged,
     );

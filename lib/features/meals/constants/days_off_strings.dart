@@ -1,4 +1,5 @@
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
+import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 
 /// Text for days off.
 abstract final class DaysOffStrings {
@@ -49,7 +50,7 @@ abstract final class DaysOffStrings {
       const ['1st', '2nd', '3rd', '4th', '5th'][week - 1];
 
   static String everyWeek(Iterable<int> weeks, String weekday) =>
-      weeks.length == 5
+      weeks.length == HolidayDates.maxWeeks
       ? 'Every $weekday'
       : '${weeks.map(week).join(', ')} $weekday of the month';
 }

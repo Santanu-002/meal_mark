@@ -153,7 +153,7 @@ class _PaymentFormState extends State<PaymentForm> {
               AppDateField(
                 label: PaymentsStrings.countFrom,
                 value: _setup.countFrom,
-                firstDate: widget.today.monthAfter(-12),
+                firstDate: widget.today.monthAfter(-PaymentSetup.maxMonths),
                 lastDate: widget.today,
                 onChanged: (date) => _change(_setup.copyWith(countFrom: date)),
               ),

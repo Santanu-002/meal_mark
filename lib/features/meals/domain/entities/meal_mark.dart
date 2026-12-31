@@ -40,7 +40,7 @@ abstract class MealMark with _$MealMark {
 
   const MealMark._();
 
-  static const _endOfDay = 24 * 60;
+  static const _endOfDay = Duration.minutesPerDay;
 
   /// Whether the meal is still to come, so that a cleared mark was no answer.
   bool isAhead(DateTime now) => time.isAfter(now);

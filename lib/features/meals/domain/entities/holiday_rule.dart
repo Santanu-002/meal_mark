@@ -13,7 +13,7 @@ sealed class HolidayDates with _$HolidayDates {
   const factory HolidayDates.monthly({
     required int weekday,
 
-    /// From 1 for the first to 5 for the fifth.
+    /// From 1 for the first to [HolidayDates.maxWeeks] for the last.
     required Set<int> weeks,
   }) = MonthlyHoliday;
 
@@ -23,13 +23,20 @@ sealed class HolidayDates with _$HolidayDates {
 
   const HolidayDates._();
 
+  /// Days from one [AlternateHoliday] to the next.
+  static const alternateDays = 2 * DateTime.daysPerWeek;
+
+  /// How often a weekday can come in one month.
+  static const maxWeeks = 5;
+
   bool includes(DateTime date) => switch (this) {
     HolidayRange(:final from, :final to) =>
       !date.isBefore(from) && (to == null || !date.isAfter(to)),
     MonthlyHoliday(:final weekday, :final weeks) =>
-      date.weekday == weekday && weeks.contains((date.day - 1) ~/ 7 + 1),
+      date.weekday == weekday &&
+          weeks.contains((date.day - 1) ~/ DateTime.daysPerWeek + 1),
     AlternateHoliday(:final from) =>
-      !date.isBefore(from) && date.difference(from).inDays % 14 == 0,
+      !date.isBefore(from) && date.difference(from).inDays % alternateDays == 0,
   };
 }
 

@@ -37,18 +37,21 @@ abstract class BillPlan with _$BillPlan {
 
   const BillPlan._();
 
+  /// The last day of the first bill of a month, for [BillCycle.twiceAMonth].
+  static const _midMonth = 15;
+
   bool isSameAs(BillPlan other) => copyWith(until: other.until) == other;
 
   /// The bill that [date] is in. Null without a [cycle].
   DateRange? billOf(DateTime date) => switch (cycle) {
     BillCycle.weekly => _everyDays(DateTime.daysPerWeek, date),
     BillCycle.everyDays => _everyDays(cycleDays, date),
-    BillCycle.twiceAMonth when date.day <= 15 => (
+    BillCycle.twiceAMonth when date.day <= _midMonth => (
       from: date.monthAfter(0),
-      to: date.monthAfter(0).plusDays(14),
+      to: date.monthAfter(0).plusDays(_midMonth - 1),
     ),
     BillCycle.twiceAMonth => (
-      from: date.monthAfter(0).plusDays(15),
+      from: date.monthAfter(0).plusDays(_midMonth),
       to: date.wholeMonth.to,
     ),
     BillCycle.monthly => _monthly(date),

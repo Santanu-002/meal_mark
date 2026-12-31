@@ -75,7 +75,7 @@ class SyncRepositoryImpl implements SyncRepository {
         cancelled: cancelled,
         onProgress: onProgress,
       );
-      isRestored = rows != null && _mealIdsIn(rows).isNotEmpty;
+      isRestored = rows != null && _rows.mealIdsIn(rows).isNotEmpty;
       if (isRestored) await _start(ownerId, rows);
     }
     (await _meals.moveToEmptyAccount(ownerId)).orThrow;
@@ -103,7 +103,7 @@ class SyncRepositoryImpl implements SyncRepository {
     final rows = await _pullAll(ownerId, 0, cancelled: cancelled) ?? const [];
     final own = await _mealIdsOf(ownerId);
     // An earlier try may have sent some of its own already.
-    final others = _mealIdsIn(rows).difference(own);
+    final others = _rows.mealIdsIn(rows).difference(own);
     final haveBoth = own.isNotEmpty && others.isNotEmpty;
     if (haveBoth && keep == null) return false;
 
@@ -135,12 +135,6 @@ class SyncRepositoryImpl implements SyncRepository {
 
   Future<Set<String>> _mealIdsOf(String ownerId) async =>
       (await _meals.getMealIds(ownerId)).orThrow;
-
-  /// The meals in [rows] that are not archived.
-  static Set<String> _mealIdsIn(List<SyncedRowModel> rows) => {
-    for (final row in rows)
-      if (row.kind == 'meals' && row.data?['is_archived'] == 0) row.key,
-  };
 
   @override
   Future<Result<Unit>> sync(

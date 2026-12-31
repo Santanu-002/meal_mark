@@ -108,9 +108,9 @@ abstract final class MealsStrings {
 
   /// Two half plates are one plate.
   static String platesOf(int halves) {
-    final whole = halves ~/ 2;
+    final whole = halves ~/ Meal.onePlate;
     final amount = '${whole == 0 ? '' : whole}${halves.isOdd ? '½' : ''}';
-    return '$amount ${halves <= 2 ? 'plate' : 'plates'}';
+    return '$amount ${halves <= Meal.onePlate ? 'plate' : 'plates'}';
   }
 
   static String stateOf(DayMealState state) => switch (state) {

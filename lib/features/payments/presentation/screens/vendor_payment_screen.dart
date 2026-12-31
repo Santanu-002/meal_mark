@@ -25,7 +25,10 @@ class VendorPaymentScreen extends ConsumerWidget {
 
     final allTerms = ref.watch(paymentTermsProvider);
     final marks = ref.watch(
-      marksProvider((from: today.monthAfter(-12), to: today)),
+      marksProvider((
+        from: today.monthAfter(-PaymentSetup.maxMonths),
+        to: today,
+      )),
     );
     final loaded = [
       allTerms,

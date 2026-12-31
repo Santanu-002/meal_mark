@@ -45,7 +45,9 @@ bool isTemporary(AppFailure failure) =>
 /// How long to wait after failing for the [attempt]th time: 30 seconds, then
 /// twice as long each time, up to 15 minutes.
 Duration retryDelay(int attempt) {
+  const first = Duration(seconds: 30);
   const longest = Duration(minutes: 15);
-  if (attempt > 5) return longest;
-  return const Duration(seconds: 30) * (1 << (attempt - 1));
+  // Twice as long as after this one would be more than the longest.
+  const lastDoubled = 5;
+  return attempt > lastDoubled ? longest : first * (1 << (attempt - 1));
 }

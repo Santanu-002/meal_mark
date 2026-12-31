@@ -73,6 +73,9 @@ abstract class PaymentSetup with _$PaymentSetup {
 
   const PaymentSetup._();
 
+  /// How far from today a price, a payment or a bill can start, in months.
+  static const maxMonths = DateTime.monthsPerYear;
+
   /// Changes how often bills come, and starts them on the most likely day.
   PaymentSetup withCycle(BillCycle cycle, DateTime today) => copyWith(
     cycle: cycle,

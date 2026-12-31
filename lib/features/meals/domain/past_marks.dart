@@ -6,8 +6,6 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/meal_plan.dart';
 
-const _twoWeeks = 14;
-
 /// The usual meals from a vendor since [from] and before [today], marked as
 /// eaten. Days off are left out, and so is what already has one of [marks].
 /// Once a meal is in the app, a blank day can also mean that it was not taken.
@@ -40,8 +38,9 @@ List<MealMark> findPastMarks({
             rule.copyWith(
               dates: HolidayDates.alternate(
                 from: next.plusDays(
-                  -(next.difference(from).inDays / _twoWeeks).ceil() *
-                      _twoWeeks,
+                  -(next.difference(from).inDays / HolidayDates.alternateDays)
+                          .ceil() *
+                      HolidayDates.alternateDays,
                 ),
               ),
             ),

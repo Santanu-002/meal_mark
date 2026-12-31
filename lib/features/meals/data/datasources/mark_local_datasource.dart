@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/database/converters/date_converter.dart';
+import 'package:meal_mark/core/database/sync/sync_table.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/extensions/stream_extensions.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
@@ -140,7 +141,9 @@ class MarkLocalDataSource {
         _db.select(_db.syncRows).join([
           innerJoin(
             _db.mealMarks,
-            (_db.mealMarks.mealId + const Constant('|') + _db.mealMarks.date)
+            (_db.mealMarks.mealId +
+                    const Constant(SyncTable.separator) +
+                    _db.mealMarks.date)
                 .equalsExp(_db.syncRows.key),
           ),
         ])..where(

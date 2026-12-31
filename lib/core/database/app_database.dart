@@ -52,12 +52,16 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
+  /// A sync in the background has its own connection. Each waits this long
+  /// while the other saves.
+  static const _lockPatience = Duration(seconds: 10);
+
   static QueryExecutor _open() => driftDatabase(
     name: 'meal_mark',
     native: DriftNativeOptions(
-      // A sync in the background has its own connection. Each waits while the
-      // other saves.
-      setup: (database) => database.execute('PRAGMA busy_timeout = 10000'),
+      setup: (database) => database.execute(
+        'PRAGMA busy_timeout = ${_lockPatience.inMilliseconds}',
+      ),
     ),
   );
 

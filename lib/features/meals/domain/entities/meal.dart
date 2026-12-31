@@ -6,10 +6,10 @@ import 'package:meal_mark/features/meals/domain/entities/week_times.dart';
 part 'meal.freezed.dart';
 
 enum MealIcon {
-  breakfast(usualMinute: 8 * 60),
-  lunch(usualMinute: 13 * 60),
-  snacks(usualMinute: 17 * 60),
-  dinner(usualMinute: 20 * 60),
+  breakfast(usualMinute: 8 * Duration.minutesPerHour),
+  lunch(usualMinute: 13 * Duration.minutesPerHour),
+  snacks(usualMinute: 17 * Duration.minutesPerHour),
+  dinner(usualMinute: 20 * Duration.minutesPerHour),
   drink,
   fruit;
 

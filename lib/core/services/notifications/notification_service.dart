@@ -14,9 +14,13 @@ class NotificationService {
   /// In `android/app/src/main/res/drawable/`.
   static const _icon = 'ic_notification';
 
+  /// With another one, the user's choices for it in the phone's settings are
+  /// lost.
+  static const _channelId = 'updates';
+
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
-      'updates',
+      _channelId,
       AppStrings.notificationChannel,
     ),
   );

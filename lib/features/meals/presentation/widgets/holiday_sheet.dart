@@ -35,7 +35,7 @@ class HolidaySheet extends StatefulWidget {
 }
 
 class _HolidaySheetState extends State<HolidaySheet> {
-  static const _noon = 12 * 60;
+  static const _noon = 12 * Duration.minutesPerHour;
 
   final _form = GlobalKey<FormState>();
   late HolidayDates? _dates = widget.rule?.dates;

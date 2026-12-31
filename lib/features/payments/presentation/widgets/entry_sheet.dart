@@ -6,6 +6,7 @@ import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
+import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
 
 /// Adds a payment or something else that changes what a vendor is owed, or
@@ -86,7 +87,7 @@ class _EntrySheetState extends State<EntrySheet> {
   Widget build(BuildContext context) {
     final entry = widget.entry;
     final kind = _entry.kind;
-    final earliest = widget.today.monthAfter(-12);
+    final earliest = widget.today.monthAfter(-PaymentSetup.maxMonths);
 
     return AppSheet(
       title: entry == null && kind == EntryKind.payment
@@ -154,7 +155,7 @@ class _EntrySheetState extends State<EntrySheet> {
                     label: PaymentsStrings.useFrom,
                     value: _entry.useFrom,
                     firstDate: earliest,
-                    lastDate: widget.today.monthAfter(12),
+                    lastDate: widget.today.monthAfter(PaymentSetup.maxMonths),
                     validator: AppDateField.required,
                     onChanged: (date) =>
                         _change(_entry.copyWith(useFrom: date)),

@@ -13,6 +13,9 @@ class SyncRowsLocalDataSource {
   SyncRowsLocalDataSource(this._db)
     : _tables = _db.syncTables.associateBy((table) => table.kind);
 
+  /// How many keys to look for in one statement.
+  static const _maxKeys = 500;
+
   final AppDatabase _db;
   final Map<String, SyncTable> _tables;
 
@@ -22,6 +25,14 @@ class SyncRowsLocalDataSource {
             ..where((row) => row.ownerId.equals(ownerId)))
           .map((row) => row.revision)
           .getSingle();
+
+  /// The meals in [rows] that are not archived.
+  Set<String> mealIdsIn(List<SyncedRowModel> rows) => {
+    for (final row in rows)
+      if (row.kind == _db.meals.actualTableName &&
+          row.data?[_db.meals.isArchived.name] == 0)
+        row.key,
+  };
 
   /// The next [limit] changes to send, oldest first. Vendors and meals come
   /// before everything that refers to them.
@@ -135,8 +146,8 @@ class SyncRowsLocalDataSource {
     if (rows.isEmpty) return const {};
     final query = _db.select(_db.syncRows)
       ..where((row) => row.ownerId.equals(ownerId));
-    // A new phone gets far more keys than one statement may have.
-    if (rows.length <= 500) {
+    // A new phone gets far more keys than that.
+    if (rows.length <= _maxKeys) {
       query.where((row) => row.key.isIn({for (final row in rows) row.key}));
     }
     final known = await query.get();

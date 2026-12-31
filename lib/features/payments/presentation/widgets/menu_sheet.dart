@@ -12,6 +12,7 @@ import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/weekday_names.dart';
 import 'package:meal_mark/features/payments/constants/menu_strings.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
+import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/menu_day_fields.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/price_effect_text.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/priced_meal_dropdown.dart';
@@ -98,7 +99,9 @@ class _MenuSheetState extends State<MenuSheet> {
     final startsOn = _startsOn;
     final MenuSheet(:meals, :earliest) = widget;
     final isEarlier = !isNew && widget.menu.first.startsOn.isBefore(earliest);
-    final latest = widget.today.orLater(earliest).monthAfter(12);
+    final latest = widget.today
+        .orLater(earliest)
+        .monthAfter(PaymentSetup.maxMonths);
     final prices = _prices;
 
     return AppSheet(

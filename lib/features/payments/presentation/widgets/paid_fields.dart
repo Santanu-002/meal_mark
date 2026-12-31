@@ -54,7 +54,7 @@ class PaidFields extends StatelessWidget {
             first: AppDateField(
               label: PaymentsStrings.paidOn,
               value: setup.paidOn,
-              firstDate: today.monthAfter(-12),
+              firstDate: today.monthAfter(-PaymentSetup.maxMonths),
               lastDate: today,
               validator: AppDateField.required,
               onChanged: (date) => onChanged(setup.copyWith(paidOn: date)),
@@ -62,8 +62,8 @@ class PaidFields extends StatelessWidget {
             second: AppDateField(
               label: PaymentsStrings.useFrom,
               value: setup.useFrom,
-              firstDate: today.monthAfter(-12),
-              lastDate: today.monthAfter(12),
+              firstDate: today.monthAfter(-PaymentSetup.maxMonths),
+              lastDate: today.monthAfter(PaymentSetup.maxMonths),
               validator: AppDateField.required,
               onChanged: (date) => onChanged(setup.copyWith(useFrom: date)),
             ),

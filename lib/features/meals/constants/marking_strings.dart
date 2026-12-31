@@ -68,8 +68,8 @@ abstract final class MarkingStrings {
 
   static String delayOf(int minutes) => switch (minutes) {
     0 => 'At its time',
-    < 60 => '$minutes minutes after its time',
-    60 => '1 hour after its time',
-    _ => '${minutes ~/ 60} hours after its time',
+    < Duration.minutesPerHour => '$minutes minutes after its time',
+    Duration.minutesPerHour => '1 hour after its time',
+    _ => '${minutes ~/ Duration.minutesPerHour} hours after its time',
   };
 }

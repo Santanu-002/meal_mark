@@ -48,8 +48,8 @@ class CycleFields extends StatelessWidget {
         AppDateField(
           label: PaymentsStrings.billFrom,
           value: setup.billFrom,
-          firstDate: today.monthAfter(-12),
-          lastDate: today.monthAfter(12),
+          firstDate: today.monthAfter(-PaymentSetup.maxMonths),
+          lastDate: today.monthAfter(PaymentSetup.maxMonths),
           onChanged: (date) => onChanged(setup.copyWith(billFrom: date)),
         ),
     ],

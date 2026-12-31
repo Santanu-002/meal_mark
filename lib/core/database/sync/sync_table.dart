@@ -56,15 +56,16 @@ class SyncTable {
 
   /// The key in one text, for the row called [row] in SQL.
   String keySqlFor(String row) =>
-      keyColumns.map((column) => '$row.$column').join(" || '$_separator' || ");
+      keyColumns.map((column) => '$row.$column').join(" || '$separator' || ");
 
   /// Finds a row by the parts of its key.
   String get keyCondition =>
       keyColumns.map((column) => '$column = ?').join(' AND ');
 
-  static List<String> splitKey(String key) => key.split(_separator);
+  static List<String> splitKey(String key) => key.split(separator);
 
-  static const _separator = '|';
+  /// Between the parts of a key that has several.
+  static const separator = '|';
 }
 
 extension SyncTables on AppDatabase {

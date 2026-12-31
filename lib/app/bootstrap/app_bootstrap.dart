@@ -23,6 +23,9 @@ import 'package:meal_mark/features/sync/presentation/providers/sync_providers.da
 
 /// Prepares the app, one step at a time, behind the native splash screen.
 abstract final class AppBootstrap {
+  /// How long the splash screen waits for the account's meals to open.
+  static const _accountPatience = Duration(seconds: 1);
+
   static Future<ProviderContainer> init() async {
     // 1. Keep the splash screen up until [removeSplash].
     final binding = WidgetsFlutterBinding.ensureInitialized();
@@ -83,7 +86,7 @@ abstract final class AppBootstrap {
     await container
         .listen(accountOpenerProvider.future, (_, _) {})
         .read()
-        .timeout(const Duration(seconds: 1))
+        .timeout(_accountPatience)
         .catchError((_) {});
 
     final isHomeReady = Completer<void>();
