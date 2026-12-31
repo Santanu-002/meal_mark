@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
+import 'package:meal_mark/features/meals/domain/entities/marking.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
@@ -60,6 +61,12 @@ abstract class SurveyDraft with _$SurveyDraft {
     if (isAutomatic || marksPast) SurveyStep.daysOff,
     if (asksSync) SurveyStep.sync,
   ];
+
+  Marking get marking => Marking(
+    isAutomatic: isAutomatic,
+    autoDelay: autoDelay,
+    notifies: notifiesWhenMarked,
+  );
 
   bool get marksPast =>
       tracksPayments && payments.any((setup) => setup.paysForPast);

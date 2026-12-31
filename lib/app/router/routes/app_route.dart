@@ -11,6 +11,7 @@ enum AppRoute {
   vendorBills('/settings/provider/bills'),
   bill('/settings/provider/bills/:$dateParameter'),
   daysOff('/settings/days-off'),
+  marking('/settings/marking'),
   calendarSettings('/settings/calendar'),
   sync('/settings/sync'),
   welcome('/welcome'),

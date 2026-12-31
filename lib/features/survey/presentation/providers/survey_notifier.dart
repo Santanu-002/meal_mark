@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
+import 'package:meal_mark/features/meals/domain/entities/marking.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
@@ -62,15 +63,14 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
     if (ref.mounted) move(1);
   }
 
-  void setAutomatic({required bool isAutomatic}) {
-    state = state.copyWith(isAutomatic: isAutomatic);
+  void setMarking(Marking marking) {
+    state = state.copyWith(
+      isAutomatic: marking.isAutomatic,
+      autoDelay: marking.autoDelay,
+      notifiesWhenMarked: marking.notifies,
+    );
     setMeals(state.meals);
   }
-
-  void setAutoDelay(int minutes) => state = state.copyWith(autoDelay: minutes);
-
-  void setNotifies({required bool notifies}) =>
-      state = state.copyWith(notifiesWhenMarked: notifies);
 
   void setSyncs({required bool syncs}) => state = state.copyWith(syncs: syncs);
 

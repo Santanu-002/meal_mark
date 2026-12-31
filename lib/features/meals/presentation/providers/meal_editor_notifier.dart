@@ -5,10 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meal_mark/core/common/mixins/action_runner.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
+import 'package:meal_mark/features/meals/domain/entities/marking.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/repositories/meal_repository.dart';
+import 'package:meal_mark/features/meals/presentation/providers/meal_settings_notifier.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_di_providers.dart';
+import 'package:meal_mark/features/meals/presentation/providers/meals_provider.dart';
 import 'package:meal_mark/features/meals/presentation/providers/plan_changer.dart';
 
 final mealEditorProvider = AsyncNotifierProvider<MealEditorNotifier, void>(
@@ -38,13 +41,23 @@ class MealEditorNotifier extends AsyncNotifier<void>
     ),
   );
 
-  /// Marks all [meals] automatically from now on.
-  Future<bool> markAutomatically(List<Meal> meals) {
+  /// Marks all meals the same way from now on.
+  Future<void> markAll(Marking marking) async {
     final now = DateTime.now();
-    return saveSetup(
-      meals: [for (final meal in meals) meal.markedFrom(now)],
+    final isSaved = await saveSetup(
+      meals: [
+        for (final meal in ref.read(activeMealsProvider))
+          marking.applyTo(meal, now),
+      ],
       vendors: const [],
     );
+    if (!isSaved || !ref.mounted) return;
+
+    // Home need not ask any more.
+    final settings = ref.read(mealSettingsProvider);
+    await ref
+        .read(mealSettingsProvider.notifier)
+        .save(settings.copyWith(hasChosenMarking: true));
   }
 
   Future<void> saveMeal(Meal meal) =>

@@ -136,7 +136,7 @@ class _NextButton extends ConsumerWidget {
       final wantsIt = await showAppSheet<bool>(context, const NotifySheet());
       if (!context.mounted) return;
       if ((wantsIt ?? false) && await requestNotifications(context, ref)) {
-        survey.setNotifies(notifies: true);
+        survey.setMarking(draft.marking.copyWith(notifies: true));
       }
       if (context.mounted) survey.move(1);
     }

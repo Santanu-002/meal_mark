@@ -4,11 +4,9 @@ abstract final class SurveyStrings {
   static const notifyMessage =
       'Turn on notifications to get an update each time a meal is marked for '
       'you.';
-  static const notNow = 'Not now';
-  static const turnOn = 'Turn on';
 
   static const markingTitle = 'How should meals be marked?';
-  static const markingMessage = 'You can change this for each meal later.';
+  static const markingMessage = 'You can change this in the settings later.';
 
   static const mealsTitle = 'Which meals do you take?';
   static const mealsMessage = 'Tap to add. You can rename and reorder them.';

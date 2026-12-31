@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/survey/constants/survey_strings.dart';
 
 /// Offers to notify the user, who left that off. Closes with true if they want
@@ -15,12 +16,12 @@ class NotifySheet extends StatelessWidget {
     children: [
       AppButtonRow(
         secondary: AppButton(
-          label: SurveyStrings.notNow,
+          label: MarkingStrings.notNow,
           variant: AppButtonVariant.tonal,
           onPressed: () => Navigator.pop(context, false),
         ),
         primary: AppButton(
-          label: SurveyStrings.turnOn,
+          label: MarkingStrings.turnOn,
           onPressed: () => Navigator.pop(context, true),
         ),
       ),
