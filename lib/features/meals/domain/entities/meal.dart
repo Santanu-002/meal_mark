@@ -92,6 +92,19 @@ abstract class Meal with _$Meal {
   /// Starts automatic marking at [now], which needs times.
   Meal markedFrom(DateTime now) => withUsualTimes().copyWith(autoFrom: now);
 
+  /// An automatic meal needs times, so one that was only suggested for the old
+  /// icon follows the new one.
+  Meal withIcon(MealIcon icon) {
+    final meal = isAutomatic
+        ? _mapDays(
+            (_, day) => day.minute == this.icon.usualMinute
+                ? day.copyWith(minute: icon.usualMinute)
+                : day,
+          )
+        : this;
+    return meal.copyWith(icon: icon);
+  }
+
   /// The days it is taken.
   WeekTimes get times => _timesWhere((day) => !day.isOff);
 

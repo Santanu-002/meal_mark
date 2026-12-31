@@ -7,6 +7,7 @@ import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
+import 'package:meal_mark/features/meals/domain/entities/marking.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/marking_fields.dart';
@@ -44,14 +45,18 @@ class MealSheet extends StatefulWidget {
 class _MealSheetState extends State<MealSheet> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.meal?.name);
-  late var _meal =
-      widget.meal ??
-      Meal(
-        id: const Uuid().v4(),
-        name: '',
-        icon: MealIcon.lunch,
-        startsOn: DateTime.now().dateOnly,
-      );
+  late var _meal = widget.meal ?? _newMeal();
+
+  /// Marked like most of the others.
+  Meal _newMeal() => Marking.usualOf(widget.others).applyTo(
+    Meal(
+      id: const Uuid().v4(),
+      name: '',
+      icon: MealIcon.lunch,
+      startsOn: DateTime.now().dateOnly,
+    ),
+    DateTime.now(),
+  );
 
   @override
   void dispose() {
@@ -101,7 +106,12 @@ class _MealSheetState extends State<MealSheet> {
                       options: MealIcon.values,
                       labelOf: MealsStrings.mealIconOf,
                       builder: (icon) => RoundIcon(icon.data),
-                      onSelected: (icon) => _change(_meal.copyWith(icon: icon)),
+                      onSelected: (icon) => _change(
+                        // The times of a saved meal are what the user chose.
+                        meal == null
+                            ? _meal.withIcon(icon)
+                            : _meal.copyWith(icon: icon),
+                      ),
                     ),
                     if (vendors != null && vendors.isNotEmpty)
                       AppDropdown(
@@ -122,6 +132,8 @@ class _MealSheetState extends State<MealSheet> {
                           _change(_meal.copyWith(halfPlates: halfPlates)),
                     ),
                     MealScheduleField(
+                      // Starts again when times are suggested.
+                      key: ValueKey((_meal.icon, _meal.isAutomatic)),
                       label: MealsStrings.daysAndTime,
                       times: _meal.times,
                       onChanged: (times) => _change(_meal.withTimes(times)),
