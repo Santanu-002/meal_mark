@@ -113,19 +113,5 @@ void main() {
       expect(result.vendorId, 'b');
       expect(result.isPlanned, isTrue);
     });
-
-    test('finds the next meal after the days off', () {
-      final plan = MealPlan(
-        meals: [lunch],
-        marks: const [],
-        rules: [off],
-        today: date,
-      );
-
-      expect(
-        plan.nextAfter(DateTime(2026, 12, 30, 9))?.date,
-        DateTime.utc(2026, 12, 31),
-      );
-    });
   });
 }

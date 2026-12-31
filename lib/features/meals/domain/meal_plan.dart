@@ -1,7 +1,6 @@
 import 'package:dartx/dartx.dart';
 import 'package:equatable/equatable.dart';
 
-import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
@@ -112,17 +111,6 @@ class MealPlan {
               (vendorId == null || dayMeal.vendorId == vendorId))
         dayMeal,
   ];
-
-  /// The next meal with a time after [now], within a month.
-  DayMeal? nextAfter(DateTime now) => Iterable.generate(31, today.plusDays)
-      .expand(on)
-      .where(
-        (dayMeal) =>
-            dayMeal.isExpected &&
-            (dayMeal.date.isAfter(today) ||
-                (dayMeal.minute ?? 0) > now.hour * 60 + now.minute),
-      )
-      .firstOrNull;
 
   /// One meal, even if it is archived.
   DayMeal? find(String mealId, DateTime date) {

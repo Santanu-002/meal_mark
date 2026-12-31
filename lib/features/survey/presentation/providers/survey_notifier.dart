@@ -119,9 +119,8 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
         .saveSetup(
           meals: [
             for (final meal in state.meals)
-              meal.copyWith(
+              (state.isAutomatic ? meal.markedFrom(now) : meal).copyWith(
                 startsOn: today,
-                autoFrom: state.isAutomatic ? now : null,
                 autoDelay: state.autoDelay,
               ),
           ],

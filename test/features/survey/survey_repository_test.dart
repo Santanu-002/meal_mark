@@ -47,17 +47,13 @@ void main() {
     expect(repository.getDraft('1'), isNull);
   });
 
-  test('asks how to mark if an earlier version did not', () async {
+  test('keeps the answers from a step that is gone', () async {
     final json = SurveyDraftModel.fromEntity(draft).toJson()
-      ..remove('is_automatic');
+      ..['step'] = 'review';
     final repository = await build({'survey_draft_1': jsonEncode(json)});
 
     final resumed = repository.getDraft('1')!;
-    expect(resumed.step, SurveyStep.marking);
-    expect(resumed.meals.map((meal) => meal.id), [
-      for (final meal in draft.meals) meal.id,
-    ]);
-    expect(resumed.vendors, draft.vendors);
+    expect(resumed, draft.copyWith(step: SurveyStep.marking));
   });
 
   test('starts again when a draft cannot be read', () async {

@@ -15,18 +15,12 @@ abstract final class SurveyStrings {
   static const daysOffTitle = 'Any days off?';
   static const daysOffMessage =
       'Add when you are away, holidays, or days such as the 2nd and 4th '
-      'Saturday. You can also skip this.';
-
-  static const reviewTitle = 'Check your plan';
-  static const reviewMessage = 'Tap a meal to change it.';
+      'Saturday. You can also do this later.';
 
   static const continueLabel = 'Continue';
   static const skip = 'Skip';
   static const finish = 'Finish';
   static const back = 'Back';
-
-  static String firstMark(String meal, String date) =>
-      'The first meal to be marked is $meal on $date.';
 
   static String progress(int step, int total) => 'Question $step of $total';
 }

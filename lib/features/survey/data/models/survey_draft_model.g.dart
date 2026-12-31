@@ -8,15 +8,19 @@ part of 'survey_draft_model.dart';
 
 _SurveyDraftModel _$SurveyDraftModelFromJson(Map<String, dynamic> json) =>
     _SurveyDraftModel(
-      step: $enumDecode(_$SurveyStepEnumMap, json['step']),
+      step: $enumDecode(
+        _$SurveyStepEnumMap,
+        json['step'],
+        unknownValue: SurveyStep.marking,
+      ),
       meals: (json['meals'] as List<dynamic>)
           .map((e) => MealModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       vendors: (json['vendors'] as List<dynamic>)
           .map((e) => VendorModel.fromJson(e as Map<String, dynamic>))
           .toList(),
-      isAutomatic: json['is_automatic'] as bool?,
       asksName: json['asks_name'] as bool? ?? false,
+      isAutomatic: json['is_automatic'] as bool? ?? true,
       autoDelay: (json['auto_delay'] as num?)?.toInt() ?? Meal.usualAutoDelay,
       rules:
           (json['rules'] as List<dynamic>?)
@@ -30,17 +34,16 @@ Map<String, dynamic> _$SurveyDraftModelToJson(_SurveyDraftModel instance) =>
       'step': _$SurveyStepEnumMap[instance.step]!,
       'meals': instance.meals,
       'vendors': instance.vendors,
-      'is_automatic': instance.isAutomatic,
       'asks_name': instance.asksName,
+      'is_automatic': instance.isAutomatic,
       'auto_delay': instance.autoDelay,
       'rules': instance.rules,
     };
 
 const _$SurveyStepEnumMap = {
   SurveyStep.name: 'name',
-  SurveyStep.marking: 'marking',
   SurveyStep.meals: 'meals',
   SurveyStep.vendors: 'vendors',
+  SurveyStep.marking: 'marking',
   SurveyStep.daysOff: 'daysOff',
-  SurveyStep.review: 'review',
 };

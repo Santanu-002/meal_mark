@@ -14,12 +14,14 @@ part 'survey_draft_model.g.dart';
 @freezed
 abstract class SurveyDraftModel with _$SurveyDraftModel {
   const factory SurveyDraftModel({
-    required SurveyStep step,
+    // An earlier version had one more step, after all of these.
+    // ignore: invalid_annotation_target
+    @JsonKey(unknownEnumValue: SurveyStep.marking) required SurveyStep step,
     required List<MealModel> meals,
     required List<VendorModel> vendors,
     // Drafts of earlier versions have none of these.
-    bool? isAutomatic,
     @Default(false) bool asksName,
+    @Default(true) bool isAutomatic,
     @Default(Meal.usualAutoDelay) int autoDelay,
     @Default([]) List<HolidayRuleModel> rules,
   }) = _SurveyDraftModel;
@@ -40,17 +42,11 @@ abstract class SurveyDraftModel with _$SurveyDraftModel {
   const SurveyDraftModel._();
 
   SurveyDraft toEntity() => SurveyDraft(
-    // Someone who was past this question before it was added still gets it.
-    step: isAutomatic == null ? SurveyStep.marking : step,
-    meals: [
-      for (final meal in meals)
-        isAutomatic == null
-            ? meal.toEntity().withUsualTimes()
-            : meal.toEntity(),
-    ],
+    step: step,
+    meals: meals.map((meal) => meal.toEntity()).toList(),
     vendors: vendors.map((vendor) => vendor.toEntity()).toList(),
     asksName: asksName,
-    isAutomatic: isAutomatic ?? true,
+    isAutomatic: isAutomatic,
     autoDelay: autoDelay,
     rules: rules.map((rule) => rule.toEntity()).toList(),
   );

@@ -14,7 +14,6 @@ import 'package:meal_mark/features/survey/presentation/widgets/days_off_step.dar
 import 'package:meal_mark/features/survey/presentation/widgets/marking_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/meals_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/name_step.dart';
-import 'package:meal_mark/features/survey/presentation/widgets/review_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/vendors_step.dart';
 
 /// Sets up the user's meals, one question at a time.
@@ -64,7 +63,6 @@ class _SurveyScreenState extends ConsumerState<SurveyScreen> {
                     onOpenVendor: widget.onOpenVendor,
                   ),
                   SurveyStep.daysOff => const DaysOffStep(),
-                  SurveyStep.review => const ReviewStep(),
                 },
               ),
             ),
@@ -119,9 +117,7 @@ class _NextButton extends ConsumerWidget {
 
     void next() {
       if (draft.step == SurveyStep.name) return nameForm.submit();
-      final needsMeals =
-          draft.step == SurveyStep.meals || draft.step == SurveyStep.review;
-      if (needsMeals && draft.meals.isEmpty) {
+      if (draft.meals.isEmpty) {
         survey.goTo(SurveyStep.meals);
         context.showSnackBar(
           SurveyStrings.mealsRequired,
@@ -135,10 +131,10 @@ class _NextButton extends ConsumerWidget {
     }
 
     return AppButton(
-      label: isSkipped
-          ? SurveyStrings.skip
-          : draft.isLastStep
+      label: draft.isLastStep
           ? SurveyStrings.finish
+          : isSkipped
+          ? SurveyStrings.skip
           : SurveyStrings.continueLabel,
       isLoading: ref.watch(mealEditorProvider).isLoading,
       onPressed: next,

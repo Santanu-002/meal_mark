@@ -208,7 +208,7 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
-      expect(find.text('How should meals be marked?'), findsOneWidget);
+      expect(find.text('Which meals do you take?'), findsOneWidget);
 
       await tapText(tester, 'Back');
       expect(find.widgetWithText(TextFormField, 'Asha Roy'), findsOneWidget);
@@ -371,7 +371,7 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField), ' Meera ');
       await tapText(tester, 'Continue');
-      expect(find.text('How should meals be marked?'), findsOneWidget);
+      expect(find.text('Which meals do you take?'), findsOneWidget);
       verify(() => profiles.saveName(Guest.id, 'Meera')).called(1);
     });
 
@@ -402,8 +402,6 @@ void main() {
     testWidgets('sets up meals and providers, then marks one', (tester) async {
       await pumpApp(tester, session: const Guest());
       await tapText(tester, 'Continue');
-      await tester.tap(find.text('By hand'));
-      await tapText(tester, 'Continue');
 
       await tester.tap(find.text('Continue'));
       await tester.pump();
@@ -420,8 +418,12 @@ void main() {
       await tester.enterText(find.byType(TextFormField), 'Sharma Tiffin');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Finish'));
-      await tester.pumpAndSettle();
+      await tapText(tester, 'Continue');
+
+      expect(find.text('30 minutes after its time'), findsWidgets);
+      await tapText(tester, 'By hand');
+      expect(find.text('30 minutes after its time'), findsNothing);
+      await tapText(tester, 'Finish');
 
       expect(find.text('Hello, Ravi!'), findsOneWidget);
       expect(find.text('1:00 PM · Sharma Tiffin'), findsOneWidget);
@@ -433,7 +435,6 @@ void main() {
 
     testWidgets('continues where it stopped', (tester) async {
       await pumpApp(tester, session: const Guest());
-      await tapText(tester, 'Continue');
       await tapText(tester, 'Continue');
       await tester.tap(find.text('Dinner'));
       await tester.pumpAndSettle();
@@ -452,10 +453,14 @@ void main() {
     testWidgets('plans automatic marking, with days off', (tester) async {
       await pumpApp(tester, session: const Guest());
       await tapText(tester, 'Continue');
-      await tapText(tester, 'Continue');
       await tapText(tester, 'Lunch');
+      expect(find.text('1 plate · 1:00 PM'), findsOneWidget);
       await tapText(tester, 'Continue');
       await tapText(tester, 'Skip');
+
+      await tapText(tester, '30 minutes after its time');
+      await tapText(tester, '1 hour after its time');
+      await tapText(tester, 'Continue');
 
       await tapText(tester, 'Add days off');
       await tapText(tester, 'Save');
@@ -476,11 +481,6 @@ void main() {
       }
       await tapText(tester, 'Save');
       expect(find.text('All meals'), findsOneWidget);
-      await tapText(tester, 'Continue');
-
-      expect(find.text('Check your plan'), findsOneWidget);
-      expect(find.text('1:00 PM'), findsOneWidget);
-      expect(find.textContaining('to be marked is Lunch'), findsOneWidget);
       await tapText(tester, 'Finish');
 
       expect(find.text('Your meals are off'), findsOneWidget);
@@ -489,6 +489,7 @@ void main() {
       expect(find.text('Your meals are off'), findsNothing);
       final meal = await database.select(database.meals).getSingle();
       expect(meal.autoFrom, isNotNull);
+      expect(meal.autoDelay, 60);
     });
   });
 

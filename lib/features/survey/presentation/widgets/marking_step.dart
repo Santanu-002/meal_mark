@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/auto_delay_dropdown.dart';
 import 'package:meal_mark/features/survey/constants/survey_strings.dart';
+import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 import 'package:meal_mark/features/survey/presentation/providers/survey_providers.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/survey_question.dart';
 
@@ -14,10 +16,8 @@ class MarkingStep extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isAutomatic = ref.watch(
-      surveyProvider.select((draft) => draft.isAutomatic),
-    );
-    final choose = ref.read(surveyProvider.notifier).setAutomatic;
+    final SurveyDraft(:isAutomatic, :autoDelay) = ref.watch(surveyProvider);
+    final survey = ref.read(surveyProvider.notifier);
 
     return ListView(
       children: [
@@ -29,14 +29,23 @@ class MarkingStep extends ConsumerWidget {
           title: MarkingStrings.automatic,
           message: MarkingStrings.automaticHelp,
           isSelected: isAutomatic,
-          onSelected: () => choose(isAutomatic: true),
+          onSelected: () => survey.setAutomatic(isAutomatic: true),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        if (isAutomatic)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            child: AutoDelayDropdown(
+              minutes: autoDelay,
+              onChanged: survey.setAutoDelay,
+            ),
+          )
+        else
+          const SizedBox(height: AppSpacing.sm),
         AppOptionTile(
           title: MarkingStrings.byHand,
           message: MarkingStrings.byHandHelp,
           isSelected: !isAutomatic,
-          onSelected: () => choose(isAutomatic: false),
+          onSelected: () => survey.setAutomatic(isAutomatic: false),
         ),
       ],
     );

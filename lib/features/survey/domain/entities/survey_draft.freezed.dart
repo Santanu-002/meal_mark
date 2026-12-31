@@ -219,7 +219,7 @@ return $default(_that.step,_that.asksName,_that.isAutomatic,_that.autoDelay,_tha
 
 
 class _SurveyDraft extends SurveyDraft {
-  const _SurveyDraft({this.step = SurveyStep.marking, this.asksName = false, this.isAutomatic = true, this.autoDelay = Meal.usualAutoDelay,  List<Meal> meals = const [],  List<Vendor> vendors = const [],  List<HolidayRule> rules = const []}): _meals = meals,_vendors = vendors,_rules = rules,super._();
+  const _SurveyDraft({this.step = SurveyStep.meals, this.asksName = false, this.isAutomatic = true, this.autoDelay = Meal.usualAutoDelay,  List<Meal> meals = const [],  List<Vendor> vendors = const [],  List<HolidayRule> rules = const []}): _meals = meals,_vendors = vendors,_rules = rules,super._();
   
 
 @override@JsonKey() final  SurveyStep step;
