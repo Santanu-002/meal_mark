@@ -87,6 +87,15 @@ Service → data source → repository → provider → screen. Each layer uses 
 - Rows belong to `UserSession.ownerId`: a user ID, or the guest's.
 - Plates are counted in halves. Calendar dates are midnight UTC, from `DateTime.dateOnly`.
 
+## Changing saved data
+
+- After changing a drift table, raise `schemaVersion`, run `dart run drift_dev make-migrations`, and add a
+  step to `AppDatabase`. Never edit an earlier step or a file in `drift_schemas/`.
+- `make-migrations` does not replace `migration_test.dart`. Add a test there that rows of the old version
+  keep their values.
+- Data saved as JSON, such as the survey draft, has to open in the next version too: give a new field a
+  default, and check that a draft saved before a question existed still gets it.
+
 ## Dart
 
 - Use package imports only: `dart:` first, then packages, then `package:meal_mark/`, with a blank
