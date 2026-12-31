@@ -81,12 +81,23 @@ class CalendarDay extends StatelessWidget {
           borderRadius: AppRadius.md,
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             constraints: const BoxConstraints(minHeight: AppSizes.avatar),
             child: Column(
               spacing: AppSpacing.xs,
               children: [
-                Text('${date.day}', style: context.textTheme.titleMedium),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                  child: Text(
+                    '${date.day}',
+                    // Only as tall as its digits, so that the space above them
+                    // matches the space below the meals.
+                    style: context.textTheme.titleMedium?.copyWith(
+                      height: 0.7,
+                      leadingDistribution: TextLeadingDistribution.even,
+                    ),
+                  ),
+                ),
                 if (hasIcons)
                   for (final item in _shown)
                     MarkIcon(
