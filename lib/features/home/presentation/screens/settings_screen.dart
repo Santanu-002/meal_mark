@@ -11,9 +11,7 @@ import 'package:meal_mark/features/meals/constants/days_off_strings.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/marking_text.dart';
-import 'package:meal_mark/features/profile/constants/profile_strings.dart';
-import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
-import 'package:meal_mark/features/profile/presentation/widgets/name_sheet.dart';
+import 'package:meal_mark/features/profile/presentation/widgets/profile_card.dart';
 import 'package:meal_mark/features/sync/constants/sync_strings.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
 import 'package:meal_mark/features/sync/presentation/widgets/sync_status_text.dart';
@@ -29,7 +27,8 @@ class SettingsScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
       children: [
-        _NameTile(),
+        ProfileCard(),
+        SizedBox(height: AppSpacing.sm),
         _SettingsTile(
           icon: Icons.restaurant_rounded,
           label: MealsStrings.meals,
@@ -77,22 +76,6 @@ class _AccountButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => AccountButton(
     beforeSignOut: ref.read(syncWorkerProvider.notifier).sendWaiting,
   );
-}
-
-class _NameTile extends ConsumerWidget {
-  const _NameTile();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final name = ref.watch(profileProvider).value?.displayName;
-
-    return AppCardTile(
-      leading: const Icon(Icons.person_rounded),
-      title: ProfileStrings.nameLabel,
-      subtitle: name == null ? null : Text(name),
-      onTap: () => showAppSheet(context, const NameSheet()),
-    );
-  }
 }
 
 class _SettingsTile extends StatelessWidget {

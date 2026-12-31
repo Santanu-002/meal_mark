@@ -7,15 +7,15 @@ import 'package:meal_mark/features/profile/constants/profile_strings.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 import 'package:meal_mark/features/profile/presentation/widgets/name_form.dart';
 
-/// Changes the user's name.
-class NameSheet extends ConsumerStatefulWidget {
-  const NameSheet({super.key});
+/// Changes how the user appears in the app.
+class ProfileSheet extends ConsumerStatefulWidget {
+  const ProfileSheet({super.key});
 
   @override
-  ConsumerState<NameSheet> createState() => _NameSheetState();
+  ConsumerState<ProfileSheet> createState() => _ProfileSheetState();
 }
 
-class _NameSheetState extends ConsumerState<NameSheet> {
+class _ProfileSheetState extends ConsumerState<ProfileSheet> {
   final _form = GlobalKey<FormState>();
 
   Future<void> _save(String name) async {
@@ -26,7 +26,7 @@ class _NameSheetState extends ConsumerState<NameSheet> {
 
   @override
   Widget build(BuildContext context) => AppSheet(
-    title: ProfileStrings.nameLabel,
+    title: ProfileStrings.profile,
     children: [
       NameForm(formKey: _form, onSaved: _save),
       AppButton(label: ProfileStrings.save, onPressed: _form.submit),

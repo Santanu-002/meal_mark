@@ -1,5 +1,7 @@
 /// Text for the profile feature.
 abstract final class ProfileStrings {
+  static const profile = 'Profile';
+
   static const nameTitle = 'What should we call you?';
   static const nameMessage = 'This is the name you’ll see in Meal Mark.';
   static const nameLabel = 'Your name';
