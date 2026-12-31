@@ -8,7 +8,6 @@ import 'package:meal_mark/features/home/presentation/providers/sync_offer_open_n
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/current_holiday_card.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/gap_card.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/guest_meals_card.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/marking_offer_card.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/notifications_off_card.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
@@ -24,8 +23,6 @@ class HomeNotices extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(mealSettingsProvider);
     final notices = [
-      if (ref.watch(hasGuestMealsProvider).value ?? false)
-        const GuestMealsCard(),
       if (ref.watch(currentHolidayProvider) case final rule?)
         CurrentHolidayCard(rule),
       if (ref.watch(unconfirmedMarksProvider).value case final marks?

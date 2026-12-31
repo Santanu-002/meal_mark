@@ -89,17 +89,25 @@ abstract final class MealsStrings {
   static const changedByYou = 'Changed by you';
   static const backToUsual = 'Back to the usual plan';
 
-  static const guestMealsTitle = 'You have meals from before you signed in';
+  static const guestMealsTitle = 'Which meals do you want to keep?';
   static const guestMealsMessage =
-      'This account already has meals too. Which would you like to use?';
-  static const useGuestMeals = 'Use the earlier meals';
-  static const chooseMealsTitle = 'Use these meals?';
-  static const useGuestMealsMessage =
-      'This account’s meals and providers will be removed. Days you already '
-      'marked are kept.';
+      'Your account already has a backup. The meals you do not choose are '
+      'removed.';
+  static const guestMealsRequired = 'Choose one to continue';
+  static const keepAccountMeals = 'The ones in my account';
+  static const keepAccountMealsHelp = 'They replace everything on this phone.';
+  static const keepAccountMealsTitle = 'Replace what is on this phone?';
   static const keepAccountMealsMessage =
-      'The meals and providers from before you signed in will be removed.';
-  static const keepAccountMeals = 'Keep this account’s meals';
+      'The meals, marked days and payments on this phone will be removed. Your '
+      'backup takes their place.';
+  static const useGuestMeals = 'The ones on this phone';
+  static const useGuestMealsHelp = 'They replace everything in your backup.';
+  static const useGuestMealsTitle = 'Replace your backup?';
+  static const useGuestMealsMessage =
+      'The meals, marked days and payments in it will be removed, also from '
+      'your other phones. What is on this phone takes their place.';
+  static const replace = 'Replace';
+  static const useDifferentAccount = 'Use a different account';
 
   static String takenDays(String provider, String days) =>
       '$days: from $provider. Tap a day to change it.';

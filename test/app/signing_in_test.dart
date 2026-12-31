@@ -112,16 +112,22 @@ void main() {
       expect(find.text('Dinner'), findsOneWidget);
     });
 
-    testWidgets('keeps those over what they did as a guest', (tester) async {
+    testWidgets('can use those instead of what they did as a guest', (
+      tester,
+    ) async {
       await app.addMeal(Guest.id);
       await app.pump(tester, session: const SignedIn('1'));
-      expect(find.text('Dinner'), findsOneWidget);
-      expect(find.text('Lunch'), findsNothing);
+      expect(find.text('Which meals do you want to keep?'), findsOneWidget);
+      expect(find.text('Use a different account'), findsOneWidget);
+      expect(home, findsNothing);
       expect(await meals(), {('1', 'Dinner'), (Guest.id, 'Lunch')});
 
-      await tester.tapText('Keep this account’s meals');
-      await tester.tapText('Keep this account’s meals');
+      await tester.keepMeals(inAccount);
       await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(home, findsOneWidget);
+      expect(find.text('Dinner'), findsOneWidget);
+      expect(find.text('Lunch'), findsNothing);
       expect(await meals(), {('1', 'Dinner')});
       expect(mealsOnServer(), {'Dinner': true});
     });
@@ -130,8 +136,7 @@ void main() {
       await app.addMeal(Guest.id);
       await app.pump(tester, session: const SignedIn('1'));
 
-      await tester.tapText('Use the earlier meals');
-      await tester.tapText('Use the earlier meals');
+      await tester.keepMeals(onPhone);
       expect(find.text('Lunch'), findsOneWidget);
       expect(await meals(), {('1', 'Lunch')});
 
@@ -139,6 +144,47 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       expect(mealsOnServer(), {'Lunch': true});
+    });
+
+    testWidgets('loses nothing before they have chosen and confirmed', (
+      tester,
+    ) async {
+      await app.addMeal(Guest.id);
+      await app.pump(tester, session: const SignedIn('1'));
+
+      await tester.tapText('Continue');
+      expect(find.text('Choose one to continue'), findsOneWidget);
+
+      for (final (option, question) in [
+        (inAccount, 'Replace what is on this phone?'),
+        (onPhone, 'Replace your backup?'),
+      ]) {
+        await tester.tapText(option);
+        expect(find.text('Choose one to continue'), findsNothing);
+        await tester.tapText('Continue');
+        expect(find.text(question), findsOneWidget);
+        await tester.tapText('Cancel');
+        expect(find.text(question), findsNothing);
+      }
+      expect(home, findsNothing);
+      expect(await meals(), {('1', 'Dinner'), (Guest.id, 'Lunch')});
+      expect(mealsOnServer(), {'Dinner': true});
+    });
+
+    testWidgets('can switch to a different account from the conflict screen', (
+      tester,
+    ) async {
+      when(() => app.auth.signInWithGoogle())
+          .thenAnswer((_) async => right(unit));
+      await app.addMeal(Guest.id);
+      await app.pump(tester, session: const SignedIn('1'));
+
+      await tester.tap(find.text('Use a different account'));
+      await tester.pumpAndSettle();
+      verifyInOrder([
+        () => app.auth.signOut(),
+        () => app.auth.signInWithGoogle(),
+      ]);
     });
   });
 
@@ -174,10 +220,7 @@ void main() {
       await app.pump(tester, session: const SignedIn('1'));
 
       expect(find.text('Lunch'), findsOneWidget);
-      expect(
-        find.text('You have meals from before you signed in'),
-        findsNothing,
-      );
+      expect(find.text('Which meals do you want to keep?'), findsNothing);
       expect(await meals(), {('1', 'Lunch')});
       // Nothing is sent before they agree.
       expect(server.rows, isNull);

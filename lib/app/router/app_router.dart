@@ -25,6 +25,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       final profile = ref.read(profileProvider);
       final meals = ref.read(mealsProvider);
       final opened = ref.read(accountOpenerProvider);
+      final hasGuestMeals = ref.read(hasGuestMealsProvider).value ?? false;
       final isAuthBusy = ref.read(authProvider).isLoading;
 
       final isSetupFinished = preferences.hasFinishedSetup;
@@ -34,6 +35,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         profile,
         meals,
         opened,
+        hasGuestMeals,
         isAuthBusy: isAuthBusy,
         isSetupFinished: isSetupFinished,
       );
@@ -80,6 +82,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       (_, _) => router.refresh(),
     )
+    ..listen(
+      hasGuestMealsProvider.select((has) => has.value ?? false),
+      (_, _) => router.refresh(),
+    )
     ..onDispose(router.dispose);
   return router;
 });
@@ -102,7 +108,8 @@ String? _redirect(
   UserSession session,
   AsyncValue<Profile?> profile,
   AsyncValue<List<Meal>> meals,
-  AsyncValue<void> opened, {
+  AsyncValue<void> opened,
+  bool hasGuestMeals, {
   bool isAuthBusy = false,
   bool isSetupFinished = false,
 }) {
@@ -127,6 +134,9 @@ String? _redirect(
   // previous Guest's AsyncData value while rebuilding to SignedIn.
   final isAccountReady = !opened.isLoading && opened.hasValue;
   if (session is SignedIn && !isAccountReady) {
+    return _unlessAt(location, AppRoute.registration);
+  }
+  if (session is SignedIn && hasGuestMeals) {
     return _unlessAt(location, AppRoute.registration);
   }
 

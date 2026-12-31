@@ -1286,10 +1286,8 @@ void main() {
     app.syncReturns(right(asha));
     await app.pump(tester, session: const SignedIn('1'));
 
-    await tester.tap(find.text('Keep this account’s meals'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Keep this account’s meals').last);
-    await tester.pumpAndSettle();
-    expect(find.text('Keep this account’s meals'), findsNothing);
+    await tester.keepMeals(inAccount);
+    expect(find.text(inAccount), findsNothing);
+    expect(find.byTooltip('Settings'), findsOneWidget);
   });
 }

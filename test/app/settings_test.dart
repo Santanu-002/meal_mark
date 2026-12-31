@@ -302,7 +302,10 @@ void main() {
       await close(tester);
 
       await app.addMeal('1', id: 'dinner', autoFrom: DateTime.now());
-      await launch(tester, session: session);
+      await tester.pumpWidget(const SizedBox());
+      await app.pump(tester, session: session);
+      await tester.keepMeals(inAccount);
+      await openSettings(tester);
       expect(find.text(notifications), findsOneWidget);
       await close(tester);
       expect(find.text(notifications), findsNothing);

@@ -197,4 +197,14 @@ extension TapText on WidgetTester {
     await tap(find.text(text).last);
     await pumpAndSettle();
   }
+
+  /// Keeps one side, when both the account and the phone have meals.
+  Future<void> keepMeals(String option) async {
+    await tapText(option);
+    await tapText('Continue');
+    await tapText('Replace');
+  }
 }
+
+const inAccount = 'The ones in my account';
+const onPhone = 'The ones on this phone';

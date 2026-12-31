@@ -2,11 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
-import 'package:meal_mark/features/profile/constants/profile_strings.dart';
 
-/// Asks how to call the user.
-class NameQuestion extends StatelessWidget {
-  const NameQuestion({super.key});
+/// The question at the top of a page between signing in and home.
+class OnboardingQuestion extends StatelessWidget {
+  const OnboardingQuestion({
+    required this.title,
+    required this.message,
+    super.key,
+  });
+
+  final String title;
+  final String message;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -15,8 +21,8 @@ class NameQuestion extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        Text(ProfileStrings.nameTitle, style: context.textTheme.displaySmall),
-        Text(ProfileStrings.nameMessage, style: context.textTheme.bodyLarge),
+        Text(title, style: context.textTheme.displaySmall),
+        Text(message, style: context.textTheme.bodyLarge),
       ],
     ),
   );

@@ -22,11 +22,7 @@ void main() {
   final red = picture(255);
   final black = picture(0);
 
-  setUp(() async {
-    app = TestApp();
-    await app.addMeal(Guest.id);
-    await app.addMeal('1', id: 'lunch-1');
-  });
+  setUp(() => app = TestApp());
 
   Future<void> tapButton(WidgetTester tester, String label) async {
     await tester.tap(find.byTooltip(label));
@@ -43,6 +39,7 @@ void main() {
     WidgetTester tester, {
     UserSession session = const Guest(),
   }) async {
+    await app.addMeal(session.ownerId!);
     await app.pump(tester, session: session);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
