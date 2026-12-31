@@ -96,12 +96,17 @@ Service → data source → repository → provider → screen. Each layer uses 
   `PaymentSetup` holds the answers of the form, for the survey and the provider page.
 - A payment that applies from a past date also marks the usual meals since then (`findPastMarks`), so that
   what is left is worked out, not asked. `PaymentStart` holds everything that is saved for a new vendor.
-- A plate's price comes from the mark, then `PriceList`: the meal's own price, then the vendor's, each from
-  its start date. A price that is not known is never zero: those meals are counted apart.
+- A plate's price comes from the mark, then `PriceList`: what is set for the meal, then for all meals, each
+  from its start date, and a day on the weekly menu before the usual price. A menu is the prices with a
+  weekday that start together, and replaces the whole one before it. A price that is not known is never zero: those meals are counted apart.
+- A new price also counts for past meals from its start date. `Ledger.effectOf` tells the user what it changes
+  before they save it.
+- `Ledger.bills` works out every `Bill`, and each closing is the next opening. To match the vendor's total,
+  `Bill.correctionTo` adds a charge or discount that the user can see and remove.
 - With a fixed amount, plates cost zero and each bill adds one `fixed` entry, whose ID comes from the vendor
   and the bill's start, so it is never added twice.
 - `PaymentSetup.changing` alone changes how a vendor is paid. A new way of charging starts where the running
-  bill ends, so that no date is charged twice.
+  bill ends, so that no date is charged twice. All earlier prices and menus end then.
 
 ## Changing saved data
 
