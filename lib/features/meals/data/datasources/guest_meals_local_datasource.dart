@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
 
-/// Changes who owns the meals and vendors on this device. Their marks and
+/// Changes who owns the meals, vendors and days off on this device. Their marks and
 /// history go with them.
 class GuestMealsLocalDataSource {
   const GuestMealsLocalDataSource(this._db);
@@ -19,6 +19,9 @@ class GuestMealsLocalDataSource {
       _db.transaction(() async {
         await _updateMeals(from, MealsCompanion(ownerId: Value(to)));
         await _updateVendors(from, VendorsCompanion(ownerId: Value(to)));
+        await (_db.update(_db.holidayRules)
+              ..where((row) => row.ownerId.equals(from)))
+            .write(HolidayRulesCompanion(ownerId: Value(to)));
       });
 
   /// Archives everything [to] has first.
@@ -34,6 +37,9 @@ class GuestMealsLocalDataSource {
       ownerId,
       const VendorsCompanion(isArchived: Value(true)),
     );
+    await (_db.delete(
+      _db.holidayRules,
+    )..where((row) => row.ownerId.equals(ownerId))).go();
   });
 
   SimpleSelectStatement<$MealsTable, MealRow> _activeMeals(String ownerId) =>

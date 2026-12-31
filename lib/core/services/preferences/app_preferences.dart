@@ -23,5 +23,14 @@ class AppPreferences {
   Future<void> removeSurveyDraft(String ownerId) =>
       _prefs.remove(_draftKey(ownerId));
 
+  /// How [ownerId] likes to see their meals, as JSON.
+  String? mealSettings(String ownerId) =>
+      _prefs.getString(_settingsKey(ownerId));
+
+  Future<void> setMealSettings(String ownerId, String settings) =>
+      _prefs.setString(_settingsKey(ownerId), settings);
+
+  static String _settingsKey(String ownerId) => 'meal_settings_$ownerId';
+
   static String _draftKey(String ownerId) => 'survey_draft_$ownerId';
 }

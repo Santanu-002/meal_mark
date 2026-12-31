@@ -15,6 +15,12 @@ class Meals extends Table {
   TextColumn get startsOn => text().map(const DateConverter())();
   BoolColumn get isBlankNotTaken => boolean()();
 
+  /// Marked automatically from here on. Null if the user marks it.
+  DateTimeColumn get autoFrom => dateTime().nullable()();
+
+  /// Minutes between the meal and its automatic mark.
+  IntColumn get autoDelay => integer().withDefault(const Constant(30))();
+
   /// Kept for past marks, and hidden everywhere else.
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
 

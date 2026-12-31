@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 
 import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
+import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/repositories/meal_repository.dart';
@@ -36,8 +37,10 @@ class MealRepositoryImpl implements MealRepository {
     String ownerId, {
     required List<Meal> meals,
     required List<Vendor> vendors,
+    List<HolidayRule> rules = const [],
   }) => runCatchingUnit(
-    () => _local.saveSetup(ownerId, meals: meals, vendors: vendors),
+    () =>
+        _local.saveSetup(ownerId, meals: meals, vendors: vendors, rules: rules),
   );
 
   @override

@@ -18,27 +18,39 @@ class MarkLocalDataSource {
     String ownerId, {
     required DateTime from,
     required DateTime to,
-  }) {
-    final query =
-        _db.select(_db.mealMarks).join([
+  }) => _marksWhere(ownerId, _isBetween(from, to)).watch().map(_toMarks);
+
+  Future<List<MealMark>> getMarks(
+    String ownerId, {
+    required DateTime from,
+    required DateTime to,
+  }) async => _toMarks(await _marksWhere(ownerId, _isBetween(from, to)).get());
+
+  Stream<List<MealMark>> watchUnconfirmed(String ownerId) => _marksWhere(
+    ownerId,
+    _db.mealMarks.status.equals(MarkStatus.unconfirmed.name),
+  ).watch().map(_toMarks);
+
+  JoinedSelectStatement _marksWhere(
+    String ownerId,
+    Expression<bool> condition,
+  ) =>
+      _db.select(_db.mealMarks).join([
           innerJoin(
             _db.meals,
             _db.meals.id.equalsExp(_db.mealMarks.mealId),
             useColumns: false,
           ),
-        ])..where(
-          _db.meals.ownerId.equals(ownerId) &
-              _db.mealMarks.date.isBetweenValues(
-                _dates.toSql(from),
-                _dates.toSql(to),
-              ),
-        );
-    return query.watch().map(
-      (rows) => [
-        for (final row in rows) row.readTable(_db.mealMarks)._toEntity(),
-      ],
-    );
-  }
+        ])
+        ..where(_db.meals.ownerId.equals(ownerId) & condition)
+        ..orderBy([OrderingTerm.asc(_db.mealMarks.date)]);
+
+  Expression<bool> _isBetween(DateTime from, DateTime to) =>
+      _db.mealMarks.date.isBetweenValues(_dates.toSql(from), _dates.toSql(to));
+
+  List<MealMark> _toMarks(List<TypedResult> rows) => [
+    for (final row in rows) row.readTable(_db.mealMarks)._toEntity(),
+  ];
 
   Stream<List<MarkChange>> watchHistory(String mealId, DateTime date) =>
       (_db.select(_db.markHistory)
@@ -49,44 +61,86 @@ class MarkLocalDataSource {
           .watch()
           .map((rows) => [for (final row in rows) row._toEntity()]);
 
-  Future<void> saveMark(MealMark mark) => _db.transaction(() async {
-    final saved =
+  /// Saves the [marks] that are a real change, and adds them to the history.
+  Future<void> saveMarks(Iterable<MealMark> marks, {ChangeReason? reason}) =>
+      _db.transaction(() async {
+        for (final mark in marks) {
+          final saved = await _find(mark.mealId, mark.date);
+          final isCleared = saved == null || saved.status == MarkStatus.cleared;
+          final isUnchanged = isCleared && mark.status == MarkStatus.cleared;
+          if (isUnchanged || saved == mark) continue;
+
+          // Unmarked before the meal, it can still be marked automatically.
+          final isAhead = mark.time.isAfter(DateTime.now());
+          mark.status == MarkStatus.cleared && isAhead
+              ? await _remove(mark)
+              : await _write(mark);
+          await _addToHistory(mark, reason);
+        }
+      });
+
+  /// Saves marks made by the app. Never replaces what is already marked.
+  Future<void> saveAutomaticMarks(Iterable<MealMark> marks) =>
+      _db.transaction(() async {
+        for (final mark in marks) {
+          final saved = await _find(mark.mealId, mark.date);
+          if (saved != null && saved.status != MarkStatus.planned) continue;
+
+          await _write(mark);
+          // Not a change yet: the user is still to answer.
+          if (mark.status == MarkStatus.unconfirmed) continue;
+          await _addToHistory(mark, null);
+        }
+      });
+
+  Future<MealMark?> _find(String mealId, DateTime date) async {
+    final row =
         await (_db.select(_db.mealMarks)..where(
-              (row) =>
-                  row.mealId.equals(mark.mealId) &
-                  row.date.equalsValue(mark.date),
+              (row) => row.mealId.equals(mealId) & row.date.equalsValue(date),
             ))
             .getSingleOrNull();
-    final isCleared = saved == null || saved.status == MarkStatus.cleared.name;
-    final isUnchanged = isCleared && mark.status == MarkStatus.cleared;
-    if (isUnchanged || saved?._toEntity() == mark) return;
+    return row?._toEntity();
+  }
 
-    await _db
-        .into(_db.mealMarks)
-        .insertOnConflictUpdate(
-          MealMarkRow(
-            mealId: mark.mealId,
-            date: mark.date,
-            status: mark.status.name,
-            vendorId: mark.vendorId,
-            halfPlates: mark.halfPlates,
-            // A row alone would skip the empty values instead of saving them.
-          ).toCompanion(false),
-        );
-    await _db
-        .into(_db.markHistory)
-        .insert(
-          MarkHistoryRow(
-            id: const Uuid().v4(),
-            mealId: mark.mealId,
-            date: mark.date,
-            changedAt: DateTime.now(),
-            status: mark.status.name,
-            vendorId: mark.vendorId,
-            halfPlates: mark.halfPlates,
-          ),
-        );
-  });
+  Future<void> _write(MealMark mark) => _db
+      .into(_db.mealMarks)
+      .insertOnConflictUpdate(
+        MealMarkRow(
+          mealId: mark.mealId,
+          date: mark.date,
+          status: mark.status.name,
+          vendorId: mark.vendorId,
+          halfPlates: mark.halfPlates,
+          minute: mark.minute,
+          isAutomatic: mark.isAutomatic,
+          // A row alone would skip the empty values instead of saving them.
+        ).toCompanion(false),
+      );
+
+  Future<void> _remove(MealMark mark) =>
+      (_db.delete(_db.mealMarks)..where(
+            (row) =>
+                row.mealId.equals(mark.mealId) &
+                row.date.equalsValue(mark.date),
+          ))
+          .go();
+
+  Future<void> _addToHistory(MealMark mark, ChangeReason? reason) => _db
+      .into(_db.markHistory)
+      .insert(
+        MarkHistoryRow(
+          id: const Uuid().v4(),
+          mealId: mark.mealId,
+          date: mark.date,
+          changedAt: DateTime.now(),
+          status: mark.status.name,
+          vendorId: mark.vendorId,
+          halfPlates: mark.halfPlates,
+          minute: mark.minute,
+          isAutomatic: mark.isAutomatic,
+          reason: reason?.name,
+        ),
+      );
 
   Future<void> saveReason(
     String changeId,
@@ -105,6 +159,8 @@ extension on MealMarkRow {
     status: MarkStatus.values.byName(status),
     halfPlates: halfPlates,
     vendorId: vendorId,
+    minute: minute,
+    isAutomatic: isAutomatic,
   );
 }
 
@@ -118,6 +174,8 @@ extension on MarkHistoryRow {
       status: MarkStatus.values.byName(status),
       halfPlates: halfPlates,
       vendorId: vendorId,
+      minute: minute,
+      isAutomatic: isAutomatic,
     ),
     reason: reason == null ? null : ChangeReason.values.byName(reason!),
     note: note,

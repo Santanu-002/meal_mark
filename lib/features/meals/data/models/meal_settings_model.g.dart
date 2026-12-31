@@ -1,0 +1,31 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'meal_settings_model.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+_MealSettingsModel _$MealSettingsModelFromJson(Map<String, dynamic> json) =>
+    _MealSettingsModel(
+      view: $enumDecode(_$CalendarViewEnumMap, json['view']),
+      colors: $enumDecode(_$CalendarColorsEnumMap, json['colors']),
+      hasChosenMarking: json['has_chosen_marking'] as bool,
+    );
+
+Map<String, dynamic> _$MealSettingsModelToJson(_MealSettingsModel instance) =>
+    <String, dynamic>{
+      'view': _$CalendarViewEnumMap[instance.view]!,
+      'colors': _$CalendarColorsEnumMap[instance.colors]!,
+      'has_chosen_marking': instance.hasChosenMarking,
+    };
+
+const _$CalendarViewEnumMap = {
+  CalendarView.month: 'month',
+  CalendarView.week: 'week',
+};
+
+const _$CalendarColorsEnumMap = {
+  CalendarColors.vendor: 'vendor',
+  CalendarColors.meal: 'meal',
+};

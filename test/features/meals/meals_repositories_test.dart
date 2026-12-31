@@ -4,11 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/meals/data/datasources/guest_meals_local_datasource.dart';
+import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/mark_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/repositories/guest_meals_repository_impl.dart';
+import 'package:meal_mark/features/meals/data/repositories/holiday_repository_impl.dart';
 import 'package:meal_mark/features/meals/data/repositories/mark_repository_impl.dart';
 import 'package:meal_mark/features/meals/data/repositories/meal_repository_impl.dart';
+import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
@@ -42,13 +45,19 @@ void main() {
   );
   late MealRepositoryImpl meals;
   late MarkRepositoryImpl marks;
+  late HolidayRepositoryImpl holidays;
   late GuestMealsRepositoryImpl guest;
 
   setUp(() {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     meals = MealRepositoryImpl(MealLocalDataSource(database));
-    marks = MarkRepositoryImpl(MarkLocalDataSource(database));
+    marks = MarkRepositoryImpl(
+      MarkLocalDataSource(database),
+      MealLocalDataSource(database),
+      HolidayLocalDataSource(database),
+    );
+    holidays = HolidayRepositoryImpl(HolidayLocalDataSource(database));
     guest = GuestMealsRepositoryImpl(GuestMealsLocalDataSource(database));
   });
 
@@ -102,7 +111,7 @@ void main() {
 
     test('lose a vendor that is archived, but their marks do not', () async {
       await setUpFor('1');
-      await marks.saveMark(eaten);
+      await marks.saveMarks([eaten]);
       await meals.archiveVendor('sharma');
 
       expect((await meals.watchVendors('1').first).single.isArchived, isTrue);
@@ -126,8 +135,8 @@ void main() {
 
     test('keep every change, newest first', () async {
       final cleared = eaten.copyWith(status: MarkStatus.cleared);
-      await marks.saveMark(eaten);
-      await marks.saveMark(cleared);
+      await marks.saveMarks([eaten]);
+      await marks.saveMarks([cleared]);
 
       expect((await marksOf('1')).single, cleared);
       expect(
@@ -137,32 +146,32 @@ void main() {
     });
 
     test('can lose their vendor', () async {
-      await marks.saveMark(eaten);
-      await marks.saveMark(eaten.copyWith(vendorId: null));
+      await marks.saveMarks([eaten]);
+      await marks.saveMarks([eaten.copyWith(vendorId: null)]);
 
       expect((await marksOf('1')).single.vendorId, isNull);
     });
 
     test('add no history without a real change', () async {
-      await marks.saveMark(eaten.copyWith(status: MarkStatus.cleared));
-      await marks.saveMark(eaten);
-      await marks.saveMark(eaten);
+      await marks.saveMarks([eaten.copyWith(status: MarkStatus.cleared)]);
+      await marks.saveMarks([eaten]);
+      await marks.saveMarks([eaten]);
 
       expect(await history(), hasLength(1));
     });
 
     test('are cleared only once', () async {
-      await marks.saveMark(eaten.copyWith(halfPlates: 3));
-      await marks.saveMark(
+      await marks.saveMarks([eaten.copyWith(halfPlates: 3)]);
+      await marks.saveMarks([
         eaten.copyWith(status: MarkStatus.cleared, halfPlates: 3),
-      );
-      await marks.saveMark(eaten.copyWith(status: MarkStatus.cleared));
+      ]);
+      await marks.saveMarks([eaten.copyWith(status: MarkStatus.cleared)]);
 
       expect(await history(), hasLength(2));
     });
 
     test('take an optional reason, which can be removed', () async {
-      await marks.saveMark(eaten.copyWith(status: MarkStatus.skipped));
+      await marks.saveMarks([eaten.copyWith(status: MarkStatus.skipped)]);
       final id = (await history()).single.id;
 
       await marks.saveReason(id, ChangeReason.other, note: 'Fasting');
@@ -174,10 +183,150 @@ void main() {
     });
   });
 
+  group('automatic marking', () {
+    final now = DateTime(2026, 12, 30, 14);
+    final automatic = lunch
+        .copyWith(startsOn: DateTime.utc(2026))
+        .markedFrom(DateTime(2026, 12, 20));
+
+    setUp(() => meals.saveSetup('1', meals: [automatic], vendors: [sharma]));
+
+    Future<List<MealMark>> unconfirmed() => marks.watchUnconfirmed('1').first;
+
+    test('keeps a long gap out until the user answers', () async {
+      await marks.catchUp('1', now);
+
+      expect(await unconfirmed(), hasLength(10));
+      expect((await marksOf('1')).single.status, MarkStatus.eaten);
+      expect((await mealsOf('1')).single.autoFrom, DateTime(2026, 12, 30));
+      final gapDate = (await unconfirmed()).first.date;
+      expect(await marks.watchHistory('lunch', gapDate).first, isEmpty);
+
+      await marks.saveMarks([
+        for (final mark in await unconfirmed())
+          mark.copyWith(status: MarkStatus.skipped, isAutomatic: false),
+      ], reason: ChangeReason.away);
+      expect(await unconfirmed(), isEmpty);
+      final history = await marks.watchHistory('lunch', gapDate).first;
+      expect(history.single.reason, ChangeReason.away);
+    });
+
+    test('does not mark again what the user cleared', () async {
+      await marks.catchUp('1', now);
+      final eaten = (await marksOf('1')).single;
+      await marks.saveMarks([
+        eaten.copyWith(status: MarkStatus.cleared, isAutomatic: false),
+      ]);
+      await marks.catchUp('1', now);
+
+      expect((await marksOf('1')).single.status, MarkStatus.cleared);
+      expect(await marks.watchHistory('lunch', today).first, hasLength(2));
+    });
+
+    test('finds the marks made by the app', () async {
+      await marks.catchUp('1', now);
+      Future<int> count() async {
+        final result = await marks.getAutomaticMarks(
+          '1',
+          from: today,
+          to: today,
+        );
+        return result.getOrElse((failure) => throw failure).length;
+      }
+
+      expect(await count(), 1);
+      await marks.saveMarks([
+        (await marksOf('1')).single.copyWith(isAutomatic: false),
+      ]);
+      expect(await count(), 0);
+    });
+
+    test('still marks a meal that was skipped and restored before', () async {
+      final tomorrow = DateTime.now().add(const Duration(days: 1));
+      final mark = eaten.copyWith(
+        date: DateTime.utc(tomorrow.year, tomorrow.month, tomorrow.day),
+        status: MarkStatus.skipped,
+      );
+      Future<List<MealMark>> saved() =>
+          marks.watchMarks('1', from: mark.date, to: mark.date).first;
+      await marks.saveMarks([mark]);
+      expect(await saved(), [mark]);
+
+      await marks.saveMarks([mark.copyWith(status: MarkStatus.cleared)]);
+      expect(await saved(), isEmpty);
+      expect(await marks.watchHistory('lunch', mark.date).first, hasLength(2));
+    });
+
+    test('can be turned off', () async {
+      await meals.saveMeal('1', automatic.copyWith(autoFrom: null));
+      await marks.catchUp('1', now);
+
+      expect((await mealsOf('1')).single.isAutomatic, isFalse);
+      expect(await marksOf('1'), isEmpty);
+    });
+  });
+
+  group('days off', () {
+    final rules = [
+      HolidayRule(
+        id: '1',
+        dates: HolidayDates.range(from: today),
+      ),
+      const HolidayRule(
+        id: '2',
+        dates: HolidayDates.monthly(weekday: 6, weeks: {2, 4}),
+        vendorId: 'sharma',
+      ),
+      HolidayRule(
+        id: '3',
+        dates: HolidayDates.alternate(from: today),
+        mealId: 'lunch',
+        minute: 900,
+      ),
+    ];
+
+    Future<List<HolidayRule>> rulesOf(String ownerId) =>
+        holidays.watchRules(ownerId).first;
+
+    setUp(
+      () => meals.saveSetup(
+        Guest.id,
+        meals: [lunch],
+        vendors: [sharma],
+        rules: rules,
+      ),
+    );
+
+    test('are kept, changed and removed', () async {
+      expect(await rulesOf(Guest.id), rules);
+
+      final ended = rules.first.copyWith(
+        dates: HolidayDates.range(from: today, to: today),
+      );
+      await holidays.saveRule(Guest.id, ended);
+      await holidays.removeRule('2');
+      expect(await rulesOf(Guest.id), [ended, rules.last]);
+    });
+
+    test('go with their meal or vendor', () async {
+      await meals.archiveMeal('lunch');
+      await meals.archiveVendor('sharma');
+
+      expect(await rulesOf(Guest.id), [rules.first]);
+    });
+
+    test('move to the account of a guest', () async {
+      await guest.moveToEmptyAccount('1');
+
+      expect(await rulesOf('1'), rules);
+      expect(await rulesOf(Guest.id), isEmpty);
+    });
+  });
+
   group('a guest who signs in', () {
     test('keeps their meals and marks', () async {
       await setUpFor(Guest.id);
-      await marks.saveMark(eaten);
+      await marks.saveMarks([eaten]);
       await guest.moveToEmptyAccount('1');
 
       expect(await mealsOf('1'), [lunch, dinner]);

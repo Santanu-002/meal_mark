@@ -1,9 +1,23 @@
+/// Calendar dates, both included.
+typedef DateRange = ({DateTime from, DateTime to});
+
 extension DateExtensions on DateTime {
   /// The calendar date, at midnight UTC so that no day is 23 or 25 hours long.
   DateTime get dateOnly => DateTime.utc(year, month, day);
 
   /// The first day of the month [count] months from this one.
   DateTime monthAfter(int count) => DateTime.utc(year, month + count);
+
+  DateTime plusDays(int count) => add(Duration(days: count));
+
+  DateRange get wholeMonth =>
+      (from: monthAfter(0), to: monthAfter(1).plusDays(-1));
+
+  /// The week it is in, which starts on [firstWeekday], from 0 for Sunday.
+  DateRange wholeWeek(int firstWeekday) {
+    final from = plusDays(-((weekday - firstWeekday) % 7));
+    return (from: from, to: from.plusDays(6));
+  }
 
   /// The calendar date as text, such as 2026-01-31.
   String get isoDate => toIso8601String().substring(0, 10);

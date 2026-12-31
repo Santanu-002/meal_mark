@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
 import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/features/meals/domain/auto_marker.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 
@@ -12,11 +13,28 @@ abstract interface class MarkRepository {
     required DateTime to,
   });
 
+  /// The marks the user is still to confirm, oldest first.
+  Stream<List<MealMark>> watchUnconfirmed(String ownerId);
+
+  /// Meals marked by the app as eaten from [from] to [to], both included.
+  Future<Result<List<MealMark>>> getAutomaticMarks(
+    String ownerId, {
+    required DateTime from,
+    required DateTime to,
+  });
+
+  /// Marks what is due by [now], if automatic.
+  Future<Result<CatchUp>> catchUp(String ownerId, DateTime now);
+
   /// Newest first.
   Stream<List<MarkChange>> watchHistory(String mealId, DateTime date);
 
-  /// Saves [mark] and adds it to the history. Does nothing if it is unchanged.
-  Future<Result<Unit>> saveMark(MealMark mark);
+  /// Saves [marks] and adds them to the history, with a [reason] if there is
+  /// one. Skips those that are unchanged.
+  Future<Result<Unit>> saveMarks(
+    Iterable<MealMark> marks, {
+    ChangeReason? reason,
+  });
 
   Future<Result<Unit>> saveReason(
     String changeId,

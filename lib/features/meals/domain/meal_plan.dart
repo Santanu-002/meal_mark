@@ -1,6 +1,8 @@
 import 'package:dartx/dartx.dart';
 import 'package:equatable/equatable.dart';
 
+import 'package:meal_mark/core/extensions/date_extensions.dart';
+import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 
@@ -11,7 +13,7 @@ enum DayMealState {
   /// Today or later, and not marked yet.
   upcoming,
 
-  /// The day is over without a mark.
+  /// The day is over without a mark, or its mark needs to be confirmed.
   unmarked,
 
   /// The day is over without a mark, for a meal where that means not taken.
@@ -33,6 +35,8 @@ class DayMeal extends Equatable {
     required this.halfPlates,
     required this.vendorId,
     this.minute,
+    this.isAutomatic = false,
+    this.isPlanned = false,
   });
 
   final Meal meal;
@@ -44,19 +48,44 @@ class DayMeal extends Equatable {
   /// When it is planned for, in minutes after midnight, if known.
   final int? minute;
 
+  /// Marked by the app.
+  final bool isAutomatic;
+
+  /// Changed in advance, for this date only.
+  final bool isPlanned;
+
   bool get isMarked =>
       state == DayMealState.eaten || state == DayMealState.skipped;
 
+  /// Whether the user is still to eat it, or was and did not mark it.
+  bool get isExpected => switch (state) {
+    DayMealState.upcoming ||
+    DayMealState.unmarked ||
+    DayMealState.notTaken => true,
+    _ => false,
+  };
+
+  /// A mark by the user.
   MealMark toMark(MarkStatus status, {int? halfPlates}) => MealMark(
     mealId: meal.id,
     date: date,
     status: status,
     halfPlates: halfPlates ?? this.halfPlates,
     vendorId: vendorId,
+    minute: minute,
   );
 
   @override
-  List<Object?> get props => [meal, date, state, halfPlates, vendorId, minute];
+  List<Object?> get props => [
+    meal,
+    date,
+    state,
+    halfPlates,
+    vendorId,
+    minute,
+    isAutomatic,
+    isPlanned,
+  ];
 }
 
 /// Works out which meals apply on a date. Every screen uses it, so they always
@@ -66,19 +95,34 @@ class MealPlan {
     required this.meals,
     required Iterable<MealMark> marks,
     required this.today,
+    this.rules = const [],
   }) : _marks = {for (final mark in marks) (mark.mealId, mark.date): mark};
 
   /// In the user's order.
   final List<Meal> meals;
   final DateTime today;
+  final List<HolidayRule> rules;
   final Map<(String, DateTime), MealMark> _marks;
 
-  List<DayMeal> on(DateTime date) => [
+  /// Only meals from [vendorId], unless it is null.
+  List<DayMeal> on(DateTime date, {String? vendorId}) => [
     for (final meal in meals)
       if (_resolve(meal, date) case final dayMeal
-          when !meal.isArchived || dayMeal.isMarked)
+          when (!meal.isArchived || dayMeal.isMarked) &&
+              (vendorId == null || dayMeal.vendorId == vendorId))
         dayMeal,
   ];
+
+  /// The next meal with a time after [now], within a month.
+  DayMeal? nextAfter(DateTime now) => Iterable.generate(31, today.plusDays)
+      .expand(on)
+      .where(
+        (dayMeal) =>
+            dayMeal.isExpected &&
+            (dayMeal.date.isAfter(today) ||
+                (dayMeal.minute ?? 0) > now.hour * 60 + now.minute),
+      )
+      .firstOrNull;
 
   /// One meal, even if it is archived.
   DayMeal? find(String mealId, DateTime date) {
@@ -86,11 +130,12 @@ class MealPlan {
     return meal == null ? null : _resolve(meal, date);
   }
 
-  /// A mark comes first, then the weekday.
+  /// A mark or a change for that date comes first, then the weekday, then the
+  /// holidays.
   DayMeal _resolve(Meal meal, DateTime date) {
-    final mark = _marks[(meal.id, date)];
-    final day = meal.dayOn(date);
-    final isMarked = mark != null && mark.status != MarkStatus.cleared;
+    final saved = _marks[(meal.id, date)];
+    final mark = saved?.status == MarkStatus.cleared ? null : saved;
+    final day = _dayOf(meal, date);
 
     return DayMeal(
       meal: meal,
@@ -98,17 +143,38 @@ class MealPlan {
       state: switch (mark?.status) {
         MarkStatus.eaten => DayMealState.eaten,
         MarkStatus.skipped => DayMealState.skipped,
-        MarkStatus.cleared || null => _unmarkedState(meal, day, date),
+        MarkStatus.unconfirmed => DayMealState.unmarked,
+        MarkStatus.planned => _blankState(meal, date),
+        MarkStatus.cleared ||
+        null when date.isBefore(meal.startsOn) => DayMealState.notStarted,
+        MarkStatus.cleared || null when day.isOff => DayMealState.off,
+        MarkStatus.cleared || null => _blankState(meal, date),
       },
-      halfPlates: isMarked ? mark.halfPlates : meal.halfPlates,
-      vendorId: isMarked ? mark.vendorId : day.vendorId,
-      minute: day.isOff ? null : day.minute,
+      halfPlates: mark?.halfPlates ?? meal.halfPlates,
+      vendorId: mark == null ? day.vendorId : mark.vendorId,
+      minute: mark?.minute ?? (day.isOff ? null : day.minute),
+      isAutomatic: mark?.isAutomatic ?? false,
+      isPlanned: mark?.status == MarkStatus.planned,
     );
   }
 
-  DayMealState _unmarkedState(Meal meal, MealDay day, DateTime date) {
-    if (date.isBefore(meal.startsOn)) return DayMealState.notStarted;
-    if (day.isOff) return DayMealState.off;
+  /// The weekday, changed by any holidays. A day off beats another time.
+  MealDay _dayOf(Meal meal, DateTime date) {
+    final day = meal.dayOn(date);
+    if (day.isOff) return day;
+
+    final minutes = [
+      for (final rule in rules)
+        if (rule.applies(mealId: meal.id, vendorId: day.vendorId, date: date))
+          rule.minute,
+    ];
+    if (minutes.isEmpty) return day;
+    return minutes.contains(null)
+        ? day.copyWith(isOff: true)
+        : day.copyWith(minute: minutes.last);
+  }
+
+  DayMealState _blankState(Meal meal, DateTime date) {
     if (!date.isBefore(today)) return DayMealState.upcoming;
     return meal.isBlankNotTaken ? DayMealState.notTaken : DayMealState.unmarked;
   }

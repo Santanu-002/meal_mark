@@ -2,6 +2,8 @@ import 'package:dartx/dartx.dart';
 import 'package:drift/drift.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
+import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 
@@ -13,6 +15,9 @@ class MealLocalDataSource {
 
   Stream<List<Meal>> watchMeals(String ownerId) =>
       _mealsOf(ownerId).watch().map(_toMeals);
+
+  Future<List<Meal>> getMeals(String ownerId) async =>
+      _toMeals(await _mealsOf(ownerId).get());
 
   JoinedSelectStatement _mealsOf(String ownerId) =>
       _db.select(_db.meals).join([
@@ -52,8 +57,11 @@ class MealLocalDataSource {
             halfPlates: meal.halfPlates,
             startsOn: meal.startsOn,
             isBlankNotTaken: meal.isBlankNotTaken,
+            autoFrom: meal.autoFrom,
+            autoDelay: meal.autoDelay,
             isArchived: meal.isArchived,
-          ),
+            // A row alone would skip the empty values instead of saving them.
+          ).toCompanion(false),
         );
     for (final (index, day) in meal.days.indexed) {
       await _db
@@ -65,7 +73,6 @@ class MealLocalDataSource {
               vendorId: day.vendorId,
               minute: day.minute,
               isOff: day.isOff,
-              // A row alone would skip the empty values instead of saving them.
             ).toCompanion(false),
           );
     }
@@ -88,12 +95,16 @@ class MealLocalDataSource {
     String ownerId, {
     required List<Meal> meals,
     required List<Vendor> vendors,
+    List<HolidayRule> rules = const [],
   }) => _db.transaction(() async {
     for (final vendor in vendors) {
       await saveVendor(ownerId, vendor);
     }
     for (final meal in meals) {
       await saveMeal(ownerId, meal);
+    }
+    for (final rule in rules) {
+      await HolidayLocalDataSource(_db).saveRule(ownerId, rule);
     }
   });
 
@@ -105,17 +116,38 @@ class MealLocalDataSource {
     }
   });
 
-  Future<void> archiveMeal(String mealId) =>
-      (_db.update(_db.meals)..where((row) => row.id.equals(mealId))).write(
-        const MealsCompanion(isArchived: Value(true)),
-      );
+  /// Moves on the [Meal.autoFrom] of each meal, unless the user has turned
+  /// automatic marking off.
+  Future<void> saveAutoFrom(Map<String, DateTime> autoFrom) =>
+      _db.transaction(() async {
+        for (final MapEntry(key: mealId, value: from) in autoFrom.entries) {
+          await (_db.update(_db.meals)..where(
+                (row) => row.id.equals(mealId) & row.autoFrom.isNotNull(),
+              ))
+              .write(MealsCompanion(autoFrom: Value(from)));
+        }
+      });
 
+  /// Its own days off go with it.
+  Future<void> archiveMeal(String mealId) => _db.transaction(() async {
+    await (_db.update(_db.meals)..where((row) => row.id.equals(mealId))).write(
+      const MealsCompanion(isArchived: Value(true)),
+    );
+    await (_db.delete(
+      _db.holidayRules,
+    )..where((row) => row.mealId.equals(mealId))).go();
+  });
+
+  /// Its own days off go with it.
   Future<void> archiveVendor(String vendorId) => _db.transaction(() async {
+    await (_db.delete(
+      _db.holidayRules,
+    )..where((row) => row.vendorId.equals(vendorId))).go();
     final vendor =
         await (_db.update(_db.vendors)..where((row) => row.id.equals(vendorId)))
             .writeReturning(const VendorsCompanion(isArchived: Value(true)));
     final ownerId = vendor.single.ownerId;
-    for (final meal in _toMeals(await _mealsOf(ownerId).get())) {
+    for (final meal in await getMeals(ownerId)) {
       await saveMeal(ownerId, meal.withoutVendor(vendorId));
     }
   });
@@ -148,6 +180,8 @@ extension on MealRow {
     startsOn: startsOn,
     halfPlates: halfPlates,
     isBlankNotTaken: isBlankNotTaken,
+    autoFrom: autoFrom,
+    autoDelay: autoDelay,
     days: days,
     isArchived: isArchived,
   );

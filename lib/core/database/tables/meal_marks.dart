@@ -14,6 +14,12 @@ class MealMarks extends Table {
   TextColumn get vendorId => text().nullable().references(Vendors, #id)();
   IntColumn get halfPlates => integer()();
 
+  /// When it was planned for, in minutes after midnight, if known.
+  IntColumn get minute => integer().nullable()();
+
+  /// Marked by the app rather than the user.
+  BoolColumn get isAutomatic => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {mealId, date};
 }

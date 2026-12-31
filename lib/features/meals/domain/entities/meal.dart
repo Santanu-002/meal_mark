@@ -48,6 +48,13 @@ abstract class Meal with _$Meal {
     /// A day without a mark means the meal was not taken.
     @Default(true) bool isBlankNotTaken,
 
+    /// Marked automatically from here on, in local time. Everything before is
+    /// finished. Null if the user marks it.
+    DateTime? autoFrom,
+
+    /// Minutes between the meal and its automatic mark.
+    @Default(Meal.usualAutoDelay) int autoDelay,
+
     /// Seven days, from Monday.
     @Default(Meal.everyDay) List<MealDay> days,
     @Default(false) bool isArchived,
@@ -58,6 +65,8 @@ abstract class Meal with _$Meal {
   static const maxNameLength = 30;
   static const onePlate = 2;
   static const maxHalfPlates = 12;
+  static const usualAutoDelay = 30;
+  static const autoDelays = [0, 15, usualAutoDelay, 60, 120];
   static const everyDay = [
     MealDay(),
     MealDay(),
@@ -68,7 +77,17 @@ abstract class Meal with _$Meal {
     MealDay(),
   ];
 
+  bool get isAutomatic => autoFrom != null;
+
   MealDay dayOn(DateTime date) => days[date.weekday - 1];
+
+  /// Suggests a time for the days without one.
+  Meal withUsualTimes() => _mapDays(
+    (_, day) => day.copyWith(minute: day.minute ?? icon.usualMinute),
+  );
+
+  /// Starts automatic marking at [now], which needs times.
+  Meal markedFrom(DateTime now) => withUsualTimes().copyWith(autoFrom: now);
 
   /// The days it is taken.
   WeekTimes get times => _timesWhere((day) => !day.isOff);

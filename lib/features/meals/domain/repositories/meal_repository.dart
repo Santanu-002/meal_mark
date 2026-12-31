@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
 import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 
@@ -22,11 +23,12 @@ abstract interface class MealRepository {
     List<Meal> meals = const [],
   });
 
-  /// Saves the first meals and vendors together.
+  /// Saves meals, vendors and days off together.
   Future<Result<Unit>> saveSetup(
     String ownerId, {
     required List<Meal> meals,
     required List<Vendor> vendors,
+    List<HolidayRule> rules = const [],
   });
 
   Future<Result<Unit>> reorderMeals(List<String> mealIds);

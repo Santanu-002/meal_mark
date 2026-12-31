@@ -823,6 +823,29 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, MealRow> {
       'CHECK ("is_blank_not_taken" IN (0, 1))',
     ),
   );
+  static const VerificationMeta _autoFromMeta = const VerificationMeta(
+    'autoFrom',
+  );
+  @override
+  late final GeneratedColumn<DateTime> autoFrom = GeneratedColumn<DateTime>(
+    'auto_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _autoDelayMeta = const VerificationMeta(
+    'autoDelay',
+  );
+  @override
+  late final GeneratedColumn<int> autoDelay = GeneratedColumn<int>(
+    'auto_delay',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(30),
+  );
   static const VerificationMeta _isArchivedMeta = const VerificationMeta(
     'isArchived',
   );
@@ -848,6 +871,8 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, MealRow> {
     halfPlates,
     startsOn,
     isBlankNotTaken,
+    autoFrom,
+    autoDelay,
     isArchived,
   ];
   @override
@@ -918,6 +943,18 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, MealRow> {
     } else if (isInserting) {
       context.missing(_isBlankNotTakenMeta);
     }
+    if (data.containsKey('auto_from')) {
+      context.handle(
+        _autoFromMeta,
+        autoFrom.isAcceptableOrUnknown(data['auto_from']!, _autoFromMeta),
+      );
+    }
+    if (data.containsKey('auto_delay')) {
+      context.handle(
+        _autoDelayMeta,
+        autoDelay.isAcceptableOrUnknown(data['auto_delay']!, _autoDelayMeta),
+      );
+    }
     if (data.containsKey('is_archived')) {
       context.handle(
         _isArchivedMeta,
@@ -967,6 +1004,14 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, MealRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}is_blank_not_taken'],
       )!,
+      autoFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}auto_from'],
+      ),
+      autoDelay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}auto_delay'],
+      )!,
       isArchived: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_archived'],
@@ -995,6 +1040,12 @@ class MealRow extends DataClass implements Insertable<MealRow> {
   final DateTime startsOn;
   final bool isBlankNotTaken;
 
+  /// Marked automatically from here on. Null if the user marks it.
+  final DateTime? autoFrom;
+
+  /// Minutes between the meal and its automatic mark.
+  final int autoDelay;
+
   /// Kept for past marks, and hidden everywhere else.
   final bool isArchived;
   const MealRow({
@@ -1006,6 +1057,8 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     required this.halfPlates,
     required this.startsOn,
     required this.isBlankNotTaken,
+    this.autoFrom,
+    required this.autoDelay,
     required this.isArchived,
   });
   @override
@@ -1023,6 +1076,10 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       );
     }
     map['is_blank_not_taken'] = Variable<bool>(isBlankNotTaken);
+    if (!nullToAbsent || autoFrom != null) {
+      map['auto_from'] = Variable<DateTime>(autoFrom);
+    }
+    map['auto_delay'] = Variable<int>(autoDelay);
     map['is_archived'] = Variable<bool>(isArchived);
     return map;
   }
@@ -1037,6 +1094,10 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       halfPlates: Value(halfPlates),
       startsOn: Value(startsOn),
       isBlankNotTaken: Value(isBlankNotTaken),
+      autoFrom: autoFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(autoFrom),
+      autoDelay: Value(autoDelay),
       isArchived: Value(isArchived),
     );
   }
@@ -1055,6 +1116,8 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       halfPlates: serializer.fromJson<int>(json['halfPlates']),
       startsOn: serializer.fromJson<DateTime>(json['startsOn']),
       isBlankNotTaken: serializer.fromJson<bool>(json['isBlankNotTaken']),
+      autoFrom: serializer.fromJson<DateTime?>(json['autoFrom']),
+      autoDelay: serializer.fromJson<int>(json['autoDelay']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
     );
   }
@@ -1070,6 +1133,8 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       'halfPlates': serializer.toJson<int>(halfPlates),
       'startsOn': serializer.toJson<DateTime>(startsOn),
       'isBlankNotTaken': serializer.toJson<bool>(isBlankNotTaken),
+      'autoFrom': serializer.toJson<DateTime?>(autoFrom),
+      'autoDelay': serializer.toJson<int>(autoDelay),
       'isArchived': serializer.toJson<bool>(isArchived),
     };
   }
@@ -1083,6 +1148,8 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     int? halfPlates,
     DateTime? startsOn,
     bool? isBlankNotTaken,
+    Value<DateTime?> autoFrom = const Value.absent(),
+    int? autoDelay,
     bool? isArchived,
   }) => MealRow(
     id: id ?? this.id,
@@ -1093,6 +1160,8 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     halfPlates: halfPlates ?? this.halfPlates,
     startsOn: startsOn ?? this.startsOn,
     isBlankNotTaken: isBlankNotTaken ?? this.isBlankNotTaken,
+    autoFrom: autoFrom.present ? autoFrom.value : this.autoFrom,
+    autoDelay: autoDelay ?? this.autoDelay,
     isArchived: isArchived ?? this.isArchived,
   );
   MealRow copyWithCompanion(MealsCompanion data) {
@@ -1109,6 +1178,8 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       isBlankNotTaken: data.isBlankNotTaken.present
           ? data.isBlankNotTaken.value
           : this.isBlankNotTaken,
+      autoFrom: data.autoFrom.present ? data.autoFrom.value : this.autoFrom,
+      autoDelay: data.autoDelay.present ? data.autoDelay.value : this.autoDelay,
       isArchived: data.isArchived.present
           ? data.isArchived.value
           : this.isArchived,
@@ -1126,6 +1197,8 @@ class MealRow extends DataClass implements Insertable<MealRow> {
           ..write('halfPlates: $halfPlates, ')
           ..write('startsOn: $startsOn, ')
           ..write('isBlankNotTaken: $isBlankNotTaken, ')
+          ..write('autoFrom: $autoFrom, ')
+          ..write('autoDelay: $autoDelay, ')
           ..write('isArchived: $isArchived')
           ..write(')'))
         .toString();
@@ -1141,6 +1214,8 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     halfPlates,
     startsOn,
     isBlankNotTaken,
+    autoFrom,
+    autoDelay,
     isArchived,
   );
   @override
@@ -1155,6 +1230,8 @@ class MealRow extends DataClass implements Insertable<MealRow> {
           other.halfPlates == this.halfPlates &&
           other.startsOn == this.startsOn &&
           other.isBlankNotTaken == this.isBlankNotTaken &&
+          other.autoFrom == this.autoFrom &&
+          other.autoDelay == this.autoDelay &&
           other.isArchived == this.isArchived);
 }
 
@@ -1167,6 +1244,8 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
   final Value<int> halfPlates;
   final Value<DateTime> startsOn;
   final Value<bool> isBlankNotTaken;
+  final Value<DateTime?> autoFrom;
+  final Value<int> autoDelay;
   final Value<bool> isArchived;
   final Value<int> rowid;
   const MealsCompanion({
@@ -1178,6 +1257,8 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
     this.halfPlates = const Value.absent(),
     this.startsOn = const Value.absent(),
     this.isBlankNotTaken = const Value.absent(),
+    this.autoFrom = const Value.absent(),
+    this.autoDelay = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1190,6 +1271,8 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
     required int halfPlates,
     required DateTime startsOn,
     required bool isBlankNotTaken,
+    this.autoFrom = const Value.absent(),
+    this.autoDelay = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -1209,6 +1292,8 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
     Expression<int>? halfPlates,
     Expression<String>? startsOn,
     Expression<bool>? isBlankNotTaken,
+    Expression<DateTime>? autoFrom,
+    Expression<int>? autoDelay,
     Expression<bool>? isArchived,
     Expression<int>? rowid,
   }) {
@@ -1221,6 +1306,8 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
       if (halfPlates != null) 'half_plates': halfPlates,
       if (startsOn != null) 'starts_on': startsOn,
       if (isBlankNotTaken != null) 'is_blank_not_taken': isBlankNotTaken,
+      if (autoFrom != null) 'auto_from': autoFrom,
+      if (autoDelay != null) 'auto_delay': autoDelay,
       if (isArchived != null) 'is_archived': isArchived,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1235,6 +1322,8 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
     Value<int>? halfPlates,
     Value<DateTime>? startsOn,
     Value<bool>? isBlankNotTaken,
+    Value<DateTime?>? autoFrom,
+    Value<int>? autoDelay,
     Value<bool>? isArchived,
     Value<int>? rowid,
   }) {
@@ -1247,6 +1336,8 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
       halfPlates: halfPlates ?? this.halfPlates,
       startsOn: startsOn ?? this.startsOn,
       isBlankNotTaken: isBlankNotTaken ?? this.isBlankNotTaken,
+      autoFrom: autoFrom ?? this.autoFrom,
+      autoDelay: autoDelay ?? this.autoDelay,
       isArchived: isArchived ?? this.isArchived,
       rowid: rowid ?? this.rowid,
     );
@@ -1281,6 +1372,12 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
     if (isBlankNotTaken.present) {
       map['is_blank_not_taken'] = Variable<bool>(isBlankNotTaken.value);
     }
+    if (autoFrom.present) {
+      map['auto_from'] = Variable<DateTime>(autoFrom.value);
+    }
+    if (autoDelay.present) {
+      map['auto_delay'] = Variable<int>(autoDelay.value);
+    }
     if (isArchived.present) {
       map['is_archived'] = Variable<bool>(isArchived.value);
     }
@@ -1301,6 +1398,8 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
           ..write('halfPlates: $halfPlates, ')
           ..write('startsOn: $startsOn, ')
           ..write('isBlankNotTaken: $isBlankNotTaken, ')
+          ..write('autoFrom: $autoFrom, ')
+          ..write('autoDelay: $autoDelay, ')
           ..write('isArchived: $isArchived, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1745,6 +1844,30 @@ class $MealMarksTable extends MealMarks
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _minuteMeta = const VerificationMeta('minute');
+  @override
+  late final GeneratedColumn<int> minute = GeneratedColumn<int>(
+    'minute',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isAutomaticMeta = const VerificationMeta(
+    'isAutomatic',
+  );
+  @override
+  late final GeneratedColumn<bool> isAutomatic = GeneratedColumn<bool>(
+    'is_automatic',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_automatic" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     mealId,
@@ -1752,6 +1875,8 @@ class $MealMarksTable extends MealMarks
     status,
     vendorId,
     halfPlates,
+    minute,
+    isAutomatic,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1795,6 +1920,21 @@ class $MealMarksTable extends MealMarks
     } else if (isInserting) {
       context.missing(_halfPlatesMeta);
     }
+    if (data.containsKey('minute')) {
+      context.handle(
+        _minuteMeta,
+        minute.isAcceptableOrUnknown(data['minute']!, _minuteMeta),
+      );
+    }
+    if (data.containsKey('is_automatic')) {
+      context.handle(
+        _isAutomaticMeta,
+        isAutomatic.isAcceptableOrUnknown(
+          data['is_automatic']!,
+          _isAutomaticMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1826,6 +1966,14 @@ class $MealMarksTable extends MealMarks
         DriftSqlType.int,
         data['${effectivePrefix}half_plates'],
       )!,
+      minute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minute'],
+      ),
+      isAutomatic: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_automatic'],
+      )!,
     );
   }
 
@@ -1843,12 +1991,20 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
   final String status;
   final String? vendorId;
   final int halfPlates;
+
+  /// When it was planned for, in minutes after midnight, if known.
+  final int? minute;
+
+  /// Marked by the app rather than the user.
+  final bool isAutomatic;
   const MealMarkRow({
     required this.mealId,
     required this.date,
     required this.status,
     this.vendorId,
     required this.halfPlates,
+    this.minute,
+    required this.isAutomatic,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1864,6 +2020,10 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
       map['vendor_id'] = Variable<String>(vendorId);
     }
     map['half_plates'] = Variable<int>(halfPlates);
+    if (!nullToAbsent || minute != null) {
+      map['minute'] = Variable<int>(minute);
+    }
+    map['is_automatic'] = Variable<bool>(isAutomatic);
     return map;
   }
 
@@ -1876,6 +2036,10 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
           ? const Value.absent()
           : Value(vendorId),
       halfPlates: Value(halfPlates),
+      minute: minute == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minute),
+      isAutomatic: Value(isAutomatic),
     );
   }
 
@@ -1890,6 +2054,8 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
       status: serializer.fromJson<String>(json['status']),
       vendorId: serializer.fromJson<String?>(json['vendorId']),
       halfPlates: serializer.fromJson<int>(json['halfPlates']),
+      minute: serializer.fromJson<int?>(json['minute']),
+      isAutomatic: serializer.fromJson<bool>(json['isAutomatic']),
     );
   }
   @override
@@ -1901,6 +2067,8 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
       'status': serializer.toJson<String>(status),
       'vendorId': serializer.toJson<String?>(vendorId),
       'halfPlates': serializer.toJson<int>(halfPlates),
+      'minute': serializer.toJson<int?>(minute),
+      'isAutomatic': serializer.toJson<bool>(isAutomatic),
     };
   }
 
@@ -1910,12 +2078,16 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
     String? status,
     Value<String?> vendorId = const Value.absent(),
     int? halfPlates,
+    Value<int?> minute = const Value.absent(),
+    bool? isAutomatic,
   }) => MealMarkRow(
     mealId: mealId ?? this.mealId,
     date: date ?? this.date,
     status: status ?? this.status,
     vendorId: vendorId.present ? vendorId.value : this.vendorId,
     halfPlates: halfPlates ?? this.halfPlates,
+    minute: minute.present ? minute.value : this.minute,
+    isAutomatic: isAutomatic ?? this.isAutomatic,
   );
   MealMarkRow copyWithCompanion(MealMarksCompanion data) {
     return MealMarkRow(
@@ -1926,6 +2098,10 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
       halfPlates: data.halfPlates.present
           ? data.halfPlates.value
           : this.halfPlates,
+      minute: data.minute.present ? data.minute.value : this.minute,
+      isAutomatic: data.isAutomatic.present
+          ? data.isAutomatic.value
+          : this.isAutomatic,
     );
   }
 
@@ -1936,13 +2112,23 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
           ..write('date: $date, ')
           ..write('status: $status, ')
           ..write('vendorId: $vendorId, ')
-          ..write('halfPlates: $halfPlates')
+          ..write('halfPlates: $halfPlates, ')
+          ..write('minute: $minute, ')
+          ..write('isAutomatic: $isAutomatic')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(mealId, date, status, vendorId, halfPlates);
+  int get hashCode => Object.hash(
+    mealId,
+    date,
+    status,
+    vendorId,
+    halfPlates,
+    minute,
+    isAutomatic,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1951,7 +2137,9 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
           other.date == this.date &&
           other.status == this.status &&
           other.vendorId == this.vendorId &&
-          other.halfPlates == this.halfPlates);
+          other.halfPlates == this.halfPlates &&
+          other.minute == this.minute &&
+          other.isAutomatic == this.isAutomatic);
 }
 
 class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
@@ -1960,6 +2148,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
   final Value<String> status;
   final Value<String?> vendorId;
   final Value<int> halfPlates;
+  final Value<int?> minute;
+  final Value<bool> isAutomatic;
   final Value<int> rowid;
   const MealMarksCompanion({
     this.mealId = const Value.absent(),
@@ -1967,6 +2157,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
     this.status = const Value.absent(),
     this.vendorId = const Value.absent(),
     this.halfPlates = const Value.absent(),
+    this.minute = const Value.absent(),
+    this.isAutomatic = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MealMarksCompanion.insert({
@@ -1975,6 +2167,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
     required String status,
     this.vendorId = const Value.absent(),
     required int halfPlates,
+    this.minute = const Value.absent(),
+    this.isAutomatic = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : mealId = Value(mealId),
        date = Value(date),
@@ -1986,6 +2180,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
     Expression<String>? status,
     Expression<String>? vendorId,
     Expression<int>? halfPlates,
+    Expression<int>? minute,
+    Expression<bool>? isAutomatic,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1994,6 +2190,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
       if (status != null) 'status': status,
       if (vendorId != null) 'vendor_id': vendorId,
       if (halfPlates != null) 'half_plates': halfPlates,
+      if (minute != null) 'minute': minute,
+      if (isAutomatic != null) 'is_automatic': isAutomatic,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2004,6 +2202,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
     Value<String>? status,
     Value<String?>? vendorId,
     Value<int>? halfPlates,
+    Value<int?>? minute,
+    Value<bool>? isAutomatic,
     Value<int>? rowid,
   }) {
     return MealMarksCompanion(
@@ -2012,6 +2212,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
       status: status ?? this.status,
       vendorId: vendorId ?? this.vendorId,
       halfPlates: halfPlates ?? this.halfPlates,
+      minute: minute ?? this.minute,
+      isAutomatic: isAutomatic ?? this.isAutomatic,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2036,6 +2238,12 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
     if (halfPlates.present) {
       map['half_plates'] = Variable<int>(halfPlates.value);
     }
+    if (minute.present) {
+      map['minute'] = Variable<int>(minute.value);
+    }
+    if (isAutomatic.present) {
+      map['is_automatic'] = Variable<bool>(isAutomatic.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2050,6 +2258,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
           ..write('status: $status, ')
           ..write('vendorId: $vendorId, ')
           ..write('halfPlates: $halfPlates, ')
+          ..write('minute: $minute, ')
+          ..write('isAutomatic: $isAutomatic, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2137,6 +2347,30 @@ class $MarkHistoryTable extends MarkHistory
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _minuteMeta = const VerificationMeta('minute');
+  @override
+  late final GeneratedColumn<int> minute = GeneratedColumn<int>(
+    'minute',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isAutomaticMeta = const VerificationMeta(
+    'isAutomatic',
+  );
+  @override
+  late final GeneratedColumn<bool> isAutomatic = GeneratedColumn<bool>(
+    'is_automatic',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_automatic" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
   @override
   late final GeneratedColumn<String> reason = GeneratedColumn<String>(
@@ -2164,6 +2398,8 @@ class $MarkHistoryTable extends MarkHistory
     status,
     vendorId,
     halfPlates,
+    minute,
+    isAutomatic,
     reason,
     note,
   ];
@@ -2222,6 +2458,21 @@ class $MarkHistoryTable extends MarkHistory
     } else if (isInserting) {
       context.missing(_halfPlatesMeta);
     }
+    if (data.containsKey('minute')) {
+      context.handle(
+        _minuteMeta,
+        minute.isAcceptableOrUnknown(data['minute']!, _minuteMeta),
+      );
+    }
+    if (data.containsKey('is_automatic')) {
+      context.handle(
+        _isAutomaticMeta,
+        isAutomatic.isAcceptableOrUnknown(
+          data['is_automatic']!,
+          _isAutomaticMeta,
+        ),
+      );
+    }
     if (data.containsKey('reason')) {
       context.handle(
         _reasonMeta,
@@ -2273,6 +2524,14 @@ class $MarkHistoryTable extends MarkHistory
         DriftSqlType.int,
         data['${effectivePrefix}half_plates'],
       )!,
+      minute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minute'],
+      ),
+      isAutomatic: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_automatic'],
+      )!,
       reason: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}reason'],
@@ -2300,6 +2559,12 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
   final String status;
   final String? vendorId;
   final int halfPlates;
+
+  /// When it was planned for, in minutes after midnight, if known.
+  final int? minute;
+
+  /// Marked by the app rather than the user.
+  final bool isAutomatic;
   final String? reason;
   final String? note;
   const MarkHistoryRow({
@@ -2310,6 +2575,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
     required this.status,
     this.vendorId,
     required this.halfPlates,
+    this.minute,
+    required this.isAutomatic,
     this.reason,
     this.note,
   });
@@ -2329,6 +2596,10 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
       map['vendor_id'] = Variable<String>(vendorId);
     }
     map['half_plates'] = Variable<int>(halfPlates);
+    if (!nullToAbsent || minute != null) {
+      map['minute'] = Variable<int>(minute);
+    }
+    map['is_automatic'] = Variable<bool>(isAutomatic);
     if (!nullToAbsent || reason != null) {
       map['reason'] = Variable<String>(reason);
     }
@@ -2349,6 +2620,10 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
           ? const Value.absent()
           : Value(vendorId),
       halfPlates: Value(halfPlates),
+      minute: minute == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minute),
+      isAutomatic: Value(isAutomatic),
       reason: reason == null && nullToAbsent
           ? const Value.absent()
           : Value(reason),
@@ -2369,6 +2644,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
       status: serializer.fromJson<String>(json['status']),
       vendorId: serializer.fromJson<String?>(json['vendorId']),
       halfPlates: serializer.fromJson<int>(json['halfPlates']),
+      minute: serializer.fromJson<int?>(json['minute']),
+      isAutomatic: serializer.fromJson<bool>(json['isAutomatic']),
       reason: serializer.fromJson<String?>(json['reason']),
       note: serializer.fromJson<String?>(json['note']),
     );
@@ -2384,6 +2661,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
       'status': serializer.toJson<String>(status),
       'vendorId': serializer.toJson<String?>(vendorId),
       'halfPlates': serializer.toJson<int>(halfPlates),
+      'minute': serializer.toJson<int?>(minute),
+      'isAutomatic': serializer.toJson<bool>(isAutomatic),
       'reason': serializer.toJson<String?>(reason),
       'note': serializer.toJson<String?>(note),
     };
@@ -2397,6 +2676,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
     String? status,
     Value<String?> vendorId = const Value.absent(),
     int? halfPlates,
+    Value<int?> minute = const Value.absent(),
+    bool? isAutomatic,
     Value<String?> reason = const Value.absent(),
     Value<String?> note = const Value.absent(),
   }) => MarkHistoryRow(
@@ -2407,6 +2688,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
     status: status ?? this.status,
     vendorId: vendorId.present ? vendorId.value : this.vendorId,
     halfPlates: halfPlates ?? this.halfPlates,
+    minute: minute.present ? minute.value : this.minute,
+    isAutomatic: isAutomatic ?? this.isAutomatic,
     reason: reason.present ? reason.value : this.reason,
     note: note.present ? note.value : this.note,
   );
@@ -2421,6 +2704,10 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
       halfPlates: data.halfPlates.present
           ? data.halfPlates.value
           : this.halfPlates,
+      minute: data.minute.present ? data.minute.value : this.minute,
+      isAutomatic: data.isAutomatic.present
+          ? data.isAutomatic.value
+          : this.isAutomatic,
       reason: data.reason.present ? data.reason.value : this.reason,
       note: data.note.present ? data.note.value : this.note,
     );
@@ -2436,6 +2723,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
           ..write('status: $status, ')
           ..write('vendorId: $vendorId, ')
           ..write('halfPlates: $halfPlates, ')
+          ..write('minute: $minute, ')
+          ..write('isAutomatic: $isAutomatic, ')
           ..write('reason: $reason, ')
           ..write('note: $note')
           ..write(')'))
@@ -2451,6 +2740,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
     status,
     vendorId,
     halfPlates,
+    minute,
+    isAutomatic,
     reason,
     note,
   );
@@ -2465,6 +2756,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
           other.status == this.status &&
           other.vendorId == this.vendorId &&
           other.halfPlates == this.halfPlates &&
+          other.minute == this.minute &&
+          other.isAutomatic == this.isAutomatic &&
           other.reason == this.reason &&
           other.note == this.note);
 }
@@ -2477,6 +2770,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
   final Value<String> status;
   final Value<String?> vendorId;
   final Value<int> halfPlates;
+  final Value<int?> minute;
+  final Value<bool> isAutomatic;
   final Value<String?> reason;
   final Value<String?> note;
   final Value<int> rowid;
@@ -2488,6 +2783,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
     this.status = const Value.absent(),
     this.vendorId = const Value.absent(),
     this.halfPlates = const Value.absent(),
+    this.minute = const Value.absent(),
+    this.isAutomatic = const Value.absent(),
     this.reason = const Value.absent(),
     this.note = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2500,6 +2797,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
     required String status,
     this.vendorId = const Value.absent(),
     required int halfPlates,
+    this.minute = const Value.absent(),
+    this.isAutomatic = const Value.absent(),
     this.reason = const Value.absent(),
     this.note = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2517,6 +2816,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
     Expression<String>? status,
     Expression<String>? vendorId,
     Expression<int>? halfPlates,
+    Expression<int>? minute,
+    Expression<bool>? isAutomatic,
     Expression<String>? reason,
     Expression<String>? note,
     Expression<int>? rowid,
@@ -2529,6 +2830,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
       if (status != null) 'status': status,
       if (vendorId != null) 'vendor_id': vendorId,
       if (halfPlates != null) 'half_plates': halfPlates,
+      if (minute != null) 'minute': minute,
+      if (isAutomatic != null) 'is_automatic': isAutomatic,
       if (reason != null) 'reason': reason,
       if (note != null) 'note': note,
       if (rowid != null) 'rowid': rowid,
@@ -2543,6 +2846,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
     Value<String>? status,
     Value<String?>? vendorId,
     Value<int>? halfPlates,
+    Value<int?>? minute,
+    Value<bool>? isAutomatic,
     Value<String?>? reason,
     Value<String?>? note,
     Value<int>? rowid,
@@ -2555,6 +2860,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
       status: status ?? this.status,
       vendorId: vendorId ?? this.vendorId,
       halfPlates: halfPlates ?? this.halfPlates,
+      minute: minute ?? this.minute,
+      isAutomatic: isAutomatic ?? this.isAutomatic,
       reason: reason ?? this.reason,
       note: note ?? this.note,
       rowid: rowid ?? this.rowid,
@@ -2587,6 +2894,12 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
     if (halfPlates.present) {
       map['half_plates'] = Variable<int>(halfPlates.value);
     }
+    if (minute.present) {
+      map['minute'] = Variable<int>(minute.value);
+    }
+    if (isAutomatic.present) {
+      map['is_automatic'] = Variable<bool>(isAutomatic.value);
+    }
     if (reason.present) {
       map['reason'] = Variable<String>(reason.value);
     }
@@ -2609,8 +2922,430 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
           ..write('status: $status, ')
           ..write('vendorId: $vendorId, ')
           ..write('halfPlates: $halfPlates, ')
+          ..write('minute: $minute, ')
+          ..write('isAutomatic: $isAutomatic, ')
           ..write('reason: $reason, ')
           ..write('note: $note, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HolidayRulesTable extends HolidayRules
+    with TableInfo<$HolidayRulesTable, HolidayRuleRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HolidayRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mealIdMeta = const VerificationMeta('mealId');
+  @override
+  late final GeneratedColumn<String> mealId = GeneratedColumn<String>(
+    'meal_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES meals (id)',
+    ),
+  );
+  static const VerificationMeta _vendorIdMeta = const VerificationMeta(
+    'vendorId',
+  );
+  @override
+  late final GeneratedColumn<String> vendorId = GeneratedColumn<String>(
+    'vendor_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES vendors (id)',
+    ),
+  );
+  static const VerificationMeta _datesMeta = const VerificationMeta('dates');
+  @override
+  late final GeneratedColumn<String> dates = GeneratedColumn<String>(
+    'dates',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _minuteMeta = const VerificationMeta('minute');
+  @override
+  late final GeneratedColumn<int> minute = GeneratedColumn<int>(
+    'minute',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    mealId,
+    vendorId,
+    dates,
+    minute,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'holiday_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HolidayRuleRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('meal_id')) {
+      context.handle(
+        _mealIdMeta,
+        mealId.isAcceptableOrUnknown(data['meal_id']!, _mealIdMeta),
+      );
+    }
+    if (data.containsKey('vendor_id')) {
+      context.handle(
+        _vendorIdMeta,
+        vendorId.isAcceptableOrUnknown(data['vendor_id']!, _vendorIdMeta),
+      );
+    }
+    if (data.containsKey('dates')) {
+      context.handle(
+        _datesMeta,
+        dates.isAcceptableOrUnknown(data['dates']!, _datesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_datesMeta);
+    }
+    if (data.containsKey('minute')) {
+      context.handle(
+        _minuteMeta,
+        minute.isAcceptableOrUnknown(data['minute']!, _minuteMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HolidayRuleRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HolidayRuleRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      mealId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meal_id'],
+      ),
+      vendorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vendor_id'],
+      ),
+      dates: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dates'],
+      )!,
+      minute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minute'],
+      ),
+    );
+  }
+
+  @override
+  $HolidayRulesTable createAlias(String alias) {
+    return $HolidayRulesTable(attachedDatabase, alias);
+  }
+}
+
+class HolidayRuleRow extends DataClass implements Insertable<HolidayRuleRow> {
+  final String id;
+
+  /// A user ID, or the guest's.
+  final String ownerId;
+
+  /// Null for every meal.
+  final String? mealId;
+  final String? vendorId;
+
+  /// The dates, as JSON.
+  final String dates;
+
+  /// The time instead of the usual one. Null means no meal.
+  final int? minute;
+  const HolidayRuleRow({
+    required this.id,
+    required this.ownerId,
+    this.mealId,
+    this.vendorId,
+    required this.dates,
+    this.minute,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    if (!nullToAbsent || mealId != null) {
+      map['meal_id'] = Variable<String>(mealId);
+    }
+    if (!nullToAbsent || vendorId != null) {
+      map['vendor_id'] = Variable<String>(vendorId);
+    }
+    map['dates'] = Variable<String>(dates);
+    if (!nullToAbsent || minute != null) {
+      map['minute'] = Variable<int>(minute);
+    }
+    return map;
+  }
+
+  HolidayRulesCompanion toCompanion(bool nullToAbsent) {
+    return HolidayRulesCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      mealId: mealId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mealId),
+      vendorId: vendorId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vendorId),
+      dates: Value(dates),
+      minute: minute == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minute),
+    );
+  }
+
+  factory HolidayRuleRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HolidayRuleRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      mealId: serializer.fromJson<String?>(json['mealId']),
+      vendorId: serializer.fromJson<String?>(json['vendorId']),
+      dates: serializer.fromJson<String>(json['dates']),
+      minute: serializer.fromJson<int?>(json['minute']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ownerId': serializer.toJson<String>(ownerId),
+      'mealId': serializer.toJson<String?>(mealId),
+      'vendorId': serializer.toJson<String?>(vendorId),
+      'dates': serializer.toJson<String>(dates),
+      'minute': serializer.toJson<int?>(minute),
+    };
+  }
+
+  HolidayRuleRow copyWith({
+    String? id,
+    String? ownerId,
+    Value<String?> mealId = const Value.absent(),
+    Value<String?> vendorId = const Value.absent(),
+    String? dates,
+    Value<int?> minute = const Value.absent(),
+  }) => HolidayRuleRow(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    mealId: mealId.present ? mealId.value : this.mealId,
+    vendorId: vendorId.present ? vendorId.value : this.vendorId,
+    dates: dates ?? this.dates,
+    minute: minute.present ? minute.value : this.minute,
+  );
+  HolidayRuleRow copyWithCompanion(HolidayRulesCompanion data) {
+    return HolidayRuleRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      mealId: data.mealId.present ? data.mealId.value : this.mealId,
+      vendorId: data.vendorId.present ? data.vendorId.value : this.vendorId,
+      dates: data.dates.present ? data.dates.value : this.dates,
+      minute: data.minute.present ? data.minute.value : this.minute,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HolidayRuleRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('mealId: $mealId, ')
+          ..write('vendorId: $vendorId, ')
+          ..write('dates: $dates, ')
+          ..write('minute: $minute')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, ownerId, mealId, vendorId, dates, minute);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HolidayRuleRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.mealId == this.mealId &&
+          other.vendorId == this.vendorId &&
+          other.dates == this.dates &&
+          other.minute == this.minute);
+}
+
+class HolidayRulesCompanion extends UpdateCompanion<HolidayRuleRow> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String?> mealId;
+  final Value<String?> vendorId;
+  final Value<String> dates;
+  final Value<int?> minute;
+  final Value<int> rowid;
+  const HolidayRulesCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.mealId = const Value.absent(),
+    this.vendorId = const Value.absent(),
+    this.dates = const Value.absent(),
+    this.minute = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HolidayRulesCompanion.insert({
+    required String id,
+    required String ownerId,
+    this.mealId = const Value.absent(),
+    this.vendorId = const Value.absent(),
+    required String dates,
+    this.minute = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       dates = Value(dates);
+  static Insertable<HolidayRuleRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? mealId,
+    Expression<String>? vendorId,
+    Expression<String>? dates,
+    Expression<int>? minute,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (mealId != null) 'meal_id': mealId,
+      if (vendorId != null) 'vendor_id': vendorId,
+      if (dates != null) 'dates': dates,
+      if (minute != null) 'minute': minute,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HolidayRulesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String?>? mealId,
+    Value<String?>? vendorId,
+    Value<String>? dates,
+    Value<int?>? minute,
+    Value<int>? rowid,
+  }) {
+    return HolidayRulesCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      mealId: mealId ?? this.mealId,
+      vendorId: vendorId ?? this.vendorId,
+      dates: dates ?? this.dates,
+      minute: minute ?? this.minute,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (mealId.present) {
+      map['meal_id'] = Variable<String>(mealId.value);
+    }
+    if (vendorId.present) {
+      map['vendor_id'] = Variable<String>(vendorId.value);
+    }
+    if (dates.present) {
+      map['dates'] = Variable<String>(dates.value);
+    }
+    if (minute.present) {
+      map['minute'] = Variable<int>(minute.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HolidayRulesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('mealId: $mealId, ')
+          ..write('vendorId: $vendorId, ')
+          ..write('dates: $dates, ')
+          ..write('minute: $minute, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2626,6 +3361,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $MealDaysTable mealDays = $MealDaysTable(this);
   late final $MealMarksTable mealMarks = $MealMarksTable(this);
   late final $MarkHistoryTable markHistory = $MarkHistoryTable(this);
+  late final $HolidayRulesTable holidayRules = $HolidayRulesTable(this);
   late final Index markHistoryMealDate = Index(
     'mark_history_meal_date',
     'CREATE INDEX mark_history_meal_date ON mark_history (meal_id, date)',
@@ -2641,6 +3377,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     mealDays,
     mealMarks,
     markHistory,
+    holidayRules,
     markHistoryMealDate,
   ];
 }
@@ -2910,6 +3647,24 @@ final class $$VendorsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$HolidayRulesTable, List<HolidayRuleRow>>
+  _holidayRulesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.holidayRules,
+    aliasName: 'vendors__id__holiday_rules__vendor_id',
+  );
+
+  $$HolidayRulesTableProcessedTableManager get holidayRulesRefs {
+    final manager = $$HolidayRulesTableTableManager(
+      $_db,
+      $_db.holidayRules,
+    ).filter((f) => f.vendorId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_holidayRulesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$VendorsTableFilterComposer
@@ -3017,6 +3772,31 @@ class $$VendorsTableFilterComposer
           }) => $$MarkHistoryTableFilterComposer(
             $db: $db,
             $table: $db.markHistory,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> holidayRulesRefs(
+    Expression<bool> Function($$HolidayRulesTableFilterComposer f) f,
+  ) {
+    final $$HolidayRulesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.holidayRules,
+      getReferencedColumn: (t) => t.vendorId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HolidayRulesTableFilterComposer(
+            $db: $db,
+            $table: $db.holidayRules,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3170,6 +3950,31 @@ class $$VendorsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> holidayRulesRefs<T extends Object>(
+    Expression<T> Function($$HolidayRulesTableAnnotationComposer a) f,
+  ) {
+    final $$HolidayRulesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.holidayRules,
+      getReferencedColumn: (t) => t.vendorId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HolidayRulesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.holidayRules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$VendorsTableTableManager
@@ -3189,6 +3994,7 @@ class $$VendorsTableTableManager
             bool mealDaysRefs,
             bool mealMarksRefs,
             bool markHistoryRefs,
+            bool holidayRulesRefs,
           })
         > {
   $$VendorsTableTableManager(_$AppDatabase db, $VendorsTable table)
@@ -3251,6 +4057,7 @@ class $$VendorsTableTableManager
                 mealDaysRefs = false,
                 mealMarksRefs = false,
                 markHistoryRefs = false,
+                holidayRulesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -3258,6 +4065,7 @@ class $$VendorsTableTableManager
                     if (mealDaysRefs) db.mealDays,
                     if (mealMarksRefs) db.mealMarks,
                     if (markHistoryRefs) db.markHistory,
+                    if (holidayRulesRefs) db.holidayRules,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -3322,6 +4130,26 @@ class $$VendorsTableTableManager
                           referencedColumn: 'vendor_id',
                           typedResults: items,
                         ),
+                      if (holidayRulesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          VendorRow,
+                          $VendorsTable,
+                          HolidayRuleRow,
+                          $HolidayRulesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$VendorsTableReferences
+                              ._holidayRulesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$VendorsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).holidayRulesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'vendor_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -3346,6 +4174,7 @@ typedef $$VendorsTableProcessedTableManager =
         bool mealDaysRefs,
         bool mealMarksRefs,
         bool markHistoryRefs,
+        bool holidayRulesRefs,
       })
     >;
 typedef $$MealsTableCreateCompanionBuilder = MealsCompanion Function({
@@ -3357,6 +4186,8 @@ typedef $$MealsTableCreateCompanionBuilder = MealsCompanion Function({
   required int halfPlates,
   required DateTime startsOn,
   required bool isBlankNotTaken,
+  Value<DateTime?> autoFrom,
+  Value<int> autoDelay,
   Value<bool> isArchived,
   Value<int> rowid,
 });
@@ -3369,6 +4200,8 @@ typedef $$MealsTableUpdateCompanionBuilder = MealsCompanion Function({
   Value<int> halfPlates,
   Value<DateTime> startsOn,
   Value<bool> isBlankNotTaken,
+  Value<DateTime?> autoFrom,
+  Value<int> autoDelay,
   Value<bool> isArchived,
   Value<int> rowid,
 });
@@ -3430,6 +4263,24 @@ final class $$MealsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$HolidayRulesTable, List<HolidayRuleRow>>
+  _holidayRulesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.holidayRules,
+    aliasName: 'meals__id__holiday_rules__meal_id',
+  );
+
+  $$HolidayRulesTableProcessedTableManager get holidayRulesRefs {
+    final manager = $$HolidayRulesTableTableManager(
+      $_db,
+      $_db.holidayRules,
+    ).filter((f) => f.mealId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_holidayRulesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$MealsTableFilterComposer extends Composer<_$AppDatabase, $MealsTable> {
@@ -3478,6 +4329,16 @@ class $$MealsTableFilterComposer extends Composer<_$AppDatabase, $MealsTable> {
 
   ColumnFilters<bool> get isBlankNotTaken => $composableBuilder(
     column: $table.isBlankNotTaken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get autoFrom => $composableBuilder(
+    column: $table.autoFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get autoDelay => $composableBuilder(
+    column: $table.autoDelay,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3560,6 +4421,31 @@ class $$MealsTableFilterComposer extends Composer<_$AppDatabase, $MealsTable> {
     );
     return f(composer);
   }
+
+  Expression<bool> holidayRulesRefs(
+    Expression<bool> Function($$HolidayRulesTableFilterComposer f) f,
+  ) {
+    final $$HolidayRulesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.holidayRules,
+      getReferencedColumn: (t) => t.mealId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HolidayRulesTableFilterComposer(
+            $db: $db,
+            $table: $db.holidayRules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$MealsTableOrderingComposer
@@ -3611,6 +4497,16 @@ class $$MealsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get autoFrom => $composableBuilder(
+    column: $table.autoFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get autoDelay => $composableBuilder(
+    column: $table.autoDelay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isArchived => $composableBuilder(
     column: $table.isArchived,
     builder: (column) => ColumnOrderings(column),
@@ -3653,6 +4549,12 @@ class $$MealsTableAnnotationComposer
     column: $table.isBlankNotTaken,
     builder: (column) => column,
   );
+
+  GeneratedColumn<DateTime> get autoFrom =>
+      $composableBuilder(column: $table.autoFrom, builder: (column) => column);
+
+  GeneratedColumn<int> get autoDelay =>
+      $composableBuilder(column: $table.autoDelay, builder: (column) => column);
 
   GeneratedColumn<bool> get isArchived => $composableBuilder(
     column: $table.isArchived,
@@ -3733,6 +4635,31 @@ class $$MealsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> holidayRulesRefs<T extends Object>(
+    Expression<T> Function($$HolidayRulesTableAnnotationComposer a) f,
+  ) {
+    final $$HolidayRulesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.holidayRules,
+      getReferencedColumn: (t) => t.mealId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HolidayRulesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.holidayRules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$MealsTableTableManager
@@ -3752,6 +4679,7 @@ class $$MealsTableTableManager
             bool mealDaysRefs,
             bool mealMarksRefs,
             bool markHistoryRefs,
+            bool holidayRulesRefs,
           })
         > {
   $$MealsTableTableManager(_$AppDatabase db, $MealsTable table)
@@ -3775,6 +4703,8 @@ class $$MealsTableTableManager
                 Value<int> halfPlates = const Value.absent(),
                 Value<DateTime> startsOn = const Value.absent(),
                 Value<bool> isBlankNotTaken = const Value.absent(),
+                Value<DateTime?> autoFrom = const Value.absent(),
+                Value<int> autoDelay = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealsCompanion(
@@ -3786,6 +4716,8 @@ class $$MealsTableTableManager
                 halfPlates: halfPlates,
                 startsOn: startsOn,
                 isBlankNotTaken: isBlankNotTaken,
+                autoFrom: autoFrom,
+                autoDelay: autoDelay,
                 isArchived: isArchived,
                 rowid: rowid,
               ),
@@ -3799,6 +4731,8 @@ class $$MealsTableTableManager
                 required int halfPlates,
                 required DateTime startsOn,
                 required bool isBlankNotTaken,
+                Value<DateTime?> autoFrom = const Value.absent(),
+                Value<int> autoDelay = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealsCompanion.insert(
@@ -3810,6 +4744,8 @@ class $$MealsTableTableManager
                 halfPlates: halfPlates,
                 startsOn: startsOn,
                 isBlankNotTaken: isBlankNotTaken,
+                autoFrom: autoFrom,
+                autoDelay: autoDelay,
                 isArchived: isArchived,
                 rowid: rowid,
               ),
@@ -3826,6 +4762,7 @@ class $$MealsTableTableManager
                 mealDaysRefs = false,
                 mealMarksRefs = false,
                 markHistoryRefs = false,
+                holidayRulesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -3833,6 +4770,7 @@ class $$MealsTableTableManager
                     if (mealDaysRefs) db.mealDays,
                     if (mealMarksRefs) db.mealMarks,
                     if (markHistoryRefs) db.markHistory,
+                    if (holidayRulesRefs) db.holidayRules,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -3897,6 +4835,26 @@ class $$MealsTableTableManager
                           referencedColumn: 'meal_id',
                           typedResults: items,
                         ),
+                      if (holidayRulesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MealRow,
+                          $MealsTable,
+                          HolidayRuleRow,
+                          $HolidayRulesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MealsTableReferences
+                              ._holidayRulesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MealsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).holidayRulesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'meal_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -3921,6 +4879,7 @@ typedef $$MealsTableProcessedTableManager =
         bool mealDaysRefs,
         bool mealMarksRefs,
         bool markHistoryRefs,
+        bool holidayRulesRefs,
       })
     >;
 typedef $$MealDaysTableCreateCompanionBuilder = MealDaysCompanion Function({
@@ -4327,6 +5286,8 @@ typedef $$MealMarksTableCreateCompanionBuilder = MealMarksCompanion Function({
   required String status,
   Value<String?> vendorId,
   required int halfPlates,
+  Value<int?> minute,
+  Value<bool> isAutomatic,
   Value<int> rowid,
 });
 typedef $$MealMarksTableUpdateCompanionBuilder = MealMarksCompanion Function({
@@ -4335,6 +5296,8 @@ typedef $$MealMarksTableUpdateCompanionBuilder = MealMarksCompanion Function({
   Value<String> status,
   Value<String?> vendorId,
   Value<int> halfPlates,
+  Value<int?> minute,
+  Value<bool> isAutomatic,
   Value<int> rowid,
 });
 
@@ -4399,6 +5362,16 @@ class $$MealMarksTableFilterComposer
 
   ColumnFilters<int> get halfPlates => $composableBuilder(
     column: $table.halfPlates,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minute => $composableBuilder(
+    column: $table.minute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isAutomatic => $composableBuilder(
+    column: $table.isAutomatic,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4473,6 +5446,16 @@ class $$MealMarksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get minute => $composableBuilder(
+    column: $table.minute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isAutomatic => $composableBuilder(
+    column: $table.isAutomatic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$MealsTableOrderingComposer get mealId {
     final $$MealsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4537,6 +5520,14 @@ class $$MealMarksTableAnnotationComposer
 
   GeneratedColumn<int> get halfPlates => $composableBuilder(
     column: $table.halfPlates,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minute =>
+      $composableBuilder(column: $table.minute, builder: (column) => column);
+
+  GeneratedColumn<bool> get isAutomatic => $composableBuilder(
+    column: $table.isAutomatic,
     builder: (column) => column,
   );
 
@@ -4620,6 +5611,8 @@ class $$MealMarksTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<String?> vendorId = const Value.absent(),
                 Value<int> halfPlates = const Value.absent(),
+                Value<int?> minute = const Value.absent(),
+                Value<bool> isAutomatic = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealMarksCompanion(
                 mealId: mealId,
@@ -4627,6 +5620,8 @@ class $$MealMarksTableTableManager
                 status: status,
                 vendorId: vendorId,
                 halfPlates: halfPlates,
+                minute: minute,
+                isAutomatic: isAutomatic,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4636,6 +5631,8 @@ class $$MealMarksTableTableManager
                 required String status,
                 Value<String?> vendorId = const Value.absent(),
                 required int halfPlates,
+                Value<int?> minute = const Value.absent(),
+                Value<bool> isAutomatic = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealMarksCompanion.insert(
                 mealId: mealId,
@@ -4643,6 +5640,8 @@ class $$MealMarksTableTableManager
                 status: status,
                 vendorId: vendorId,
                 halfPlates: halfPlates,
+                minute: minute,
+                isAutomatic: isAutomatic,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4730,6 +5729,8 @@ typedef $$MarkHistoryTableCreateCompanionBuilder =
       required String status,
       Value<String?> vendorId,
       required int halfPlates,
+      Value<int?> minute,
+      Value<bool> isAutomatic,
       Value<String?> reason,
       Value<String?> note,
       Value<int> rowid,
@@ -4743,6 +5744,8 @@ typedef $$MarkHistoryTableUpdateCompanionBuilder =
       Value<String> status,
       Value<String?> vendorId,
       Value<int> halfPlates,
+      Value<int?> minute,
+      Value<bool> isAutomatic,
       Value<String?> reason,
       Value<String?> note,
       Value<int> rowid,
@@ -4819,6 +5822,16 @@ class $$MarkHistoryTableFilterComposer
 
   ColumnFilters<int> get halfPlates => $composableBuilder(
     column: $table.halfPlates,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minute => $composableBuilder(
+    column: $table.minute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isAutomatic => $composableBuilder(
+    column: $table.isAutomatic,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4913,6 +5926,16 @@ class $$MarkHistoryTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get minute => $composableBuilder(
+    column: $table.minute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isAutomatic => $composableBuilder(
+    column: $table.isAutomatic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get reason => $composableBuilder(
     column: $table.reason,
     builder: (column) => ColumnOrderings(column),
@@ -4993,6 +6016,14 @@ class $$MarkHistoryTableAnnotationComposer
 
   GeneratedColumn<int> get halfPlates => $composableBuilder(
     column: $table.halfPlates,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minute =>
+      $composableBuilder(column: $table.minute, builder: (column) => column);
+
+  GeneratedColumn<bool> get isAutomatic => $composableBuilder(
+    column: $table.isAutomatic,
     builder: (column) => column,
   );
 
@@ -5084,6 +6115,8 @@ class $$MarkHistoryTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<String?> vendorId = const Value.absent(),
                 Value<int> halfPlates = const Value.absent(),
+                Value<int?> minute = const Value.absent(),
+                Value<bool> isAutomatic = const Value.absent(),
                 Value<String?> reason = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -5095,6 +6128,8 @@ class $$MarkHistoryTableTableManager
                 status: status,
                 vendorId: vendorId,
                 halfPlates: halfPlates,
+                minute: minute,
+                isAutomatic: isAutomatic,
                 reason: reason,
                 note: note,
                 rowid: rowid,
@@ -5108,6 +6143,8 @@ class $$MarkHistoryTableTableManager
                 required String status,
                 Value<String?> vendorId = const Value.absent(),
                 required int halfPlates,
+                Value<int?> minute = const Value.absent(),
+                Value<bool> isAutomatic = const Value.absent(),
                 Value<String?> reason = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -5119,6 +6156,8 @@ class $$MarkHistoryTableTableManager
                 status: status,
                 vendorId: vendorId,
                 halfPlates: halfPlates,
+                minute: minute,
+                isAutomatic: isAutomatic,
                 reason: reason,
                 note: note,
                 rowid: rowid,
@@ -5199,6 +6238,424 @@ typedef $$MarkHistoryTableProcessedTableManager =
       MarkHistoryRow,
       PrefetchHooks Function({bool mealId, bool vendorId})
     >;
+typedef $$HolidayRulesTableCreateCompanionBuilder =
+    HolidayRulesCompanion Function({
+      required String id,
+      required String ownerId,
+      Value<String?> mealId,
+      Value<String?> vendorId,
+      required String dates,
+      Value<int?> minute,
+      Value<int> rowid,
+    });
+typedef $$HolidayRulesTableUpdateCompanionBuilder =
+    HolidayRulesCompanion Function({
+      Value<String> id,
+      Value<String> ownerId,
+      Value<String?> mealId,
+      Value<String?> vendorId,
+      Value<String> dates,
+      Value<int?> minute,
+      Value<int> rowid,
+    });
+
+final class $$HolidayRulesTableReferences
+    extends BaseReferences<_$AppDatabase, $HolidayRulesTable, HolidayRuleRow> {
+  $$HolidayRulesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $MealsTable _mealIdTable(_$AppDatabase db) =>
+      db.meals.createAlias('holiday_rules__meal_id__meals__id');
+
+  $$MealsTableProcessedTableManager? get mealId {
+    final $_column = $_itemColumn<String>('meal_id');
+    if ($_column == null) return null;
+    final manager = $$MealsTableTableManager(
+      $_db,
+      $_db.meals,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_mealIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $VendorsTable _vendorIdTable(_$AppDatabase db) =>
+      db.vendors.createAlias('holiday_rules__vendor_id__vendors__id');
+
+  $$VendorsTableProcessedTableManager? get vendorId {
+    final $_column = $_itemColumn<String>('vendor_id');
+    if ($_column == null) return null;
+    final manager = $$VendorsTableTableManager(
+      $_db,
+      $_db.vendors,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_vendorIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$HolidayRulesTableFilterComposer
+    extends Composer<_$AppDatabase, $HolidayRulesTable> {
+  $$HolidayRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dates => $composableBuilder(
+    column: $table.dates,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minute => $composableBuilder(
+    column: $table.minute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MealsTableFilterComposer get mealId {
+    final $$MealsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mealId,
+      referencedTable: $db.meals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MealsTableFilterComposer(
+            $db: $db,
+            $table: $db.meals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$VendorsTableFilterComposer get vendorId {
+    final $$VendorsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableFilterComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HolidayRulesTableOrderingComposer
+    extends Composer<_$AppDatabase, $HolidayRulesTable> {
+  $$HolidayRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dates => $composableBuilder(
+    column: $table.dates,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minute => $composableBuilder(
+    column: $table.minute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MealsTableOrderingComposer get mealId {
+    final $$MealsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mealId,
+      referencedTable: $db.meals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MealsTableOrderingComposer(
+            $db: $db,
+            $table: $db.meals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$VendorsTableOrderingComposer get vendorId {
+    final $$VendorsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableOrderingComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HolidayRulesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HolidayRulesTable> {
+  $$HolidayRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get dates =>
+      $composableBuilder(column: $table.dates, builder: (column) => column);
+
+  GeneratedColumn<int> get minute =>
+      $composableBuilder(column: $table.minute, builder: (column) => column);
+
+  $$MealsTableAnnotationComposer get mealId {
+    final $$MealsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mealId,
+      referencedTable: $db.meals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MealsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.meals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$VendorsTableAnnotationComposer get vendorId {
+    final $$VendorsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HolidayRulesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HolidayRulesTable,
+          HolidayRuleRow,
+          $$HolidayRulesTableFilterComposer,
+          $$HolidayRulesTableOrderingComposer,
+          $$HolidayRulesTableAnnotationComposer,
+          $$HolidayRulesTableCreateCompanionBuilder,
+          $$HolidayRulesTableUpdateCompanionBuilder,
+          (HolidayRuleRow, $$HolidayRulesTableReferences),
+          HolidayRuleRow,
+          PrefetchHooks Function({bool mealId, bool vendorId})
+        > {
+  $$HolidayRulesTableTableManager(_$AppDatabase db, $HolidayRulesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HolidayRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HolidayRulesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HolidayRulesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String?> mealId = const Value.absent(),
+                Value<String?> vendorId = const Value.absent(),
+                Value<String> dates = const Value.absent(),
+                Value<int?> minute = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HolidayRulesCompanion(
+                id: id,
+                ownerId: ownerId,
+                mealId: mealId,
+                vendorId: vendorId,
+                dates: dates,
+                minute: minute,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                Value<String?> mealId = const Value.absent(),
+                Value<String?> vendorId = const Value.absent(),
+                required String dates,
+                Value<int?> minute = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HolidayRulesCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                mealId: mealId,
+                vendorId: vendorId,
+                dates: dates,
+                minute: minute,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HolidayRulesTable, HolidayRuleRow>(table),
+                  $$HolidayRulesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({mealId = false, vendorId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (mealId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.mealId,
+                        referencedTable: $$HolidayRulesTableReferences
+                            ._mealIdTable(db),
+                        referencedColumn: $$HolidayRulesTableReferences
+                            ._mealIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (vendorId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.vendorId,
+                        referencedTable: $$HolidayRulesTableReferences
+                            ._vendorIdTable(db),
+                        referencedColumn: $$HolidayRulesTableReferences
+                            ._vendorIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$HolidayRulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HolidayRulesTable,
+      HolidayRuleRow,
+      $$HolidayRulesTableFilterComposer,
+      $$HolidayRulesTableOrderingComposer,
+      $$HolidayRulesTableAnnotationComposer,
+      $$HolidayRulesTableCreateCompanionBuilder,
+      $$HolidayRulesTableUpdateCompanionBuilder,
+      (HolidayRuleRow, $$HolidayRulesTableReferences),
+      HolidayRuleRow,
+      PrefetchHooks Function({bool mealId, bool vendorId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5215,4 +6672,6 @@ class $AppDatabaseManager {
       $$MealMarksTableTableManager(_db, _db.mealMarks);
   $$MarkHistoryTableTableManager get markHistory =>
       $$MarkHistoryTableTableManager(_db, _db.markHistory);
+  $$HolidayRulesTableTableManager get holidayRules =>
+      $$HolidayRulesTableTableManager(_db, _db.holidayRules);
 }
