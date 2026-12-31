@@ -24,10 +24,10 @@ void main() {
       if (!meal.isArchived) (meal.ownerId, meal.name),
   };
 
-  /// What the server has of the account's meals.
+  /// What the server has of the account's meals, without those deleted.
   Map<String, bool> mealsOnServer() => {
     for (final row in server.rows?.values ?? const Iterable.empty())
-      if (row.kind == 'meals')
+      if (row.kind == 'meals' && row.data != null)
         row.data!['name'] as String: row.data!['is_archived'] == 0,
   };
 
@@ -138,7 +138,7 @@ void main() {
       // The other phone gets the same.
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      expect(mealsOnServer(), {'Dinner': false, 'Lunch': true});
+      expect(mealsOnServer(), {'Lunch': true});
     });
   });
 

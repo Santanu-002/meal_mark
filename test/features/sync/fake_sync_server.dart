@@ -66,8 +66,26 @@ class FakeSyncServer with BaseRemoteDataSource implements SyncRemoteDataSource {
     if (fields.isNotEmpty) {
       throw ValidationException('Invalid request', fields: fields);
     }
-    return [for (final change in changes) _overTheWire(_save(change))];
+    final before = {...rows!};
+    final saved = [for (final change in changes) _overTheWire(_save(change))];
+    if (_hasOrphans) {
+      rows = before;
+      throw const ServerException('A meal or vendor is still in use');
+    }
+    return saved;
   });
+
+  /// Whether a row belongs to a meal or vendor that is not there, which the
+  /// database never allows.
+  bool get _hasOrphans {
+    bool isMissing(String kind, Object? key) =>
+        key != null && rows![(kind, key as String)]?.data == null;
+    return rows!.values.any(
+      (row) =>
+          isMissing('meals', row.data?['meal_id']) ||
+          isMissing('vendors', row.data?['vendor_id']),
+    );
+  }
 
   SyncedRowModel _save(SyncChangeModel change) {
     final saved = rows![change.syncKey];

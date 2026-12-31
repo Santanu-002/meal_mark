@@ -31,15 +31,16 @@ class Phone {
     // Each phone has its own.
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     marks = MarkRepositoryImpl(markSource, meals, holidays);
+    guest = GuestMealsRepositoryImpl(
+      GuestMealsLocalDataSource(database),
+      MealSettingsLocalDataSource(preferences),
+    );
     sync = SyncRepositoryImpl(
       server,
       SyncAccountLocalDataSource(database, preferences),
       SyncRowsLocalDataSource(database),
       marks,
-      GuestMealsRepositoryImpl(
-        GuestMealsLocalDataSource(database),
-        MealSettingsLocalDataSource(preferences),
-      ),
+      guest,
     );
   }
 
@@ -68,6 +69,7 @@ class Phone {
   late final meals = MealLocalDataSource(database);
   late final holidays = HolidayLocalDataSource(database);
   late final MarkRepositoryImpl marks;
+  late final GuestMealsRepositoryImpl guest;
   late final SyncRepositoryImpl sync;
 
   Future<Result<Unit>> syncNow({

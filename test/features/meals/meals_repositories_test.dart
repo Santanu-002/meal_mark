@@ -449,15 +449,22 @@ void main() {
       expect(settings.getSettings('2'), own);
     });
 
-    test('does not count again the days the account was used', () async {
-      await meals.saveMeal('1', dinner);
-      final early = lunch.markedFrom(DateTime(2026));
-      await meals.saveSetup(Guest.id, meals: [early], vendors: [sharma]);
-      final before = DateTime.now().subtract(const Duration(minutes: 1));
+    test('replaces everything of the account, as it was', () async {
+      const byHand = MealSettings(hasChosenMarking: true);
+      await settings.saveSettings(Guest.id, byHand);
+      await settings.saveSettings('1', const MealSettings());
+      await setUpFor('1');
+      await marks.saveMarks([eaten]);
+      final early = dinner
+          .copyWith(id: 'early')
+          .markedFrom(DateTime(2026))
+          .withVendor(null);
+      await meals.saveMeal(Guest.id, early);
       await guest.replaceAccountMeals('1');
 
-      final moved = (await mealsOf('1')).firstWhere((meal) => !meal.isArchived);
-      expect(moved.autoFrom!.isAfter(before), isTrue);
+      expect(await mealsOf('1'), [early]);
+      expect(await marksOf('1'), isEmpty);
+      expect(settings.getSettings('1'), byHand);
     });
 
     test('chooses when the account has meals too', () async {
@@ -474,8 +481,7 @@ void main() {
       expect(await guest.watchHasMeals().first, isTrue);
 
       await guest.replaceAccountMeals('1');
-      final active = (await mealsOf('1')).where((meal) => !meal.isArchived);
-      expect(active, [lunch, dinner]);
+      expect(await mealsOf('1'), [lunch, dinner]);
       expect(await guest.watchHasMeals().first, isFalse);
     });
 
@@ -485,6 +491,7 @@ void main() {
       await guest.dismiss();
 
       expect(await mealsOf('1'), [dinner]);
+      expect(await mealsOf(Guest.id), isEmpty);
       expect(await guest.watchHasMeals().first, isFalse);
     });
   });

@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/database/sync/sync_queue.dart';
-import 'package:meal_mark/core/extensions/date_extensions.dart';
+import 'package:meal_mark/core/database/sync/sync_table.dart';
 
 /// Changes who owns the meals, vendors and days off on this device. Their marks and
 /// history go with them.
@@ -26,36 +26,29 @@ class GuestMealsLocalDataSource {
               ..where((row) => row.ownerId.equals(from)))
             .write(HolidayRulesCompanion(ownerId: Value(to)));
         // Their marks, prices and so on do not name the owner.
-        await _db.queueUnknown(to);
+        await _db.queueAgain(to);
       });
 
-  /// Archives everything [to] has first.
+  /// Deletes everything [to] has first.
   Future<void> replace({required String from, required String to}) =>
       _db.transaction(() async {
-        await archive(to);
-        // Until now, the meals of [to] were the ones that counted.
-        await (_db.update(_db.meals)..where(
-              (row) => row.ownerId.equals(from) & row.autoFrom.isNotNull(),
-            ))
-            .write(MealsCompanion(autoFrom: Value(DateTime.now())));
-        await _skipFixedBillsOf(from);
+        await delete(to);
         await move(from: from, to: to);
       });
 
-  /// Bills that started while those meals did not count are not charged.
-  Future<void> _skipFixedBillsOf(String ownerId) {
-    final today = DateTime.now().dateOnly;
-    final vendorIds = _db.selectOnly(_db.vendors)
-      ..addColumns([_db.vendors.id])
-      ..where(_db.vendors.ownerId.equals(ownerId));
-    return (_db.update(_db.paymentTermsTable)..where(
-          (row) =>
-              row.vendorId.isInQuery(vendorIds) &
-              row.fixedPaise.isNotNull() &
-              row.fixedFrom.isSmallerThan(Variable(today.isoDate)),
-        ))
-        .write(PaymentTermsTableCompanion(fixedFrom: Value(today)));
-  }
+  /// Deletes everything [ownerId] has, with its marks, history and payments. If
+  /// they sync, the server and their other phones delete it too.
+  Future<void> delete(String ownerId) => _db.transaction(() async {
+    // What refers to a row goes before it.
+    for (final table in _db.syncTables.reversed) {
+      await _db.customUpdate(
+        'DELETE FROM ${table.kind} AS t WHERE ${table.owner.sqlFor('t')} = ?',
+        variables: [Variable(ownerId)],
+        updates: {table.table},
+        updateKind: UpdateKind.delete,
+      );
+    }
+  });
 
   /// Archives everything [ownerId] has, or [only] the rows with these IDs.
   Future<void> archive(String ownerId, {Set<String>? only}) =>

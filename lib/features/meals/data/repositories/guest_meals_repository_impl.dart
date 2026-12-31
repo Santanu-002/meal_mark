@@ -45,10 +45,10 @@ class GuestMealsRepositoryImpl implements GuestMealsRepository {
   Future<Result<Unit>> replaceAccountMeals(String userId) =>
       runCatchingUnit(() async {
         await _local.replace(from: Guest.id, to: userId);
-        await _settings.copySettings(from: Guest.id, to: userId);
+        await _settings.saveSettings(userId, _settings.getSettings(Guest.id));
       });
 
   @override
   Future<Result<Unit>> dismiss() =>
-      runCatchingUnit(() => _local.archive(Guest.id));
+      runCatchingUnit(() => _local.delete(Guest.id));
 }

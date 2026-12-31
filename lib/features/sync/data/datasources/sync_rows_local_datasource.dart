@@ -35,7 +35,7 @@ class SyncRowsLocalDataSource {
   };
 
   /// The next [limit] changes to send, oldest first. Vendors and meals come
-  /// before everything that refers to them.
+  /// before everything that refers to them, or after it if they were deleted.
   Future<List<SyncChangeModel>> nextChanges(String ownerId, int limit) =>
       _db.transaction(() async {
         final kinds = _tables.keys.toList();
@@ -48,6 +48,7 @@ class SyncRowsLocalDataSource {
                         row.error.isNull(),
                   )
                   ..orderBy([
+                    (row) => OrderingTerm.asc(_isDeletedParent(row)),
                     (row) => OrderingTerm.asc(
                       row.kind.caseMatch(
                         when: {
@@ -76,6 +77,15 @@ class SyncRowsLocalDataSource {
             ),
         ];
       });
+
+  Expression<bool> _isDeletedParent($SyncRowsTable row) {
+    final mealIds = _db.selectOnly(_db.meals)..addColumns([_db.meals.id]);
+    final vendorIds = _db.selectOnly(_db.vendors)..addColumns([_db.vendors.id]);
+    return row.kind.equals(_db.meals.actualTableName) &
+            row.key.isNotInQuery(mealIds) |
+        row.kind.equals(_db.vendors.actualTableName) &
+            row.key.isNotInQuery(vendorIds);
+  }
 
   /// Null if the row was deleted.
   Future<Map<String, Object?>?> _read(SyncTable table, String key) async {
@@ -131,6 +141,7 @@ class SyncRowsLocalDataSource {
           ).toCompanion(false),
       ]);
     });
+    if (changed.isNotEmpty) await _deleteOrphans(ownerId);
     if (revision != null) {
       await (_db.update(_db.syncAccounts)
             ..where((row) => row.ownerId.equals(ownerId)))
@@ -138,6 +149,27 @@ class SyncRowsLocalDataSource {
     }
     return changed.length;
   });
+
+  /// Deletes what belongs to a meal or vendor that is gone, here and on the
+  /// server. One phone may have marked a meal while another deleted it.
+  Future<void> _deleteOrphans(String ownerId) async {
+    final orphans = await _db.customSelect('PRAGMA foreign_key_check').get();
+    final rowIds = <String, Set<int>>{};
+    for (final row in orphans) {
+      rowIds.putIfAbsent(row.read('table'), () => {}).add(row.read('rowid'));
+    }
+    for (final MapEntry(key: kind, value: ids) in rowIds.entries) {
+      final table = _tables[kind]!;
+      final isOrphan = 't.rowid IN (${ids.join(', ')})';
+      // The triggers cannot tell whose it was.
+      await _db.queueRows(table, ownerId, where: isOrphan);
+      await _db.customUpdate(
+        'DELETE FROM $kind AS t WHERE $isOrphan',
+        updates: {table.table},
+        updateKind: UpdateKind.delete,
+      );
+    }
+  }
 
   Future<Map<SyncKey, SyncRow>> _knownOf(
     String ownerId,

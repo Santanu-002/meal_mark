@@ -240,21 +240,17 @@ void main() {
       ]);
     });
 
-    test('skip the time another account was used', () async {
+    test('go on as before in place of what an account had', () async {
       await save(fixed);
+      final before = await payments.watchTerms('me').first;
       await GuestMealsLocalDataSource(database).replace(from: 'me', to: '1');
-      await payments.chargeFixed('1', DateTime.now().dateOnly);
+      expect(await payments.watchTerms('1').first, before);
 
-      expect(await payments.watchTerms('1').first, hasLength(1));
-      expect(await entries('1'), isEmpty);
-    });
-
-    test('are the only ones that start again with another account', () async {
-      await save(perPlate);
-      await GuestMealsLocalDataSource(database).replace(from: 'me', to: '1');
-
-      final [terms] = await payments.watchTerms('1').first;
-      expect(terms.fixedFrom, perPlate.newTerms.fixedFrom);
+      await payments.chargeFixed('1', march5);
+      expect((await entries('1')).map((entry) => entry.date), [
+        DateTime.utc(2026, 2, 28),
+        DateTime.utc(2026, 1, 31),
+      ]);
     });
 
     test('stop when the vendor is removed', () async {
