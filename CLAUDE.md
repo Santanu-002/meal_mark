@@ -59,7 +59,10 @@ Service → data source → repository → provider → screen. Each layer uses 
 - **Navigation:** add screens to `AppRoute` and `appRoutes`. `meals` cannot import `app/`, so its
   screens get callbacks such as `onOpen` from there. Only the redirect in `app_router.dart` decides what
   signed-out, unregistered and signed-in users may see.
-- **Features** depend one way: any may use `auth`, and `home` and `survey` use `meals`. Never the reverse.
+- **Names:** show `displayName` from `profileProvider`, never the Google name, which only fills in the form
+  (`suggestedNameProvider`). Guests have a profile too, only on the device.
+- **Features** depend one way: any may use `auth`, `home` and `survey` use `meals`, and `home`,
+  `onboarding` and `survey` use `profile`. Never the reverse.
 - **Domain** imports no Flutter, service or data code.
 - **Models** (`data/models/`) handle JSON and convert with `toEntity` and `fromEntity`. Entities have
   no JSON code.
