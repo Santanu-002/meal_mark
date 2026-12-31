@@ -116,6 +116,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   app bar. A list in an `AppScaffold` with `hasPadding: false` uses `AppScaffold.padding` itself. In an
   `AppSheet`, a part that reaches the edges, such as `AppSwitchField`, needs `hasSidePadding: false` and
   `SidePadding` around the rest. Buttons that stay in view go in the scaffold's `footer`.
+- Two short inputs share a row with `SideBySide`. A required field starts empty with the hint "Select" and
+  has a `validator`, rather than a value the user did not choose.
 - End a page or sheet that has two buttons with `AppButtonRow`: the main one, and a
   `tonal` Back or an `errorTonal` Remove.
 - Use `AppIconButton` for an action shown as an icon, and `AppChoiceButton` (or `OptionPicker`, for a
