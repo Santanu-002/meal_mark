@@ -33,7 +33,7 @@ lib/
     services/          wrappers around device storage and other packages
     theme/             colors, tokens, light and dark themes
   features/<name>/
-    constants/         <name>_strings.dart
+    constants/         <name>_strings.dart, or one per topic in a large feature
     domain/            entities/, repositories/ (interfaces), and pure rules such as MealPlan
     data/              datasources/, models/, repositories/ (implementations)
     presentation/      providers/, screens/, widgets/
@@ -74,7 +74,7 @@ Service → data source → repository → provider → screen. Each layer uses 
   day off beats another time.
 - `AutoMarker` alone decides which automatic marks are due. It goes through every date since
   `Meal.autoFrom`, never replaces a mark, and asks about gaps of over a week. `autoMarkProvider` runs it.
-  Notifiers call its `catchUp` before they change the plan, so that the old plan still counts until then.
+  Notifiers that change the plan use `changePlan` from `PlanChanger`, so that the old plan counts until then.
 - `Meal` alone changes its days, such as with `withTimesFrom`. Do not edit `days` in widgets. Times are
   minutes after midnight, and `WeekTimes` maps weekdays to them.
 - To save a drift row that may lose a value, use `toCompanion(false)`. A plain row skips nulls on update.
