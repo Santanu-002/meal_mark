@@ -9,9 +9,8 @@ class WeekdayLetters extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final names = MaterialLocalizations.of(context);
-    final style = context.textTheme.labelMedium?.copyWith(
+    final style = context.textTheme.labelLarge?.copyWith(
       color: context.colors.brandText,
-      fontWeight: FontWeight.w600,
     );
 
     return ExcludeSemantics(

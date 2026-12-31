@@ -34,6 +34,7 @@ class HomeScreen extends ConsumerWidget {
     return AppScaffold(
       title: AppStrings.appName,
       layout: AppScaffoldLayout.scroll,
+      hasPadding: false,
       header: const VendorFilter(),
       actions: [
         AppIconButton(
@@ -42,14 +43,18 @@ class HomeScreen extends ConsumerWidget {
           onPressed: () => context.pushNamed(AppRoute.settings.name),
         ),
       ],
-      body: const Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          HomeNotices(),
-          TodaySection(),
-          SizedBox(height: AppSpacing.xl + AppSpacing.sm),
-          OverviewSection(),
-        ],
+      body: Padding(
+        // The app bar or the filter already leaves space above.
+        padding: AppScaffold.padding.copyWith(top: AppSpacing.sm),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HomeNotices(),
+            TodaySection(),
+            SizedBox(height: AppSpacing.xl + AppSpacing.sm),
+            OverviewSection(),
+          ],
+        ),
       ),
     );
   }
