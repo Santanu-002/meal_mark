@@ -28,20 +28,33 @@ class AppMessageCard extends StatelessWidget {
     final onClose = this.onClose;
 
     return Stack(
+      fit: StackFit.passthrough,
       children: [
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            // In a carousel, the actions of all cards are in the same place.
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             spacing: AppSpacing.sm,
             children: [
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  end: onClose == null ? 0 : AppSizes.minTouchTarget,
-                ),
-                child: Text(title, style: context.textTheme.titleMedium),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.sm,
+                children: [
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      end: onClose == null ? 0 : AppSizes.minTouchTarget,
+                    ),
+                    child: Text(title, style: context.textTheme.titleMedium),
+                  ),
+                  Text(message),
+                ],
               ),
-              Text(message),
-              ...actions,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.sm,
+                children: actions,
+              ),
             ],
           ),
         ),

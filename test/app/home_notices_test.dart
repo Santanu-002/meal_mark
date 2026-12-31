@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
+import 'package:meal_mark/features/home/presentation/widgets/banner_page_dots.dart';
 import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
@@ -39,8 +40,9 @@ void main() {
   Future<void> launch(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await app.pump(tester, session: const Guest());
-    // The message about what was marked meanwhile.
-    await tester.pumpAndSettle(const Duration(seconds: 5));
+    // The message about what was marked meanwhile goes away.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
   }
 
   for (final (title, setUpFor) in <(String, Future<void> Function())>[
@@ -126,6 +128,36 @@ void main() {
     expect(find.text(holiday), findsOneWidget);
     expect(find.text(gap), findsOneWidget);
     expect(find.text(blocked), findsNothing);
+  });
+
+  testWidgets('several slide in one place, always forward', (tester) async {
+    app.phone.allowed = false;
+    await app.addMeal(Guest.id, autoFrom: daysAgo(10), notifies: true);
+    await goAway();
+    await tester.pumpWidget(const SizedBox());
+    await app.pump(tester, session: const Guest());
+
+    final cards = find.byType(AppMessageCard);
+    expect(cards, findsNWidgets(3));
+    expect(tester.widget<BannerPageDots>(find.byType(BannerPageDots)).count, 3);
+    // Equal, so that the meals below stay where they are.
+    final sizes = {for (var i = 0; i < 3; i++) tester.getSize(cards.at(i))};
+    expect(sizes, hasLength(1));
+    final below = tester.getTopLeft(find.text('Today'));
+
+    for (final title in [holiday, gap, blocked, holiday, gap]) {
+      expect(find.text(title).hitTestable(), findsOneWidget);
+      for (final other in {holiday, gap, blocked}.difference({title})) {
+        expect(find.text(other).hitTestable(), findsNothing);
+      }
+      // Until the next one starts to come in, from the right.
+      await tester.pump(const Duration(milliseconds: 4900));
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.getTopLeft(find.text(title)).dx, lessThan(40));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.text('Today')), below);
+    }
   });
 
   testWidgets('a closed question comes back after two days', (tester) async {

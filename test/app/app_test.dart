@@ -766,12 +766,13 @@ void main() {
       await app.addMeal(Guest.id);
       await addVendor();
       await app.pump(tester, session: const Guest());
-      expect(find.text('Track what you pay?'), findsNothing);
       // The one about marking first.
+      final offer = find.text('Track what you pay?');
+      expect(offer.hitTestable(), findsNothing);
       await tester.closeBanner();
-      expect(find.text('Track what you pay?'), findsOneWidget);
+      expect(offer.hitTestable(), findsOneWidget);
       await tester.closeBanner();
-      expect(find.text('Track what you pay?'), findsNothing);
+      expect(offer, findsNothing);
 
       await tester.pumpWidget(const SizedBox());
       await app.pump(tester, session: const Guest());
@@ -1089,7 +1090,10 @@ void main() {
     tester.view.physicalSize = const Size(390, 500);
     await tester.pumpAndSettle();
     final today = tester.getTopLeft(find.text('Today')).dy;
-    await tester.drag(find.byType(AppMessageCard), const Offset(0, -100));
+    await tester.drag(
+      find.byType(AppMessageCard).hitTestable(),
+      const Offset(0, -100),
+    );
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(find.text('Today')).dy, lessThan(today));
     expect(heights(), before);

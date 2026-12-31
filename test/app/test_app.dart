@@ -227,9 +227,9 @@ extension TapText on WidgetTester {
     await pumpAndSettle();
   }
 
-  /// The first one that shows.
+  /// The one that shows, if they slide.
   Future<void> closeBanner() async {
-    await tap(find.byTooltip('Close').first);
+    await tap(find.byTooltip('Close').hitTestable().first);
     await pumpAndSettle();
   }
 

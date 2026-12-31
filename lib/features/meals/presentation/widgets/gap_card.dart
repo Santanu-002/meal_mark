@@ -40,19 +40,21 @@ class GapCard extends ConsumerWidget {
             eatenOn: marks.map((mark) => mark.date).toSet(),
           ),
         ),
-        AppButton(
-          label: MarkingStrings.wasAway,
-          variant: AppButtonVariant.tonal,
-          onPressed: isLoading
-              ? null
-              : () => notifier.skip(marks, reason: ChangeReason.away),
-        ),
-        AppButton(
-          label: MarkingStrings.chooseDays,
-          variant: AppButtonVariant.text,
-          onPressed: isLoading
-              ? null
-              : () => showAppSheet(context, GapSheet(marks)),
+        AppButtonRow(
+          primary: AppButton(
+            label: MarkingStrings.wasAway,
+            variant: AppButtonVariant.tonal,
+            onPressed: isLoading
+                ? null
+                : () => notifier.skip(marks, reason: ChangeReason.away),
+          ),
+          secondary: AppButton(
+            label: MarkingStrings.chooseDays,
+            variant: AppButtonVariant.soft,
+            onPressed: isLoading
+                ? null
+                : () => showAppSheet(context, GapSheet(marks)),
+          ),
         ),
       ],
     );

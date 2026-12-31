@@ -16,6 +16,9 @@ enum AppButtonVariant {
   /// Filled with the selection color, for secondary actions.
   tonal,
 
+  /// Filled with the lighter brand color, for a choice next to a tonal one.
+  soft,
+
   /// Only a border, for picking a value inside a form.
   outlined,
 
@@ -95,6 +98,15 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.tonal => FilledButton.tonal(
         onPressed: onPressed,
         style: style,
+        child: child,
+      ),
+      AppButtonVariant.soft => FilledButton(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: context.colors.brandTint,
+          foregroundColor: context.colors.ink,
+          shape: shape.border,
+        ),
         child: child,
       ),
       AppButtonVariant.outlined => OutlinedButton(

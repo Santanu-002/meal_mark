@@ -6,6 +6,7 @@ import 'package:meal_mark/app/router/routes/app_route.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/home/domain/entities/home_notice.dart';
 import 'package:meal_mark/features/home/presentation/providers/open_notices_notifier.dart';
+import 'package:meal_mark/features/home/presentation/widgets/banner_carousel.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_settings.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/current_holiday_card.dart';
@@ -15,9 +16,9 @@ import 'package:meal_mark/features/meals/presentation/widgets/notifications_off_
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/payments_offer_card.dart';
 
-/// Questions and offers for the user, if there are any, each with a gap below.
-/// All look like the banners in the settings, and can be closed. An offer is
-/// then answered. The others are still open, and come back after a while.
+/// Questions and offers for the user, if there are any, with a gap below. They
+/// slide like the banners in the settings, and can be closed. An offer is then
+/// answered. The others are still open, and come back after a while.
 class HomeNotices extends ConsumerWidget {
   const HomeNotices({super.key});
 
@@ -37,18 +38,17 @@ class HomeNotices extends ConsumerWidget {
       if (ref.watch(unconfirmedMarksProvider).value case final marks?
           when marks.isNotEmpty && open.contains(HomeNotice.gap))
         GapCard(marks, onClose: () => close(HomeNotice.gap)),
-      // One offer at a time, so that today’s meals stay in view.
       if (ref.watch(missesNotificationsProvider) &&
           !settings.hasDeclinedNotifications)
         NotificationsOffCard(
           onClose: () =>
               save(settings.copyWith(hasDeclinedNotifications: true)),
-        )
-      else if (ref.watch(offersMarkingProvider))
+        ),
+      if (ref.watch(offersMarkingProvider))
         MarkingOfferCard(
           onClose: () => save(settings.copyWith(hasChosenMarking: true)),
-        )
-      else if (ref.watch(offersPaymentsProvider))
+        ),
+      if (ref.watch(offersPaymentsProvider))
         PaymentsOfferCard(
           onClose: () => save(settings.copyWith(hasChosenPayments: true)),
           onSetUp: () => switch (ref.read(activeVendorsProvider)) {
@@ -61,15 +61,10 @@ class HomeNotices extends ConsumerWidget {
         ),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final notice in notices)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: notice,
-          ),
-      ],
+    if (notices.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: BannerCarousel(notices),
     );
   }
 }

@@ -1,27 +1,27 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart' show kMinFlingVelocity;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
-import 'package:meal_mark/features/home/domain/entities/settings_banner.dart';
 import 'package:meal_mark/features/home/presentation/widgets/banner_page_dots.dart';
-import 'package:meal_mark/features/home/presentation/widgets/settings_banner_card.dart';
 
-/// Shows the eligible settings banners. If there is more than one, it slides on
-/// to the next every few seconds. The first one follows the last, so that it
-/// never runs back.
-class SettingsBannerCarousel extends StatefulWidget {
-  const SettingsBannerCarousel(this.banners, {super.key});
+/// Shows [banners] one at a time, in the same place. If there is more than one,
+/// it slides on to the next every few seconds. The first one follows the last,
+/// so that it never runs back.
+class BannerCarousel extends StatefulWidget {
+  const BannerCarousel(this.banners, {super.key});
 
-  final List<SettingsBanner> banners;
+  /// Not empty. Two of the same type need different keys.
+  final List<Widget> banners;
 
   @override
-  State<SettingsBannerCarousel> createState() => _SettingsBannerCarouselState();
+  State<BannerCarousel> createState() => _BannerCarouselState();
 }
 
-class _SettingsBannerCarouselState extends State<SettingsBannerCarousel>
+class _BannerCarouselState extends State<BannerCarousel>
     with SingleTickerProviderStateMixin {
   static const _autoAdvance = Duration(seconds: 5);
   static const _slideDuration = Duration(milliseconds: 350);
@@ -34,6 +34,9 @@ class _SettingsBannerCarouselState extends State<SettingsBannerCarousel>
 
   int get _current => _page.value.round() % _count;
 
+  /// What makes it the same banner in another build.
+  Object _idOf(Widget banner) => (banner.runtimeType, banner.key);
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -41,15 +44,17 @@ class _SettingsBannerCarouselState extends State<SettingsBannerCarousel>
   }
 
   @override
-  void didUpdateWidget(SettingsBannerCarousel oldWidget) {
+  void didUpdateWidget(BannerCarousel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final old = oldWidget.banners;
-    if (old.length != _count) {
-      // Stays at the same one, or shows the next if that was closed.
-      final oldIndex = _page.value.round() % old.length;
-      final index = widget.banners.indexOf(old[oldIndex]);
-      _page.value = (index < 0 ? oldIndex % _count : index).toDouble();
-    }
+    final old = oldWidget.banners.map(_idOf).toList();
+    final ids = widget.banners.map(_idOf).toList();
+    // The page around it was built again, with the same ones.
+    if (listEquals(old, ids)) return;
+
+    // Stays at the same one, or shows the next if that was closed.
+    final oldIndex = _page.value.round() % old.length;
+    final index = ids.indexOf(old[oldIndex]);
+    _page.value = (index < 0 ? oldIndex % _count : index).toDouble();
     _restartTimer();
   }
 
@@ -112,7 +117,7 @@ class _SettingsBannerCarouselState extends State<SettingsBannerCarousel>
   @override
   Widget build(BuildContext context) {
     final banners = widget.banners;
-    if (banners.length == 1) return SettingsBannerCard(banners.first);
+    if (banners.length == 1) return banners.first;
 
     return AnimatedBuilder(
       animation: _page,
@@ -125,20 +130,20 @@ class _SettingsBannerCarouselState extends State<SettingsBannerCarousel>
             onHorizontalDragUpdate: _drag,
             onHorizontalDragEnd: _endDrag,
             child: ClipRect(
-              // All as high as the highest.
+              // All as high as the highest, so that the page below stays still.
               child: IntrinsicHeight(
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     for (final (index, banner) in banners.indexed)
                       FractionalTranslation(
-                        key: ValueKey(banner),
+                        key: ValueKey(_idOf(banner)),
                         translation: Offset(_distanceTo(index), 0),
                         child: ExcludeFocus(
                           excluding: index != _current,
                           child: ExcludeSemantics(
                             excluding: index != _current,
-                            child: SettingsBannerCard(banner),
+                            child: banner,
                           ),
                         ),
                       ),
