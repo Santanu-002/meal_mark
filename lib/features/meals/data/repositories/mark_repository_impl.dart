@@ -64,7 +64,7 @@ class MarkRepositoryImpl implements MarkRepository {
         rules: await _holidays.getRules(ownerId),
         now: now,
       ).run(isPlanChanging: isPlanChanging);
-      await _local.saveAutomaticMarks(result.marks);
+      await _local.saveAutomaticMarks(result.marks.keys, madeAt: result.marks);
       await _meals.saveAutoFrom(result.autoFrom);
       return result;
     }),

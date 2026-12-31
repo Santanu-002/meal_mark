@@ -61,6 +61,9 @@ class DayMeal extends Equatable {
   /// Skipped, but still to be paid for.
   final bool isCharged;
 
+  /// Whether the app marked it as eaten, and the user did not change that.
+  bool get isMarkedByApp => state == DayMealState.eaten && isAutomatic;
+
   bool get isMarked =>
       state == DayMealState.eaten || state == DayMealState.skipped;
 
@@ -71,6 +74,13 @@ class DayMeal extends Equatable {
     DayMealState.notTaken => true,
     _ => false,
   };
+
+  /// When it is marked, if that is automatic. Without a time, as soon as the
+  /// day is over.
+  DateTime get dueAt =>
+      _time.add(Duration(minutes: minute == null ? 0 : meal.autoDelay));
+
+  DateTime get _time => toMark(MarkStatus.eaten).time;
 
   /// How it is marked now: cleared if it is not.
   MarkStatus get status => switch (state) {
@@ -136,6 +146,20 @@ class MealPlan {
   DayMeal? find(String mealId, DateTime date) {
     final meal = meals.firstOrNullWhere((meal) => meal.id == mealId);
     return meal == null ? null : _resolve(meal, date);
+  }
+
+  /// Whether [dayMeal] is to be marked automatically, sooner or later. What was
+  /// marked before stays as it is, even if it was cleared.
+  bool isAutoMarked(DayMeal dayMeal) {
+    final from = dayMeal.meal.autoFrom;
+    return from != null &&
+        !dayMeal.meal.isArchived &&
+        dayMeal.isExpected &&
+        !dayMeal._time.isBefore(from) &&
+        switch (_marks[(dayMeal.meal.id, dayMeal.date)]?.status) {
+          null || MarkStatus.planned => true,
+          _ => false,
+        };
   }
 
   /// A mark or a change for that date comes first, then the weekday, then the

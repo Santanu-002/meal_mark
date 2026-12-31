@@ -6,7 +6,8 @@ import 'package:meal_mark/features/meals/domain/meal_plan.dart';
 
 /// What automatic marking has to save.
 typedef CatchUp = ({
-  List<MealMark> marks,
+  /// Each with when it was due.
+  Map<MealMark, DateTime> marks,
 
   /// The new [Meal.autoFrom] of the meals that moved on, by meal ID.
   Map<String, DateTime> autoFrom,
@@ -28,11 +29,7 @@ class AutoMarker {
          marks: marks,
          rules: rules,
          today: now.dateOnly,
-       ),
-       _taken = {
-         for (final mark in marks)
-           if (mark.status != MarkStatus.planned) (mark.mealId, mark.date),
-       };
+       );
 
   /// After a longer gap, the user is asked before its meals count.
   static const maxGapDays = 7;
@@ -42,10 +39,6 @@ class AutoMarker {
   /// In local time.
   final DateTime now;
   final MealPlan _plan;
-
-  /// What the user or the app marked before, even if it was cleared. It is
-  /// never replaced.
-  final Set<(String, DateTime)> _taken;
 
   /// Before the plan changes, [isPlanChanging] keeps the new plan from marking
   /// what the old one had off today.
@@ -62,9 +55,9 @@ class AutoMarker {
       DateTime? unfinished;
       for (final date in _datesUntil(today, from.dateOnly)) {
         final dayMeal = _plan.find(meal.id, date)!;
-        if (!_canMark(dayMeal, from)) continue;
+        if (!_plan.isAutoMarked(dayMeal)) continue;
 
-        final dueAt = _dueAt(dayMeal);
+        final dueAt = dayMeal.dueAt;
         if (!dueAt.isAfter(now)) {
           due.add(dayMeal);
           continue;
@@ -83,36 +76,24 @@ class AutoMarker {
       (dayMeal) => today.difference(dayMeal.date).inDays > maxGapDays,
     );
     return (
-      marks: [
+      marks: {
         for (final dayMeal in due)
           dayMeal
-              .toMark(
-                isLongGap && dayMeal.date.isBefore(today)
-                    ? MarkStatus.unconfirmed
-                    : MarkStatus.eaten,
-              )
-              .copyWith(isAutomatic: true),
-      ],
+                  .toMark(
+                    isLongGap && dayMeal.date.isBefore(today)
+                        ? MarkStatus.unconfirmed
+                        : MarkStatus.eaten,
+                  )
+                  .copyWith(isAutomatic: true):
+              dayMeal.dueAt,
+      },
       autoFrom: autoFrom,
       nextDue: nextDue,
     );
   }
 
-  bool _canMark(DayMeal dayMeal, DateTime from) =>
-      dayMeal.isExpected &&
-      !_taken.contains((dayMeal.meal.id, dayMeal.date)) &&
-      !_timeOf(dayMeal).isBefore(from);
-
   static DateTime _startOf(DateTime date) =>
       DateTime(date.year, date.month, date.day);
-
-  static DateTime _timeOf(DayMeal dayMeal) =>
-      dayMeal.toMark(MarkStatus.eaten).time;
-
-  /// Without a time, it is due as soon as the day is over.
-  static DateTime _dueAt(DayMeal dayMeal) => _timeOf(
-    dayMeal,
-  ).add(Duration(minutes: dayMeal.minute == null ? 0 : dayMeal.meal.autoDelay));
 
   static Iterable<DateTime> _datesUntil(DateTime last, DateTime first) sync* {
     for (var date = first; !date.isAfter(last); date = date.plusDays(1)) {

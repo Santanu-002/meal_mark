@@ -252,6 +252,32 @@ void main() {
       expect(history.single.reason, ChangeReason.away);
     });
 
+    test('remembers when a mark was due, not when it was saved', () async {
+      Future<List<DateTime>> changes(DateTime date) async => [
+        for (final change in await marks.watchHistory('1', date).first)
+          change.changedAt,
+      ];
+      final short = automatic.copyWith(autoFrom: DateTime(2026, 12, 29));
+      await meals.saveSetup(
+        '2',
+        meals: [short.copyWith(id: 'x')],
+        vendors: [],
+      );
+      await marks.catchUp('2', now);
+      final history = await marks.watchHistory('2', today.plusDays(-1)).first;
+      expect(history.single.changedAt, DateTime(2026, 12, 29, 13, 30));
+
+      // It was due before the user moved it, so it comes right after that.
+      final before = DateTime.now().subtract(const Duration(seconds: 2));
+      await marks.saveMarks([
+        eaten.copyWith(status: MarkStatus.planned, minute: 9 * 60),
+      ]);
+      await marks.catchUp('1', now);
+      final [marked, moved] = await changes(today);
+      expect(moved.isAfter(before), isTrue);
+      expect(marked.isBefore(moved), isFalse);
+    });
+
     test('does not mark again what the user cleared', () async {
       await marks.catchUp('1', now);
       final eaten = (await marksOf('1')).single;

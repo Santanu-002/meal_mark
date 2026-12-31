@@ -66,7 +66,7 @@ class AutoMarkNotifier extends AsyncNotifier<int> {
     if (result.nextDue case final nextDue?) {
       _timer = Timer(nextDue.difference(now), () => unawaited(catchUp()));
     }
-    final earlier = result.marks.where(
+    final earlier = result.marks.keys.where(
       (mark) =>
           mark.status == MarkStatus.eaten && mark.date.isBefore(now.dateOnly),
     );

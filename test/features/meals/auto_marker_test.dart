@@ -33,7 +33,7 @@ void main() {
   ).run();
 
   List<DateTime> datesOf(CatchUp result) => [
-    for (final mark in result.marks) mark.date,
+    for (final mark in result.marks.keys) mark.date,
   ];
 
   MealMark mark(MarkStatus status, {int? minute}) => MealMark(
@@ -51,9 +51,9 @@ void main() {
     expect(early.nextDue, DateTime(2026, 12, 30, 13, 30));
 
     final result = run(lunch, at: DateTime(2026, 12, 30, 13, 30));
-    expect(result.marks.single.status, MarkStatus.eaten);
-    expect(result.marks.single.isAutomatic, isTrue);
-    expect(result.marks.single.minute, 13 * 60);
+    expect(result.marks.keys.single.status, MarkStatus.eaten);
+    expect(result.marks.keys.single.isAutomatic, isTrue);
+    expect(result.marks.keys.single.minute, 13 * 60);
     expect(result.nextDue, isNull);
   });
 
@@ -85,8 +85,8 @@ void main() {
     expect(early.marks, isEmpty);
 
     final result = run(lunch, marks: [mark(MarkStatus.planned, minute: 720)]);
-    expect(result.marks.single.halfPlates, 3);
-    expect(result.marks.single.vendorId, 'b');
+    expect(result.marks.keys.single.halfPlates, 3);
+    expect(result.marks.keys.single.vendorId, 'b');
   });
 
   test('marks a meal that moved to earlier today', () {
@@ -118,7 +118,7 @@ void main() {
 
     expect(result.marks, hasLength(8));
     expect(
-      result.marks.every((mark) => mark.status == MarkStatus.eaten),
+      result.marks.keys.every((mark) => mark.status == MarkStatus.eaten),
       isTrue,
     );
     expect(result.autoFrom, {'lunch': morningOf(0)});
@@ -127,10 +127,10 @@ void main() {
   test('asks about a longer gap, but marks today', () {
     final result = run(lunch.copyWith(autoFrom: morningOf(8)));
 
-    expect(result.marks.last.date, today);
-    expect(result.marks.last.status, MarkStatus.eaten);
+    expect(result.marks.keys.last.date, today);
+    expect(result.marks.keys.last.status, MarkStatus.eaten);
     expect(
-      result.marks
+      result.marks.keys
           .where((mark) => mark.status == MarkStatus.unconfirmed)
           .map((mark) => mark.date),
       [for (var days = 8; days > 0; days--) daysAgo(days)],

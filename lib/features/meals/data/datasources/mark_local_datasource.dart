@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/database/converters/date_converter.dart';
+import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/extensions/stream_extensions.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
@@ -107,21 +108,54 @@ class MarkLocalDataSource {
     );
   });
 
-  /// Saves marks made by the app. Never replaces what is already marked.
+  /// Saves marks made by the app, just now unless [madeAt] says when. Never
+  /// replaces what is already marked.
   Future<void> saveAutomaticMarks(
-    Iterable<MealMark> marks,
-  ) => _db.transaction(() async {
+    Iterable<MealMark> marks, {
+    Map<MealMark, DateTime> madeAt = const {},
+  }) => _db.transaction(() async {
     final savedMarks = await _savedFor(marks);
     final written = [
       for (final mark in marks)
         if (savedMarks[mark.key]?.status case null || MarkStatus.planned) mark,
     ];
+    // Not a change yet: the user is still to answer.
+    final history = written.where(
+      (mark) => mark.status != MarkStatus.unconfirmed,
+    );
     await _write(
       written,
-      // Not a change yet: the user is still to answer.
-      history: written.where((mark) => mark.status != MarkStatus.unconfirmed),
+      history: history,
+      changedAt: await _notBeforeLastChange(history, madeAt),
     );
   });
+
+  /// A meal that was moved to an earlier time was due before that change.
+  Future<Map<MealMark, DateTime>> _notBeforeLastChange(
+    Iterable<MealMark> marks,
+    Map<MealMark, DateTime> madeAt,
+  ) async {
+    if (marks.isEmpty || madeAt.isEmpty) return const {};
+
+    final dates = marks.map((mark) => _dates.toSql(mark.date));
+    final rows =
+        await (_db.select(_db.markHistory)
+              ..where(
+                (row) =>
+                    row.mealId.isIn({for (final mark in marks) mark.mealId}) &
+                    row.date.isBetweenValues(dates.min()!, dates.max()!),
+              )
+              ..orderBy([(row) => OrderingTerm.asc(row.rowId)]))
+            .get();
+    final lastChanges = {
+      for (final row in rows) (row.mealId, row.date): row.changedAt,
+    };
+    return {
+      for (final mark in marks)
+        if (madeAt[mark] case final madeAt?)
+          mark: madeAt.orLater(lastChanges[mark.key] ?? madeAt),
+    };
+  }
 
   /// What is saved now for the meals and dates of [marks], read at once.
   Future<Map<MarkKey, MealMark>> _savedFor(Iterable<MealMark> marks) async {
@@ -143,6 +177,7 @@ class MarkLocalDataSource {
     Iterable<MealMark> marks, {
     required Iterable<MealMark> history,
     Iterable<MealMark> removed = const [],
+    Map<MealMark, DateTime> changedAt = const {},
     ChangeReason? reason,
     String? note,
   }) => _db.batch((batch) {
@@ -150,7 +185,14 @@ class MarkLocalDataSource {
       ..insertAllOnConflictUpdate(_db.mealMarks, marks.map(_toRow))
       ..insertAll(
         _db.markHistory,
-        history.map((mark) => _toHistoryRow(mark, reason, note)),
+        history.map(
+          (mark) => _toHistoryRow(
+            mark,
+            changedAt: changedAt[mark] ?? DateTime.now(),
+            reason: reason,
+            note: note,
+          ),
+        ),
       );
     for (final mark in removed) {
       batch.deleteWhere(
@@ -175,14 +217,15 @@ class MarkLocalDataSource {
   ).toCompanion(false);
 
   static MarkHistoryRow _toHistoryRow(
-    MealMark mark,
-    ChangeReason? reason,
-    String? note,
-  ) => MarkHistoryRow(
+    MealMark mark, {
+    required DateTime changedAt,
+    required ChangeReason? reason,
+    required String? note,
+  }) => MarkHistoryRow(
     id: const Uuid().v4(),
     mealId: mark.mealId,
     date: mark.date,
-    changedAt: DateTime.now(),
+    changedAt: changedAt,
     status: mark.status.name,
     vendorId: mark.vendorId,
     halfPlates: mark.halfPlates,
