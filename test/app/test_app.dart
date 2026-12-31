@@ -26,6 +26,7 @@ import 'package:meal_mark/features/profile/presentation/providers/profile_di_pro
 import 'package:meal_mark/features/sync/presentation/providers/sync_di_providers.dart';
 
 import '../features/sync/fake_sync_server.dart';
+import 'fake_background_service.dart';
 import 'fake_notification_service.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
@@ -63,6 +64,7 @@ class TestApp {
 
   final FakeSyncServer server;
   final phone = FakeNotificationService();
+  final background = FakeBackgroundService();
   final auth = MockAuthRepository();
   final profiles = MockProfileRepository();
 
@@ -103,6 +105,32 @@ class TestApp {
     ).withVendor(vendorId),
   );
 
+  /// The providers alone, without any screen.
+  Future<ProviderContainer> createContainer({
+    UserSession session = const SignedIn('1'),
+    Stream<UserSession>? changes,
+  }) async {
+    when(() => auth.session).thenReturn(session);
+    when(() => auth.watchSession())
+        .thenAnswer((_) => changes ?? Stream.value(session));
+    final container = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        authRepositoryProvider.overrideWithValue(auth),
+        profileRepositoryProvider.overrideWithValue(profiles),
+        appDatabaseProvider.overrideWithValue(database),
+        backgroundServiceProvider.overrideWithValue(background),
+        notificationServiceProvider.overrideWithValue(phone),
+        syncRemoteDataSourceProvider.overrideWithValue(server),
+        sharedPreferencesProvider.overrideWithValue(
+          await SharedPreferences.getInstance(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    return container;
+  }
+
   Future<void> pump(
     WidgetTester tester, {
     UserSession session = const SignedOut(),
@@ -113,23 +141,7 @@ class TestApp {
       ..physicalSize = const Size(390, 844)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    when(() => auth.session).thenReturn(session);
-    when(() => auth.watchSession())
-        .thenAnswer((_) => changes ?? Stream.value(session));
-    final container = ProviderContainer(
-      retry: (_, _) => null,
-      overrides: [
-        authRepositoryProvider.overrideWithValue(auth),
-        profileRepositoryProvider.overrideWithValue(profiles),
-        appDatabaseProvider.overrideWithValue(database),
-        notificationServiceProvider.overrideWithValue(phone),
-        syncRemoteDataSourceProvider.overrideWithValue(server),
-        sharedPreferencesProvider.overrideWithValue(
-          await SharedPreferences.getInstance(),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
+    final container = await createContainer(session: session, changes: changes);
     // Startup waits for this behind the splash screen.
     var isLoaded = false;
     final loading = AppBootstrap.loadFirstScreen(container)

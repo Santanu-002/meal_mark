@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -26,7 +27,7 @@ const asha = 'asha';
 
 /// A phone with its own database, on which Asha is signed in.
 class Phone {
-  Phone._(SyncRemoteDataSource server, this.preferences) {
+  Phone._(SyncRemoteDataSource server, this.preferences, this.database) {
     // Each phone has its own.
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     marks = MarkRepositoryImpl(markSource, meals, holidays);
@@ -42,17 +43,27 @@ class Phone {
     );
   }
 
-  static Future<Phone> create(SyncRemoteDataSource server) async {
+  /// Two with the same [file] are the app and the job of one phone.
+  static Future<Phone> create(SyncRemoteDataSource server, {File? file}) async {
     SharedPreferences.setMockInitialValues({});
     return Phone._(
       server,
       AppPreferences(await SharedPreferences.getInstance()),
+      AppDatabase(
+        file == null
+            ? NativeDatabase.memory()
+            : NativeDatabase.createInBackground(
+                file,
+                setup: (database) =>
+                    database.execute('PRAGMA busy_timeout = 10000'),
+              ),
+      ),
     );
   }
 
   final AppPreferences preferences;
 
-  final database = AppDatabase(NativeDatabase.memory());
+  final AppDatabase database;
   late final markSource = MarkLocalDataSource(database);
   late final meals = MealLocalDataSource(database);
   late final holidays = HolidayLocalDataSource(database);

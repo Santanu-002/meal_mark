@@ -288,7 +288,8 @@ void main() {
     test('twice at the same time', () async {
       await Future.wait([phone.syncNow(), phone.syncNow()]);
 
-      expect(server.requests, ['pull', 'start', 'push']);
+      // The second one waits, and then has nothing left to send.
+      expect(server.requests, ['pull', 'start', 'push', 'pull']);
     });
 
     test('any further once it is turned off', () async {

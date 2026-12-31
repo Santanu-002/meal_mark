@@ -37,6 +37,45 @@ void main() {
     }
   });
 
+  group('the phone’s job is for', () {
+    SyncStatus status(
+      SyncFrequency frequency, {
+      bool isOn = true,
+      int waiting = 0,
+      int refused = 0,
+    }) => SyncStatus(
+      isOn: isOn,
+      frequency: frequency,
+      syncedAt: now,
+      waiting: waiting,
+      refused: refused,
+    );
+
+    test('changes that are waiting, but not those that were refused', () {
+      const everyChange = SyncFrequency.everyChange;
+      expect(nextJobAt(status(everyChange)), isNull);
+      expect(nextJobAt(status(everyChange, waiting: 2)), now);
+      expect(nextJobAt(status(everyChange, waiting: 2, refused: 2)), isNull);
+    });
+
+    test('the next day or week', () {
+      expect(
+        nextJobAt(status(SyncFrequency.daily)),
+        now.add(const Duration(days: 1)),
+      );
+      expect(
+        nextJobAt(status(SyncFrequency.weekly)),
+        now.add(const Duration(days: 7)),
+      );
+    });
+
+    test('nobody who did not ask for it', () {
+      expect(nextJobAt(null), isNull);
+      expect(nextJobAt(status(SyncFrequency.manual, waiting: 1)), isNull);
+      expect(nextJobAt(status(SyncFrequency.daily, isOn: false)), isNull);
+    });
+  });
+
   test('syncs by itself only as often as chosen', () {
     const change = SyncCause.change;
     expect(syncs(SyncFrequency.everyChange, change, ago: Duration.zero), true);
