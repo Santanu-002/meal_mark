@@ -1,10 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
+import 'package:meal_mark/features/auth/presentation/widgets/account_tile.dart';
+import 'package:meal_mark/features/auth/presentation/widgets/google_sign_in_button.dart';
+import 'package:meal_mark/features/auth/presentation/widgets/sign_in_sheet.dart';
 
 import 'test_app.dart';
 
@@ -94,6 +100,14 @@ void main() {
       expect(find.text('Sign out'), findsNothing);
 
       await tester.tapText('Sign in');
+      expect(find.byType(SignInSheet), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SignInSheet),
+          matching: find.text('Continue with Google'),
+        ),
+      );
+      await tester.pumpAndSettle();
       verify(() => app.auth.signInWithGoogle()).called(1);
     });
 
@@ -104,6 +118,73 @@ void main() {
       await tester.tapText('Continue with Google');
 
       expect(find.text('No luck'), findsOneWidget);
+    });
+
+    testWidgets('only spins the sign-in button that was tapped', (
+      tester,
+    ) async {
+      final signIn = Completer<Either<AppFailure, Unit>>();
+      when(() => app.auth.signInWithGoogle()).thenAnswer((_) => signIn.future);
+      await launch(tester);
+
+      await tester.tap(find.text('Continue with Google'));
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byType(GoogleSignInButton),
+          matching: find.byType(AppSpinner),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AccountTile),
+          matching: find.byType(AppSpinner),
+        ),
+        findsNothing,
+      );
+
+      // Tapping the other control while busy does not start a second sign-in.
+      await tester.tap(find.text('Sign in'));
+      await tester.pump();
+      verify(() => app.auth.signInWithGoogle()).called(1);
+
+      signIn.complete(left(const ServerFailure('No luck')));
+      await tester.pumpAndSettle();
+
+      // Tapping the list row opens the sign-in sheet; its button spins without
+      // spinning the banner button behind it or re-showing the banner's error.
+      final second = Completer<Either<AppFailure, Unit>>();
+      when(() => app.auth.signInWithGoogle()).thenAnswer((_) => second.future);
+      await tester.ensureVisible(find.text('Sign in'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sign in'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SignInSheet), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SignInSheet),
+          matching: find.text('Continue with Google'),
+        ),
+      );
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byType(SignInSheet),
+          matching: find.byType(AppSpinner),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AccountTile),
+          matching: find.byType(AppSpinner),
+        ),
+        findsNothing,
+      );
+
+      second.complete(right(unit));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('can close the banner, and still sign in', (tester) async {
@@ -117,6 +198,14 @@ void main() {
       expect(find.text(signIn), findsNothing);
 
       await tester.tapText('Sign in');
+      expect(find.byType(SignInSheet), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SignInSheet),
+          matching: find.text('Continue with Google'),
+        ),
+      );
+      await tester.pumpAndSettle();
       verify(() => app.auth.signInWithGoogle()).called(1);
     });
 

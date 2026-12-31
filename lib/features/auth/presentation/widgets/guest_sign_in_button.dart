@@ -1,18 +1,17 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/features/auth/constants/auth_strings.dart';
-import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
+import 'package:meal_mark/features/auth/presentation/widgets/sign_in_sheet.dart';
 
-/// Takes a guest back to the welcome screen to sign in.
-class GuestSignInButton extends ConsumerWidget {
+/// Opens a sign-in sheet so a guest stays on this screen.
+class GuestSignInButton extends StatelessWidget {
   const GuestSignInButton({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AppButton(
+  Widget build(BuildContext context) => AppButton(
     label: AuthStrings.signIn,
     variant: AppButtonVariant.text,
-    onPressed: ref.read(sessionProvider.notifier).leaveGuest,
+    onPressed: () => showAppSheet(context, const SignInSheet()),
   );
 }

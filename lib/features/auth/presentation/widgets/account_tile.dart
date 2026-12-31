@@ -6,6 +6,7 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/auth/constants/auth_strings.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
+import 'package:meal_mark/features/auth/presentation/widgets/sign_in_sheet.dart';
 
 /// Signs a guest in, and everyone else out.
 class AccountTile extends ConsumerWidget {
@@ -16,9 +17,10 @@ class AccountTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.showErrorsOf(authProvider);
+    final authState = authStateForProvider(AuthSource.accountTile);
+    ref.showErrorsOf(authState);
     final isGuest = ref.watch(sessionProvider) is Guest;
-    final isLoading = ref.watch(authProvider).isLoading;
+    final isLoading = !isGuest && ref.watch(authState).isLoading;
     final auth = ref.read(authProvider.notifier);
 
     return AppTile(
@@ -33,8 +35,11 @@ class AccountTile extends ConsumerWidget {
       onTap: isLoading
           ? null
           : isGuest
-          ? auth.signIn
-          : () => auth.signOut(before: beforeSignOut),
+          ? () => showAppSheet(context, const SignInSheet())
+          : () => auth.signOut(
+              before: beforeSignOut,
+              from: AuthSource.accountTile,
+            ),
     );
   }
 }

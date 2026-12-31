@@ -61,7 +61,7 @@ void main() {
       await tester.tap(find.text('Sign in'));
       await tester.pumpAndSettle();
       expect(find.text('Continue with Google'), findsOneWidget);
-      verify(() => app.auth.setGuest(isGuest: false)).called(1);
+      verifyNever(() => app.auth.setGuest(isGuest: false));
     });
 
     testWidgets('remembers a guest', (tester) async {

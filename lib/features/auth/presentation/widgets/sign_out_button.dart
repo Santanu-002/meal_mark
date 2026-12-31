@@ -19,14 +19,16 @@ class SignOutButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.showErrorsOf(authProvider);
+    final authState = authStateForProvider(AuthSource.signOutButton);
+    ref.showErrorsOf(authState);
 
     return AppButton(
       label: label,
       variant: AppButtonVariant.text,
-      isLoading: ref.watch(authProvider).isLoading,
-      onPressed: () =>
-          ref.read(authProvider.notifier).signOut(before: beforeSignOut),
+      isLoading: ref.watch(authState).isLoading,
+      onPressed: () => ref
+          .read(authProvider.notifier)
+          .signOut(before: beforeSignOut, from: AuthSource.signOutButton),
     );
   }
 }

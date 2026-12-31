@@ -9,11 +9,14 @@ import 'package:meal_mark/features/auth/presentation/providers/auth_providers.da
 
 /// Signs in with Google, showing its own progress and errors.
 class GoogleSignInButton extends ConsumerWidget {
-  const GoogleSignInButton({super.key});
+  const GoogleSignInButton({this.source = AuthSource.googleButton, super.key});
+
+  final AuthSource source;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.showErrorsOf(authProvider);
+    final authState = authStateForProvider(source);
+    ref.showErrorsOf(authState);
 
     return AppButton(
       label: AuthStrings.continueWithGoogle,
@@ -22,8 +25,8 @@ class GoogleSignInButton extends ConsumerWidget {
         width: AppSizes.icon,
         excludeFromSemantics: true,
       ),
-      isLoading: ref.watch(authProvider).isLoading,
-      onPressed: ref.read(authProvider.notifier).signIn,
+      isLoading: ref.watch(authState).isLoading,
+      onPressed: () => ref.read(authProvider.notifier).signIn(from: source),
     );
   }
 }
