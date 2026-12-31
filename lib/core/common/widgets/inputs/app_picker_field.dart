@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/app_haptic.dart';
+import 'package:meal_mark/core/common/widgets/buttons/app_icon_button.dart';
 import 'package:meal_mark/core/common/widgets/inputs/labeled_field.dart';
+import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
@@ -16,6 +18,7 @@ class AppPickerField<T extends Object> extends StatelessWidget {
     required this.format,
     required this.pick,
     required this.onChanged,
+    this.onCleared,
     this.validator,
     this.isEnabled = true,
     super.key,
@@ -32,6 +35,9 @@ class AppPickerField<T extends Object> extends StatelessWidget {
   /// Opens the dialog. Returns null if the user closes it.
   final Future<T?> Function() pick;
   final ValueChanged<T> onChanged;
+
+  /// Shows a button that empties the field.
+  final VoidCallback? onCleared;
   final FormFieldValidator<T>? validator;
 
   /// If not, it cannot be opened and is not validated.
@@ -66,7 +72,13 @@ class AppPickerField<T extends Object> extends StatelessWidget {
               enabled: isEnabled,
               hintText: hint,
               errorText: field.errorText,
-              suffixIcon: Icon(icon),
+              suffixIcon: field.value == null || onCleared == null || !isEnabled
+                  ? Icon(icon)
+                  : AppIconButton(
+                      label: AppStrings.clear,
+                      icon: Icons.close_rounded,
+                      onPressed: onCleared,
+                    ),
             ),
             child: switch (field.value) {
               final value? => Text(

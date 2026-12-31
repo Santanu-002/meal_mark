@@ -12,6 +12,7 @@ class AppDateField extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     required this.onChanged,
+    this.onCleared,
     this.validator,
     this.isEnabled = true,
     super.key,
@@ -24,6 +25,9 @@ class AppDateField extends StatelessWidget {
 
   /// Gets a `dateOnly` date.
   final ValueChanged<DateTime> onChanged;
+
+  /// Shows a button that empties the field.
+  final VoidCallback? onCleared;
   final FormFieldValidator<DateTime>? validator;
   final bool isEnabled;
 
@@ -55,6 +59,7 @@ class AppDateField extends StatelessWidget {
       return date?.dateOnly;
     },
     onChanged: onChanged,
+    onCleared: onCleared,
     validator: validator,
     isEnabled: isEnabled,
   );
