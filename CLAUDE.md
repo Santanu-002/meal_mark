@@ -181,8 +181,9 @@ Service → data source → repository → provider → screen. Each layer uses 
   `tonal` Back or an `errorTonal` Remove.
 - Use `AppIconButton` for an action shown as an icon, and `AppChoiceButton` (or `OptionPicker`, for a
   labeled set) to pick one of several. For short text use `AppActionChip` and `AppChoiceChip`, and
-  `AppCardTile` for an item of a list. Put other grouped content in an `AppCard`, and a
-  question or notice with buttons in an `AppMessageCard`.
+  `AppCardTile` for an item of a list. Put rows that belong together in an `AppTileGroup` of `AppTile`s, such as
+  in the settings, other grouped content in an `AppCard`, and a question or notice with buttons in an
+  `AppMessageCard`. With `onClose`, the user can close it.
 - Shared widgets and snack bars already play an `AppHaptic`. Pass `haptic:` to a button that means more
   than a tap, and wrap the callback of any other tappable widget in `AppHaptic.tap.on(...)`.
 - Show a state with `AppStatusBadge`, and any other small detail with `AppTag`.
@@ -212,6 +213,8 @@ Service → data source → repository → provider → screen. Each layer uses 
 - While data loads, `AsyncView` shimmers as a `ListSkeleton`. Pass `loading:` where the content has another
   shape, built from `AppSkeleton`. Use `AppSkeleton.partial` to show what is known, such as dates, and wrap only
   what is not in `Skeleton.replace` with a `Bone`. A shimmer never has colors of its own.
+- The settings show one `SettingsBanner` at a time, which `settingsBannerProvider` picks. For another offer, add a
+  value there. `BannerClosing` decides when a closed one comes back.
 - Finish startup work in `AppBootstrap` behind the native splash, not on a loading screen. What home needs goes
   in `homeReadyProvider`.
 - Watch a provider in the smallest widget that shows it, with `select` for a part of it. Use a `StatefulWidget`
