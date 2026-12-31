@@ -40,9 +40,19 @@ class _AppMoneyFieldState extends State<AppMoneyField> {
   );
 
   /// Up to a crore, with two decimals.
-  static final _amount = FilteringTextInputFormatter.allow(
-    RegExp(r'^\d{0,7}(\.\d{0,2})?'),
-  );
+  static final _amount = RegExp(r'^\d{0,7}(\.\d{0,2})?$');
+
+  /// Accepts a pasted `₹1,200`, and ignores what would not be an amount.
+  static final _formatter = TextInputFormatter.withFunction((before, after) {
+    final text = after.text.replaceAll(RegExp(r'[₹,\s]'), '');
+    if (!_amount.hasMatch(text)) return before;
+    return text == after.text
+        ? after
+        : TextEditingValue(
+            text: text,
+            selection: TextSelection.collapsed(offset: text.length),
+          );
+  });
 
   @override
   void dispose() {
@@ -71,7 +81,7 @@ class _AppMoneyFieldState extends State<AppMoneyField> {
     autofocus: widget.autofocus,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     textInputAction: TextInputAction.done,
-    inputFormatters: [_amount],
+    inputFormatters: [_formatter],
     validator: _validate,
     onChanged: (text) => widget.onChanged(parseRupees(text)),
   );

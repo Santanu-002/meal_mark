@@ -4,8 +4,8 @@ import 'package:meal_mark/core/common/widgets/inputs/app_option_tile.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
-/// Asks for one of a few large answers. Without a [value], it is required
-/// before the form can be saved.
+/// Asks for one of a few large answers. The form needs one if there is a
+/// [requiredMessage].
 class AppOptionGroup<T extends Object> extends StatelessWidget {
   const AppOptionGroup({
     required this.value,
