@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:image/image.dart' as image;
+import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/error/app_exception.dart';
@@ -71,6 +72,22 @@ void main() {
 
       expect(find.text('asha@example.com'), findsOneWidget);
       expect(find.text('A'), findsOneWidget);
+    });
+
+    testWidgets('has the camera button on the edge of the picture', (
+      tester,
+    ) async {
+      await openSettings(tester);
+
+      final picture = tester.getRect(find.byType(AppProfileAvatar));
+      final button = tester.getCenter(find.byTooltip('Change your picture'));
+      final screen = tester.getRect(find.byType(Scaffold).last);
+
+      expect(
+        (button - picture.center).distance,
+        moreOrLessEquals(picture.width / 2, epsilon: 0.5),
+      );
+      expect(picture.center.dx, moreOrLessEquals(screen.center.dx));
     });
   });
 

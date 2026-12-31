@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -56,10 +58,19 @@ class ProfileHeader extends ConsumerWidget {
 class _Picture extends ConsumerWidget {
   const _Picture();
 
+  /// How far the button reaches past the picture, when its center is on the
+  /// edge of the circle, halfway between the bottom and the side.
+  static const double _overhang =
+      (AppSizes.minTouchTarget - AppSizes.largeAvatar * (1 - math.sqrt1_2)) / 2;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => Stack(
     children: [
-      const ProfileAvatar(size: AppSizes.largeAvatar),
+      const Padding(
+        // On both sides, so that the picture is in the middle.
+        padding: EdgeInsets.fromLTRB(_overhang, 0, _overhang, _overhang),
+        child: ProfileAvatar(size: AppSizes.largeAvatar),
+      ),
       PositionedDirectional(
         end: 0,
         bottom: 0,
