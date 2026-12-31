@@ -9,7 +9,7 @@ import 'package:meal_mark/features/meals/domain/entities/meal_settings.dart';
 import 'package:meal_mark/features/meals/domain/meal_plan.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/calendar_day.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/meal_colors.dart';
 
 /// The dates of [range] in weeks, each with its meals.
 class CalendarGrid extends ConsumerWidget {
@@ -40,18 +40,6 @@ class CalendarGrid extends ConsumerWidget {
         date.isBefore(range.from) || date.isAfter(range.to) ? null : date,
     ];
     final vendors = ref.watch(vendorsByIdProvider);
-    final colors = ref.watch(
-      mealSettingsProvider.select((settings) => settings.colors),
-    );
-
-    Color colorOf(DayMeal item) => switch (colors) {
-      CalendarColors.vendor =>
-        vendors[item.vendorId]?.color.of(context) ??
-            context.colorScheme.secondary,
-      CalendarColors.meal =>
-        context.colors.vendors[plan.meals.indexOf(item.meal) %
-            context.colors.vendors.length],
-    };
 
     return Column(
       spacing: AppSpacing.xs,
@@ -83,7 +71,9 @@ class CalendarGrid extends ConsumerWidget {
                           date: date,
                           dayMeals: plan.on(date, vendorId: vendorId),
                           vendors: vendors,
-                          colorOf: colorOf,
+                          colorOf: (item) =>
+                              mealColorOf(context, ref, item) ??
+                              context.colorScheme.secondary,
                           hasIcons: view == CalendarView.week,
                           isToday: date == plan.today,
                           onTap: () => onDayTap(date),

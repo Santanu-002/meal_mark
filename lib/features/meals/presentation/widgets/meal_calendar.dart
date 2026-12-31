@@ -60,41 +60,56 @@ class _MealCalendarState extends ConsumerState<MealCalendar> {
     final isMonth = settings.view == CalendarView.month;
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
       children: [
-        Row(
+        // The buttons go below the title when both do not fit.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: Text(
-                isMonth
-                    ? localizations.formatMonthYear(_date)
-                    : '${localizations.formatShortMonthDay(range.from)} – '
-                          '${localizations.formatShortMonthDay(range.to)}',
-                style: context.textTheme.titleLarge,
-              ),
+            Text(
+              isMonth
+                  ? localizations.formatMonthYear(_date)
+                  : '${localizations.formatShortMonthDay(range.from)} – '
+                        '${localizations.formatShortMonthDay(range.to)}',
+              style: context.textTheme.titleLarge,
             ),
-            AppIconButton(
-              label: isMonth ? MealsStrings.showWeek : MealsStrings.showMonth,
-              icon: isMonth
-                  ? Icons.calendar_view_week_rounded
-                  : Icons.calendar_view_month_rounded,
-              onPressed: () => ref
-                  .read(mealSettingsProvider.notifier)
-                  .save(
-                    settings.copyWith(
-                      view: isMonth ? CalendarView.week : CalendarView.month,
-                    ),
-                  ),
-            ),
-            AppIconButton(
-              label: MealsStrings.previous,
-              icon: Icons.chevron_left_rounded,
-              onPressed: () => _move(-1),
-            ),
-            AppIconButton(
-              label: MealsStrings.next,
-              icon: Icons.chevron_right_rounded,
-              onPressed: () => _move(1),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppIconButton(
+                  label: isMonth
+                      ? MealsStrings.showWeek
+                      : MealsStrings.showMonth,
+                  icon: isMonth
+                      ? Icons.calendar_view_week_rounded
+                      : Icons.calendar_view_month_rounded,
+                  onPressed: () => ref
+                      .read(mealSettingsProvider.notifier)
+                      .save(
+                        settings.copyWith(
+                          view: isMonth
+                              ? CalendarView.week
+                              : CalendarView.month,
+                        ),
+                      ),
+                ),
+                AppIconButton(
+                  label: isMonth
+                      ? MealsStrings.previousMonth
+                      : MealsStrings.previousWeek,
+                  icon: Icons.chevron_left_rounded,
+                  onPressed: () => _move(-1),
+                ),
+                AppIconButton(
+                  label: isMonth
+                      ? MealsStrings.nextMonth
+                      : MealsStrings.nextWeek,
+                  icon: Icons.chevron_right_rounded,
+                  onPressed: () => _move(1),
+                ),
+              ],
             ),
           ],
         ),

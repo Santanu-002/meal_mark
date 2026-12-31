@@ -417,7 +417,10 @@ void main() {
       await addMeal(Guest.id, autoFrom: daysAgo(3));
       await pumpApp(tester, session: const Guest());
 
-      expect(find.text('3 meals marked while you were away'), findsOneWidget);
+      expect(
+        find.text('3 meals from earlier days marked automatically'),
+        findsOneWidget,
+      );
       await tester.pumpAndSettle(const Duration(seconds: 5));
     });
 

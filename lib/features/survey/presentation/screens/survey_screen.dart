@@ -102,7 +102,10 @@ class _NextButton extends ConsumerWidget {
     };
 
     void next() {
-      if (draft.step == SurveyStep.meals && draft.meals.isEmpty) {
+      final needsMeals =
+          draft.step == SurveyStep.meals || draft.step == SurveyStep.review;
+      if (needsMeals && draft.meals.isEmpty) {
+        survey.goTo(SurveyStep.meals);
         context.showSnackBar(
           SurveyStrings.mealsRequired,
           type: AppStatus.warning,

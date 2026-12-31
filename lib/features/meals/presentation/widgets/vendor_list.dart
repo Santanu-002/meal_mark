@@ -39,7 +39,7 @@ class VendorList extends StatelessWidget {
       for (final vendor in vendors)
         AppCardTile(
           key: ValueKey(vendor.id),
-          leading: RoundIcon(vendor.icon.data, color: vendor.color),
+          leading: RoundIcon(vendor.icon.data, color: vendor.color.of(context)),
           title: vendor.name,
           subtitle: Text(_mealsOf(vendor)),
           onTap: () => onOpen(vendor),

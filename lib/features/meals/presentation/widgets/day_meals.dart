@@ -27,7 +27,11 @@ class DayMeals extends ConsumerWidget {
       builder: (plan) {
         final dayMeals = plan.on(date, vendorId: vendorId);
         if (dayMeals.isEmpty) {
-          return const Text(MealsStrings.noMealsOnDay);
+          return Text(
+            vendorId == null
+                ? MealsStrings.noMealsOnDay
+                : MealsStrings.noProviderMealsOnDay,
+          );
         }
         return Column(
           spacing: AppSpacing.sm,

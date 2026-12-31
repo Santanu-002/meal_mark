@@ -4,6 +4,7 @@ import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/auto_delay_dropdown.dart';
 
 /// How a meal is marked. Its switches reach the edges.
 class MarkingFields extends StatelessWidget {
@@ -43,26 +44,5 @@ class MarkingFields extends StatelessWidget {
               onChanged(meal.copyWith(isBlankNotTaken: isBlankNotTaken)),
         ),
     ],
-  );
-}
-
-/// How long after its time a meal is marked.
-class AutoDelayDropdown extends StatelessWidget {
-  const AutoDelayDropdown({
-    required this.minutes,
-    required this.onChanged,
-    super.key,
-  });
-
-  final int minutes;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) => AppDropdown(
-    label: MarkingStrings.delay,
-    value: minutes,
-    options: Meal.autoDelays,
-    labelOf: MarkingStrings.delayOf,
-    onChanged: onChanged,
   );
 }

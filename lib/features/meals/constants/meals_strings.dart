@@ -13,6 +13,7 @@ abstract final class MealsStrings {
   static const mealName = 'Meal name';
   static const mealNameHint = 'Such as Lunch';
   static const noMealsOnDay = 'No meals on this day';
+  static const noProviderMealsOnDay = 'No meals from them on this day';
   static const removeMeal = 'Remove meal';
   static const removeMealMessage =
       'It will no longer show up. Days you already marked are kept.';
@@ -53,13 +54,14 @@ abstract final class MealsStrings {
   static const nameTaken = 'You already have one with this name';
 
   static const today = 'Today';
-  static const previous = 'Previous';
-  static const next = 'Next';
+  static const previousMonth = 'Previous month';
+  static const nextMonth = 'Next month';
+  static const previousWeek = 'Previous week';
+  static const nextWeek = 'Next week';
   static const showWeek = 'Show a week';
   static const showMonth = 'Show a month';
   static const allProviders = 'All';
   static const calendar = 'Calendar';
-  static const calendarView = 'Show';
   static const calendarColors = 'Colors show';
   static const eaten = 'Eaten';
   static const skip = 'Skip';
@@ -111,11 +113,6 @@ abstract final class MealsStrings {
     DayMealState.unmarked ||
     DayMealState.notTaken ||
     DayMealState.notStarted => notMarked,
-  };
-
-  static String viewOf(CalendarView view) => switch (view) {
-    CalendarView.month => 'A month',
-    CalendarView.week => 'A week',
   };
 
   static String colorsOf(CalendarColors colors) => switch (colors) {

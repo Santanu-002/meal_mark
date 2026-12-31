@@ -20,21 +20,23 @@ class AppOptionTile extends StatelessWidget {
   final VoidCallback onSelected;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    inMutuallyExclusiveGroup: true,
-    selected: isSelected,
-    child: AppCard(
-      padding: EdgeInsets.zero,
-      child: ListTile(
-        leading: Icon(
-          isSelected
-              ? Icons.radio_button_checked_rounded
-              : Icons.radio_button_off_rounded,
-          color: isSelected ? context.colorScheme.primary : null,
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      inMutuallyExclusiveGroup: true,
+      selected: isSelected,
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        child: ListTile(
+          leading: Icon(
+            isSelected
+                ? Icons.radio_button_checked_rounded
+                : Icons.radio_button_off_rounded,
+            color: isSelected ? context.colorScheme.primary : null,
+          ),
+          title: Text(title),
+          subtitle: Text(message),
+          onTap: AppHaptic.selection.on(onSelected),
         ),
-        title: Text(title),
-        subtitle: Text(message),
-        onTap: AppHaptic.selection.on(onSelected),
       ),
     ),
   );

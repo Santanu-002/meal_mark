@@ -12,6 +12,7 @@ import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/meal_plan.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/mark_sheet.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/meal_colors.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/round_icon.dart';
 
@@ -43,7 +44,10 @@ class DayMealTile extends ConsumerWidget {
     ];
 
     return AppCardTile(
-      leading: RoundIcon(meal.icon.data, color: vendor?.color),
+      leading: RoundIcon(
+        meal.icon.data,
+        color: mealColorOf(context, ref, dayMeal),
+      ),
       title: meal.name,
       subtitle: details.isEmpty && labels.isEmpty
           ? null

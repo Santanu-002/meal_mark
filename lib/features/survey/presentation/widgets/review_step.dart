@@ -9,12 +9,12 @@ import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/week_times.dart';
 import 'package:meal_mark/features/meals/domain/meal_plan.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/marking_fields.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/auto_delay_dropdown.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/round_icon.dart';
 import 'package:meal_mark/features/survey/constants/survey_strings.dart';
 import 'package:meal_mark/features/survey/presentation/providers/survey_providers.dart';
-import 'package:meal_mark/features/survey/presentation/widgets/meals_step.dart';
+import 'package:meal_mark/features/survey/presentation/widgets/survey_meal_sheet.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/survey_question.dart';
 
 /// Shows the plan before automatic marking starts.

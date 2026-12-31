@@ -117,7 +117,7 @@ class _VendorFormState extends State<VendorForm> {
               selected: _vendor.color,
               options: VendorColor.values,
               labelOf: MealsStrings.colorOf,
-              builder: (color) => RoundIcon(null, color: color),
+              builder: (color) => RoundIcon(null, color: color.of(context)),
               onSelected: (color) =>
                   setState(() => _vendor = _vendor.copyWith(color: color)),
             ),
@@ -126,7 +126,8 @@ class _VendorFormState extends State<VendorForm> {
               selected: _vendor.icon,
               options: VendorIcon.values,
               labelOf: MealsStrings.vendorIconOf,
-              builder: (icon) => RoundIcon(icon.data, color: _vendor.color),
+              builder: (icon) =>
+                  RoundIcon(icon.data, color: _vendor.color.of(context)),
               onSelected: (icon) =>
                   setState(() => _vendor = _vendor.copyWith(icon: icon)),
             ),

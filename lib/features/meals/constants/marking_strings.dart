@@ -26,10 +26,10 @@ abstract final class MarkingStrings {
   static const chooseDaysTitle = 'Which days did you eat?';
 
   static String gapMessage(int meals, String from, String to) =>
-      '${mealsOf(meals)} from $from to $to are not counted yet.';
+      'Not counted yet: ${mealsOf(meals)}, ${from == to ? from : '$from – $to'}.';
 
   static String markedEarlier(int meals) =>
-      '${mealsOf(meals)} marked while you were away';
+      '${mealsOf(meals)} from earlier days marked automatically';
 
   static String mealsOf(int count) => count == 1 ? '1 meal' : '$count meals';
 
