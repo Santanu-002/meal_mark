@@ -20,8 +20,12 @@ class AuthRepositoryImpl implements AuthRepository {
       _remote.watchSession().map((session) => session ?? _withoutAccount);
 
   @override
-  Future<Result<Unit>> signInWithGoogle() =>
-      runCatching(() => _remote.signInWithGoogle().then((_) => unit));
+  Future<Result<Unit>> signInWithGoogle() => runCatching(() async {
+    await _remote.signInWithGoogle();
+    // Once they sign out, they are not a guest again.
+    if (_remote.session != null) await setGuest(isGuest: false);
+    return unit;
+  });
 
   @override
   Future<Result<Unit>> signOut() =>

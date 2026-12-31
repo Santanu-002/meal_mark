@@ -28,4 +28,25 @@ void main() {
     when(() => remote.session).thenReturn(const SignedIn('1'));
     expect(repository.session, const SignedIn('1'));
   });
+
+  test('a guest who signs in is no longer one after signing out', () async {
+    SharedPreferences.setMockInitialValues({'is_guest': true});
+    final remote = MockRemote();
+    final repository = AuthRepositoryImpl(
+      remote,
+      AuthLocalDataSource(
+        AppPreferences(await SharedPreferences.getInstance()),
+      ),
+    );
+    when(remote.signInWithGoogle).thenAnswer((_) async {});
+
+    // They closed the account picker.
+    await repository.signInWithGoogle();
+    expect(repository.session, const Guest());
+
+    when(() => remote.session).thenReturn(const SignedIn('1'));
+    await repository.signInWithGoogle();
+    when(() => remote.session).thenReturn(null);
+    expect(repository.session, const SignedOut());
+  });
 }
