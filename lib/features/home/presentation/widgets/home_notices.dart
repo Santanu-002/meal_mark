@@ -28,7 +28,10 @@ class HomeNotices extends ConsumerWidget {
       if (ref.watch(unconfirmedMarksProvider).value case final marks?
           when marks.isNotEmpty)
         GapCard(marks),
-      if (ref.watch(offersMarkingProvider))
+      // One offer at a time, so that today’s meals stay in view.
+      if (ref.watch(offersSyncProvider))
+        const SyncOfferCard()
+      else if (ref.watch(offersMarkingProvider))
         const MarkingOfferCard()
       else if (ref.watch(offersPaymentsProvider))
         PaymentsOfferCard(
@@ -40,7 +43,6 @@ class HomeNotices extends ConsumerWidget {
             _ => context.pushNamed(AppRoute.vendors.name),
           },
         ),
-      if (ref.watch(offersSyncProvider)) const SyncOfferCard(),
     ];
 
     return Column(
