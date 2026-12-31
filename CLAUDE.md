@@ -70,6 +70,11 @@ Service → data source → repository → provider → screen. Each layer uses 
   and may be off. In code a food provider is a **vendor**, because "provider" means Riverpod. The UI
   says "Provider".
 - `MealPlan.on(date)` alone decides what applies on a date. Do not work it out in widgets.
+- An existing mark or a change planned for that date comes first, then the weekday, then `HolidayRule`s. A
+  day off beats another time.
+- `AutoMarker` alone decides which automatic marks are due. It goes through every date since
+  `Meal.autoFrom`, never replaces a mark, and asks about gaps of over a week. `autoMarkProvider` runs it.
+  Notifiers call its `catchUp` before they change the plan, so that the old plan still counts until then.
 - `Meal` alone changes its days, such as with `withTimesFrom`. Do not edit `days` in widgets. Times are
   minutes after midnight, and `WeekTimes` maps weekdays to them.
 - To save a drift row that may lose a value, use `toCompanion(false)`. A plain row skips nulls on update.
@@ -92,7 +97,8 @@ Service → data source → repository → provider → screen. Each layer uses 
 ## UI
 
 - Build screens from `AppScaffold` and `AppButton`, bottom sheets from `AppSheet`, and inputs from
-  `AppTextField`, `AppDropdown`, `AppDateField`, `AppTimeField`, `AppSwitchField` and `OptionPicker`.
+  `AppTextField`, `AppDropdown`, `AppDateField`, `AppTimeField`, `AppSwitchField`, `AppOptionTile` and
+  `OptionPicker`.
   Style them, and any other Material widget, in `AppTheme` rather than where they are used.
 - Pages and sheets add their own padding, inside what scrolls, so that content never stops short of the
   app bar. A list in an `AppScaffold` with `hasPadding: false` uses `AppScaffold.padding` itself. In an
@@ -102,7 +108,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   `tonal` Back or an `errorTonal` Remove.
 - Use `AppIconButton` for an action shown as an icon, and `AppChoiceButton` (or `OptionPicker`, for a
   labeled set) to pick one of several. For short text use `AppActionChip` and `AppChoiceChip`, and
-  `AppCardTile` for an item of a list. Put other grouped content in an `AppCard`.
+  `AppCardTile` for an item of a list. Put other grouped content in an `AppCard`, and a
+  question or notice with buttons in an `AppMessageCard`.
 - Shared widgets and snack bars already play an `AppHaptic`. Pass `haptic:` to a button that means more
   than a tap, and wrap the callback of any other tappable widget in `AppHaptic.tap.on(...)`.
 - Show a state with `AppStatusBadge`, and any other small detail with `AppTag`.
