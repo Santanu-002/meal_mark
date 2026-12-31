@@ -32,8 +32,8 @@ abstract final class BillsStrings {
   /// Below zero, it is paid ahead.
   static String balanceOf(int paise) => switch (paise) {
     0 => PaymentsStrings.nothingDue,
-    > 0 => '${paise.asRupees} due',
-    _ => '${(-paise).asRupees} paid ahead',
+    > 0 => PaymentsStrings.dueOf(paise),
+    _ => PaymentsStrings.aheadOf(-paise),
   };
 
   static String summaryOf(Bill bill) => [

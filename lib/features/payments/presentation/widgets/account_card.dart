@@ -8,6 +8,7 @@ import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/account.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/amount_row.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/date_range_text.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/unpriced_text.dart';
 
 /// What is due to a vendor, and what was paid ahead.
 class AccountCard extends StatelessWidget {
@@ -52,11 +53,7 @@ class AccountCard extends StatelessWidget {
               label: PaymentsStrings.paidAhead,
               amount: advance.asRupees,
             ),
-          if (unpricedMeals > 0)
-            Text(
-              PaymentsStrings.unpriced(unpricedMeals),
-              style: TextStyle(color: context.colorScheme.error),
-            ),
+          if (unpricedMeals > 0) UnpricedText(unpricedMeals),
         ],
       ),
     );

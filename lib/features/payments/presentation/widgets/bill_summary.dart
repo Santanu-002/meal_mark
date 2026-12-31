@@ -11,6 +11,7 @@ import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/bill.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/amount_row.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/date_range_text.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/unpriced_text.dart';
 
 /// How the balance before a bill became the one at its end.
 class BillSummary extends StatelessWidget {
@@ -44,11 +45,7 @@ class BillSummary extends StatelessWidget {
             label: PaymentsStrings.kindOf(kind),
             amount: paise.asRupees,
           ),
-        if (bill.unpricedMeals > 0)
-          Text(
-            PaymentsStrings.unpriced(bill.unpricedMeals),
-            style: TextStyle(color: context.colorScheme.error),
-          ),
+        if (bill.unpricedMeals > 0) UnpricedText(bill.unpricedMeals),
         const Divider(),
         AmountRow(
           label: isRunning ? BillsStrings.soFar : BillsStrings.atEnd,
