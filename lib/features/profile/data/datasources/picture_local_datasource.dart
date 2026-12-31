@@ -11,15 +11,17 @@ class PictureLocalDataSource {
 
   final AppDatabase _db;
 
-  Stream<Uint8List?> watchPicture(String ownerId) => _select(ownerId)
-      .watchSingleOrNull()
-      .map((row) => row?.bytes)
-      .distinct(listEquals);
+  Stream<Uint8List?> watchPicture(String ownerId) =>
+      _select(ownerId)
+          .watchSingleOrNull()
+          .map((row) => row?.bytes)
+          .distinct(listEquals);
 
-  Stream<bool> watchIsUnsent(String ownerId) => _select(ownerId)
-      .watchSingleOrNull()
-      .map((row) => row?.isUnsent ?? false)
-      .distinct();
+  Stream<bool> watchIsUnsent(String ownerId) =>
+      _select(ownerId)
+          .watchSingleOrNull()
+          .map((row) => row?.isUnsent ?? false)
+          .distinct();
 
   Future<StoredPicture?> getPicture(String ownerId) async {
     final row = await _select(ownerId).getSingleOrNull();

@@ -104,11 +104,6 @@ class PictureRepositoryImpl implements PictureRepository {
         ? null
         : await _remote.download(ownerId, version: version);
     if (isCancelled()) return;
-    await _local.saveSynced(
-      ownerId,
-      bytes,
-      version: version,
-      replaced: stored,
-    );
+    await _local.saveSynced(ownerId, bytes, version: version, replaced: stored);
   }
 }

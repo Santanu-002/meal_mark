@@ -51,10 +51,8 @@ void main() {
   Future<Result<Unit>> sync([PictureRepositoryImpl? on]) =>
       (on ?? phone).sync('1', cancelled: Completer<void>().future);
 
-  Future<Uint8List?> shown({
-    PictureRepositoryImpl? on,
-    String to = '1',
-  }) => (on ?? phone).watch(to).first;
+  Future<Uint8List?> shown({PictureRepositoryImpl? on, String to = '1'}) =>
+      (on ?? phone).watch(to).first;
 
   setUp(() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -94,13 +92,16 @@ void main() {
       );
     });
 
-    test('keeps one that was picked just before Android closed the app', () async {
-      when(picker.takeLost).thenAnswer((_) async => beach);
+    test(
+      'keeps one that was picked just before Android closed the app',
+      () async {
+        when(picker.takeLost).thenAnswer((_) async => beach);
 
-      await phone.saveLost('1');
+        await phone.saveLost('1');
 
-      expect(await shown(), beach);
-    });
+        expect(await shown(), beach);
+      },
+    );
 
     test('tells listeners only about another picture', () async {
       final changes = expectLater(
