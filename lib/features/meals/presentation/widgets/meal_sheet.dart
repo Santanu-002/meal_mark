@@ -103,12 +103,6 @@ class _MealSheetState extends State<MealSheet> {
                       builder: (icon) => RoundIcon(icon.data),
                       onSelected: (icon) => _change(_meal.copyWith(icon: icon)),
                     ),
-                    PlatesDropdown(
-                      label: MealsStrings.usualPlates,
-                      halfPlates: _meal.halfPlates,
-                      onChanged: (halfPlates) =>
-                          _change(_meal.copyWith(halfPlates: halfPlates)),
-                    ),
                     if (vendors != null && vendors.isNotEmpty)
                       AppDropdown(
                         label: MealsStrings.usuallyFrom,
@@ -121,6 +115,12 @@ class _MealSheetState extends State<MealSheet> {
                         onChanged: (vendor) =>
                             _change(_meal.withVendor(vendor?.id)),
                       ),
+                    PlatesDropdown(
+                      label: MealsStrings.usualPlates,
+                      halfPlates: _meal.halfPlates,
+                      onChanged: (halfPlates) =>
+                          _change(_meal.copyWith(halfPlates: halfPlates)),
+                    ),
                     MealScheduleField(
                       label: MealsStrings.daysAndTime,
                       times: _meal.times,

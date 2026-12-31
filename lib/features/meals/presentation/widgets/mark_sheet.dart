@@ -93,6 +93,10 @@ class _DetailFields extends ConsumerWidget {
       isUpcoming ? MarkStatus.planned : MarkStatus.eaten,
     );
     final save = ref.read(markProvider.notifier).save;
+    final plates = PlatesDropdown(
+      halfPlates: dayMeal.halfPlates,
+      onChanged: (halfPlates) => save(mark.copyWith(halfPlates: halfPlates)),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -104,11 +108,6 @@ class _DetailFields extends ConsumerWidget {
             value: dayMeal.minute?.asTime,
             onChanged: (time) => save(mark.copyWith(minute: time.minuteOfDay)),
           ),
-        PlatesDropdown(
-          halfPlates: dayMeal.halfPlates,
-          onChanged: (halfPlates) =>
-              save(mark.copyWith(halfPlates: halfPlates)),
-        ),
         _VendorDropdown(
           vendorId: dayMeal.vendorId,
           // The other vendor has their own price.
@@ -119,12 +118,17 @@ class _DetailFields extends ConsumerWidget {
           final price?,
           != 0,
         ))
-          PlatePriceField(
-            paise: price,
-            onChanged: (paise) => save(
-              mark.copyWith(pricePaise: paise == usualPrice ? null : paise),
+          SideBySide(
+            first: plates,
+            second: PlatePriceField(
+              paise: price,
+              onChanged: (paise) => save(
+                mark.copyWith(pricePaise: paise == usualPrice ? null : paise),
+              ),
             ),
-          ),
+          )
+        else
+          plates,
       ],
     );
   }
