@@ -5,6 +5,7 @@ class AppPreferences {
   const AppPreferences(this._prefs);
 
   static const _isGuestKey = 'is_guest';
+  static const _launchesKey = 'launches';
 
   final SharedPreferences _prefs;
 
@@ -36,6 +37,34 @@ class AppPreferences {
 
   Future<void> setAccountOpened(String ownerId) =>
       _prefs.setBool(_openedKey(ownerId), true);
+
+  /// How many times the app was opened.
+  int get launches => _prefs.getInt(_launchesKey) ?? 0;
+
+  Future<void> setLaunches(int launches) =>
+      _prefs.setInt(_launchesKey, launches);
+
+  /// When the user last closed [banner], and in which launch.
+  ({DateTime at, int launch})? bannerClosing(String banner) {
+    final at = _prefs.getInt(_closedAtKey(banner));
+    final launch = _prefs.getInt(_closedInKey(banner));
+    return at == null || launch == null
+        ? null
+        : (at: DateTime.fromMillisecondsSinceEpoch(at), launch: launch);
+  }
+
+  Future<void> setBannerClosing(
+    String banner, {
+    required DateTime at,
+    required int launch,
+  }) async {
+    await _prefs.setInt(_closedAtKey(banner), at.millisecondsSinceEpoch);
+    await _prefs.setInt(_closedInKey(banner), launch);
+  }
+
+  static String _closedAtKey(String banner) => 'banner_closed_at_$banner';
+
+  static String _closedInKey(String banner) => 'banner_closed_in_$banner';
 
   static String _openedKey(String ownerId) => 'account_opened_$ownerId';
 

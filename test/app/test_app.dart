@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -58,6 +59,13 @@ class TestApp {
   TestApp({FakeSyncServer? server}) : server = server ?? FakeSyncServer() {
     registerFallbackValue(Future<void>.value());
     SharedPreferences.setMockInitialValues({});
+    PackageInfo.setMockInitialValues(
+      appName: 'Meal Mark',
+      packageName: 'com.mealmark.app',
+      version: '1.2.3',
+      buildNumber: '45',
+      buildSignature: '',
+    );
     addTearDown(stored.close);
     addTearDown(storedGuest.close);
     addTearDown(database.close);

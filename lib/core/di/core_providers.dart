@@ -2,6 +2,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:workmanager/workmanager.dart';
@@ -22,6 +23,11 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 
 final appPreferencesProvider = Provider<AppPreferences>(
   (ref) => AppPreferences(ref.watch(sharedPreferencesProvider)),
+);
+
+/// Reads what the phone knows of the app, such as its version.
+final packageInfoLoaderProvider = Provider<Future<PackageInfo> Function()>(
+  (ref) => PackageInfo.fromPlatform,
 );
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {

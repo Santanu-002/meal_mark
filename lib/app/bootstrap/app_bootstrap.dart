@@ -15,6 +15,7 @@ import 'package:meal_mark/core/config/env.dart';
 import 'package:meal_mark/core/constants/app_assets.dart';
 import 'package:meal_mark/core/di/core_providers.dart';
 import 'package:meal_mark/core/theme/app_text_theme.dart';
+import 'package:meal_mark/features/home/presentation/providers/home_di_providers.dart';
 import 'package:meal_mark/features/home/presentation/providers/home_ready_provider.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
@@ -75,6 +76,7 @@ abstract final class AppBootstrap {
   /// The profile and meals decide which screen is first. If it is home, it has
   /// everything it shows. A part that fails to load says so itself.
   static Future<void> loadFirstScreen(ProviderContainer container) async {
+    await container.read(settingsRepositoryProvider).countLaunch();
     await container.listen(profileProvider.future, (_, _) {}).read();
     await container.listen(mealsProvider.future, (_, _) {}).read();
     // Only a new account has to ask the server, which has a page of its own.

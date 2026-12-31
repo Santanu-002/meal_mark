@@ -13,6 +13,7 @@ void main() {
     'package:google_sign_in/',
     'package:image_picker/',
     'package:image/',
+    'package:package_info_plus/',
     'package:drift',
     'package:flutter_local_notifications/',
     'package:timezone/',
