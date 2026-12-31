@@ -6,8 +6,15 @@ import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/database/sync/sync_queue.dart';
 import 'package:meal_mark/core/database/sync/sync_table.dart';
 
-/// Tables that stay on the phone. The profile has its own sync.
-const _onlyOnPhone = {'profiles', 'sync_accounts', 'sync_rows', 'sync_runs'};
+/// Tables that stay on the phone. The profile and its picture have their own
+/// sync.
+const _onlyOnPhone = {
+  'profiles',
+  'profile_pictures',
+  'sync_accounts',
+  'sync_rows',
+  'sync_runs',
+};
 
 /// One row for each synced table, with its key, and a change to it.
 const _rows = {

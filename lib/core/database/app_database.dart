@@ -11,6 +11,7 @@ import 'package:meal_mark/core/database/tables/meal_marks.dart';
 import 'package:meal_mark/core/database/tables/meals.dart';
 import 'package:meal_mark/core/database/tables/past_bill_plans.dart';
 import 'package:meal_mark/core/database/tables/payment_terms.dart';
+import 'package:meal_mark/core/database/tables/profile_pictures.dart';
 import 'package:meal_mark/core/database/tables/profiles.dart';
 import 'package:meal_mark/core/database/tables/sync_accounts.dart';
 import 'package:meal_mark/core/database/tables/sync_rows.dart';
@@ -32,6 +33,7 @@ part 'app_database.g.dart';
 @DriftDatabase(
   tables: [
     Profiles,
+    ProfilePictures,
     Vendors,
     Meals,
     MealDays,
@@ -60,7 +62,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -124,5 +126,7 @@ class AppDatabase extends _$AppDatabase {
       await migrator.createIndex(schema.syncRowsChangeNumber);
       await migrator.createTable(schema.syncRuns);
     },
+    from9To10: (migrator, schema) =>
+        migrator.createTable(schema.profilePictures),
   );
 }

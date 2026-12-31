@@ -153,6 +153,24 @@ void main() {
     expect(await database.select(database.syncRows).get(), isEmpty);
   });
 
+  test('version 9 keeps its profiles, without a picture', () async {
+    final database = await openFrom(9, [
+      'INSERT INTO profiles (id, email, display_name, is_name_unsent) '
+          "VALUES ('1', 'asha@example.com', 'Asha', 1)",
+      ...version2Rows.take(1),
+      "INSERT INTO sync_accounts VALUES ('1', 1, 'daily', 7, NULL, NULL)",
+    ]);
+
+    final profile = await database.select(database.profiles).getSingle();
+    expect(profile.displayName, 'Asha');
+    expect(profile.email, 'asha@example.com');
+    expect(profile.isNameUnsent, isTrue);
+    expect(await database.select(database.vendors).get(), hasLength(1));
+    final account = await database.select(database.syncAccounts).getSingle();
+    expect(account.revision, 7);
+    expect(await database.select(database.profilePictures).get(), isEmpty);
+  });
+
   test('an upgrade that fails changes nothing', () async {
     final schema = await verifier.schemaAt(3);
     version2Rows.forEach(schema.rawDatabase.execute);

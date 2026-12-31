@@ -326,6 +326,332 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
   }
 }
 
+class $ProfilePicturesTable extends ProfilePictures
+    with TableInfo<$ProfilePicturesTable, ProfilePictureRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProfilePicturesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<Uint8List> bytes = GeneratedColumn<Uint8List>(
+    'bytes',
+    aliasedName,
+    true,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isUnsentMeta = const VerificationMeta(
+    'isUnsent',
+  );
+  @override
+  late final GeneratedColumn<bool> isUnsent = GeneratedColumn<bool>(
+    'is_unsent',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_unsent" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<String> version = GeneratedColumn<String>(
+    'version',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ownerId, bytes, isUnsent, version];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'profile_pictures';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProfilePictureRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    }
+    if (data.containsKey('is_unsent')) {
+      context.handle(
+        _isUnsentMeta,
+        isUnsent.isAcceptableOrUnknown(data['is_unsent']!, _isUnsentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_isUnsentMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerId};
+  @override
+  ProfilePictureRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProfilePictureRow(
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bytes'],
+      ),
+      isUnsent: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_unsent'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version'],
+      ),
+    );
+  }
+
+  @override
+  $ProfilePicturesTable createAlias(String alias) {
+    return $ProfilePicturesTable(attachedDatabase, alias);
+  }
+}
+
+class ProfilePictureRow extends DataClass
+    implements Insertable<ProfilePictureRow> {
+  final String ownerId;
+
+  /// Null once the user has removed it, until the account knows.
+  final Uint8List? bytes;
+
+  /// Whether the user changed it since the account last had it.
+  final bool isUnsent;
+
+  /// Which of the account's pictures it is. Null if it was never there.
+  final String? version;
+  const ProfilePictureRow({
+    required this.ownerId,
+    this.bytes,
+    required this.isUnsent,
+    this.version,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_id'] = Variable<String>(ownerId);
+    if (!nullToAbsent || bytes != null) {
+      map['bytes'] = Variable<Uint8List>(bytes);
+    }
+    map['is_unsent'] = Variable<bool>(isUnsent);
+    if (!nullToAbsent || version != null) {
+      map['version'] = Variable<String>(version);
+    }
+    return map;
+  }
+
+  ProfilePicturesCompanion toCompanion(bool nullToAbsent) {
+    return ProfilePicturesCompanion(
+      ownerId: Value(ownerId),
+      bytes: bytes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bytes),
+      isUnsent: Value(isUnsent),
+      version: version == null && nullToAbsent
+          ? const Value.absent()
+          : Value(version),
+    );
+  }
+
+  factory ProfilePictureRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProfilePictureRow(
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      bytes: serializer.fromJson<Uint8List?>(json['bytes']),
+      isUnsent: serializer.fromJson<bool>(json['isUnsent']),
+      version: serializer.fromJson<String?>(json['version']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ownerId': serializer.toJson<String>(ownerId),
+      'bytes': serializer.toJson<Uint8List?>(bytes),
+      'isUnsent': serializer.toJson<bool>(isUnsent),
+      'version': serializer.toJson<String?>(version),
+    };
+  }
+
+  ProfilePictureRow copyWith({
+    String? ownerId,
+    Value<Uint8List?> bytes = const Value.absent(),
+    bool? isUnsent,
+    Value<String?> version = const Value.absent(),
+  }) => ProfilePictureRow(
+    ownerId: ownerId ?? this.ownerId,
+    bytes: bytes.present ? bytes.value : this.bytes,
+    isUnsent: isUnsent ?? this.isUnsent,
+    version: version.present ? version.value : this.version,
+  );
+  ProfilePictureRow copyWithCompanion(ProfilePicturesCompanion data) {
+    return ProfilePictureRow(
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      isUnsent: data.isUnsent.present ? data.isUnsent.value : this.isUnsent,
+      version: data.version.present ? data.version.value : this.version,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfilePictureRow(')
+          ..write('ownerId: $ownerId, ')
+          ..write('bytes: $bytes, ')
+          ..write('isUnsent: $isUnsent, ')
+          ..write('version: $version')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(ownerId, $driftBlobEquality.hash(bytes), isUnsent, version);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProfilePictureRow &&
+          other.ownerId == this.ownerId &&
+          $driftBlobEquality.equals(other.bytes, this.bytes) &&
+          other.isUnsent == this.isUnsent &&
+          other.version == this.version);
+}
+
+class ProfilePicturesCompanion extends UpdateCompanion<ProfilePictureRow> {
+  final Value<String> ownerId;
+  final Value<Uint8List?> bytes;
+  final Value<bool> isUnsent;
+  final Value<String?> version;
+  final Value<int> rowid;
+  const ProfilePicturesCompanion({
+    this.ownerId = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.isUnsent = const Value.absent(),
+    this.version = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProfilePicturesCompanion.insert({
+    required String ownerId,
+    this.bytes = const Value.absent(),
+    required bool isUnsent,
+    this.version = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       isUnsent = Value(isUnsent);
+  static Insertable<ProfilePictureRow> custom({
+    Expression<String>? ownerId,
+    Expression<Uint8List>? bytes,
+    Expression<bool>? isUnsent,
+    Expression<String>? version,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerId != null) 'owner_id': ownerId,
+      if (bytes != null) 'bytes': bytes,
+      if (isUnsent != null) 'is_unsent': isUnsent,
+      if (version != null) 'version': version,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProfilePicturesCompanion copyWith({
+    Value<String>? ownerId,
+    Value<Uint8List?>? bytes,
+    Value<bool>? isUnsent,
+    Value<String?>? version,
+    Value<int>? rowid,
+  }) {
+    return ProfilePicturesCompanion(
+      ownerId: ownerId ?? this.ownerId,
+      bytes: bytes ?? this.bytes,
+      isUnsent: isUnsent ?? this.isUnsent,
+      version: version ?? this.version,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<Uint8List>(bytes.value);
+    }
+    if (isUnsent.present) {
+      map['is_unsent'] = Variable<bool>(isUnsent.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<String>(version.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfilePicturesCompanion(')
+          ..write('ownerId: $ownerId, ')
+          ..write('bytes: $bytes, ')
+          ..write('isUnsent: $isUnsent, ')
+          ..write('version: $version, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $VendorsTable extends Vendors with TableInfo<$VendorsTable, VendorRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -7183,6 +7509,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ProfilesTable profiles = $ProfilesTable(this);
+  late final $ProfilePicturesTable profilePictures = $ProfilePicturesTable(
+    this,
+  );
   late final $VendorsTable vendors = $VendorsTable(this);
   late final $MealsTable meals = $MealsTable(this);
   late final $MealDaysTable mealDays = $MealDaysTable(this);
@@ -7211,6 +7540,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     profiles,
+    profilePictures,
     vendors,
     meals,
     mealDays,
@@ -7416,6 +7746,202 @@ typedef $$ProfilesTableProcessedTableManager =
       $$ProfilesTableUpdateCompanionBuilder,
       (ProfileRow, BaseReferences<_$AppDatabase, $ProfilesTable, ProfileRow>),
       ProfileRow,
+      PrefetchHooks Function()
+    >;
+typedef $$ProfilePicturesTableCreateCompanionBuilder =
+    ProfilePicturesCompanion Function({
+      required String ownerId,
+      Value<Uint8List?> bytes,
+      required bool isUnsent,
+      Value<String?> version,
+      Value<int> rowid,
+    });
+typedef $$ProfilePicturesTableUpdateCompanionBuilder =
+    ProfilePicturesCompanion Function({
+      Value<String> ownerId,
+      Value<Uint8List?> bytes,
+      Value<bool> isUnsent,
+      Value<String?> version,
+      Value<int> rowid,
+    });
+
+class $$ProfilePicturesTableFilterComposer
+    extends Composer<_$AppDatabase, $ProfilePicturesTable> {
+  $$ProfilePicturesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isUnsent => $composableBuilder(
+    column: $table.isUnsent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProfilePicturesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProfilePicturesTable> {
+  $$ProfilePicturesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isUnsent => $composableBuilder(
+    column: $table.isUnsent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProfilePicturesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProfilePicturesTable> {
+  $$ProfilePicturesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<bool> get isUnsent =>
+      $composableBuilder(column: $table.isUnsent, builder: (column) => column);
+
+  GeneratedColumn<String> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+}
+
+class $$ProfilePicturesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProfilePicturesTable,
+          ProfilePictureRow,
+          $$ProfilePicturesTableFilterComposer,
+          $$ProfilePicturesTableOrderingComposer,
+          $$ProfilePicturesTableAnnotationComposer,
+          $$ProfilePicturesTableCreateCompanionBuilder,
+          $$ProfilePicturesTableUpdateCompanionBuilder,
+          (
+            ProfilePictureRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ProfilePicturesTable,
+              ProfilePictureRow
+            >,
+          ),
+          ProfilePictureRow,
+          PrefetchHooks Function()
+        > {
+  $$ProfilePicturesTableTableManager(
+    _$AppDatabase db,
+    $ProfilePicturesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProfilePicturesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProfilePicturesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProfilePicturesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerId = const Value.absent(),
+                Value<Uint8List?> bytes = const Value.absent(),
+                Value<bool> isUnsent = const Value.absent(),
+                Value<String?> version = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProfilePicturesCompanion(
+                ownerId: ownerId,
+                bytes: bytes,
+                isUnsent: isUnsent,
+                version: version,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerId,
+                Value<Uint8List?> bytes = const Value.absent(),
+                required bool isUnsent,
+                Value<String?> version = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProfilePicturesCompanion.insert(
+                ownerId: ownerId,
+                bytes: bytes,
+                isUnsent: isUnsent,
+                version: version,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProfilePicturesTable, ProfilePictureRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ProfilePicturesTable,
+                    ProfilePictureRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProfilePicturesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProfilePicturesTable,
+      ProfilePictureRow,
+      $$ProfilePicturesTableFilterComposer,
+      $$ProfilePicturesTableOrderingComposer,
+      $$ProfilePicturesTableAnnotationComposer,
+      $$ProfilePicturesTableCreateCompanionBuilder,
+      $$ProfilePicturesTableUpdateCompanionBuilder,
+      (
+        ProfilePictureRow,
+        BaseReferences<_$AppDatabase, $ProfilePicturesTable, ProfilePictureRow>,
+      ),
+      ProfilePictureRow,
       PrefetchHooks Function()
     >;
 typedef $$VendorsTableCreateCompanionBuilder = VendorsCompanion Function({
@@ -13435,6 +13961,8 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$ProfilesTableTableManager get profiles =>
       $$ProfilesTableTableManager(_db, _db.profiles);
+  $$ProfilePicturesTableTableManager get profilePictures =>
+      $$ProfilePicturesTableTableManager(_db, _db.profilePictures);
   $$VendorsTableTableManager get vendors =>
       $$VendorsTableTableManager(_db, _db.vendors);
   $$MealsTableTableManager get meals =>
