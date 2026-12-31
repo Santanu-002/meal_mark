@@ -35,7 +35,7 @@ class MealLocalDataSource {
   List<Meal> _toMeals(List<TypedResult> rows) => rows
       .groupBy((row) => row.readTable(_db.meals))
       .entries
-      .map((e) => e.key._toEntity(e.value.map(_toDay).toList()))
+      .map((e) => e.key._toEntity(_toDays(e.value)))
       .toList();
 
   Stream<List<Vendor>> watchVendors(String ownerId) =>
@@ -178,13 +178,20 @@ class MealLocalDataSource {
   static DateTime? _latest(DateTime? from, DateTime? saved) =>
       from != null && saved != null && saved.isAfter(from) ? saved : from;
 
-  MealDay _toDay(TypedResult row) {
-    final day = row.readTable(_db.mealDays);
-    return MealDay(
-      vendorId: day.vendorId,
-      minute: day.minute,
-      isOff: day.isOff,
-    );
+  /// All seven. One that another phone has not sent yet is off until then.
+  List<MealDay> _toDays(List<TypedResult> rows) {
+    final days = {
+      for (final row in rows.map((row) => row.readTable(_db.mealDays)))
+        row.weekday: MealDay(
+          vendorId: row.vendorId,
+          minute: row.minute,
+          isOff: row.isOff,
+        ),
+    };
+    return [
+      for (var weekday = 1; weekday <= DateTime.daysPerWeek; weekday++)
+        days[weekday] ?? const MealDay(isOff: true),
+    ];
   }
 }
 

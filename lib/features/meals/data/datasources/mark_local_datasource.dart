@@ -68,7 +68,11 @@ class MarkLocalDataSource {
           ..where(
             (row) => row.mealId.isInQuery(mealIds) & row.date.equalsValue(date),
           )
-          ..orderBy([(row) => OrderingTerm.desc(row.rowId)]))
+          // Changes from other phones may arrive later than they were made.
+          ..orderBy([
+            (row) => OrderingTerm.desc(row.changedAt),
+            (row) => OrderingTerm.desc(row.rowId),
+          ]))
         .watch()
         .map((rows) => [for (final row in rows) row._toEntity()])
         .distinctLists;
@@ -127,8 +131,51 @@ class MarkLocalDataSource {
       written,
       history: history,
       changedAt: await _notBeforeLastChange(history, madeAt),
+      changeId: _automaticChangeId,
     );
   });
+
+  Future<List<MealMark>> getUnsentAutomaticMarks(String ownerId) async {
+    final waiting =
+        _db.select(_db.syncRows).join([
+          innerJoin(
+            _db.mealMarks,
+            (_db.mealMarks.mealId + const Constant('|') + _db.mealMarks.date)
+                .equalsExp(_db.syncRows.key),
+          ),
+        ])..where(
+          _db.syncRows.ownerId.equals(ownerId) &
+              _db.syncRows.kind.equals(_db.mealMarks.actualTableName) &
+              _db.syncRows.revision.equals(0) &
+              _db.syncRows.isAutomatic,
+        );
+    return _toMarks(await waiting.get());
+  }
+
+  /// Removes [marks] made by the app, with their history.
+  Future<void> removeAutomaticMarks(Iterable<MealMark> marks) =>
+      _db.batch((batch) {
+        for (final mark in marks) {
+          batch
+            ..deleteWhere(
+              _db.mealMarks,
+              (row) =>
+                  row.mealId.equals(mark.mealId) &
+                  row.date.equalsValue(mark.date) &
+                  row.isAutomatic,
+            )
+            ..deleteWhere(
+              _db.markHistory,
+              (row) => row.id.equals(_automaticChangeId(mark)),
+            );
+        }
+      });
+
+  /// The same on every phone, so that a meal they all mark is one change.
+  static String _automaticChangeId(MealMark mark) => const Uuid().v5(
+    Namespace.url.value,
+    '${mark.mealId}/${mark.date.isoDate}',
+  );
 
   /// A meal that was moved to an earlier time was due before that change.
   Future<Map<MealMark, DateTime>> _notBeforeLastChange(
@@ -145,7 +192,7 @@ class MarkLocalDataSource {
                     row.mealId.isIn({for (final mark in marks) mark.mealId}) &
                     row.date.isBetweenValues(dates.min()!, dates.max()!),
               )
-              ..orderBy([(row) => OrderingTerm.asc(row.rowId)]))
+              ..orderBy([(row) => OrderingTerm.asc(row.changedAt)]))
             .get();
     final lastChanges = {
       for (final row in rows) (row.mealId, row.date): row.changedAt,
@@ -178,16 +225,18 @@ class MarkLocalDataSource {
     required Iterable<MealMark> history,
     Iterable<MealMark> removed = const [],
     Map<MealMark, DateTime> changedAt = const {},
+    String Function(MealMark mark)? changeId,
     ChangeReason? reason,
     String? note,
   }) => _db.batch((batch) {
     batch
       ..insertAllOnConflictUpdate(_db.mealMarks, marks.map(_toRow))
-      ..insertAll(
+      ..insertAllOnConflictUpdate(
         _db.markHistory,
         history.map(
           (mark) => _toHistoryRow(
             mark,
+            id: changeId?.call(mark) ?? const Uuid().v4(),
             changedAt: changedAt[mark] ?? DateTime.now(),
             reason: reason,
             note: note,
@@ -218,11 +267,12 @@ class MarkLocalDataSource {
 
   static MarkHistoryRow _toHistoryRow(
     MealMark mark, {
+    required String id,
     required DateTime changedAt,
     required ChangeReason? reason,
     required String? note,
   }) => MarkHistoryRow(
-    id: const Uuid().v4(),
+    id: id,
     mealId: mark.mealId,
     date: mark.date,
     changedAt: changedAt,

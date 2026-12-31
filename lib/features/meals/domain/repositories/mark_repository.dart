@@ -31,6 +31,10 @@ abstract interface class MarkRepository {
     bool isPlanChanging = false,
   });
 
+  /// Removes automatic marks that no other phone has seen, on days that turn
+  /// out to be off.
+  Future<Result<Unit>> removeUnsentOnDaysOff(String ownerId);
+
   /// The changes to every meal on [date], newest first.
   Stream<List<MarkChange>> watchHistory(String ownerId, DateTime date);
 

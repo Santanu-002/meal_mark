@@ -9,6 +9,7 @@ import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.
 import 'package:meal_mark/features/meals/domain/auto_marker.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
+import 'package:meal_mark/features/meals/domain/meal_plan.dart';
 import 'package:meal_mark/features/meals/domain/repositories/mark_repository.dart';
 
 class MarkRepositoryImpl implements MarkRepository {
@@ -67,6 +68,26 @@ class MarkRepositoryImpl implements MarkRepository {
       await _local.saveAutomaticMarks(result.marks.keys, madeAt: result.marks);
       await _meals.saveAutoFrom(result.autoFrom);
       return result;
+    }),
+  );
+
+  @override
+  Future<Result<Unit>> removeUnsentOnDaysOff(String ownerId) => runCatchingUnit(
+    () => _local.transaction(() async {
+      final marks = await _local.getUnsentAutomaticMarks(ownerId);
+      if (marks.isEmpty) return;
+
+      final plan = MealPlan(
+        meals: await _meals.getMeals(ownerId),
+        marks: const [],
+        rules: await _holidays.getRules(ownerId),
+        today: DateTime.now().dateOnly,
+      );
+      await _local.removeAutomaticMarks([
+        for (final mark in marks)
+          if (plan.find(mark.mealId, mark.date)?.state == DayMealState.off)
+            mark,
+      ]);
     }),
   );
 
