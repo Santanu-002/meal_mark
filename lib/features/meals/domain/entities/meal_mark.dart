@@ -36,6 +36,9 @@ abstract class MealMark with _$MealMark {
 
   static const _endOfDay = 24 * 60;
 
+  /// Whether the meal is still to come, so that a cleared mark was no answer.
+  bool isAhead(DateTime now) => time.isAfter(now);
+
   /// When the meal is, in local time: the end of the day if that is not known.
   DateTime get time =>
       DateTime(date.year, date.month, date.day, 0, minute ?? _endOfDay);

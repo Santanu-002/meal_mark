@@ -1,12 +1,15 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/core/services/preferences/app_preferences.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/meals/data/datasources/guest_meals_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/mark_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
+import 'package:meal_mark/features/meals/data/datasources/meal_settings_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/repositories/guest_meals_repository_impl.dart';
 import 'package:meal_mark/features/meals/data/repositories/holiday_repository_impl.dart';
 import 'package:meal_mark/features/meals/data/repositories/mark_repository_impl.dart';
@@ -15,6 +18,7 @@ import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal_settings.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 
 void main() {
@@ -45,10 +49,15 @@ void main() {
   );
   late MealRepositoryImpl meals;
   late MarkRepositoryImpl marks;
+  late MealSettingsLocalDataSource settings;
   late HolidayRepositoryImpl holidays;
   late GuestMealsRepositoryImpl guest;
 
-  setUp(() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    settings = MealSettingsLocalDataSource(
+      AppPreferences(await SharedPreferences.getInstance()),
+    );
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     meals = MealRepositoryImpl(MealLocalDataSource(database));
@@ -58,7 +67,10 @@ void main() {
       HolidayLocalDataSource(database),
     );
     holidays = HolidayRepositoryImpl(HolidayLocalDataSource(database));
-    guest = GuestMealsRepositoryImpl(GuestMealsLocalDataSource(database));
+    guest = GuestMealsRepositoryImpl(
+      GuestMealsLocalDataSource(database),
+      settings,
+    );
   });
 
   Future<void> setUpFor(String ownerId) async {
@@ -257,6 +269,40 @@ void main() {
       expect(await marks.watchHistory('lunch', mark.date).first, hasLength(2));
     });
 
+    test('does not mark today by a plan that changed after the meal', () async {
+      final evening = DateTime(2026, 12, 30, 18);
+      final off = automatic.withTimes({DateTime.monday: 780});
+      await meals.saveMeal('1', off);
+      await marks.catchUp('1', evening, isPlanChanging: true);
+      await meals.saveMeal('1', automatic);
+      await marks.catchUp('1', evening);
+
+      expect(await marksOf('1'), isEmpty);
+    });
+
+    test('is not taken back by a form that was open for long', () async {
+      await marks.catchUp('1', now);
+      await meals.saveMeal('1', automatic.copyWith(name: 'Thali'));
+
+      final saved = (await mealsOf('1')).single;
+      expect((saved.name, saved.autoFrom), ('Thali', DateTime(2026, 12, 30)));
+    });
+
+    test('forgets a change for one date once it is undone', () async {
+      final planned = eaten.copyWith(status: MarkStatus.planned, minute: 660);
+      await marks.saveMarks([planned]);
+      await marks.saveMarks([planned.copyWith(status: MarkStatus.cleared)]);
+
+      expect(await marksOf('1'), isEmpty);
+    });
+
+    test('forgets a vendor that is archived in what is planned', () async {
+      await marks.saveMarks([eaten.copyWith(status: MarkStatus.planned)]);
+      await meals.archiveVendor('sharma');
+
+      expect((await marksOf('1')).single.vendorId, isNull);
+    });
+
     test('can be turned off', () async {
       await meals.saveMeal('1', automatic.copyWith(autoFrom: null));
       await marks.catchUp('1', now);
@@ -333,6 +379,30 @@ void main() {
       expect(await marksOf('1'), [eaten]);
       expect(await mealsOf(Guest.id), isEmpty);
       expect(await guest.watchHasMeals().first, isFalse);
+    });
+
+    test('keeps their settings, unless the account has its own', () async {
+      const byHand = MealSettings(hasChosenMarking: true);
+      await settings.saveSettings(Guest.id, byHand);
+      await setUpFor(Guest.id);
+      await guest.moveToEmptyAccount('1');
+      expect(settings.getSettings('1'), byHand);
+
+      const own = MealSettings(view: CalendarView.week);
+      await settings.saveSettings('2', own);
+      await settings.copySettings(from: Guest.id, to: '2');
+      expect(settings.getSettings('2'), own);
+    });
+
+    test('does not count again the days the account was used', () async {
+      await meals.saveMeal('1', dinner);
+      final early = lunch.markedFrom(DateTime(2026));
+      await meals.saveSetup(Guest.id, meals: [early], vendors: [sharma]);
+      final before = DateTime.now().subtract(const Duration(minutes: 1));
+      await guest.replaceAccountMeals('1');
+
+      final moved = (await mealsOf('1')).firstWhere((meal) => !meal.isArchived);
+      expect(moved.autoFrom!.isAfter(before), isTrue);
     });
 
     test('chooses when the account has meals too', () async {

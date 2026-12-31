@@ -5,6 +5,7 @@ import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 
 /// Keeps the user's meals and vendors on this device.
@@ -44,7 +45,10 @@ class MealLocalDataSource {
           .map((rows) => rows.map((row) => row._toEntity()).toList());
 
   Future<void> saveMeal(String ownerId, Meal meal) => _db.transaction(() async {
-    final position = await _positionOf(ownerId, meal.id);
+    final saved = await (_db.select(
+      _db.meals,
+    )..where((row) => row.id.equals(meal.id))).getSingleOrNull();
+    final position = saved?.position ?? await _nextPosition(ownerId);
     await _db
         .into(_db.meals)
         .insertOnConflictUpdate(
@@ -57,7 +61,7 @@ class MealLocalDataSource {
             halfPlates: meal.halfPlates,
             startsOn: meal.startsOn,
             isBlankNotTaken: meal.isBlankNotTaken,
-            autoFrom: meal.autoFrom,
+            autoFrom: _latest(meal.autoFrom, saved?.autoFrom),
             autoDelay: meal.autoDelay,
             isArchived: meal.isArchived,
             // A row alone would skip the empty values instead of saving them.
@@ -146,21 +150,31 @@ class MealLocalDataSource {
     final vendor =
         await (_db.update(_db.vendors)..where((row) => row.id.equals(vendorId)))
             .writeReturning(const VendorsCompanion(isArchived: Value(true)));
+    // What was changed in advance is still to come.
+    await (_db.update(_db.mealMarks)..where(
+          (row) =>
+              row.vendorId.equals(vendorId) &
+              row.status.equals(MarkStatus.planned.name),
+        ))
+        .write(const MealMarksCompanion(vendorId: Value(null)));
     final ownerId = vendor.single.ownerId;
     for (final meal in await getMeals(ownerId)) {
       await saveMeal(ownerId, meal.withoutVendor(vendorId));
     }
   });
 
-  /// Its current position, or one after the last meal's.
-  Future<int> _positionOf(String ownerId, String mealId) async {
+  /// One after the last meal's.
+  Future<int> _nextPosition(String ownerId) async {
     final meals = await (_db.select(
       _db.meals,
     )..where((row) => row.ownerId.equals(ownerId))).get();
-    final saved = meals.firstOrNullWhere((row) => row.id == mealId);
-    if (saved != null) return saved.position;
     return (meals.maxBy((row) => row.position)?.position ?? -1) + 1;
   }
+
+  /// A form that was open for long must not reopen days that are finished.
+  /// Null turns automatic marking off.
+  static DateTime? _latest(DateTime? from, DateTime? saved) =>
+      from != null && saved != null && saved.isAfter(from) ? saved : from;
 
   MealDay _toDay(TypedResult row) {
     final day = row.readTable(_db.mealDays);

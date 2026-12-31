@@ -6,7 +6,9 @@ import 'package:meal_mark/core/common/mixins/action_runner.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/meals/domain/repositories/guest_meals_repository.dart';
+import 'package:meal_mark/features/meals/presentation/providers/meal_settings_notifier.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_di_providers.dart';
+import 'package:meal_mark/features/meals/presentation/providers/plan_changer.dart';
 
 /// Whether a signed-in user must choose between the guest's meals and theirs.
 final hasGuestMealsProvider = StreamProvider<bool>((ref) {
@@ -20,15 +22,21 @@ final guestMealsProvider = AsyncNotifierProvider<GuestMealsNotifier, void>(
   GuestMealsNotifier.new,
 );
 
-class GuestMealsNotifier extends AsyncNotifier<void> with ActionRunner {
+class GuestMealsNotifier extends AsyncNotifier<void>
+    with ActionRunner, PlanChanger {
   GuestMealsRepository get _repository =>
       ref.read(guestMealsRepositoryProvider);
 
   @override
   FutureOr<void> build() {}
 
-  Future<void> useGuestMeals() =>
-      run(() => _repository.replaceAccountMeals(ref.read(ownerIdProvider)!));
+  Future<void> useGuestMeals() => changePlan(() async {
+    final result = await _repository.replaceAccountMeals(
+      ref.read(ownerIdProvider)!,
+    );
+    ref.invalidate(mealSettingsProvider);
+    return result;
+  });
 
   Future<void> keepAccountMeals() => run(_repository.dismiss);
 }

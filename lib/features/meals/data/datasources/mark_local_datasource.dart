@@ -61,6 +61,9 @@ class MarkLocalDataSource {
           .watch()
           .map((rows) => [for (final row in rows) row._toEntity()]);
 
+  Future<T> transaction<T>(Future<T> Function() action) =>
+      _db.transaction(action);
+
   /// Saves the [marks] that are a real change, and adds them to the history.
   Future<void> saveMarks(Iterable<MealMark> marks, {ChangeReason? reason}) =>
       _db.transaction(() async {
@@ -71,8 +74,11 @@ class MarkLocalDataSource {
           if (isUnchanged || saved == mark) continue;
 
           // Unmarked before the meal, it can still be marked automatically.
-          final isAhead = mark.time.isAfter(DateTime.now());
-          mark.status == MarkStatus.cleared && isAhead
+          // So can one that was only changed in advance.
+          final isOpen =
+              saved?.status == MarkStatus.planned ||
+              mark.isAhead(DateTime.now());
+          mark.status == MarkStatus.cleared && isOpen
               ? await _remove(mark)
               : await _write(mark);
           await _addToHistory(mark, reason);

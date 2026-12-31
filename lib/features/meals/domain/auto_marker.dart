@@ -47,7 +47,9 @@ class AutoMarker {
   /// never replaced.
   final Set<(String, DateTime)> _taken;
 
-  CatchUp run() {
+  /// Before the plan changes, [isPlanChanging] keeps the new plan from marking
+  /// what the old one had off today.
+  CatchUp run({bool isPlanChanging = false}) {
     final today = now.dateOnly;
     final due = <DayMeal>[];
     final autoFrom = <String, DateTime>{};
@@ -57,7 +59,7 @@ class AutoMarker {
       final from = meal.autoFrom;
       if (from == null || meal.isArchived) continue;
 
-      var unfinished = today;
+      DateTime? unfinished;
       for (final date in _datesUntil(today, from.dateOnly)) {
         final dayMeal = _plan.find(meal.id, date)!;
         if (!_canMark(dayMeal, from)) continue;
@@ -67,11 +69,13 @@ class AutoMarker {
           due.add(dayMeal);
           continue;
         }
-        if (date.isBefore(unfinished)) unfinished = date;
+        unfinished ??= date;
         if (nextDue == null || dueAt.isBefore(nextDue)) nextDue = dueAt;
       }
 
-      final next = DateTime(unfinished.year, unfinished.month, unfinished.day);
+      final next = unfinished == null && isPlanChanging
+          ? now
+          : _startOf(unfinished ?? today);
       if (next.isAfter(from)) autoFrom[meal.id] = next;
     }
 
@@ -98,6 +102,9 @@ class AutoMarker {
       dayMeal.isExpected &&
       !_taken.contains((dayMeal.meal.id, dayMeal.date)) &&
       !_timeOf(dayMeal).isBefore(from);
+
+  static DateTime _startOf(DateTime date) =>
+      DateTime(date.year, date.month, date.day);
 
   static DateTime _timeOf(DayMeal dayMeal) =>
       dayMeal.toMark(MarkStatus.eaten).time;

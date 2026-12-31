@@ -43,27 +43,32 @@ class MarkRepositoryImpl implements MarkRepository {
   });
 
   @override
-  Future<Result<CatchUp>> catchUp(String ownerId, DateTime now) =>
-      runCatching(() async {
-        final meals = await _meals.getMeals(ownerId);
-        final from = meals.map((meal) => meal.autoFrom).nonNulls.min();
-        final result = AutoMarker(
-          meals: meals,
-          marks: from == null
-              ? const []
-              : await _local.getMarks(
-                  ownerId,
-                  from: from.dateOnly,
-                  to: now.dateOnly,
-                ),
-          rules: await _holidays.getRules(ownerId),
-          now: now,
-        ).run();
-        await _local.saveAutomaticMarks(result.marks);
-        // Last, so that anything that fails before is tried again.
-        await _meals.saveAutoFrom(result.autoFrom);
-        return result;
-      });
+  Future<Result<CatchUp>> catchUp(
+    String ownerId,
+    DateTime now, {
+    bool isPlanChanging = false,
+  }) => runCatching(
+    // Together, so that nothing changes in between.
+    () => _local.transaction(() async {
+      final meals = await _meals.getMeals(ownerId);
+      final from = meals.map((meal) => meal.autoFrom).nonNulls.min();
+      final result = AutoMarker(
+        meals: meals,
+        marks: from == null
+            ? const []
+            : await _local.getMarks(
+                ownerId,
+                from: from.dateOnly,
+                to: now.dateOnly,
+              ),
+        rules: await _holidays.getRules(ownerId),
+        now: now,
+      ).run(isPlanChanging: isPlanChanging);
+      await _local.saveAutomaticMarks(result.marks);
+      await _meals.saveAutoFrom(result.autoFrom);
+      return result;
+    }),
+  );
 
   @override
   Stream<List<MarkChange>> watchHistory(String mealId, DateTime date) =>

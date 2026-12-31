@@ -46,5 +46,6 @@ final mealSettingsRepositoryProvider = Provider<MealSettingsRepository>(
 final guestMealsRepositoryProvider = Provider<GuestMealsRepository>(
   (ref) => GuestMealsRepositoryImpl(
     GuestMealsLocalDataSource(ref.watch(appDatabaseProvider)),
+    MealSettingsLocalDataSource(ref.watch(appPreferencesProvider)),
   ),
 );

@@ -5,6 +5,7 @@ import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
+import 'package:meal_mark/features/meals/presentation/providers/meal_settings_notifier.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_di_providers.dart';
 
 /// All the user's meals, including archived ones. Empty until the survey is
@@ -22,6 +23,8 @@ final mealsProvider = StreamProvider<List<Meal>>((ref) async* {
   if (ownerId != Guest.id) {
     final result = await guestMeals.moveToEmptyAccount(ownerId);
     result.getOrElse((failure) => throw failure);
+    // Their settings may have moved too.
+    ref.invalidate(mealSettingsProvider);
   }
   yield* meals.watchMeals(ownerId);
 });
@@ -32,6 +35,14 @@ final activeMealsProvider = Provider<List<Meal>>(
       if (!meal.isArchived) meal,
   ],
 );
+
+/// Whether to offer automatic marking, which the survey did not always ask.
+final offersMarkingProvider = Provider<bool>((ref) {
+  final meals = ref.watch(activeMealsProvider);
+  return !ref.watch(mealSettingsProvider).hasChosenMarking &&
+      meals.isNotEmpty &&
+      meals.none((meal) => meal.isAutomatic);
+});
 
 /// All the user's vendors, including archived ones.
 final vendorsProvider = StreamProvider<List<Vendor>>((ref) {

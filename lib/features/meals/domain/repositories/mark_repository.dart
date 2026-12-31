@@ -23,8 +23,13 @@ abstract interface class MarkRepository {
     required DateTime to,
   });
 
-  /// Marks what is due by [now], if automatic.
-  Future<Result<CatchUp>> catchUp(String ownerId, DateTime now);
+  /// Marks what is due by [now], if automatic. Call it with [isPlanChanging]
+  /// before a change to the meals or days off.
+  Future<Result<CatchUp>> catchUp(
+    String ownerId,
+    DateTime now, {
+    bool isPlanChanging = false,
+  });
 
   /// Newest first.
   Stream<List<MarkChange>> watchHistory(String mealId, DateTime date);

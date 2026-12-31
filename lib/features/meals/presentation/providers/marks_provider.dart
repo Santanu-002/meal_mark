@@ -5,7 +5,7 @@ import 'package:meal_mark/features/auth/presentation/providers/auth_providers.da
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/meal_plan.dart';
-import 'package:meal_mark/features/meals/presentation/providers/holiday_notifier.dart';
+import 'package:meal_mark/features/meals/presentation/providers/holidays_provider.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_di_providers.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_provider.dart';
 import 'package:meal_mark/features/meals/presentation/providers/today_provider.dart';

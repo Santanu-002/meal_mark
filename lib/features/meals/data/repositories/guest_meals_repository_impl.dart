@@ -3,12 +3,14 @@ import 'package:fpdart/fpdart.dart';
 import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/meals/data/datasources/guest_meals_local_datasource.dart';
+import 'package:meal_mark/features/meals/data/datasources/meal_settings_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/repositories/guest_meals_repository.dart';
 
 class GuestMealsRepositoryImpl implements GuestMealsRepository {
-  const GuestMealsRepositoryImpl(this._local);
+  const GuestMealsRepositoryImpl(this._local, this._settings);
 
   final GuestMealsLocalDataSource _local;
+  final MealSettingsLocalDataSource _settings;
 
   @override
   Future<Result<Unit>> moveToEmptyAccount(String userId) =>
@@ -17,6 +19,7 @@ class GuestMealsRepositoryImpl implements GuestMealsRepository {
           return;
         }
         await _local.move(from: Guest.id, to: userId);
+        await _settings.copySettings(from: Guest.id, to: userId);
       });
 
   @override
@@ -24,7 +27,10 @@ class GuestMealsRepositoryImpl implements GuestMealsRepository {
 
   @override
   Future<Result<Unit>> replaceAccountMeals(String userId) =>
-      runCatchingUnit(() => _local.replace(from: Guest.id, to: userId));
+      runCatchingUnit(() async {
+        await _local.replace(from: Guest.id, to: userId);
+        await _settings.copySettings(from: Guest.id, to: userId);
+      });
 
   @override
   Future<Result<Unit>> dismiss() =>

@@ -97,6 +97,22 @@ void main() {
     expect(run(moved, at: DateTime(2026, 12, 30, 12)).marks, hasLength(1));
   });
 
+  test('before a plan change, leaves only what is still to come', () {
+    CatchUp change(DateTime at) => AutoMarker(
+      meals: [lunch],
+      marks: const [],
+      rules: const [],
+      now: at,
+    ).run(isPlanChanging: true);
+
+    // Lunch is still expected, so it may move to earlier today.
+    expect(change(DateTime(2026, 12, 30, 10)).autoFrom, isEmpty);
+    // Waiting for its delay.
+    expect(change(DateTime(2026, 12, 30, 13, 10)).autoFrom, isEmpty);
+    final evening = DateTime(2026, 12, 30, 18);
+    expect(change(evening).autoFrom, {'lunch': evening});
+  });
+
   test('catches up a gap of seven days, then moves on', () {
     final result = run(lunch.copyWith(autoFrom: morningOf(7)));
 

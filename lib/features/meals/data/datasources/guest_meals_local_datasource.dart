@@ -28,6 +28,11 @@ class GuestMealsLocalDataSource {
   Future<void> replace({required String from, required String to}) =>
       _db.transaction(() async {
         await archive(to);
+        // Until now, the meals of [to] were the ones that counted.
+        await (_db.update(_db.meals)..where(
+              (row) => row.ownerId.equals(from) & row.autoFrom.isNotNull(),
+            ))
+            .write(MealsCompanion(autoFrom: Value(DateTime.now())));
         await move(from: from, to: to);
       });
 

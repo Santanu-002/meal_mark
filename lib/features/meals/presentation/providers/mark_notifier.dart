@@ -9,6 +9,7 @@ import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/repositories/mark_repository.dart';
+import 'package:meal_mark/features/meals/presentation/providers/auto_mark_notifier.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_di_providers.dart';
 import 'package:meal_mark/features/meals/presentation/providers/today_provider.dart';
 
@@ -23,14 +24,17 @@ class MarkNotifier extends AsyncNotifier<void> with ActionRunner {
   @override
   FutureOr<void> build() {}
 
-  Future<void> save(MealMark mark) => run(() => _repository.saveMarks([mark]));
+  Future<void> save(MealMark mark) async {
+    final isSaved = await run(() => _repository.saveMarks([mark]));
+    // It may be due at another time now.
+    if (isSaved) await ref.read(autoMarkProvider.notifier).catchUp();
+  }
 
   /// Answers whether the user ate the unconfirmed [marks]: those on the dates
   /// in [eatenOn], and no others.
   Future<bool> confirm(
     List<MealMark> marks, {
     required Set<DateTime> eatenOn,
-    ChangeReason? reason,
   }) async {
     final [eaten, skipped] = marks.partition(
       (mark) => eatenOn.contains(mark.date),
@@ -40,7 +44,7 @@ class MarkNotifier extends AsyncNotifier<void> with ActionRunner {
         for (final mark in eaten) mark.copyWith(status: MarkStatus.eaten),
       ]),
     );
-    return isSaved && (skipped.isEmpty || await skip(skipped, reason: reason));
+    return isSaved && (skipped.isEmpty || await skip(skipped));
   }
 
   Future<bool> skip(List<MealMark> marks, {ChangeReason? reason}) => run(

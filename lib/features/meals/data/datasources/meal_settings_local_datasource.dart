@@ -24,6 +24,13 @@ class MealSettingsLocalDataSource {
     }
   }
 
+  /// Leaves [to] alone if it has its own.
+  Future<void> copySettings({required String from, required String to}) async {
+    final settings = _preferences.mealSettings(from);
+    if (settings == null || _preferences.mealSettings(to) != null) return;
+    await _preferences.setMealSettings(to, settings);
+  }
+
   Future<void> saveSettings(String ownerId, MealSettings settings) =>
       _preferences.setMealSettings(
         ownerId,
