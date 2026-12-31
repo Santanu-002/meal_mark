@@ -31,6 +31,9 @@ abstract final class AppSizes {
 
   static const double minTouchTarget = 48;
 
+  /// A small button on a picture, with its edge. More than that can be tapped.
+  static const double badge = 32;
+
   /// Round icons for meals and providers.
   static const double avatar = 40;
 

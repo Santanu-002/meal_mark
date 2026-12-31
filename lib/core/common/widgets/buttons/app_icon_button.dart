@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/app_haptic.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// How much an icon button stands out, from most to least.
 enum AppIconButtonVariant {
@@ -10,6 +11,9 @@ enum AppIconButtonVariant {
 
   /// No background.
   plain,
+
+  /// Small, with an edge that keeps it apart from the picture it is on.
+  badge,
 }
 
 /// Runs an action, shown as only an icon. To pick one of several options, use
@@ -45,6 +49,22 @@ class AppIconButton extends StatelessWidget {
       onPressed: haptic.on(onPressed),
     ),
     AppIconButtonVariant.plain => IconButton(
+      tooltip: label,
+      icon: Icon(icon),
+      onPressed: haptic.on(onPressed),
+    ),
+    AppIconButtonVariant.badge => IconButton.filledTonal(
+      style: IconButton.styleFrom(
+        fixedSize: const Size.square(AppSizes.badge),
+        minimumSize: Size.zero,
+        padding: EdgeInsets.zero,
+        iconSize: AppSizes.smallIcon,
+        side: BorderSide(
+          color: context.theme.scaffoldBackgroundColor,
+          width: 2,
+        ),
+        tapTargetSize: MaterialTapTargetSize.padded,
+      ),
       tooltip: label,
       icon: Icon(icon),
       onPressed: haptic.on(onPressed),

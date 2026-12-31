@@ -63,20 +63,13 @@ class _Picture extends ConsumerWidget {
       PositionedDirectional(
         end: 0,
         bottom: 0,
-        // The edge keeps it apart from the picture.
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: context.theme.scaffoldBackgroundColor,
-          ),
-          child: AppIconButton(
-            label: ProfileStrings.changePicture,
-            icon: Icons.photo_camera_rounded,
-            variant: AppIconButtonVariant.tonal,
-            onPressed: ref.watch(pictureEditorProvider).isLoading
-                ? null
-                : () => showAppSheet(context, const PictureSheet()),
-          ),
+        child: AppIconButton(
+          label: ProfileStrings.changePicture,
+          icon: Icons.photo_camera_rounded,
+          variant: AppIconButtonVariant.badge,
+          onPressed: ref.watch(pictureEditorProvider).isLoading
+              ? null
+              : () => showAppSheet(context, const PictureSheet()),
         ),
       ),
     ],
