@@ -6,6 +6,7 @@ import 'package:meal_mark/core/extensions/time_extensions.dart';
 import 'package:meal_mark/core/theme/app_status.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
+import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/meal_plan.dart';
@@ -35,7 +36,9 @@ class DayMealTile extends ConsumerWidget {
     ];
     final labels = [
       if (state != DayMealState.upcoming) _StateLabel(state),
-      if (history != null && history.length > 1)
+      if (dayMeal.isAutomatic) const AppTag(MealsStrings.automatic),
+      if (dayMeal.isPlanned) const AppTag(MealsStrings.planned),
+      if (history != null && history.isEdited)
         const AppTag(MealsStrings.edited),
     ];
 

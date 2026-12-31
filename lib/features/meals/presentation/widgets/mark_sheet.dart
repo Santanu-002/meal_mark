@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
+import 'package:meal_mark/core/extensions/time_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
@@ -25,7 +26,7 @@ class MarkSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final plan = ref.watch(monthPlanProvider(date.monthAfter(0))).value;
+    final plan = ref.watch(mealPlanProvider(date.wholeMonth)).value;
     final dayMeal = plan?.find(mealId, date);
     if (dayMeal == null) return const SizedBox.shrink();
 
@@ -39,19 +40,52 @@ class MarkSheet extends ConsumerWidget {
       subtitle: MaterialLocalizations.of(context).formatFullDate(date),
       children: [
         _StatusButtons(dayMeal),
-        if (dayMeal.state == DayMealState.eaten) ...[
-          PlatesDropdown(
-            halfPlates: dayMeal.halfPlates,
-            onChanged: (halfPlates) => ref
-                .read(markProvider.notifier)
-                .save(dayMeal.toMark(MarkStatus.eaten, halfPlates: halfPlates)),
-          ),
-          _VendorDropdown(dayMeal),
-        ],
+        if (dayMeal.state == DayMealState.eaten ||
+            dayMeal.state == DayMealState.upcoming)
+          _DetailFields(dayMeal),
         if (latest != null &&
-            (history.length > 1 || latest.mark.status != MarkStatus.eaten))
+            latest.mark.status != MarkStatus.planned &&
+            (history.isEdited || latest.mark.status != MarkStatus.eaten))
           ReasonPicker(latest, key: ValueKey(latest.id)),
         if (history.isNotEmpty) MarkHistoryList(history),
+      ],
+    );
+  }
+}
+
+/// Changes a meal. Before it is eaten, this changes the plan of that date.
+class _DetailFields extends ConsumerWidget {
+  const _DetailFields(this.dayMeal);
+
+  final DayMeal dayMeal;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isUpcoming = dayMeal.state == DayMealState.upcoming;
+    final mark = dayMeal.toMark(
+      isUpcoming ? MarkStatus.planned : MarkStatus.eaten,
+    );
+    final save = ref.read(markProvider.notifier).save;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.md,
+      children: [
+        if (isUpcoming)
+          AppTimeField(
+            label: MealsStrings.time,
+            value: dayMeal.minute?.asTime,
+            onChanged: (time) => save(mark.copyWith(minute: time.minuteOfDay)),
+          ),
+        PlatesDropdown(
+          halfPlates: dayMeal.halfPlates,
+          onChanged: (halfPlates) =>
+              save(mark.copyWith(halfPlates: halfPlates)),
+        ),
+        _VendorDropdown(
+          vendorId: dayMeal.vendorId,
+          onChanged: (vendorId) => save(mark.copyWith(vendorId: vendorId)),
+        ),
       ],
     );
   }
@@ -62,54 +96,65 @@ class _StatusButtons extends ConsumerWidget {
 
   final DayMeal dayMeal;
 
+  MarkStatus get _selected => switch (dayMeal.state) {
+    DayMealState.eaten => MarkStatus.eaten,
+    DayMealState.skipped => MarkStatus.skipped,
+    _ when dayMeal.isPlanned => MarkStatus.planned,
+    _ => MarkStatus.cleared,
+  };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isFuture = dayMeal.date.isAfter(ref.watch(todayProvider));
-    final selected = switch (dayMeal.state) {
-      DayMealState.eaten => MarkStatus.eaten,
-      DayMealState.skipped => MarkStatus.skipped,
-      _ => MarkStatus.cleared,
-    };
+    final today = ref.watch(todayProvider);
+    final isPast = dayMeal.date.isBefore(today);
+    final isFuture = dayMeal.date.isAfter(today);
+    final canPlan =
+        !isPast && (dayMeal.isPlanned || dayMeal.state == DayMealState.off);
 
     return Wrap(
       spacing: AppSpacing.sm,
       children: [
-        for (final status in MarkStatus.values)
-          if (status != MarkStatus.eaten || !isFuture)
-            AppChoiceChip(
-              label: MealsStrings.statusOf(status),
-              isSelected: status == selected,
-              onSelected: (_) =>
-                  ref.read(markProvider.notifier).save(dayMeal.toMark(status)),
-            ),
+        for (final status in [
+          if (canPlan) MarkStatus.planned,
+          if (!isFuture) MarkStatus.eaten,
+          MarkStatus.skipped,
+          MarkStatus.cleared,
+        ])
+          AppChoiceChip(
+            label: status == MarkStatus.cleared && (canPlan || isFuture)
+                ? MealsStrings.asUsual
+                : MealsStrings.statusOf(status),
+            isSelected: status == _selected,
+            onSelected: (isSelected) {
+              if (!isSelected) return;
+              ref.read(markProvider.notifier).save(dayMeal.toMark(status));
+            },
+          ),
       ],
     );
   }
 }
 
 class _VendorDropdown extends ConsumerWidget {
-  const _VendorDropdown(this.dayMeal);
+  const _VendorDropdown({required this.vendorId, required this.onChanged});
 
-  final DayMeal dayMeal;
+  final String? vendorId;
+  final ValueChanged<String?> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final vendors = [
       for (final vendor in ref.watch(vendorsProvider).value ?? const <Vendor>[])
-        if (!vendor.isArchived || vendor.id == dayMeal.vendorId) vendor,
+        if (!vendor.isArchived || vendor.id == vendorId) vendor,
     ];
     if (vendors.isEmpty) return const SizedBox.shrink();
 
     return AppDropdown<Vendor?>(
       label: MealsStrings.provider,
-      value: vendors.firstOrNullWhere((item) => item.id == dayMeal.vendorId),
+      value: vendors.firstOrNullWhere((vendor) => vendor.id == vendorId),
       options: [null, ...vendors],
       labelOf: (vendor) => vendor?.name ?? MealsStrings.noProvider,
-      onChanged: (vendor) => ref
-          .read(markProvider.notifier)
-          .save(
-            dayMeal.toMark(MarkStatus.eaten).copyWith(vendorId: vendor?.id),
-          ),
+      onChanged: (vendor) => onChanged(vendor?.id),
     );
   }
 }

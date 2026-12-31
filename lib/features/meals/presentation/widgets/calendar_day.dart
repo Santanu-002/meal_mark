@@ -7,14 +7,17 @@ import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/meal_plan.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/mark_dot.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/mark_icon.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
 
-/// A date in the calendar, with a dot for each meal.
+/// A date in the calendar, with a dot or an icon for each meal.
 class CalendarDay extends StatelessWidget {
   const CalendarDay({
     required this.date,
     required this.dayMeals,
     required this.vendors,
+    required this.colorOf,
+    required this.hasIcons,
     required this.isToday,
     required this.onTap,
     super.key,
@@ -28,6 +31,10 @@ class CalendarDay extends StatelessWidget {
 
   /// By ID.
   final Map<String, Vendor> vendors;
+  final Color Function(DayMeal item) colorOf;
+
+  /// Shows each meal's icon rather than a dot, for a week.
+  final bool hasIcons;
   final bool isToday;
   final VoidCallback onTap;
 
@@ -52,7 +59,7 @@ class CalendarDay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onTap = AppHaptic.tap.on(this.onTap);
-    final hidden = _shown.length - _maxDots;
+    final hidden = hasIcons ? 0 : _shown.length - _maxDots;
 
     return Semantics(
       label: _describe(context),
@@ -75,20 +82,23 @@ class CalendarDay extends StatelessWidget {
               spacing: AppSpacing.xs,
               children: [
                 Text('${date.day}'),
-                Wrap(
-                  spacing: 2,
-                  runSpacing: 2,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    for (final item in _shown.take(_maxDots))
-                      MarkDot(
-                        item.state,
-                        color:
-                            vendors[item.vendorId]?.color.of(context) ??
-                            context.colorScheme.secondary,
-                      ),
-                  ],
-                ),
+                if (hasIcons)
+                  for (final item in _shown)
+                    MarkIcon(
+                      item.state,
+                      icon: item.meal.icon.data,
+                      color: colorOf(item),
+                    )
+                else
+                  Wrap(
+                    spacing: 2,
+                    runSpacing: 2,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final item in _shown.take(_maxDots))
+                        MarkDot(item.state, color: colorOf(item)),
+                    ],
+                  ),
                 if (hidden > 0)
                   Text('+$hidden', style: context.textTheme.labelSmall),
               ],

@@ -9,11 +9,16 @@ import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/home/constants/home_strings.dart';
+import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/current_holiday_card.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/day_meals.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/guest_meals_card.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/month_calendar.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/gap_card.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/marking_offer_card.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/meal_calendar.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/vendor_filter.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 
 /// Today's meals, ready to mark, and the month so far.
@@ -22,6 +27,14 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref
+      ..showErrorsOf(autoMarkProvider)
+      ..listen(autoMarkProvider, (_, next) {
+        if (next case AsyncData(:final value) when value > 0) {
+          context.showSnackBar(MarkingStrings.markedEarlier(value));
+        }
+      });
+    final vendorId = ref.watch(vendorFilterProvider);
     final name = ref.watch(profileProvider).value?.displayName;
     // While they load or fail to, DayMeals shows it.
     final hasNoMeals =
@@ -45,7 +58,14 @@ class HomeScreen extends ConsumerWidget {
           Text(HomeStrings.greeting(name), style: context.textTheme.bodyLarge),
           if (ref.watch(hasGuestMealsProvider).value ?? false)
             const GuestMealsCard(),
+          if (ref.watch(currentHolidayProvider) case final rule?)
+            CurrentHolidayCard(rule),
+          if (ref.watch(unconfirmedMarksProvider).value case final marks?
+              when marks.isNotEmpty)
+            GapCard(marks),
+          if (ref.watch(offersMarkingProvider)) const MarkingOfferCard(),
           Text(MealsStrings.today, style: context.textTheme.headlineMedium),
+          if (ref.watch(activeVendorsProvider).length > 1) const VendorFilter(),
           if (hasNoMeals)
             AppButton(
               label: MealsStrings.addMeal,
@@ -53,9 +73,10 @@ class HomeScreen extends ConsumerWidget {
               onPressed: () => context.pushNamed(AppRoute.meals.name),
             )
           else
-            DayMeals(date: ref.watch(todayProvider)),
+            DayMeals(date: ref.watch(todayProvider), vendorId: vendorId),
           const SizedBox(height: AppSpacing.sm),
-          MonthCalendar(
+          MealCalendar(
+            vendorId: vendorId,
             onDayTap: (date) => context.pushNamed(
               AppRoute.day.name,
               pathParameters: {AppRoute.dateParameter: date.isoDate},

@@ -1,6 +1,7 @@
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal_settings.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/meal_plan.dart';
 
@@ -52,14 +53,25 @@ abstract final class MealsStrings {
   static const nameTaken = 'You already have one with this name';
 
   static const today = 'Today';
-  static const previousMonth = 'Previous month';
-  static const nextMonth = 'Next month';
+  static const previous = 'Previous';
+  static const next = 'Next';
+  static const showWeek = 'Show a week';
+  static const showMonth = 'Show a month';
+  static const allProviders = 'All';
+  static const calendar = 'Calendar';
+  static const calendarView = 'Show';
+  static const calendarColors = 'Colors show';
   static const eaten = 'Eaten';
   static const skip = 'Skip';
   static const skipped = 'Skipped';
   static const notMarked = 'Not marked';
   static const comingUp = 'Coming up';
   static const edited = 'Edited';
+  static const automatic = 'Auto';
+  static const planned = 'Changed for this day';
+  static const asUsual = 'As usual';
+  static const takeIt = 'Take it this day';
+  static const time = 'Time';
 
   static const history = 'History';
   static const reasonTitle = 'Why? (optional)';
@@ -67,6 +79,7 @@ abstract final class MealsStrings {
   static const reasonHint = 'Such as Fasting';
   static const saveReason = 'Save reason';
   static const changedByYou = 'Changed by you';
+  static const backToUsual = 'Back to the usual plan';
 
   static const guestMealsTitle = 'You have meals from before you signed in';
   static const guestMealsMessage =
@@ -100,16 +113,28 @@ abstract final class MealsStrings {
     DayMealState.notStarted => notMarked,
   };
 
+  static String viewOf(CalendarView view) => switch (view) {
+    CalendarView.month => 'A month',
+    CalendarView.week => 'A week',
+  };
+
+  static String colorsOf(CalendarColors colors) => switch (colors) {
+    CalendarColors.vendor => 'The provider',
+    CalendarColors.meal => 'The meal',
+  };
+
   static String statusOf(MarkStatus status) => switch (status) {
+    MarkStatus.planned => takeIt,
     MarkStatus.eaten => eaten,
     MarkStatus.skipped => skipped,
-    MarkStatus.cleared => notMarked,
+    MarkStatus.cleared || MarkStatus.unconfirmed => notMarked,
   };
 
   static String changeOf(MarkStatus status) => switch (status) {
+    MarkStatus.planned => 'Changed in advance by you',
     MarkStatus.eaten => 'Marked by you',
     MarkStatus.skipped => 'Skipped by you',
-    MarkStatus.cleared => 'Unmarked by you',
+    MarkStatus.cleared || MarkStatus.unconfirmed => 'Unmarked by you',
   };
 
   static String reasonOf(ChangeReason reason) => switch (reason) {

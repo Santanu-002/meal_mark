@@ -6,6 +6,8 @@ enum AppRoute {
   meals('/settings/meals'),
   vendors('/settings/providers'),
   vendor('/settings/provider'),
+  daysOff('/settings/days-off'),
+  calendarSettings('/settings/calendar'),
   welcome('/welcome'),
   registration('/registration'),
   survey('/survey'),

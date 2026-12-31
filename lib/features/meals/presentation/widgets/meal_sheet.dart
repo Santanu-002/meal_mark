@@ -10,6 +10,7 @@ import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/edit_actions.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/marking_fields.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_schedule_field.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/name_field.dart';
@@ -32,7 +33,8 @@ class MealSheet extends StatefulWidget {
   /// The user's other meals.
   final Iterable<Meal> others;
 
-  /// Null hides who the meal comes from, which the survey asks later.
+  /// Null in the survey, which asks separately who meals come from and how
+  /// they are marked.
   final List<Vendor>? vendors;
   final ValueChanged<Meal> onSaved;
   final ValueChanged<Meal>? onRemoved;
@@ -129,13 +131,9 @@ class _MealSheetState extends State<MealSheet> {
                   ],
                 ),
               ),
-              AppSwitchField(
-                label: MealsStrings.blankNotTaken,
-                help: MealsStrings.blankNotTakenHelp,
-                value: _meal.isBlankNotTaken,
-                onChanged: (isBlankNotTaken) =>
-                    _change(_meal.copyWith(isBlankNotTaken: isBlankNotTaken)),
-              ),
+              // The survey asks how all meals are marked.
+              if (vendors != null)
+                MarkingFields(meal: _meal, onChanged: _change),
             ],
           ),
         ),

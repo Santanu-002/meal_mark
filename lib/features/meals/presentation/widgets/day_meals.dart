@@ -7,22 +7,25 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/day_meal_tile.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/month_plan_view.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/meal_plan_view.dart';
 
 /// Every meal on [date], ready to mark.
 class DayMeals extends ConsumerWidget {
-  const DayMeals({required this.date, super.key});
+  const DayMeals({required this.date, this.vendorId, super.key});
 
   final DateTime date;
+
+  /// Only meals from this vendor, unless null.
+  final String? vendorId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.showErrorsOf(markProvider);
 
-    return MonthPlanView(
-      month: date.monthAfter(0),
+    return MealPlanView(
+      range: date.wholeMonth,
       builder: (plan) {
-        final dayMeals = plan.on(date);
+        final dayMeals = plan.on(date, vendorId: vendorId);
         if (dayMeals.isEmpty) {
           return const Text(MealsStrings.noMealsOnDay);
         }

@@ -6,6 +6,7 @@ import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/auth/presentation/widgets/account_button.dart';
 import 'package:meal_mark/features/home/constants/home_strings.dart';
+import 'package:meal_mark/features/meals/constants/days_off_strings.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -28,6 +29,16 @@ class SettingsScreen extends StatelessWidget {
           icon: Icons.storefront_rounded,
           label: MealsStrings.providers,
           route: AppRoute.vendors,
+        ),
+        _SettingsTile(
+          icon: Icons.event_busy_rounded,
+          label: DaysOffStrings.daysOff,
+          route: AppRoute.daysOff,
+        ),
+        _SettingsTile(
+          icon: Icons.calendar_month_rounded,
+          label: MealsStrings.calendar,
+          route: AppRoute.calendarSettings,
         ),
         SizedBox(height: AppSpacing.md),
         AccountButton(),

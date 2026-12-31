@@ -1,44 +1,56 @@
-import 'package:dartx/dartx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/meal_plan.dart';
+import 'package:meal_mark/features/meals/presentation/providers/holiday_notifier.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_di_providers.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_provider.dart';
 import 'package:meal_mark/features/meals/presentation/providers/today_provider.dart';
 
-/// The marks of the month that starts on the given date.
-final monthMarksProvider = StreamProvider.autoDispose
-    .family<List<MealMark>, DateTime>((ref, month) {
+final marksProvider = StreamProvider.autoDispose
+    .family<List<MealMark>, DateRange>((ref, range) {
       final ownerId = ref.watch(ownerIdProvider);
-      if (ownerId == null) return Stream.value(const []);
-      return ref
-          .watch(markRepositoryProvider)
-          .watchMarks(
-            ownerId,
-            from: month,
-            to: DateTime.utc(month.year, month.month, month.daysInMonth),
-          );
+      return ownerId == null
+          ? Stream.value(const [])
+          : ref
+                .watch(markRepositoryProvider)
+                .watchMarks(ownerId, from: range.from, to: range.to);
     });
 
-/// What to show on any date of the month that starts on the given date.
-final monthPlanProvider = Provider.autoDispose
-    .family<AsyncValue<MealPlan>, DateTime>((ref, month) {
+/// What to show on any date of a range.
+final mealPlanProvider = Provider.autoDispose
+    .family<AsyncValue<MealPlan>, DateRange>((ref, range) {
       final today = ref.watch(todayProvider);
       final meals = ref.watch(mealsProvider);
-      final marks = ref.watch(monthMarksProvider(month));
-      return switch (meals) {
-        AsyncValue(hasValue: true, value: final meals!) => marks.whenData(
-          (marks) => MealPlan(meals: meals, marks: marks, today: today),
+      final rules = ref.watch(holidayRulesProvider);
+      final marks = ref.watch(marksProvider(range));
+
+      // The first that is still loading or has failed, if any.
+      for (final value in [meals, rules, marks]) {
+        if (!value.hasValue) {
+          return value.whenData((_) => throw StateError('There is no value'));
+        }
+      }
+      return AsyncData(
+        MealPlan(
+          meals: meals.requireValue,
+          marks: marks.requireValue,
+          rules: rules.requireValue,
+          today: today,
         ),
-        // Still loading, or failed.
-        _ => meals.whenData(
-          (meals) => MealPlan(meals: meals, marks: const [], today: today),
-        ),
-      };
+      );
     });
+
+/// Marks of a long gap, which wait for the user's answer.
+final unconfirmedMarksProvider = StreamProvider<List<MealMark>>((ref) {
+  final ownerId = ref.watch(ownerIdProvider);
+  return ownerId == null
+      ? Stream.value(const [])
+      : ref.watch(markRepositoryProvider).watchUnconfirmed(ownerId);
+});
 
 typedef MealDate = ({String mealId, DateTime date});
 

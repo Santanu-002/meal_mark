@@ -34,6 +34,9 @@ abstract final class AppSizes {
   /// A meal in the calendar.
   static const double markDot = 10;
 
+  /// A meal in the week view.
+  static const double markIcon = 32;
+
   /// Height of main buttons, above [minTouchTarget].
   static const double control = 52;
 

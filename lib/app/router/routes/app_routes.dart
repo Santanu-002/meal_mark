@@ -6,7 +6,9 @@ import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/home/presentation/screens/home_screen.dart';
 import 'package:meal_mark/features/home/presentation/screens/settings_screen.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
+import 'package:meal_mark/features/meals/presentation/screens/calendar_settings_screen.dart';
 import 'package:meal_mark/features/meals/presentation/screens/day_screen.dart';
+import 'package:meal_mark/features/meals/presentation/screens/days_off_screen.dart';
 import 'package:meal_mark/features/meals/presentation/screens/meals_screen.dart';
 import 'package:meal_mark/features/meals/presentation/screens/vendor_screen.dart';
 import 'package:meal_mark/features/meals/presentation/screens/vendors_screen.dart';
@@ -50,6 +52,16 @@ final appRoutes = [
     name: AppRoute.vendor.name,
     builder: (_, state) =>
         VendorScreen(vendorId: state.uri.queryParameters[AppRoute.idParameter]),
+  ),
+  GoRoute(
+    path: AppRoute.daysOff.path,
+    name: AppRoute.daysOff.name,
+    builder: (_, _) => const DaysOffScreen(),
+  ),
+  GoRoute(
+    path: AppRoute.calendarSettings.path,
+    name: AppRoute.calendarSettings.name,
+    builder: (_, _) => const CalendarSettingsScreen(),
   ),
   GoRoute(
     path: AppRoute.welcome.path,
