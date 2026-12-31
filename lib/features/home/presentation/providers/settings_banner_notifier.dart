@@ -7,6 +7,7 @@ import 'package:meal_mark/features/home/domain/entities/settings_banner.dart';
 import 'package:meal_mark/features/home/domain/repositories/settings_repository.dart';
 import 'package:meal_mark/features/home/presentation/providers/home_di_providers.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
+import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
 
 /// The banners at the top of the settings that the user has not just closed.
 /// It looks again each time the page opens.
@@ -24,6 +25,7 @@ class SettingsBannerNotifier extends Notifier<List<SettingsBanner>> {
     final launch = _repository.launch;
     final candidates = [
       if (ref.watch(sessionProvider) is Guest) SettingsBanner.signIn,
+      if (ref.watch(offersSyncProvider)) SettingsBanner.sync,
       if (!(ref.watch(notificationPermissionProvider).value ?? true))
         SettingsBanner.notifications,
     ];

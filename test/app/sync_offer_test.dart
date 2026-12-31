@@ -185,6 +185,57 @@ void main() {
     expect(find.text(offer), findsNothing);
   });
 
+  group('the settings', () {
+    setUp(() => closedBefore(Duration.zero));
+
+    testWidgets('offer it in a banner until sync is on', (tester) async {
+      await launch(tester);
+      expect(sheet, findsNothing);
+      await openSettings(tester);
+      expect(find.text(offer), findsOneWidget);
+
+      await tester.tapText('Turn on sync');
+      expect(find.text(offer), findsNothing);
+      expect(app.server.keysOf('meals'), {'lunch'});
+    });
+
+    testWidgets('can close the banner without closing the one on home', (
+      tester,
+    ) async {
+      await launch(tester);
+      await openSettings(tester);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text(offer), findsNothing);
+
+      await goBack(tester);
+      await openSettings(tester);
+      expect(find.text(offer), findsNothing);
+      await goBack(tester);
+      await closedBefore(const Duration(days: 2));
+      await leaveAndReturn(tester);
+      expect(sheet, findsOneWidget);
+    });
+
+    testWidgets('say once why the sync page could not turn it on', (
+      tester,
+    ) async {
+      app.server.before = (_) async => throw const NetworkException();
+      final message = find.text(const NetworkFailure().message);
+      await launch(tester);
+      await openSettings(tester);
+      await tester.tapText('Sync and backup');
+      await tester.tapText('Sync with my account');
+      expect(message, findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      expect(message, findsNothing);
+
+      await goBack(tester);
+      expect(message, findsNothing);
+    });
+  });
+
   group('with a backup from another phone,', () {
     final beach = Uint8List.fromList([1, 2, 3]);
     final forest = Uint8List.fromList([4, 5, 6]);

@@ -7,6 +7,7 @@ import 'package:meal_mark/features/home/constants/home_strings.dart';
 import 'package:meal_mark/features/home/domain/entities/settings_banner.dart';
 import 'package:meal_mark/features/home/presentation/providers/settings_banner_notifier.dart';
 import 'package:meal_mark/features/home/presentation/widgets/turn_on_notifications_button.dart';
+import 'package:meal_mark/features/sync/presentation/widgets/sync_banner.dart';
 
 /// Offers what [banner] is about, until the user closes it.
 class SettingsBannerCard extends ConsumerWidget {
@@ -20,6 +21,7 @@ class SettingsBannerCard extends ConsumerWidget {
 
     return switch (banner) {
       SettingsBanner.signIn => SignInBanner(onClose: close),
+      SettingsBanner.sync => SyncBanner(onClose: close),
       SettingsBanner.notifications => AppMessageCard(
         title: HomeStrings.notificationsTitle,
         message: HomeStrings.notificationsMessage,
