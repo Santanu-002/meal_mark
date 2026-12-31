@@ -1,0 +1,343 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/error/app_exception.dart';
+import 'package:meal_mark/core/error/app_failure.dart';
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal.dart';
+
+import '../features/sync/fake_sync_server.dart';
+import '../features/sync/phone.dart' hide asha;
+import 'test_app.dart';
+
+void main() {
+  late FakeSyncServer server;
+  late TestApp app;
+
+  Future<void> noInternet(String request) async =>
+      throw const NetworkException();
+
+  setUp(() async {
+    app = TestApp();
+    server = app.server;
+    app.stored.add(asha);
+    app.syncReturns(right(asha));
+    await app.addMeal('1');
+  });
+
+  Future<void> openPage(WidgetTester tester) async {
+    await app.pump(tester, session: const SignedIn('1'));
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tapText('Sync and backup');
+  }
+
+  Future<void> goHome(WidgetTester tester) async {
+    while (find.byTooltip('Settings').evaluate().isEmpty) {
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+  }
+
+  Future<void> turnOn(WidgetTester tester) async {
+    await openPage(tester);
+    await tester.tapText('Sync with my account');
+  }
+
+  Future<void> leave(WidgetTester tester) async {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump();
+  }
+
+  Future<void> comeBack(WidgetTester tester) async {
+    for (final state in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+  }
+
+  group('the page', () {
+    testWidgets('turns sync on, and says what it did', (tester) async {
+      await openPage(tester);
+      expect(find.text('Sync now'), findsNothing);
+      expect(find.text('How often'), findsNothing);
+
+      await tester.tapText('Sync with my account');
+      expect(find.text('Everything is synced'), findsOneWidget);
+      expect(find.textContaining('Last synced today, '), findsOneWidget);
+      expect(find.text('8 sent'), findsOneWidget);
+      expect(server.rows, hasLength(8));
+
+      await tester.tapText('Sync now');
+      expect(find.text('Nothing new'), findsOneWidget);
+    });
+
+    testWidgets('stays off without internet, and says so', (tester) async {
+      server.before = noInternet;
+      await turnOn(tester);
+
+      expect(find.text(const NetworkFailure().message), findsOneWidget);
+      expect(find.text('Sync now'), findsNothing);
+    });
+
+    testWidgets('says why Sync now failed', (tester) async {
+      await turnOn(tester);
+      server.before = noInternet;
+      await tester.tapText('Sync now');
+
+      final message = find.text(const NetworkFailure().message);
+      expect(
+        find.descendant(of: find.byType(SnackBar), matching: message),
+        findsOneWidget,
+      );
+      // Also in the list below.
+      expect(message, findsNWidgets(2));
+    });
+
+    testWidgets('syncs only by hand if the user wants', (tester) async {
+      await turnOn(tester);
+      await tester.tapText('After every change');
+      await tester.tapText('Only when I tap Sync now');
+      server.requests.clear();
+
+      await app.addMeal('1', id: 'dinner', name: 'Dinner');
+      await tester.pump(const Duration(minutes: 20));
+      await tester.pumpAndSettle();
+      expect(find.text('8 changes are waiting'), findsOneWidget);
+      expect(server.requests, isEmpty);
+
+      await tester.tapText('Sync now');
+      expect(find.text('Everything is synced'), findsOneWidget);
+      expect(server.rows, hasLength(16));
+    });
+
+    testWidgets('keeps the copy when it is turned off', (tester) async {
+      await turnOn(tester);
+      await tester.tapText('Sync with my account');
+      server.requests.clear();
+      await app.addMeal('1', id: 'dinner', name: 'Dinner');
+      await tester.pump(const Duration(minutes: 20));
+
+      expect(find.text('Sync now'), findsNothing);
+      expect(server.requests, isEmpty);
+      expect(server.rows, hasLength(8));
+
+      // It goes on where it stopped.
+      await tester.tapText('Sync with my account');
+      expect(server.rows, hasLength(16));
+    });
+
+    testWidgets('asks a guest to sign in', (tester) async {
+      await app.addMeal(Guest.id, id: 'guest');
+      await app.pump(tester, session: const Guest());
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      await tester.tapText('Sync and backup');
+
+      expect(find.text('Sync with my account'), findsNothing);
+      expect(find.widgetWithText(AppButton, 'Sign in'), findsOneWidget);
+    });
+  });
+
+  group('meals here and others in the account', () {
+    setUp(() async {
+      final other = await Phone.create(server);
+      addTearDown(other.database.close);
+      await other.sync.saveSettings('asha', isOn: true);
+      await other.meals.saveMeal(
+        'asha',
+        Meal(
+          id: 'dinner',
+          name: 'Dinner',
+          icon: MealIcon.dinner,
+          startsOn: DateTime.utc(2026),
+        ),
+      );
+      await other.syncNow();
+    });
+
+    Future<Set<String>> meals() async => {
+      for (final meal in await app.database.select(app.database.meals).get())
+        if (!meal.isArchived) meal.name,
+    };
+
+    for (final (choice, name) in [
+      ('The ones in my account', 'Dinner'),
+      ('The ones on this phone', 'Lunch'),
+    ]) {
+      testWidgets('become $name if they choose so', (tester) async {
+        await turnOn(tester);
+        expect(find.text('Which meals do you want to use?'), findsOneWidget);
+        await tester.tapText(choice);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+
+        expect(await meals(), {name});
+        expect(find.text('Everything is synced'), findsOneWidget);
+        final onServer = {
+          for (final row in server.rows!.values)
+            if (row.kind == 'meals')
+              row.data!['name']: row.data!['is_archived'],
+        };
+        expect(onServer, {
+          'Lunch': name == 'Lunch' ? 0 : 1,
+          'Dinner': name == 'Dinner' ? 0 : 1,
+        });
+      });
+    }
+
+    testWidgets('stay as they are if they do not choose', (tester) async {
+      await turnOn(tester);
+      await tester.tapAt(const Offset(200, 20));
+      await tester.pumpAndSettle();
+
+      expect(await meals(), {'Lunch'});
+      expect(find.text('Sync now'), findsNothing);
+    });
+
+    testWidgets('are asked about after an earlier no, too', (tester) async {
+      await app.pump(tester, session: const SignedIn('1'));
+      await tester.tapText('Not now');
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      await tester.tapText('Sync and backup');
+      await tester.tapText('Sync with my account');
+
+      expect(find.text('Which meals do you want to use?'), findsOneWidget);
+    });
+  });
+
+  group('by itself', () {
+    int pushes() => server.requests.where((name) => name == 'push').length;
+
+    testWidgets('sends a change without keeping the user', (tester) async {
+      await turnOn(tester);
+      await goHome(tester);
+      server
+        ..requests.clear()
+        ..before = (_) => Completer<void>().future;
+
+      await tester.tap(find.byTooltip('Eaten'));
+      await tester.pumpAndSettle();
+      // The server never answers, and nobody has to notice.
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.widgetWithText(AppStatusBadge, 'Eaten'), findsOneWidget);
+      expect(server.requests, ['pull']);
+    });
+
+    testWidgets('sends several changes at once', (tester) async {
+      await turnOn(tester);
+      server.requests.clear();
+      for (final name in ['Tea', 'Snack', 'Dinner']) {
+        await app.addMeal('1', id: name, name: name);
+        await tester.pump(const Duration(seconds: 1));
+      }
+      await tester.pump(const Duration(seconds: 5));
+
+      expect(pushes(), 1);
+      expect(server.rows, hasLength(32));
+    });
+
+    testWidgets('tries again, waiting longer each time', (tester) async {
+      await turnOn(tester);
+      server
+        ..requests.clear()
+        ..before = noInternet;
+      await app.addMeal('1', id: 'dinner', name: 'Dinner');
+
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump();
+      expect(server.requests, hasLength(1));
+      expect(find.text(const NetworkFailure().message), findsOneWidget);
+      expect(find.textContaining('trying again at'), findsOneWidget);
+      // The user did not ask, so there is no message.
+      expect(find.byType(SnackBar), findsNothing);
+
+      await tester.pump(const Duration(seconds: 31));
+      expect(server.requests, hasLength(2));
+      await tester.pump(const Duration(seconds: 31));
+      expect(server.requests, hasLength(2));
+      server.before = null;
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(find.text('Everything is synced'), findsOneWidget);
+      expect(find.textContaining('try 3'), findsOneWidget);
+      expect(find.textContaining('trying again at'), findsNothing);
+      expect(server.rows, hasLength(16));
+    });
+
+    testWidgets('sends at once when the app is left', (tester) async {
+      await turnOn(tester);
+      server.requests.clear();
+      await app.addMeal('1', id: 'dinner', name: 'Dinner');
+      await tester.pump();
+      expect(server.requests, isEmpty);
+
+      await leave(tester);
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(server.rows, hasLength(16));
+      await comeBack(tester);
+    });
+
+    testWidgets('gets news when the app opens again', (tester) async {
+      await turnOn(tester);
+      await leave(tester);
+      server.requests.clear();
+      await comeBack(tester);
+
+      expect(server.requests, ['pull']);
+    });
+
+    testWidgets('sends what is waiting after a restart', (tester) async {
+      await turnOn(tester);
+      await app.addMeal('1', id: 'dinner', name: 'Dinner');
+      await tester.pumpWidget(const SizedBox());
+
+      await app.pump(tester, session: const SignedIn('1'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(server.rows, hasLength(16));
+    });
+
+    testWidgets('sends the rest before signing out', (tester) async {
+      await turnOn(tester);
+      await app.addMeal('1', id: 'dinner', name: 'Dinner');
+      await tester.pump();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tapText('Sign out');
+
+      expect(server.rows, hasLength(16));
+      verify(() => app.auth.signOut()).called(1);
+    });
+
+    testWidgets('signs out even if the server does not answer', (tester) async {
+      await turnOn(tester);
+      server.before = (_) => Completer<void>().future;
+      await app.addMeal('1', id: 'dinner', name: 'Dinner');
+      await tester.pump();
+      await tester.pageBack();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Sign out'));
+      await tester.pump(const Duration(seconds: 1));
+      verifyNever(() => app.auth.signOut());
+
+      await tester.pump(const Duration(seconds: 8));
+      verify(() => app.auth.signOut()).called(1);
+    });
+  });
+}

@@ -1,0 +1,160 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:rxdart/rxdart.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:meal_mark/app/app.dart';
+import 'package:meal_mark/app/bootstrap/app_bootstrap.dart';
+import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/core/di/core_providers.dart';
+import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
+import 'package:meal_mark/features/auth/domain/repositories/auth_repository.dart';
+import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers.dart';
+import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal.dart';
+import 'package:meal_mark/features/profile/domain/entities/profile.dart';
+import 'package:meal_mark/features/profile/domain/repositories/profile_repository.dart';
+import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
+import 'package:meal_mark/features/sync/presentation/providers/sync_di_providers.dart';
+
+import '../features/sync/fake_sync_server.dart';
+import 'fake_notification_service.dart';
+
+class MockAuthRepository extends Mock implements AuthRepository {}
+
+class MockProfileRepository extends Mock implements ProfileRepository {}
+
+const newUser = Profile(id: '1');
+const asha = Profile(id: '1', displayName: 'Asha');
+const ravi = Profile(id: Guest.id, displayName: 'Ravi');
+
+/// The whole app on a phone, with its own database. Only the account, the
+/// server and notifications are not real. Create it in `setUp`.
+class TestApp {
+  TestApp({FakeSyncServer? server}) : server = server ?? FakeSyncServer() {
+    registerFallbackValue(Future<void>.value());
+    SharedPreferences.setMockInitialValues({});
+    addTearDown(stored.close);
+    addTearDown(storedGuest.close);
+    addTearDown(database.close);
+    // Cancelling the subject itself never finishes under the fake clock.
+    when(() => profiles.watch(Guest.id)).thenAnswer(
+      (_) => Stream.multi((controller) {
+        final subscription = storedGuest.listen(controller.add);
+        controller.onCancel = () => unawaited(subscription.cancel());
+      }),
+    );
+    when(() => profiles.saveName(Guest.id, any())).thenAnswer(
+      (call) async => storedGuest.add(
+        ravi.copyWith(displayName: call.positionalArguments[1] as String),
+      ),
+    );
+    when(() => profiles.watch('1')).thenAnswer((_) => stored.stream);
+    when(() => auth.signOut()).thenAnswer((_) async => right(unit));
+  }
+
+  final FakeSyncServer server;
+  final phone = FakeNotificationService();
+  final auth = MockAuthRepository();
+  final profiles = MockProfileRepository();
+
+  /// The profile on the device.
+  final stored = BehaviorSubject<Profile?>();
+  final storedGuest = BehaviorSubject<Profile?>.seeded(ravi);
+  final database = AppDatabase(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      closeStreamsSynchronously: true,
+    ),
+  );
+
+  void syncReturns(Result<Profile> result) =>
+      when(() => profiles.sync('1', cancelled: any(named: 'cancelled')))
+          .thenAnswer((_) async {
+            result.match((_) {}, stored.add);
+            return result.map((_) => unit);
+          });
+
+  /// Finishes the survey for [ownerId].
+  Future<void> addMeal(
+    String ownerId, {
+    String id = 'lunch',
+    String name = 'Lunch',
+    DateTime? autoFrom,
+    bool notifies = false,
+    String? vendorId,
+  }) => MealLocalDataSource(database).saveMeal(
+    ownerId,
+    Meal(
+      id: id,
+      name: name,
+      icon: MealIcon.lunch,
+      startsOn: DateTime.utc(2026),
+      autoFrom: autoFrom,
+      notifiesWhenMarked: notifies,
+    ).withVendor(vendorId),
+  );
+
+  Future<void> pump(
+    WidgetTester tester, {
+    UserSession session = const SignedOut(),
+    Stream<UserSession>? changes,
+    bool settle = true,
+  }) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    when(() => auth.session).thenReturn(session);
+    when(() => auth.watchSession())
+        .thenAnswer((_) => changes ?? Stream.value(session));
+    final container = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        authRepositoryProvider.overrideWithValue(auth),
+        profileRepositoryProvider.overrideWithValue(profiles),
+        appDatabaseProvider.overrideWithValue(database),
+        notificationServiceProvider.overrideWithValue(phone),
+        syncRemoteDataSourceProvider.overrideWithValue(server),
+        sharedPreferencesProvider.overrideWithValue(
+          await SharedPreferences.getInstance(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    // Startup waits for this behind the splash screen.
+    var isLoaded = false;
+    final loading = AppBootstrap.loadFirstScreen(container)
+        .whenComplete(() => isLoaded = true);
+    // Riverpod updates providers with a timer, and the clock here is fake.
+    while (!isLoaded) {
+      await tester.pump(const Duration(milliseconds: 1));
+    }
+    await loading;
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MealMarkApp(),
+      ),
+    );
+    if (settle) await tester.pumpAndSettle();
+  }
+}
+
+extension TapText on WidgetTester {
+  Future<void> tapText(String text) async {
+    await ensureVisible(find.text(text).last);
+    await pump();
+    await tap(find.text(text).last);
+    await pumpAndSettle();
+  }
+}

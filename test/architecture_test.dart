@@ -54,13 +54,30 @@ void main() {
           bans: [
             '/features/payments/',
             '/features/survey/',
+            '/features/sync/',
             '/features/home/',
             '/app/',
           ],
         ),
         'payments do not depend on the features built on them': (
           files: (path) => path.contains('/features/payments/'),
-          bans: ['/features/survey/', '/features/home/', '/app/'],
+          bans: [
+            '/features/survey/',
+            '/features/sync/',
+            '/features/home/',
+            '/app/',
+          ],
+        ),
+        'sync works for every feature, so it depends on few': (
+          files: (path) => path.contains('/features/sync/'),
+          bans: [
+            '/features/home/',
+            '/features/onboarding/',
+            '/features/payments/',
+            '/features/profile/',
+            '/features/survey/',
+            '/app/',
+          ],
         ),
         'auth depends on no other feature': (
           files: (path) => path.contains('/features/auth/'),
@@ -71,6 +88,7 @@ void main() {
             '/features/payments/',
             '/features/profile/',
             '/features/survey/',
+            '/features/sync/',
           ],
         ),
         'data does not depend on presentation': (
