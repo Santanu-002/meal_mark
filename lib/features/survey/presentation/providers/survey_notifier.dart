@@ -69,6 +69,9 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
 
   void setAutoDelay(int minutes) => state = state.copyWith(autoDelay: minutes);
 
+  void setNotifies({required bool notifies}) =>
+      state = state.copyWith(notifiesWhenMarked: notifies);
+
   void setTracksPayments({required bool tracksPayments}) =>
       state = state.copyWith(tracksPayments: tracksPayments);
 
@@ -155,7 +158,11 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
                         : now,
                   )
                 : meal)
-            .copyWith(startsOn: today, autoDelay: state.autoDelay),
+            .copyWith(
+              startsOn: today,
+              autoDelay: state.autoDelay,
+              notifiesWhenMarked: state.isAutomatic && state.notifiesWhenMarked,
+            ),
     ];
     final rules = state.steps.contains(SurveyStep.daysOff)
         ? state.rules

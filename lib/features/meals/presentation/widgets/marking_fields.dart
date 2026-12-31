@@ -5,6 +5,7 @@ import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/auto_delay_dropdown.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/notify_field.dart';
 
 /// How a meal is marked. Its switches reach the edges.
 class MarkingFields extends StatelessWidget {
@@ -27,15 +28,20 @@ class MarkingFields extends StatelessWidget {
               : meal.copyWith(autoFrom: null),
         ),
       ),
-      if (meal.isAutomatic)
+      if (meal.isAutomatic) ...[
         SidePadding(
           child: AutoDelayDropdown(
             minutes: meal.autoDelay,
             onChanged: (minutes) =>
                 onChanged(meal.copyWith(autoDelay: minutes)),
           ),
-        )
-      else
+        ),
+        NotifyField(
+          value: meal.notifiesWhenMarked,
+          onChanged: (notifies) =>
+              onChanged(meal.copyWith(notifiesWhenMarked: notifies)),
+        ),
+      ] else
         AppSwitchField(
           label: MealsStrings.blankNotTaken,
           help: MealsStrings.blankNotTakenHelp,

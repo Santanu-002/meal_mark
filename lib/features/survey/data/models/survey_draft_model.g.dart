@@ -22,6 +22,7 @@ _SurveyDraftModel _$SurveyDraftModelFromJson(Map<String, dynamic> json) =>
       asksName: json['asks_name'] as bool? ?? false,
       isAutomatic: json['is_automatic'] as bool? ?? true,
       autoDelay: (json['auto_delay'] as num?)?.toInt() ?? Meal.usualAutoDelay,
+      notifiesWhenMarked: json['notifies_when_marked'] as bool? ?? false,
       rules:
           (json['rules'] as List<dynamic>?)
               ?.map((e) => HolidayRuleModel.fromJson(e as Map<String, dynamic>))
@@ -45,6 +46,7 @@ Map<String, dynamic> _$SurveyDraftModelToJson(_SurveyDraftModel instance) =>
       'asks_name': instance.asksName,
       'is_automatic': instance.isAutomatic,
       'auto_delay': instance.autoDelay,
+      'notifies_when_marked': instance.notifiesWhenMarked,
       'rules': instance.rules,
       'tracks_payments': instance.tracksPayments,
       'payments': instance.payments,

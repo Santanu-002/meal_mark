@@ -65,6 +65,19 @@ void main() {
     expect(repository.getDraft('1')!.step, SurveyStep.payments);
   });
 
+  test('does not notify by a draft from before that question', () async {
+    final json = SurveyDraftModel.fromEntity(
+      draft.copyWith(notifiesWhenMarked: true),
+    ).toJson();
+    final repository = await build({
+      'survey_draft_1': jsonEncode(json),
+      'survey_draft_2': jsonEncode(json..remove('notifies_when_marked')),
+    });
+
+    expect(repository.getDraft('1')!.notifiesWhenMarked, isTrue);
+    expect(repository.getDraft('2')!.notifiesWhenMarked, isFalse);
+  });
+
   test('starts again when a draft cannot be read', () async {
     final repository = await build({'survey_draft_1': '{"step": "gone"}'});
 

@@ -4,9 +4,10 @@ import 'package:meal_mark/core/common/widgets/layout/side_padding.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
-/// Opens an [AppSheet] from the bottom of the screen.
-Future<void> showAppSheet(BuildContext context, Widget sheet) =>
-    showModalBottomSheet(
+/// Opens an [AppSheet] from the bottom of the screen. Returns what it closes
+/// with, if anything.
+Future<T?> showAppSheet<T>(BuildContext context, Widget sheet) =>
+    showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

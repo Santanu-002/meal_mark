@@ -7,6 +7,7 @@ import 'package:meal_mark/core/theme/app_status.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/notification_permission_dialog.dart';
 import 'package:meal_mark/features/survey/constants/survey_strings.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 import 'package:meal_mark/features/survey/presentation/providers/survey_providers.dart';
@@ -14,6 +15,7 @@ import 'package:meal_mark/features/survey/presentation/widgets/days_off_step.dar
 import 'package:meal_mark/features/survey/presentation/widgets/marking_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/meals_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/name_step.dart';
+import 'package:meal_mark/features/survey/presentation/widgets/notify_sheet.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/payments_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/vendors_step.dart';
 
@@ -127,6 +129,16 @@ class _NextButton extends ConsumerWidget {
       _ => false,
     };
 
+    /// Goes on, whatever the user answers.
+    Future<void> offerNotifications() async {
+      final wantsIt = await showAppSheet<bool>(context, const NotifySheet());
+      if (!context.mounted) return;
+      if ((wantsIt ?? false) && await requestNotifications(context, ref)) {
+        survey.setNotifies(notifies: true);
+      }
+      if (context.mounted) survey.move(1);
+    }
+
     void next() {
       if (draft.step == SurveyStep.name) return nameForm.submit();
       if (draft.meals.isEmpty) {
@@ -137,6 +149,8 @@ class _NextButton extends ConsumerWidget {
         );
       } else if (draft.isLastStep) {
         survey.finish();
+      } else if (draft.offersToNotify) {
+        offerNotifications();
       } else {
         survey.move(1);
       }

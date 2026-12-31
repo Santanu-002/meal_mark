@@ -25,6 +25,7 @@ import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers
 import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
+import 'package:meal_mark/features/meals/presentation/screens/day_screen.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/calendar_day.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
@@ -34,11 +35,14 @@ import 'package:meal_mark/features/survey/data/models/survey_draft_model.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/menu_sheet.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 
+import 'fake_notification_service.dart';
+
 class MockAuthRepository extends Mock implements AuthRepository {}
 
 class MockProfileRepository extends Mock implements ProfileRepository {}
 
 void main() {
+  late FakeNotificationService phone;
   const newUser = Profile(id: '1');
   const asha = Profile(id: '1', displayName: 'Asha');
   const ravi = Profile(id: Guest.id, displayName: 'Ravi');
@@ -53,6 +57,7 @@ void main() {
   setUpAll(() => registerFallbackValue(Future<void>.value()));
 
   setUp(() {
+    phone = FakeNotificationService();
     auth = MockAuthRepository();
     profiles = MockProfileRepository();
     stored = BehaviorSubject();
@@ -95,6 +100,7 @@ void main() {
     String ownerId, {
     String id = 'lunch',
     DateTime? autoFrom,
+    bool notifies = false,
     String? vendorId,
   }) => MealLocalDataSource(database).saveMeal(
     ownerId,
@@ -104,6 +110,7 @@ void main() {
       icon: MealIcon.lunch,
       startsOn: DateTime.utc(2026),
       autoFrom: autoFrom,
+      notifiesWhenMarked: notifies,
     ).withVendor(vendorId),
   );
 
@@ -126,6 +133,7 @@ void main() {
         authRepositoryProvider.overrideWithValue(auth),
         profileRepositoryProvider.overrideWithValue(profiles),
         appDatabaseProvider.overrideWithValue(database),
+        notificationServiceProvider.overrideWithValue(phone),
         sharedPreferencesProvider.overrideWithValue(
           await SharedPreferences.getInstance(),
         ),
@@ -478,6 +486,8 @@ void main() {
       await tapText(tester, '30 minutes after its time');
       await tapText(tester, '1 hour after its time');
       await tapText(tester, 'Continue');
+      expect(find.text('Know when a meal is marked'), findsOneWidget);
+      await tapText(tester, 'Not now');
 
       await tapText(tester, 'Add days off');
       await tapText(tester, 'Save');
@@ -507,6 +517,142 @@ void main() {
       final meal = await database.select(database.meals).getSingle();
       expect(meal.autoFrom, isNotNull);
       expect(meal.autoDelay, 60);
+      expect(meal.notifiesWhenMarked, isFalse);
+      expect(phone.scheduled, isEmpty);
+    });
+  });
+
+  group('notifications', () {
+    final notify = find.widgetWithText(
+      AppSwitchField,
+      'Notify me when it’s done',
+    );
+    bool isOn(WidgetTester tester) =>
+        tester.widget<AppSwitchField>(notify).value;
+
+    Future<void> openMarkingStep(WidgetTester tester) async {
+      await pumpApp(tester, session: const Guest());
+      await tapText(tester, 'Continue');
+      await tapText(tester, 'Lunch');
+      await tapText(tester, 'Continue');
+      await tapText(tester, 'Skip');
+    }
+
+    /// Leaves the app and returns to it.
+    Future<void> visitSettings(WidgetTester tester) async {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('are offered to those who leave them off', (tester) async {
+      phone.allowed = false;
+      await openMarkingStep(tester);
+      expect(isOn(tester), isFalse);
+      await tapText(tester, 'Continue');
+      await tapText(tester, 'Turn on');
+      expect(phone.allowed, isTrue);
+
+      await tapText(tester, 'Finish');
+      final meal = await database.select(database.meals).getSingle();
+      expect(meal.notifiesWhenMarked, isTrue);
+      final titles = phone.scheduled.values.map((n) => n.title).toSet();
+      expect(titles, {
+        'Lunch marked as eaten',
+        'Open Meal Mark to keep marking your meals',
+      });
+    });
+
+    testWidgets('are not offered again once they are on', (tester) async {
+      await openMarkingStep(tester);
+      await tester.tap(notify);
+      await tester.pumpAndSettle();
+      expect(isOn(tester), isTrue);
+
+      await tapText(tester, 'Continue');
+      expect(find.text('Know when a meal is marked'), findsNothing);
+      expect(find.text('Add days off'), findsOneWidget);
+    });
+
+    testWidgets('go on with the survey if they are refused', (tester) async {
+      phone
+        ..allowed = false
+        ..agrees = false;
+      await openMarkingStep(tester);
+      await tapText(tester, 'Continue');
+      await tapText(tester, 'Turn on');
+      await tapText(tester, 'Cancel');
+
+      expect(phone.settingsOpened, 0);
+      expect(find.text('Add days off'), findsOneWidget);
+    });
+
+    testWidgets('turn on after allowing them in the settings', (tester) async {
+      phone
+        ..allowed = false
+        ..agrees = false;
+      await openMarkingStep(tester);
+      await tester.tap(notify);
+      await tester.pumpAndSettle();
+      expect(isOn(tester), isFalse);
+
+      // Back without allowing them.
+      await tapText(tester, 'Open settings');
+      await visitSettings(tester);
+      expect(isOn(tester), isFalse);
+
+      await tester.tap(notify);
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Open settings');
+      phone.allowed = true;
+      await visitSettings(tester);
+      expect(phone.settingsOpened, 2);
+      expect(isOn(tester), isTrue);
+
+      // Blocked later.
+      phone.allowed = false;
+      await visitSettings(tester);
+      expect(isOn(tester), isFalse);
+    });
+
+    testWidgets('stop when they are turned off for a meal', (tester) async {
+      await addMeal(Guest.id, autoFrom: DateTime.now(), notifies: true);
+      await pumpApp(tester, session: const Guest());
+      expect(phone.scheduled, isNotEmpty);
+
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Meals');
+      await tapText(tester, 'Lunch');
+      await tester.ensureVisible(notify);
+      await tester.tap(notify);
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Save');
+      expect(phone.scheduled, isEmpty);
+    });
+
+    testWidgets('open the day they are about', (tester) async {
+      await addMeal(Guest.id, autoFrom: DateTime.now(), notifies: true);
+      // This one opened the app.
+      phone.openedNow.add('2026-12-30');
+      await pumpApp(tester, session: const Guest());
+      expect(find.byType(DayScreen), findsOneWidget);
+
+      // The same day again, from another meal.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(DayScreen), findsNothing);
+      phone.openedNow.add('2026-12-30');
+      await tester.pumpAndSettle();
+      expect(find.byType(DayScreen), findsOneWidget);
     });
   });
 
@@ -699,6 +845,7 @@ void main() {
       await pumpApp(tester, session: const Guest());
       // The days since then may have been days off.
       await tapText(tester, 'Continue');
+      if (isAutomatic) await tapText(tester, 'Not now');
       expect(find.text('Any days off?'), findsOneWidget);
       await tapText(tester, 'Finish');
     }

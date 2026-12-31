@@ -5,6 +5,7 @@ import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/auto_delay_dropdown.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/notify_field.dart';
 import 'package:meal_mark/features/survey/constants/survey_strings.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 import 'package:meal_mark/features/survey/presentation/providers/survey_providers.dart';
@@ -16,7 +17,8 @@ class MarkingStep extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final SurveyDraft(:isAutomatic, :autoDelay) = ref.watch(surveyProvider);
+    final SurveyDraft(:isAutomatic, :autoDelay, :notifiesWhenMarked) = ref
+        .watch(surveyProvider);
     final survey = ref.read(surveyProvider.notifier);
 
     return ListView(
@@ -39,6 +41,12 @@ class MarkingStep extends ConsumerWidget {
         if (isAutomatic) ...[
           const SizedBox(height: AppSpacing.lg),
           AutoDelayDropdown(minutes: autoDelay, onChanged: survey.setAutoDelay),
+          const SizedBox(height: AppSpacing.sm),
+          NotifyField(
+            value: notifiesWhenMarked,
+            onChanged: (notifies) => survey.setNotifies(notifies: notifies),
+            hasSidePadding: false,
+          ),
         ],
       ],
     );

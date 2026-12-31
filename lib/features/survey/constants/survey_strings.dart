@@ -1,5 +1,12 @@
 /// Text for the survey.
 abstract final class SurveyStrings {
+  static const notifyTitle = 'Know when a meal is marked';
+  static const notifyMessage =
+      'Turn on notifications to get an update each time a meal is marked for '
+      'you.';
+  static const notNow = 'Not now';
+  static const turnOn = 'Turn on';
+
   static const markingTitle = 'How should meals be marked?';
   static const markingMessage = 'You can change this for each meal later.';
 

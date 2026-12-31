@@ -31,6 +31,7 @@ abstract class SurveyDraft with _$SurveyDraft {
     @Default(false) bool asksName,
     @Default(true) bool isAutomatic,
     @Default(Meal.usualAutoDelay) int autoDelay,
+    @Default(false) bool notifiesWhenMarked,
     @Default([]) List<Meal> meals,
     @Default([]) List<Vendor> vendors,
     @Default(true) bool tracksPayments,
@@ -54,6 +55,10 @@ abstract class SurveyDraft with _$SurveyDraft {
 
   bool get marksPast =>
       tracksPayments && payments.any((setup) => setup.paysForPast);
+
+  /// Whether to offer notifications before going on, as they are off.
+  bool get offersToNotify =>
+      step == SurveyStep.marking && isAutomatic && !notifiesWhenMarked;
 
   bool get isFirstStep => step == steps.first;
 

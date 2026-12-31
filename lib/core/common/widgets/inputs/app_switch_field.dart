@@ -5,13 +5,14 @@ import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Turns something on or off. All of it can be tapped, from edge to edge, so
-/// place it where nothing else adds padding at the sides.
+/// place it where nothing else adds padding at the sides, or turn off its own.
 class AppSwitchField extends StatelessWidget {
   const AppSwitchField({
     required this.label,
     required this.value,
     required this.onChanged,
     this.help,
+    this.hasSidePadding = true,
     super.key,
   });
 
@@ -21,6 +22,7 @@ class AppSwitchField extends StatelessWidget {
 
   /// Null disables it.
   final ValueChanged<bool>? onChanged;
+  final bool hasSidePadding;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +32,9 @@ class AppSwitchField extends StatelessWidget {
     return Material(
       type: MaterialType.transparency,
       child: SwitchListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: hasSidePadding ? AppSpacing.lg : 0,
+        ),
         title: Text(
           label,
           style: context.textTheme.titleSmall?.copyWith(
