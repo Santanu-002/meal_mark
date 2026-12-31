@@ -38,7 +38,7 @@ void main() {
   }
 
   Future<void> close(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.byTooltip('Close').first);
     await tester.pumpAndSettle();
   }
 
@@ -133,12 +133,37 @@ void main() {
       await launch(tester);
       expect(find.text(signIn), findsOneWidget);
     });
+
+    testWidgets('swipes between banners and auto-advances every 5 seconds', (
+      tester,
+    ) async {
+      app.phone.allowed = false;
+      await launch(tester);
+      expect(find.text(signIn), findsOneWidget);
+      expect(find.text(notifications), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text(notifications).hitTestable(), findsOneWidget);
+    });
   });
 
   group('someone with an account', () {
     const session = SignedIn('1');
 
+    testWidgets('hides the notifications banner when permission is granted', (
+      tester,
+    ) async {
+      app.phone.allowed = true;
+      await app.addMeal('1', autoFrom: DateTime.now());
+      await launch(tester, session: session);
+
+      expect(find.text(signIn), findsNothing);
+      expect(find.text(notifications), findsNothing);
+    });
+
     testWidgets('can turn on notifications from the banner', (tester) async {
+      app.phone.allowed = false;
       await app.addMeal('1', autoFrom: DateTime.now());
       await app.addMeal('1', id: 'dinner', name: 'Dinner');
       await launch(tester, session: session);
@@ -146,6 +171,7 @@ void main() {
       expect(find.text(notifications), findsOneWidget);
 
       await tester.tapText('Turn on notifications');
+      expect(app.phone.allowed, isTrue);
       expect(find.text(notifications), findsNothing);
       // Dinner is marked by hand, and stays that way.
       expect(await notifies(), [true, false]);
@@ -181,6 +207,7 @@ void main() {
     testWidgets('can close the banner, whatever a guest closed', (
       tester,
     ) async {
+      app.phone.allowed = false;
       await app.addMeal(Guest.id);
       await launch(tester);
       await close(tester);
@@ -191,13 +218,6 @@ void main() {
       await close(tester);
       expect(find.text(notifications), findsNothing);
       expect(find.text('Sign out'), findsOneWidget);
-    });
-
-    testWidgets('sees no banner if there is nothing to offer', (tester) async {
-      await app.addMeal('1');
-      await launch(tester, session: session);
-
-      expect(find.byTooltip('Close'), findsNothing);
     });
   });
 }

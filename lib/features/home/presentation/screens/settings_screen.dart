@@ -8,7 +8,7 @@ import 'package:meal_mark/features/auth/presentation/widgets/account_tile.dart';
 import 'package:meal_mark/features/home/constants/home_strings.dart';
 import 'package:meal_mark/features/home/presentation/providers/settings_banner_notifier.dart';
 import 'package:meal_mark/features/home/presentation/widgets/app_version_text.dart';
-import 'package:meal_mark/features/home/presentation/widgets/settings_banner_card.dart';
+import 'package:meal_mark/features/home/presentation/widgets/settings_banner_carousel.dart';
 import 'package:meal_mark/features/home/presentation/widgets/settings_tile.dart';
 import 'package:meal_mark/features/meals/constants/days_off_strings.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
@@ -24,7 +24,7 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final banner = ref.watch(settingsBannerProvider);
+    final banners = ref.watch(settingsBannerProvider);
 
     return AppScaffold(
       title: HomeStrings.settings,
@@ -34,7 +34,7 @@ class SettingsScreen extends ConsumerWidget {
         spacing: AppSpacing.lg,
         children: [
           const ProfileHeader(),
-          if (banner != null) SettingsBannerCard(banner),
+          if (banners.isNotEmpty) SettingsBannerCarousel(banners),
           const AppTileGroup(
             title: HomeStrings.yourMeals,
             tiles: [

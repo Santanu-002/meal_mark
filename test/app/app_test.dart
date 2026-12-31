@@ -175,7 +175,7 @@ void main() {
       expect(find.byTooltip('Settings'), findsOneWidget);
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Sign out'));
+      await tester.tapText('Sign out');
       verify(() => app.auth.signOut()).called(1);
     });
 

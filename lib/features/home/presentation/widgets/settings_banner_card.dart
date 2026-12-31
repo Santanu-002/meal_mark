@@ -18,7 +18,7 @@ class SettingsBannerCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => AppMessageCard(
     title: HomeStrings.bannerTitleOf(banner),
     message: HomeStrings.bannerMessageOf(banner),
-    onClose: ref.read(settingsBannerProvider.notifier).close,
+    onClose: () => ref.read(settingsBannerProvider.notifier).close(banner),
     actions: [
       switch (banner) {
         SettingsBanner.signIn => const GoogleSignInButton(),
