@@ -14,6 +14,7 @@ void main() {
     'package:drift',
     'package:flutter_local_notifications/',
     'package:timezone/',
+    'package:workmanager/',
     'core/database/',
     'core/di/',
     'core/network/client/',

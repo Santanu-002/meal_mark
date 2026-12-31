@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:workmanager/workmanager.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/core/services/background/background_service.dart';
 import 'package:meal_mark/core/services/notifications/notification_service.dart';
 import 'package:meal_mark/core/services/preferences/app_preferences.dart';
 
@@ -26,6 +28,11 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
   ref.onDispose(database.close);
   return database;
 });
+
+/// Set up at startup by `AppBootstrap`.
+final backgroundServiceProvider = Provider<BackgroundService>(
+  (ref) => BackgroundService(Workmanager()),
+);
 
 /// Set up at startup by `AppBootstrap`.
 final notificationServiceProvider = Provider<NotificationService>(
