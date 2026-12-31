@@ -9,14 +9,18 @@ class TimeButton extends StatelessWidget {
   const TimeButton({
     required this.minute,
     required this.onChanged,
-    this.variant = AppButtonVariant.plain,
+    this.isField = false,
     super.key,
   });
 
   /// Minutes after midnight, if known.
   final int? minute;
   final ValueChanged<int> onChanged;
-  final AppButtonVariant variant;
+
+  /// Looks like a field, with the icon at the far end, rather than a link.
+  final bool isField;
+
+  static const _icon = Icon(Icons.schedule_rounded);
 
   Future<void> _pick(BuildContext context) async {
     final time = await showTimePicker(
@@ -30,8 +34,9 @@ class TimeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppButton(
-    variant: variant,
-    icon: const Icon(Icons.schedule_rounded),
+    variant: isField ? AppButtonVariant.outlined : AppButtonVariant.plain,
+    icon: isField ? null : _icon,
+    trailingIcon: isField ? _icon : null,
     label: minute?.asTime.format(context) ?? MealsStrings.setTime,
     onPressed: () => _pick(context),
   );

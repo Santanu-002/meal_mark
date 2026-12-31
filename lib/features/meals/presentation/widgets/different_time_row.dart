@@ -38,7 +38,7 @@ class DifferentTimeRow extends StatelessWidget {
       onChanged: onWeekdayChanged,
     );
     final time = TimeButton(
-      variant: AppButtonVariant.outlined,
+      isField: true,
       minute: minute,
       onChanged: onMinuteChanged,
     );

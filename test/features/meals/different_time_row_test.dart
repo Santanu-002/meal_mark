@@ -6,7 +6,7 @@ import 'package:meal_mark/core/theme/app_theme.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/different_time_row.dart';
 
 void main() {
-  testWidgets('the day and time are the same size, with the arrow at the end', (
+  testWidgets('the day and time look alike, with their icons at the end', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -29,9 +29,14 @@ void main() {
     final time = find.widgetWithText(AppButton, '12:30 PM');
     expect(tester.getSize(day), tester.getSize(time));
 
-    final button = tester.getRect(day);
-    final label = tester.getRect(find.text('Mon'));
-    final arrow = tester.getRect(find.byIcon(Icons.expand_more_rounded));
-    expect(label.left - button.left, button.right - arrow.right);
+    for (final (button, label, icon) in [
+      (day, 'Mon', Icons.expand_more_rounded),
+      (time, '12:30 PM', Icons.schedule_rounded),
+    ]) {
+      final box = tester.getRect(button);
+      final start = tester.getRect(find.text(label)).left - box.left;
+      final end = box.right - tester.getRect(find.byIcon(icon)).right;
+      expect(start, end);
+    }
   });
 }
