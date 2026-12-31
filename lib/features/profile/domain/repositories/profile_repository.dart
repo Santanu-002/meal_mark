@@ -13,6 +13,9 @@ abstract interface class ProfileRepository {
   /// an account has a name, the guest's is forgotten.
   Future<void> saveName(String userId, String name);
 
+  /// Copies an account's name to the guest on this device before sign-out.
+  Future<void> copyToGuest(String userId);
+
   /// Sends an unsent name, then saves the latest profile on this device.
   /// Stops when [cancelled] completes, as the user or their name has changed.
   Future<Result<Unit>> sync(String userId, {required Future<void> cancelled});

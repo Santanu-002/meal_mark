@@ -81,6 +81,7 @@ class TestApp {
         ravi.copyWith(displayName: call.positionalArguments[1] as String),
       ),
     );
+    when(() => profiles.copyToGuest(any())).thenAnswer((_) async {});
     when(() => profiles.watch('1')).thenAnswer((_) => stored.stream);
     when(() => auth.signOut()).thenAnswer((_) async => right(unit));
   }

@@ -28,8 +28,13 @@ class AuthRepositoryImpl implements AuthRepository {
   });
 
   @override
-  Future<Result<Unit>> signOut() =>
-      runCatching(() => _remote.signOut().then((_) => unit));
+  Future<Result<Unit>> signOut() => runCatching(() async {
+    // Mark as guest BEFORE signing out so Supabase's auth event never emits
+    // SignedOut and flashes the Welcome screen.
+    await setGuest(isGuest: true);
+    await _remote.signOut();
+    return unit;
+  });
 
   @override
   Future<void> setGuest({required bool isGuest}) =>

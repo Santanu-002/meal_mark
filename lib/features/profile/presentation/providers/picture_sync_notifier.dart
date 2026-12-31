@@ -31,6 +31,12 @@ class PictureSyncNotifier extends AsyncNotifier<void> {
     await repository.saveLost(ownerId);
   }
 
+  Future<void> copyToGuest() async {
+    final ownerId = ref.read(ownerIdProvider);
+    if (ownerId == null || ownerId == Guest.id) return;
+    await ref.read(pictureRepositoryProvider).copyToGuest(ownerId);
+  }
+
   /// One at a time. What fails is tried again the next time.
   Future<void> sync() => _last = _last.then((_) async {
     await future;

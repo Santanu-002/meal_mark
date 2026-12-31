@@ -48,6 +48,9 @@ class PictureRepositoryImpl implements PictureRepository {
       _local.moveGuestPicture(ownerId);
 
   @override
+  Future<void> copyToGuest(String ownerId) => _local.copyToGuest(ownerId);
+
+  @override
   Future<Result<Unit>> sync(
     String ownerId, {
     required Future<void> cancelled,

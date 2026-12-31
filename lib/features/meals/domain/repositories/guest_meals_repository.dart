@@ -8,6 +8,9 @@ abstract interface class GuestMealsRepository {
   /// Moves the guest's meals, unless the account already has some.
   Future<Result<Unit>> moveToEmptyAccount(String userId);
 
+  /// Moves the account's meals back to guest on this device after sign-out.
+  Future<Result<Unit>> moveToGuest(String userId);
+
   /// The IDs of the meals [ownerId] has now.
   Future<Result<Set<String>>> getMealIds(String ownerId);
 

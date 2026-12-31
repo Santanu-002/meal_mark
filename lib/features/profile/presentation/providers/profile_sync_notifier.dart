@@ -36,4 +36,10 @@ class ProfileSyncNotifier extends AsyncNotifier<void> {
     await ref.read(profileRepositoryProvider).saveName(ownerId, name);
     ref.invalidateSelf();
   }
+
+  Future<void> copyToGuest() async {
+    final ownerId = ref.read(ownerIdProvider);
+    if (ownerId == null || ownerId == Guest.id) return;
+    await ref.read(profileRepositoryProvider).copyToGuest(ownerId);
+  }
 }

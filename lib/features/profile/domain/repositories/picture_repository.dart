@@ -27,6 +27,9 @@ abstract interface class PictureRepository {
   /// next [sync] prefers the account's own, if there is one.
   Future<void> moveGuestPicture(String ownerId);
 
+  /// Copies an account's picture to guest on this device before sign-out.
+  Future<void> copyToGuest(String ownerId);
+
   /// Sends what the user changed here, or else gets what they changed on
   /// another device. Stops when [cancelled] completes, as the user has changed.
   Future<Result<Unit>> sync(String ownerId, {required Future<void> cancelled});

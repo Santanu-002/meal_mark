@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 
 /// Keeps each user's profile on this device, with any name not yet sent.
@@ -30,6 +31,12 @@ class ProfileLocalDataSource {
 
   Future<void> removeProfile(String userId) =>
       (_db.delete(_db.profiles)..where((row) => row.id.equals(userId))).go();
+
+  /// Lets the guest go on with the name of [userId].
+  Future<void> copyToGuest(String userId) => _db.transaction(() async {
+    final own = await _select(userId).getSingleOrNull();
+    if (own?.displayName case final name?) await saveUnsentName(Guest.id, name);
+  });
 
   /// Saves the API's [profile], unless the user has chosen another name since
   /// [sentName] was sent.

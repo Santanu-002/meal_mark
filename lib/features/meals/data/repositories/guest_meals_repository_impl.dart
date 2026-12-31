@@ -24,6 +24,13 @@ class GuestMealsRepositoryImpl implements GuestMealsRepository {
       });
 
   @override
+  Future<Result<Unit>> moveToGuest(String userId) => runCatchingUnit(() async {
+    if ((await _local.getMealIds(userId)).isEmpty) return;
+    await _local.move(from: userId, to: Guest.id);
+    await _settings.copySettings(from: userId, to: Guest.id);
+  });
+
+  @override
   Future<Result<Set<String>>> getMealIds(String ownerId) =>
       runCatching(() => _local.getMealIds(ownerId));
 

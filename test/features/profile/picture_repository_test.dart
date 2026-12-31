@@ -268,5 +268,14 @@ void main() {
       expect(await shown(), beach);
       expect(server.pictures['1']!.bytes, beach);
     });
+
+    test('copies the account picture back to guest on sign-out', () async {
+      await choose(forest);
+
+      await phone.copyToGuest('1');
+
+      expect(await shown(to: Guest.id), forest);
+      expect(await shown(), forest);
+    });
   });
 }

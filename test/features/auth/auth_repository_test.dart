@@ -29,7 +29,7 @@ void main() {
     expect(repository.session, const SignedIn('1'));
   });
 
-  test('a guest who signs in is no longer one after signing out', () async {
+  test('a guest who signs in continues as a guest after signing out', () async {
     SharedPreferences.setMockInitialValues({'is_guest': true});
     final remote = MockRemote();
     final repository = AuthRepositoryImpl(
@@ -39,6 +39,7 @@ void main() {
       ),
     );
     when(remote.signInWithGoogle).thenAnswer((_) async {});
+    when(remote.signOut).thenAnswer((_) async {});
 
     // They closed the account picker.
     await repository.signInWithGoogle();
@@ -47,6 +48,28 @@ void main() {
     when(() => remote.session).thenReturn(const SignedIn('1'));
     await repository.signInWithGoogle();
     when(() => remote.session).thenReturn(null);
-    expect(repository.session, const SignedOut());
+    await repository.signOut();
+    expect(repository.session, const Guest());
+  });
+
+  test('sets guest before remote sign-out so SignedOut never emits', () async {
+    SharedPreferences.setMockInitialValues({'is_guest': false});
+    final remote = MockRemote();
+    final repository = AuthRepositoryImpl(
+      remote,
+      AuthLocalDataSource(
+        AppPreferences(await SharedPreferences.getInstance()),
+      ),
+    );
+    UserSession? sessionDuringSignOut;
+    when(() => remote.session).thenReturn(null);
+    when(remote.signOut).thenAnswer((_) async {
+      sessionDuringSignOut = repository.session;
+    });
+
+    await repository.signOut();
+
+    expect(sessionDuringSignOut, const Guest());
+    expect(repository.session, const Guest());
   });
 }

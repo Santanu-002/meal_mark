@@ -23,6 +23,9 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
+  Future<void> copyToGuest(String userId) => _local.copyToGuest(userId);
+
+  @override
   Future<Result<Unit>> sync(String userId, {required Future<void> cancelled}) =>
       runCatching(() async {
         final unsentName = await _local.getUnsentName(userId);

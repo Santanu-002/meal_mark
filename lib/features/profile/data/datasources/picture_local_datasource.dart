@@ -73,6 +73,15 @@ class PictureLocalDataSource {
     await _remove(Guest.id);
   });
 
+  /// Copies an account's picture to guest on this device before sign-out so the
+  /// user keeps seeing it locally.
+  Future<void> copyToGuest(String ownerId) => _db.transaction(() async {
+    if (ownerId == Guest.id) return;
+    final own = await getPicture(ownerId);
+    if (own?.bytes == null) return;
+    await _save(Guest.id, own!.bytes, isUnsent: true);
+  });
+
   /// Keeps the version, if there is one.
   Future<void> _save(
     String ownerId,

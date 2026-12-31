@@ -13,7 +13,9 @@ import 'package:meal_mark/features/home/presentation/widgets/settings_tile.dart'
 import 'package:meal_mark/features/meals/constants/days_off_strings.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
+import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/marking_text.dart';
+import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 import 'package:meal_mark/features/profile/presentation/widgets/profile_header.dart';
 import 'package:meal_mark/features/sync/constants/sync_strings.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
@@ -81,10 +83,14 @@ class SettingsScreen extends ConsumerWidget {
                 subtitle: SyncStatusText(),
               ),
               AccountTile(
-                // Sends what is waiting, if there is time.
-                beforeSignOut: ref
-                    .read(syncWorkerProvider.notifier)
-                    .sendWaiting,
+                // Sends what is waiting, then keeps this device's data as guest
+                // data while unbinding the remote account.
+                beforeSignOut: () async {
+                  await ref.read(syncWorkerProvider.notifier).sendWaiting();
+                  await ref.read(guestMealsProvider.notifier).moveToGuest();
+                  await ref.read(profileSyncProvider.notifier).copyToGuest();
+                  await ref.read(pictureSyncProvider.notifier).copyToGuest();
+                },
               ),
             ],
           ),

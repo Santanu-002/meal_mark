@@ -39,4 +39,10 @@ class GuestMealsNotifier extends AsyncNotifier<void>
   });
 
   Future<void> keepAccountMeals() => run(_repository.dismiss);
+
+  Future<void> moveToGuest() async {
+    final ownerId = ref.read(ownerIdProvider);
+    if (ownerId == null || ownerId == Guest.id) return;
+    await _repository.moveToGuest(ownerId);
+  }
 }
