@@ -1,0 +1,1 @@
+enum PictureSource { gallery, camera }

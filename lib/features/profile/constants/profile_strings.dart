@@ -9,4 +9,13 @@ abstract final class ProfileStrings {
   static const nameRequired = 'Enter a name to continue';
   static const nameTooLong = 'Enter a shorter name';
   static const save = 'Save';
+
+  static const gallery = 'Gallery';
+  static const camera = 'Camera';
+  static const removePicture = 'Remove picture';
+  static const removePictureTitle = 'Remove your picture?';
+  static const removePictureMessage =
+      'The first letter of your name shows instead.';
+  static const unusablePicture =
+      'This picture cannot be used. Please choose another one.';
 }

@@ -11,6 +11,8 @@ void main() {
     'package:shared_preferences/',
     'package:supabase_flutter/',
     'package:google_sign_in/',
+    'package:image_picker/',
+    'package:image/',
     'package:drift',
     'package:flutter_local_notifications/',
     'package:timezone/',
