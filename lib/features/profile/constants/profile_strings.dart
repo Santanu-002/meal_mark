@@ -15,8 +15,6 @@ abstract final class ProfileStrings {
   static const camera = 'Camera';
   static const removePicture = 'Remove picture';
   static const removePictureTitle = 'Remove your picture?';
-  static const removePictureMessage =
-      'The first letter of your name shows instead.';
   static const unusablePicture =
       'This picture cannot be used. Please choose another one.';
 }

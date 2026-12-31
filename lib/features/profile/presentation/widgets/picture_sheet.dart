@@ -18,7 +18,6 @@ class PictureSheet extends ConsumerWidget {
     final isConfirmed = await showConfirmDialog(
       context,
       title: ProfileStrings.removePictureTitle,
-      message: ProfileStrings.removePictureMessage,
       confirmLabel: AppStrings.remove,
     );
     if (!isConfirmed) return;

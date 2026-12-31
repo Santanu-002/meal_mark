@@ -115,6 +115,13 @@ void main() {
       expect(shown(tester), {black});
 
       await changePicture(tester, 'Remove picture');
+      expect(
+        find.descendant(
+          of: find.byType(AppDialog),
+          matching: find.byType(Text),
+        ),
+        findsNWidgets(3),
+      );
       expect(find.text('Remove your picture?'), findsOneWidget);
       await tester.tapText('Remove');
       expect(find.text('Gallery'), findsNothing);
