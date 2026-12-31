@@ -32,6 +32,7 @@ class BillScreen extends ConsumerWidget {
       body: AsyncView(
         value: ref.watch(billsProvider(vendorId)),
         onRetry: () => reloadAccounts(ref),
+        loading: const ListSkeleton(padding: AppScaffold.padding),
         builder: (bills) {
           final bill = bills.firstOrNullWhere((bill) => bill.contains(date));
           if (bill == null) return const SizedBox.shrink();

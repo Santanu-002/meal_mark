@@ -28,40 +28,26 @@ class CalendarGrid extends ConsumerWidget {
   final String? vendorId;
   final ValueChanged<DateTime> onDayTap;
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final localizations = MaterialLocalizations.of(context);
-    final firstWeekday = localizations.firstDayOfWeekIndex;
+  /// Whole weeks. The dates of other months are null, and leave a gap.
+  List<DateTime?> _datesFrom(int firstWeekday) {
     final first = range.from.wholeWeek(firstWeekday).from;
     final last = range.to.wholeWeek(firstWeekday).to;
-    final dates = [
+    return [
       for (var date = first; !date.isAfter(last); date = date.plusDays(1))
-        // Other months leave a gap.
         date.isBefore(range.from) || date.isAfter(range.to) ? null : date,
     ];
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final vendors = ref.watch(vendorsByIdProvider);
+    final dates = _datesFrom(
+      MaterialLocalizations.of(context).firstDayOfWeekIndex,
+    );
 
     return Column(
       spacing: AppSpacing.xs,
       children: [
-        ExcludeSemantics(
-          child: Row(
-            children: [
-              for (var day = 0; day < DateTime.daysPerWeek; day++)
-                Expanded(
-                  child: Text(
-                    localizations.narrowWeekdays[(firstWeekday + day) %
-                        DateTime.daysPerWeek],
-                    textAlign: TextAlign.center,
-                    style: context.textTheme.labelMedium?.copyWith(
-                      color: context.colors.brandText,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
         for (final week in dates.chunked(DateTime.daysPerWeek))
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -26,6 +26,7 @@ class VendorBillsScreen extends ConsumerWidget {
     body: AsyncView(
       value: ref.watch(billsProvider(vendorId)),
       onRetry: () => reloadAccounts(ref),
+      loading: const ListSkeleton(padding: AppScaffold.padding),
       builder: (bills) => ListView.separated(
         padding: AppScaffold.padding,
         itemCount: bills.length,

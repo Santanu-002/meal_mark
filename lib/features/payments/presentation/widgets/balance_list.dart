@@ -26,6 +26,7 @@ class BalanceList extends ConsumerWidget {
     return AsyncView(
       value: ref.watch(accountsProvider),
       onRetry: () => reloadAccounts(ref),
+      loading: const ListSkeleton(count: 1),
       builder: (accounts) {
         final shown = [
           for (final MapEntry(key: id, value: account) in accounts.entries)

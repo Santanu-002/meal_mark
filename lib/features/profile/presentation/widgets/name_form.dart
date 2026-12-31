@@ -21,6 +21,7 @@ class NameForm extends ConsumerWidget {
     child: AsyncView(
       value: ref.watch(suggestedNameProvider),
       onRetry: () => ref.invalidate(suggestedNameProvider),
+      loading: const ListSkeleton(count: 1),
       builder: (suggestion) => _NameField(
         suggestion: suggestion,
         onSubmitted: formKey.submit,

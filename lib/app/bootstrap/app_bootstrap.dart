@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/foundation.dart';
@@ -14,6 +15,7 @@ import 'package:meal_mark/core/config/env.dart';
 import 'package:meal_mark/core/constants/app_assets.dart';
 import 'package:meal_mark/core/di/core_providers.dart';
 import 'package:meal_mark/core/theme/app_text_theme.dart';
+import 'package:meal_mark/features/home/presentation/providers/home_ready_provider.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 
@@ -60,16 +62,28 @@ abstract final class AppBootstrap {
       ],
     );
 
-    // 7. Read the saved profile and meals, which decide the first screen.
+    // 7. Read what is saved for the first screen.
     try {
-      await container.listen(profileProvider.future, (_, _) {}).read();
-      await container.listen(mealsProvider.future, (_, _) {}).read();
+      await loadFirstScreen(container);
     } catch (_) {
       container.dispose();
       rethrow;
     }
 
     return container;
+  }
+
+  /// The profile and meals decide which screen is first. If it is home, it has
+  /// everything it shows. A part that fails to load says so itself.
+  static Future<void> loadFirstScreen(ProviderContainer container) async {
+    await container.listen(profileProvider.future, (_, _) {}).read();
+    await container.listen(mealsProvider.future, (_, _) {}).read();
+
+    final isHomeReady = Completer<void>();
+    container.listen(homeReadyProvider, (_, home) {
+      if (!home.isLoading && !isHomeReady.isCompleted) isHomeReady.complete();
+    }, fireImmediately: true);
+    await isHomeReady.future;
   }
 
   static void removeSplash() => FlutterNativeSplash.remove();

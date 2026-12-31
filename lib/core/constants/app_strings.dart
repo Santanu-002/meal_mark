@@ -1,5 +1,6 @@
 /// Text shared by every feature.
 abstract final class AppStrings {
+  static const loading = 'Loading';
   static const appName = 'Meal Mark';
   static const tryAgain = 'Try again';
   static const cancel = 'Cancel';

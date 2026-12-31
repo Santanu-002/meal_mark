@@ -12,6 +12,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:meal_mark/app/app.dart';
+import 'package:meal_mark/app/bootstrap/app_bootstrap.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/di/core_providers.dart';
@@ -24,13 +25,11 @@ import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers
 import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
-import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/calendar_day.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 import 'package:meal_mark/features/profile/domain/repositories/profile_repository.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
-import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 import 'package:meal_mark/features/survey/data/models/survey_draft_model.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/menu_sheet.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
@@ -134,8 +133,14 @@ void main() {
     );
     addTearDown(container.dispose);
     // Startup waits for this behind the splash screen.
-    await container.listen(profileProvider.future, (_, _) {}).read();
-    await container.listen(mealsProvider.future, (_, _) {}).read();
+    var isLoaded = false;
+    final loading = AppBootstrap.loadFirstScreen(container)
+        .whenComplete(() => isLoaded = true);
+    // Riverpod updates providers with a timer, and the clock here is fake.
+    while (!isLoaded) {
+      await tester.pump(const Duration(milliseconds: 1));
+    }
+    await loading;
 
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -1083,6 +1088,25 @@ void main() {
     await tester.tap(next);
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(next), position);
+  });
+
+  testWidgets('home and the months next to it show without loading', (
+    tester,
+  ) async {
+    await addMeal(Guest.id);
+    await pumpApp(tester, session: const Guest(), settle: false);
+    expect(find.text('Lunch'), findsOneWidget);
+    expect(find.byType(CalendarDay), findsWidgets);
+    expect(find.byType(AppSkeleton), findsNothing);
+
+    await tester.pumpAndSettle();
+    for (final button in ['Next month', 'Show a week', 'Previous week']) {
+      await tester.ensureVisible(find.byTooltip(button));
+      await tester.tap(find.byTooltip(button));
+      await tester.pump();
+      expect(find.byType(AppSkeleton), findsNothing, reason: button);
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('the calendar goes back to today', (tester) async {

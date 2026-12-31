@@ -23,9 +23,6 @@ class CalendarDay extends StatelessWidget {
     super.key,
   });
 
-  /// Two rows of three, on a small phone.
-  static const _maxDots = 6;
-
   final DateTime date;
   final List<DayMeal> dayMeals;
 
@@ -59,7 +56,6 @@ class CalendarDay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onTap = AppHaptic.tap.on(this.onTap);
-    final hidden = hasIcons ? 0 : _shown.length - _maxDots;
 
     return Semantics(
       label: _describe(context),
@@ -84,44 +80,84 @@ class CalendarDay extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             constraints: const BoxConstraints(minHeight: AppSizes.avatar),
             child: Column(
-              spacing: AppSpacing.xs,
+              spacing: AppSpacing.sm,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                  child: Text(
-                    '${date.day}',
-                    // Only as tall as its digits, so that the space above them
-                    // matches the space below the meals.
-                    style: context.textTheme.titleMedium?.copyWith(
-                      height: 0.7,
-                      leadingDistribution: TextLeadingDistribution.even,
-                    ),
-                  ),
-                ),
+                _DayNumber(date.day),
                 if (hasIcons)
-                  for (final item in _shown)
-                    MarkIcon(
-                      item.state,
-                      icon: item.meal.icon.data,
-                      color: colorOf(item),
-                    )
+                  _MealIcons(_shown, colorOf: colorOf)
                 else
-                  Wrap(
-                    spacing: 2,
-                    runSpacing: 2,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      for (final item in _shown.take(_maxDots))
-                        MarkDot(item.state, color: colorOf(item)),
-                    ],
-                  ),
-                if (hidden > 0)
-                  Text('+$hidden', style: context.textTheme.labelSmall),
+                  _MealDots(_shown, colorOf: colorOf),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _DayNumber extends StatelessWidget {
+  const _DayNumber(this.day);
+
+  final int day;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    '$day',
+    // Only as tall as its digits, so that the space above them matches the
+    // space below the meals.
+    style: context.textTheme.titleMedium?.copyWith(
+      height: 0.7,
+      leadingDistribution: TextLeadingDistribution.even,
+    ),
+  );
+}
+
+/// The meals of a day in a week.
+class _MealIcons extends StatelessWidget {
+  const _MealIcons(this.dayMeals, {required this.colorOf});
+
+  final List<DayMeal> dayMeals;
+  final Color Function(DayMeal item) colorOf;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: AppSpacing.xs,
+    children: [
+      for (final item in dayMeals)
+        MarkIcon(item.state, icon: item.meal.icon.data, color: colorOf(item)),
+    ],
+  );
+}
+
+/// The meals of a day in a month.
+class _MealDots extends StatelessWidget {
+  const _MealDots(this.dayMeals, {required this.colorOf});
+
+  /// Two rows of three, on a small phone.
+  static const _maxDots = 6;
+
+  final List<DayMeal> dayMeals;
+  final Color Function(DayMeal item) colorOf;
+
+  @override
+  Widget build(BuildContext context) {
+    final hidden = dayMeals.length - _maxDots;
+
+    return Column(
+      spacing: AppSpacing.xs,
+      children: [
+        Wrap(
+          spacing: 2,
+          runSpacing: 2,
+          alignment: WrapAlignment.center,
+          children: [
+            for (final item in dayMeals.take(_maxDots))
+              MarkDot(item.state, color: colorOf(item)),
+          ],
+        ),
+        if (hidden > 0) Text('+$hidden', style: context.textTheme.labelSmall),
+      ],
     );
   }
 }

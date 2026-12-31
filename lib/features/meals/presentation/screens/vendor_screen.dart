@@ -19,6 +19,7 @@ class VendorScreen extends ConsumerWidget {
     return AsyncView(
       value: ref.watch(vendorsProvider),
       onRetry: () => ref.invalidate(vendorsProvider),
+      loading: const AppScaffold(body: ListSkeleton()),
       builder: (_) {
         final vendors = ref.watch(activeVendorsProvider);
         return VendorForm(

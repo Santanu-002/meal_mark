@@ -6,7 +6,7 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 
-/// Shows all meals on home, or only those from one vendor. One row above
+/// Shows all meals on home, or only those from one vendor, if there are more. One row above
 /// the page, which scrolls sideways up to the edges.
 class VendorFilter extends ConsumerWidget {
   const VendorFilter({super.key});
@@ -14,6 +14,8 @@ class VendorFilter extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final vendors = ref.watch(activeVendorsProvider);
+    if (vendors.length < 2) return const SizedBox.shrink();
+
     final selected = ref.watch(vendorFilterProvider);
     final filter = ref.read(vendorFilterProvider.notifier);
 

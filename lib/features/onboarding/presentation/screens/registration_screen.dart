@@ -32,6 +32,8 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
           // A finished sync of another account does not count.
           value: ref.watch(profileSyncProvider).unwrapPrevious(),
           onRetry: () => ref.invalidate(profileSyncProvider),
+          // Another screen follows, so there is no shape to show yet.
+          loading: const Center(child: CircularProgressIndicator()),
           builder: (_) => const Center(child: CircularProgressIndicator()),
         ),
       );

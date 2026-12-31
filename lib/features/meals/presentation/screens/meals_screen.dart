@@ -35,6 +35,7 @@ class MealsScreen extends ConsumerWidget {
       body: AsyncView(
         value: ref.watch(mealsProvider),
         onRetry: () => ref.invalidate(mealsProvider),
+        loading: const ListSkeleton(padding: AppScaffold.padding),
         builder: (_) => MealList(
           padding: AppScaffold.padding,
           meals: meals,
