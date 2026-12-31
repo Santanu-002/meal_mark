@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
 import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/features/sync/domain/entities/account_opening.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_frequency.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_run.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_status.dart';
@@ -30,6 +31,7 @@ abstract interface class SyncRepository {
     String ownerId, {
     required Future<void> cancelled,
     void Function(double progress)? onProgress,
+    void Function(AccountOpeningStep step)? onStep,
   });
 
   /// Whether [openAccount] has nothing left to do for [ownerId].

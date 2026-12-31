@@ -5,6 +5,7 @@ import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/features/auth/presentation/widgets/sign_out_button.dart';
 import 'package:meal_mark/features/onboarding/presentation/widgets/account_loading_progress.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
+import 'package:meal_mark/features/sync/domain/entities/account_opening.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
 
 /// Waits for the profile and meals of someone who has just signed in. The
@@ -18,7 +19,9 @@ class AccountLoadingView extends ConsumerWidget {
     final profile = ref.watch(profileSyncProvider).unwrapPrevious();
     final meals = ref.watch(accountOpenerProvider).unwrapPrevious();
     final needsProfile = ref.watch(needsProfileProvider);
-    final progress = AccountLoadingProgress(meals.progress?.toDouble());
+    final fraction =
+        meals.progress?.toDouble() ?? const AccountOpeningProgress().fraction;
+    final progress = AccountLoadingProgress(fraction);
 
     return AppScaffold(
       actions: const [SignOutButton()],

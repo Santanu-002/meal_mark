@@ -68,7 +68,7 @@ void main() {
       await app.pump(tester, session: const SignedIn('1'), settle: false);
       await tester.pump();
       expect(find.text('Setting up your account…'), findsOneWidget);
-      expect(tester.widget<LinearProgressIndicator>(loading).value, isNull);
+      expect(tester.widget<LinearProgressIndicator>(loading).value, 0.1);
 
       final first = answer;
       answer = Completer();
@@ -76,7 +76,10 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.text('Getting your meals back…'), findsOneWidget);
-      expect(tester.widget<LinearProgressIndicator>(loading).value, 0.5);
+      expect(
+        tester.widget<LinearProgressIndicator>(loading).value,
+        closeTo(0.425, 0.001),
+      );
 
       answer.complete();
       await tester.pumpAndSettle();

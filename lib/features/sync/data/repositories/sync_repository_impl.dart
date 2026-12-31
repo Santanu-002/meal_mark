@@ -12,6 +12,7 @@ import 'package:meal_mark/features/sync/data/datasources/sync_account_local_data
 import 'package:meal_mark/features/sync/data/datasources/sync_remote_datasource.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_rows_local_datasource.dart';
 import 'package:meal_mark/features/sync/data/models/sync_row_models.dart';
+import 'package:meal_mark/features/sync/domain/entities/account_opening.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_frequency.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_run.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_status.dart';
@@ -66,18 +67,27 @@ class SyncRepositoryImpl implements SyncRepository {
     String ownerId, {
     required Future<void> cancelled,
     void Function(double progress)? onProgress,
+    void Function(AccountOpeningStep step)? onStep,
   }) => runCatching(() async {
     var isRestored = false;
+    onStep?.call(AccountOpeningStep.checking);
     if (!isAccountOpened(ownerId) && (await _mealIdsOf(ownerId)).isEmpty) {
       final rows = await _pullAll(
         ownerId,
         0,
         cancelled: cancelled,
-        onProgress: onProgress,
+        onProgress: (progress) {
+          onStep?.call(AccountOpeningStep.downloading);
+          onProgress?.call(progress);
+        },
       );
       isRestored = rows != null && _rows.mealIdsIn(rows).isNotEmpty;
-      if (isRestored) await _start(ownerId, rows);
+      if (isRestored) {
+        onStep?.call(AccountOpeningStep.saving);
+        await _start(ownerId, rows);
+      }
     }
+    onStep?.call(AccountOpeningStep.finishing);
     (await _meals.moveToEmptyAccount(ownerId)).orThrow;
     await _account.saveOpened(ownerId);
     return isRestored;

@@ -1,3 +1,4 @@
+import 'package:meal_mark/features/sync/domain/entities/account_opening.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_frequency.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_run.dart';
 
@@ -23,6 +24,13 @@ abstract final class SyncStrings {
   static const restoring = 'Getting your meals back…';
   static const openingHelp =
       'This can take a minute, and only happens once on this phone.';
+
+  static String openingStepOf(AccountOpeningStep step) => switch (step) {
+    AccountOpeningStep.checking => 'Checking your account',
+    AccountOpeningStep.downloading => 'Downloading your data',
+    AccountOpeningStep.saving => 'Saving to this phone',
+    AccountOpeningStep.finishing => 'Finishing setup',
+  };
 
   static const signInMessage =
       'Sign in to keep your meals in your account, and to use them on another '

@@ -5,16 +5,17 @@ import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/sync/constants/sync_strings.dart';
 
-/// How far the meals of the account have come.
+/// How far preparing the account on this phone has come.
 class AccountLoadingProgress extends StatelessWidget {
   const AccountLoadingProgress(this.value, {super.key});
 
-  /// From 0 to 1, or null until the account turns out to have meals.
-  final double? value;
+  /// Overall progress from 0 to 1 across checking, downloading, saving and
+  /// finishing.
+  final double value;
 
   @override
   Widget build(BuildContext context) {
-    final title = value == null ? SyncStrings.opening : SyncStrings.restoring;
+    final title = value > 0.1 ? SyncStrings.restoring : SyncStrings.opening;
 
     return Center(
       child: Column(
