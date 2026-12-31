@@ -24,7 +24,12 @@ class AccountTile extends ConsumerWidget {
     return AppTile(
       leading: Icon(isGuest ? Icons.login_rounded : Icons.logout_rounded),
       title: isGuest ? AuthStrings.signIn : AuthStrings.signOut,
-      trailing: isLoading ? const _Spinner() : const SizedBox.shrink(),
+      trailing: isLoading
+          ? const Padding(
+              padding: EdgeInsetsDirectional.only(end: AppSpacing.md),
+              child: AppSpinner(),
+            )
+          : const SizedBox.shrink(),
       onTap: isLoading
           ? null
           : isGuest
@@ -32,17 +37,4 @@ class AccountTile extends ConsumerWidget {
           : () => auth.signOut(before: beforeSignOut),
     );
   }
-}
-
-class _Spinner extends StatelessWidget {
-  const _Spinner();
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsetsDirectional.only(end: AppSpacing.md),
-    child: SizedBox.square(
-      dimension: AppSizes.icon,
-      child: CircularProgressIndicator(),
-    ),
-  );
 }

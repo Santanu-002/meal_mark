@@ -2,12 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
-import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/onboarding/constants/onboarding_strings.dart';
 import 'package:meal_mark/features/onboarding/presentation/widgets/account_loading_view.dart';
-import 'package:meal_mark/features/profile/constants/profile_strings.dart';
+import 'package:meal_mark/features/onboarding/presentation/widgets/name_question.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 import 'package:meal_mark/features/profile/presentation/widgets/name_form.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
@@ -43,7 +42,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.xl,
               children: [
-                const _Question(),
+                const NameQuestion(),
                 NameForm(
                   formKey: _form,
                   onSaved: ref.read(profileSyncProvider.notifier).saveName,
@@ -59,21 +58,4 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
       ),
     );
   }
-}
-
-class _Question extends StatelessWidget {
-  const _Question();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.xl),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.md,
-      children: [
-        Text(ProfileStrings.nameTitle, style: context.textTheme.displaySmall),
-        Text(ProfileStrings.nameMessage, style: context.textTheme.bodyLarge),
-      ],
-    ),
-  );
 }

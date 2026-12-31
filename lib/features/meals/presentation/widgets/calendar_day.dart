@@ -6,9 +6,9 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/meal_plan.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/mark_dot.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/mark_icon.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/calendar_day_dots.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/calendar_day_icons.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/calendar_day_number.dart';
 
 /// A date in the calendar, with a dot or an icon for each meal.
 class CalendarDay extends StatelessWidget {
@@ -85,82 +85,16 @@ class CalendarDay extends StatelessWidget {
             child: Column(
               spacing: AppSpacing.sm,
               children: [
-                _DayNumber(date.day),
+                CalendarDayNumber(date.day),
                 if (hasIcons)
-                  _MealIcons(_shown, colorOf: colorOf)
+                  CalendarDayIcons(_shown, colorOf: colorOf)
                 else
-                  _MealDots(_shown, colorOf: colorOf),
+                  CalendarDayDots(_shown, colorOf: colorOf),
               ],
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _DayNumber extends StatelessWidget {
-  const _DayNumber(this.day);
-
-  final int day;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    '$day',
-    // Only as tall as its digits, so that the space above them matches the
-    // space below the meals.
-    style: context.textTheme.titleMedium?.copyWith(
-      height: 0.7,
-      leadingDistribution: TextLeadingDistribution.even,
-    ),
-  );
-}
-
-/// The meals of a day in a week.
-class _MealIcons extends StatelessWidget {
-  const _MealIcons(this.dayMeals, {required this.colorOf});
-
-  final List<DayMeal> dayMeals;
-  final Color Function(DayMeal item) colorOf;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    spacing: AppSpacing.xs,
-    children: [
-      for (final item in dayMeals)
-        MarkIcon(item.state, icon: item.meal.icon.data, color: colorOf(item)),
-    ],
-  );
-}
-
-/// The meals of a day in a month.
-class _MealDots extends StatelessWidget {
-  const _MealDots(this.dayMeals, {required this.colorOf});
-
-  /// Two rows of three, on a small phone.
-  static const _maxDots = 6;
-
-  final List<DayMeal> dayMeals;
-  final Color Function(DayMeal item) colorOf;
-
-  @override
-  Widget build(BuildContext context) {
-    final hidden = dayMeals.length - _maxDots;
-
-    return Column(
-      spacing: AppSpacing.xs,
-      children: [
-        Wrap(
-          spacing: AppSpacing.xxs,
-          runSpacing: AppSpacing.xxs,
-          alignment: WrapAlignment.center,
-          children: [
-            for (final item in dayMeals.take(_maxDots))
-              MarkDot(item.state, color: colorOf(item)),
-          ],
-        ),
-        if (hidden > 0) Text('+$hidden', style: context.textTheme.labelSmall),
-      ],
     );
   }
 }

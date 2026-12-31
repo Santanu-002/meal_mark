@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/app_haptic.dart';
+import 'package:meal_mark/core/common/widgets/buttons/app_button_content.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_theme.dart';
-import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// How much a button stands out, from most to least.
 enum AppButtonVariant {
@@ -74,7 +74,7 @@ class AppButton extends StatelessWidget {
     final style = ButtonStyle(
       shape: shape.border == null ? null : WidgetStatePropertyAll(shape.border),
     );
-    final child = _ButtonContent(
+    final child = AppButtonContent(
       label: label,
       icon: icon,
       trailingIcon: trailingIcon,
@@ -123,50 +123,4 @@ class AppButton extends StatelessWidget {
       ),
     };
   }
-}
-
-/// Covers the label with a spinner while loading, so the button keeps its size
-/// and screen readers still read the label.
-class _ButtonContent extends StatelessWidget {
-  const _ButtonContent({
-    required this.label,
-    required this.icon,
-    required this.trailingIcon,
-    required this.isLoading,
-  });
-
-  final String label;
-  final Widget? icon;
-  final Widget? trailingIcon;
-  final bool isLoading;
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    alignment: Alignment.center,
-    children: [
-      Visibility.maintain(
-        visible: !isLoading,
-        child: Row(
-          mainAxisSize: trailingIcon == null
-              ? MainAxisSize.min
-              : MainAxisSize.max,
-          spacing: AppSpacing.sm,
-          children: [
-            ?icon,
-            if (trailingIcon == null)
-              Flexible(child: Text(label, textAlign: TextAlign.center))
-            else ...[
-              Expanded(child: Text(label)),
-              ?trailingIcon,
-            ],
-          ],
-        ),
-      ),
-      if (isLoading)
-        SizedBox.square(
-          dimension: AppSizes.icon,
-          child: CircularProgressIndicator(color: IconTheme.of(context).color),
-        ),
-    ],
-  );
 }

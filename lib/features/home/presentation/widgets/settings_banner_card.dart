@@ -6,8 +6,7 @@ import 'package:meal_mark/features/auth/presentation/widgets/google_sign_in_butt
 import 'package:meal_mark/features/home/constants/home_strings.dart';
 import 'package:meal_mark/features/home/domain/entities/settings_banner.dart';
 import 'package:meal_mark/features/home/presentation/providers/settings_banner_notifier.dart';
-import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/notification_permission_dialog.dart';
+import 'package:meal_mark/features/home/presentation/widgets/turn_on_notifications_button.dart';
 
 /// Offers what [banner] is about, until the user closes it.
 class SettingsBannerCard extends ConsumerWidget {
@@ -23,27 +22,8 @@ class SettingsBannerCard extends ConsumerWidget {
     actions: [
       switch (banner) {
         SettingsBanner.signIn => const GoogleSignInButton(),
-        SettingsBanner.notifications => const _NotifyButton(),
+        SettingsBanner.notifications => const TurnOnNotificationsButton(),
       },
     ],
   );
-}
-
-class _NotifyButton extends ConsumerWidget {
-  const _NotifyButton();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.showErrorsOf(mealEditorProvider);
-
-    return AppButton(
-      label: HomeStrings.turnOnNotifications,
-      isLoading: ref.watch(mealEditorProvider).isLoading,
-      onPressed: () async {
-        final isAllowed = await requestNotifications(context, ref);
-        if (!isAllowed || !context.mounted) return;
-        await ref.read(mealEditorProvider.notifier).notifyOfAll();
-      },
-    );
-  }
 }

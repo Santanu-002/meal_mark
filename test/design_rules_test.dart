@@ -5,6 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// Screens and widgets take every look from the theme and the tokens.
 void main() {
   final rules = <String, RegExp>{
+    'no private widgets, and no methods that return widgets': RegExp(
+      r'^class _\w+ extends \w*Widget\b'
+      r'|^ +(static )?(Widget|List<Widget>) (?!build\()\w+\(',
+      multiLine: true,
+    ),
     'no color of their own': RegExp(
       r'\bColor\(0x|\bColors\.(?!transparent)|\bAppColors\.(light|dark)\b',
     ),

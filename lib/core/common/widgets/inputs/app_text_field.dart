@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/widgets/inputs/app_text_field_adornment.dart';
 import 'package:meal_mark/core/common/widgets/inputs/labeled_field.dart';
-import 'package:meal_mark/core/extensions/context_extensions.dart';
 
 /// The app's text field. Its colors, borders and states come from `AppTheme`.
 ///
@@ -99,10 +99,10 @@ class AppTextField extends StatelessWidget {
         errorText: errorText,
         prefixIcon: prefix == null
             ? null
-            : _Adornment(isEnabled: isEnabled, child: prefix),
+            : AppTextFieldAdornment(isEnabled: isEnabled, child: prefix),
         suffixIcon: suffix == null
             ? null
-            : _Adornment(isEnabled: isEnabled, child: suffix),
+            : AppTextFieldAdornment(isEnabled: isEnabled, child: suffix),
         counterText: '',
       ),
     );
@@ -110,26 +110,4 @@ class AppTextField extends StatelessWidget {
         ? field
         : LabeledField(label: label, isEnabled: isEnabled, child: field);
   }
-}
-
-/// Makes short text match how the field already shows icons.
-class _Adornment extends StatelessWidget {
-  const _Adornment({required this.isEnabled, required this.child});
-
-  final bool isEnabled;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    widthFactor: 1,
-    heightFactor: 1,
-    child: DefaultTextStyle.merge(
-      style: TextStyle(
-        color: isEnabled
-            ? context.colorScheme.onSurfaceVariant
-            : context.theme.disabledColor,
-      ),
-      child: child,
-    ),
-  );
 }

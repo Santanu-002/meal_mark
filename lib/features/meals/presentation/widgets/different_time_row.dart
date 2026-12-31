@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
-import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/time_button.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/weekday_names.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/weekday_menu_button.dart';
 
 /// A weekday with its own time. The day, the time and the row can be changed.
 class DifferentTimeRow extends StatelessWidget {
@@ -29,7 +28,7 @@ class DifferentTimeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final day = _DayButton(
+    final day = WeekdayMenuButton(
       weekday: weekday,
       otherWeekdays: otherWeekdays,
       onChanged: onWeekdayChanged,
@@ -51,42 +50,6 @@ class DifferentTimeRow extends StatelessWidget {
           onPressed: onRemoved,
         ),
       ],
-    );
-  }
-}
-
-/// Shows a weekday, and opens a menu of the others.
-class _DayButton extends StatelessWidget {
-  const _DayButton({
-    required this.weekday,
-    required this.otherWeekdays,
-    required this.onChanged,
-  });
-
-  final int weekday;
-  final List<int> otherWeekdays;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final names = context.localizations;
-
-    return MenuAnchor(
-      menuChildren: [
-        for (final other in otherWeekdays)
-          MenuItemButton(
-            onPressed: AppHaptic.selection.on(() => onChanged(other)),
-            child: Text(names.weekdayName(other)),
-          ),
-      ],
-      builder: (_, menu, _) => AppButton(
-        variant: AppButtonVariant.outlined,
-        trailingIcon: const Icon(Icons.expand_more_rounded),
-        label: names.shortWeekdayName(weekday),
-        onPressed: otherWeekdays.isEmpty
-            ? null
-            : () => menu.isOpen ? menu.close() : menu.open(),
-      ),
     );
   }
 }

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,9 +7,8 @@ import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/profile/constants/profile_strings.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
+import 'package:meal_mark/features/profile/presentation/widgets/editable_profile_avatar.dart';
 import 'package:meal_mark/features/profile/presentation/widgets/name_sheet.dart';
-import 'package:meal_mark/features/profile/presentation/widgets/picture_sheet.dart';
-import 'package:meal_mark/features/profile/presentation/widgets/profile_avatar.dart';
 
 /// Who uses the app, with buttons to change their picture and name.
 class ProfileHeader extends ConsumerWidget {
@@ -26,7 +23,7 @@ class ProfileHeader extends ConsumerWidget {
     return Column(
       spacing: AppSpacing.xs,
       children: [
-        const _Picture(),
+        const EditableProfileAvatar(),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -55,36 +52,4 @@ class ProfileHeader extends ConsumerWidget {
       ],
     );
   }
-}
-
-class _Picture extends ConsumerWidget {
-  const _Picture();
-
-  /// How far the button reaches past the picture, when its center is on the
-  /// edge of the circle, halfway between the bottom and the side.
-  static const double _overhang =
-      (AppSizes.minTouchTarget - AppSizes.largeAvatar * (1 - math.sqrt1_2)) / 2;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => Stack(
-    children: [
-      const Padding(
-        // On both sides, so that the picture is in the middle.
-        padding: EdgeInsets.fromLTRB(_overhang, 0, _overhang, _overhang),
-        child: ProfileAvatar(size: AppSizes.largeAvatar),
-      ),
-      PositionedDirectional(
-        end: 0,
-        bottom: 0,
-        child: AppIconButton(
-          label: ProfileStrings.changePicture,
-          icon: Icons.photo_camera_rounded,
-          variant: AppIconButtonVariant.badge,
-          onPressed: ref.watch(pictureEditorProvider).isLoading
-              ? null
-              : () => showAppSheet(context, const PictureSheet()),
-        ),
-      ),
-    ],
-  );
 }

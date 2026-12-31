@@ -208,8 +208,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   file in `assets/google_fonts/`.
 - Keep text in the feature's strings file, or in `AppStrings` if shared. Keep image paths in
   `AppAssets`.
-- Extract widget classes. Do not write methods that return widgets. A widget used in one file may
-  stay private to it.
+- Every widget is a public class in a file of its own, in the feature's `widgets` folder. One that several
+  features use goes in `core/common/widgets/`. Do not write private widgets, or methods that return widgets.
 - Use `spacing:` on `Row` and `Column` when gaps are equal.
 - Build long lists with `ListView.builder` or `ListView.separated`, with stable keys.
 - Show loaded data with `AsyncView`, and failed actions with `ref.showErrorsOf`. Show other messages with

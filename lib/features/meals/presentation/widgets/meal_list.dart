@@ -1,12 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
-import 'package:meal_mark/core/extensions/time_extensions.dart';
-import 'package:meal_mark/core/theme/app_tokens.dart';
-import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
-import 'package:meal_mark/features/meals/domain/entities/week_times.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/meal_list_item.dart';
 
 /// Meals that can be opened, and dragged into another order: by the handle, or
 /// anywhere after a long press.
@@ -49,53 +45,11 @@ class MealList extends StatelessWidget {
       scale: animation.drive(Tween(begin: 1, end: 1.03)),
       child: child,
     ),
-    itemBuilder: (_, index) => _MealListItem(
+    itemBuilder: (_, index) => MealListItem(
       key: ValueKey(meals[index].id),
       meal: meals[index],
       index: index,
       onTap: onTap,
-    ),
-  );
-}
-
-class _MealListItem extends StatelessWidget {
-  const _MealListItem({
-    required this.meal,
-    required this.index,
-    required this.onTap,
-    super.key,
-  });
-
-  final Meal meal;
-  final int index;
-  final ValueChanged<Meal> onTap;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    child: ReorderableDelayedDragStartListener(
-      index: index,
-      child: AppCardTile(
-        leading: RoundIcon(meal.icon.data),
-        title: meal.name,
-        subtitle: Text(
-          [
-            MealsStrings.platesOf(meal.halfPlates),
-            ?meal.times.usualMinute?.asTime.format(context),
-          ].join(' · '),
-        ),
-        trailing: ReorderableDragStartListener(
-          index: index,
-          child: const SizedBox.square(
-            dimension: AppSizes.minTouchTarget,
-            child: Icon(
-              Icons.drag_handle_rounded,
-              semanticLabel: MealsStrings.reorder,
-            ),
-          ),
-        ),
-        onTap: () => onTap(meal),
-      ),
     ),
   );
 }

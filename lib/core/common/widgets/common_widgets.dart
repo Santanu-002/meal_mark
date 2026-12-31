@@ -8,6 +8,7 @@ export 'package:meal_mark/core/common/widgets/buttons/app_icon_button.dart';
 export 'package:meal_mark/core/common/widgets/buttons/edit_actions.dart';
 export 'package:meal_mark/core/common/widgets/feedback/app_skeleton.dart';
 export 'package:meal_mark/core/common/widgets/feedback/app_snack_bar.dart';
+export 'package:meal_mark/core/common/widgets/feedback/app_spinner.dart';
 export 'package:meal_mark/core/common/widgets/feedback/async_view.dart';
 export 'package:meal_mark/core/common/widgets/feedback/confirm_dialog.dart';
 export 'package:meal_mark/core/common/widgets/feedback/error_message.dart';

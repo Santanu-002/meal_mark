@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/app/router/routes/app_route.dart';
@@ -10,6 +9,7 @@ import 'package:meal_mark/features/home/constants/home_strings.dart';
 import 'package:meal_mark/features/home/presentation/providers/settings_banner_notifier.dart';
 import 'package:meal_mark/features/home/presentation/widgets/app_version_text.dart';
 import 'package:meal_mark/features/home/presentation/widgets/settings_banner_card.dart';
+import 'package:meal_mark/features/home/presentation/widgets/settings_tile.dart';
 import 'package:meal_mark/features/meals/constants/days_off_strings.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
@@ -38,17 +38,17 @@ class SettingsScreen extends ConsumerWidget {
           const AppTileGroup(
             title: HomeStrings.yourMeals,
             tiles: [
-              _SettingsTile(
+              SettingsTile(
                 icon: Icons.restaurant_rounded,
                 label: MealsStrings.meals,
                 route: AppRoute.meals,
               ),
-              _SettingsTile(
+              SettingsTile(
                 icon: Icons.storefront_rounded,
                 label: MealsStrings.providers,
                 route: AppRoute.vendors,
               ),
-              _SettingsTile(
+              SettingsTile(
                 icon: Icons.event_busy_rounded,
                 label: DaysOffStrings.daysOff,
                 route: AppRoute.daysOff,
@@ -58,13 +58,13 @@ class SettingsScreen extends ConsumerWidget {
           const AppTileGroup(
             title: HomeStrings.preferences,
             tiles: [
-              _SettingsTile(
+              SettingsTile(
                 icon: Icons.task_alt_rounded,
                 label: MarkingStrings.settings,
                 route: AppRoute.marking,
                 subtitle: MarkingText(),
               ),
-              _SettingsTile(
+              SettingsTile(
                 icon: Icons.calendar_month_rounded,
                 label: MealsStrings.calendar,
                 route: AppRoute.calendarSettings,
@@ -74,7 +74,7 @@ class SettingsScreen extends ConsumerWidget {
           AppTileGroup(
             title: HomeStrings.account,
             tiles: [
-              const _SettingsTile(
+              const SettingsTile(
                 icon: Icons.cloud_sync_rounded,
                 label: SyncStrings.title,
                 route: AppRoute.sync,
@@ -93,26 +93,4 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _SettingsTile extends StatelessWidget {
-  const _SettingsTile({
-    required this.icon,
-    required this.label,
-    required this.route,
-    this.subtitle,
-  });
-
-  final IconData icon;
-  final String label;
-  final AppRoute route;
-  final Widget? subtitle;
-
-  @override
-  Widget build(BuildContext context) => AppTile(
-    leading: Icon(icon),
-    title: label,
-    subtitle: subtitle,
-    onTap: () => context.pushNamed(route.name),
-  );
 }

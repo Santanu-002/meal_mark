@@ -14,16 +14,19 @@ Future<bool> showConfirmDialog(
 }) async {
   final isConfirmed = await showAppDialog<bool>(
     context,
-    _ConfirmDialog(title: title, message: message, confirmLabel: confirmLabel),
+    ConfirmDialog(title: title, message: message, confirmLabel: confirmLabel),
   );
   return isConfirmed ?? false;
 }
 
-class _ConfirmDialog extends StatelessWidget {
-  const _ConfirmDialog({
+/// Asks before something that is hard to undo. Open it with
+/// [showConfirmDialog].
+class ConfirmDialog extends StatelessWidget {
+  const ConfirmDialog({
     required this.title,
     required this.message,
     required this.confirmLabel,
+    super.key,
   });
 
   final String title;
