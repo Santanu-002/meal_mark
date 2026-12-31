@@ -22,7 +22,7 @@ class AppTimeField extends StatelessWidget {
   Widget build(BuildContext context) => AppPickerField(
     label: label,
     value: value,
-    hint: AppStrings.chooseTime,
+    hint: AppStrings.select,
     icon: Icons.schedule_rounded,
     format: (time) => time.format(context),
     pick: () =>

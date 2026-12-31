@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
-import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/time_button.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/weekday_names.dart';
@@ -27,9 +26,6 @@ class DifferentTimeRow extends StatelessWidget {
   final ValueChanged<int> onMinuteChanged;
   final VoidCallback onRemoved;
 
-  /// Below this, for normal text, the buttons go under each other.
-  static const _minWidth = 256.0;
-
   @override
   Widget build(BuildContext context) {
     final day = _DayButton(
@@ -46,23 +42,7 @@ class DifferentTimeRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) =>
-                constraints.maxWidth <
-                    MediaQuery.textScalerOf(context).scale(_minWidth)
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: AppSpacing.sm,
-                    children: [day, time],
-                  )
-                : Row(
-                    spacing: AppSpacing.sm,
-                    children: [
-                      Expanded(child: day),
-                      Expanded(child: time),
-                    ],
-                  ),
-          ),
+          child: SideBySide(first: day, second: time),
         ),
         AppIconButton(
           label: MealsStrings.removeDifferentTime,

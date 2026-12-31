@@ -68,7 +68,7 @@ void main() {
     await tester.pump();
     expect(find.text('Choose one'), findsOneWidget);
 
-    await tester.tap(find.text('Choose a date'));
+    await tester.tap(find.text('Select'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('15'));
     await tester.tap(find.text('OK'));

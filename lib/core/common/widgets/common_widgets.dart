@@ -26,4 +26,5 @@ export 'package:meal_mark/core/common/widgets/layout/app_message_card.dart';
 export 'package:meal_mark/core/common/widgets/layout/app_scaffold.dart';
 export 'package:meal_mark/core/common/widgets/layout/app_sheet.dart';
 export 'package:meal_mark/core/common/widgets/layout/fade_slide_in.dart';
+export 'package:meal_mark/core/common/widgets/layout/side_by_side.dart';
 export 'package:meal_mark/core/common/widgets/layout/side_padding.dart';

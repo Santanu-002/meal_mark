@@ -13,6 +13,7 @@ class AppDateField extends StatelessWidget {
     required this.lastDate,
     required this.onChanged,
     this.validator,
+    this.isEnabled = true,
     super.key,
   });
 
@@ -24,6 +25,7 @@ class AppDateField extends StatelessWidget {
   /// Gets a `dateOnly` date.
   final ValueChanged<DateTime> onChanged;
   final FormFieldValidator<DateTime>? validator;
+  final bool isEnabled;
 
   /// Opens on the value, or on today if that can be picked.
   DateTime get _initialDate {
@@ -36,7 +38,7 @@ class AppDateField extends StatelessWidget {
   Widget build(BuildContext context) => AppPickerField(
     label: label,
     value: value,
-    hint: AppStrings.chooseDate,
+    hint: AppStrings.select,
     icon: Icons.calendar_today_rounded,
     format: MaterialLocalizations.of(context).formatShortDate,
     pick: () async {
@@ -50,5 +52,6 @@ class AppDateField extends StatelessWidget {
     },
     onChanged: onChanged,
     validator: validator,
+    isEnabled: isEnabled,
   );
 }

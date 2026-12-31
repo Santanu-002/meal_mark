@@ -3,8 +3,7 @@ abstract final class AppStrings {
   static const appName = 'Meal Mark';
   static const tryAgain = 'Try again';
   static const cancel = 'Cancel';
-  static const chooseDate = 'Choose a date';
-  static const chooseTime = 'Choose a time';
+  static const select = 'Select';
 
   static const somethingWentWrong = 'Something went wrong. Please try again.';
   static const noInternetConnection =

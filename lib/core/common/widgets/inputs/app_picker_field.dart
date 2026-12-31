@@ -17,6 +17,7 @@ class AppPickerField<T extends Object> extends StatelessWidget {
     required this.pick,
     required this.onChanged,
     this.validator,
+    this.isEnabled = true,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class AppPickerField<T extends Object> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final FormFieldValidator<T>? validator;
 
+  /// If not, it cannot be opened and is not validated.
+  final bool isEnabled;
+
   Future<void> _open(FormFieldState<T> field) async {
     final picked = await pick();
     if (picked == null || !field.mounted) return;
@@ -44,19 +48,22 @@ class AppPickerField<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LabeledField(
     label: label,
+    isEnabled: isEnabled,
     child: FormField<T>(
-      // The field keeps its first value unless its key changes.
-      key: ValueKey(value),
+      // The field keeps its first value and error unless its key changes.
+      key: ValueKey((value, isEnabled)),
       initialValue: value,
-      validator: validator,
+      validator: isEnabled ? validator : null,
       builder: (field) => Semantics(
         button: true,
+        enabled: isEnabled,
         child: InkWell(
           borderRadius: AppRadius.md,
-          onTap: AppHaptic.tap.on(() => _open(field)),
+          onTap: isEnabled ? AppHaptic.tap.on(() => _open(field)) : null,
           child: InputDecorator(
             isEmpty: field.value == null,
             decoration: InputDecoration(
+              enabled: isEnabled,
               hintText: hint,
               errorText: field.errorText,
               suffixIcon: Icon(icon),
