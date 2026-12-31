@@ -4,6 +4,7 @@ abstract final class AppStrings {
   static const tryAgain = 'Try again';
   static const cancel = 'Cancel';
   static const select = 'Select';
+  static const dateRequired = 'Choose a date';
   static const amountHint = '0';
   static const amountRequired = 'Enter an amount';
   static const amountInvalid = 'Enter an amount such as 80 or 80.50';

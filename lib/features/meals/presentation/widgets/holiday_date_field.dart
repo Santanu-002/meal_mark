@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
-import 'package:meal_mark/features/meals/constants/days_off_strings.dart';
 
 /// Picks one date of days off, which is required.
 class HolidayDateField extends StatelessWidget {
@@ -32,7 +31,7 @@ class HolidayDateField extends StatelessWidget {
       // Always wide enough for a date that was picked long ago.
       firstDate: firstDate ?? (value ?? today).monthAfter(-12),
       lastDate: today.monthAfter(24),
-      validator: (date) => date == null ? DaysOffStrings.dateRequired : null,
+      validator: AppDateField.required,
       onChanged: onChanged,
     );
   }

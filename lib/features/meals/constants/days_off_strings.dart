@@ -18,7 +18,6 @@ abstract final class DaysOffStrings {
   static const alternate = 'Every second week';
   static const from = 'From';
   static const to = 'Until';
-  static const dateRequired = 'Choose a date';
   static const noEnd = 'I don’t know when it ends';
   static const weekday = 'Day';
   static const weeks = 'Which weeks of the month?';

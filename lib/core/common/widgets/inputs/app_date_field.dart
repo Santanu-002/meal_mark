@@ -27,6 +27,10 @@ class AppDateField extends StatelessWidget {
   final FormFieldValidator<DateTime>? validator;
   final bool isEnabled;
 
+  /// A [validator] for a date that has to be chosen.
+  static String? required(DateTime? date) =>
+      date == null ? AppStrings.dateRequired : null;
+
   /// Opens on the value, or on today if that can be picked.
   DateTime get _initialDate {
     final date = value ?? DateTime.now().dateOnly;
