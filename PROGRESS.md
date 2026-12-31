@@ -90,7 +90,7 @@ It works offline and as a guest. With a Google account, the data is also kept on
 | Used the app on another phone | A progress line, then the home page. No survey |
 | Someone new | The normal survey |
 | A guest with meals, and a new account | Their meals move to the account. Sync is offered on home |
-| A guest with meals, and an account that has meals too | The account's meals, and a question on home about which to use. The others are archived |
+| A guest with meals, and an account that has meals too | A question about which to keep. The other side is deleted, with its name and picture |
 
 ## Main decisions
 
@@ -99,7 +99,9 @@ It works offline and as a guest. With a Google account, the data is also kept on
   account can touch another's rows.
 - **Change the server first.** When an app table gets a new column, the server needs it before the new app is released.
 - **Turning sync off keeps the server's copy.**
-- **Meals and providers are archived, never deleted,** because past days still need them.
+- **Meals and providers are archived, never deleted,** because past days still need them. Only choosing between the
+  phone and a backup deletes the other one.
+- **What is on the phone comes first.** Signing in only gives it a backup.
 - **The phone never says whose data it is.** The owner always comes from the sign-in, never from what the phone sends.
 - **Hosted Supabase is used directly** until the first launch.
 

@@ -64,6 +64,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   signed-out, unregistered and signed-in users may see.
 - **Names:** show `displayName` from `profileProvider`, never the Google name, which only fills in the form
   (`suggestedNameProvider`). Guests have a profile too, only on the device.
+- **Signing in** only gives what is on the phone a backup, so that comes first. `guestProfileTriggerProvider` gives the
+  account the guest's name and picture once the user has settled on it, never as soon as they sign in.
 - **Pictures:** show the user with `ProfileAvatar`, which reads the picture from the database, and anyone else with
   `AppProfileAvatar`. It is a small JPEG without the details of the photo, such as where it was taken.
 - **Features** depend one way: any may use `auth`, `payments` and `sync` use `meals`, `home` and `survey` use all
@@ -95,7 +97,8 @@ Service → data source → repository → provider → screen. Each layer uses 
 - To save a drift row that may lose a value, use `toCompanion(false)`. A plain row skips nulls on update.
 - A mark keeps its own vendor and plates. Every change to it adds a `mark_history` row in the same
   transaction.
-- Meals and vendors are archived, never deleted, because past marks need them.
+- Meals and vendors are archived, never deleted, because past marks need them. Only `GuestMealsRepository` deletes
+  them, with everything that belongs to them, when the user chooses between the phone and a backup.
 - Rows belong to `UserSession.ownerId`: a user ID, or the guest's.
 - Plates are counted in halves. Calendar dates are midnight UTC, from `DateTime.dateOnly`.
 
@@ -136,7 +139,10 @@ Service → data source → repository → provider → screen. Each layer uses 
   to do it without the app (`BackgroundService`, `backgroundEntry`). If the app is still in memory, the job lets
   the app do it.
 - `accountOpenerProvider` brings the meals back after signing in, before the survey can start. If both the phone
-  and the account have meals, the user chooses, and the others are archived.
+  and the account have meals, the user chooses, and everything on the other side is deleted, on the server too.
+- Meals and vendors that were deleted are sent last. A row whose meal or vendor another phone deleted is deleted too
+  (`SyncRowsLocalDataSource`), as neither the phone nor the server can keep it.
+- Changes by a guest are not noted. `queueAgain` queues everything once it belongs to an account.
 - The user's picture is not a row. `pictureSyncTriggerProvider` syncs it after the meals, straight with the Supabase
   bucket, where each account has one file. Without sync, it never leaves the phone.
 - Rows made on two phones for the same thing need the same ID, such as a fixed amount. Make it from what it is
