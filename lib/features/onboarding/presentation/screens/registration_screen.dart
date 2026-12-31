@@ -36,18 +36,21 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
       layout: AppScaffoldLayout.fill,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xl,
         children: [
-          const SizedBox(height: AppSpacing.xl),
-          Text(ProfileStrings.nameTitle, style: context.textTheme.displaySmall),
-          const SizedBox(height: AppSpacing.md),
-          Text(ProfileStrings.nameMessage, style: context.textTheme.bodyLarge),
-          const SizedBox(height: AppSpacing.xl),
-          NameForm(
-            formKey: _form,
-            onSaved: ref.read(profileSyncProvider.notifier).saveName,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.xl,
+              children: [
+                const _Question(),
+                NameForm(
+                  formKey: _form,
+                  onSaved: ref.read(profileSyncProvider.notifier).saveName,
+                ),
+              ],
+            ),
           ),
-          const Spacer(),
-          const SizedBox(height: AppSpacing.xl),
           AppButton(
             label: OnboardingStrings.continueLabel,
             onPressed: _form.submit,
@@ -56,4 +59,21 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
       ),
     );
   }
+}
+
+class _Question extends StatelessWidget {
+  const _Question();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.xl),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.md,
+      children: [
+        Text(ProfileStrings.nameTitle, style: context.textTheme.displaySmall),
+        Text(ProfileStrings.nameMessage, style: context.textTheme.bodyLarge),
+      ],
+    ),
+  );
 }

@@ -70,6 +70,7 @@ class _MealCalendarState extends ConsumerState<MealCalendar> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.sm,
       children: [
         CalendarHeader(
           range: range,
@@ -78,23 +79,27 @@ class _MealCalendarState extends ConsumerState<MealCalendar> {
           onMoved: _move,
           onBackToToday: range == _rangeOf(today) ? null : () => _show(today),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        const WeekdayLetters(),
-        const SizedBox(height: AppSpacing.xs),
-        // Some months have more weeks, and some weeks have no meals yet.
-        KeepHeight(
-          layout: view,
-          child: MealPlanView(
-            range: range,
-            hidesOnlyMarks: true,
-            builder: (plan) => CalendarGrid(
-              range: range,
-              plan: plan,
-              view: view,
-              vendorId: widget.vendorId,
-              onDayTap: widget.onDayTap,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.xs,
+          children: [
+            const WeekdayLetters(),
+            // Some months have more weeks, and some weeks have no meals yet.
+            KeepHeight(
+              layout: view,
+              child: MealPlanView(
+                range: range,
+                hidesOnlyMarks: true,
+                builder: (plan) => CalendarGrid(
+                  range: range,
+                  plan: plan,
+                  view: view,
+                  vendorId: widget.vendorId,
+                  onDayTap: widget.onDayTap,
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ],
     );

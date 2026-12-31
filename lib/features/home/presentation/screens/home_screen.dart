@@ -48,10 +48,13 @@ class HomeScreen extends ConsumerWidget {
         padding: AppScaffold.padding.copyWith(top: AppSpacing.sm),
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.xl + AppSpacing.sm,
           children: [
-            HomeNotices(),
-            TodaySection(),
-            SizedBox(height: AppSpacing.xl + AppSpacing.sm),
+            // The notices add their own gap, because often there are none.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [HomeNotices(), TodaySection()],
+            ),
             OverviewSection(),
           ],
         ),

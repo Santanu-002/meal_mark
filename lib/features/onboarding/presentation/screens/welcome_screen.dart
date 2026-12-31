@@ -19,6 +19,7 @@ class WelcomeScreen extends StatelessWidget {
       backgroundColor: context.colors.brand,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xl,
         children: [
           Expanded(
             child: ConstrainedBox(
@@ -28,12 +29,12 @@ class WelcomeScreen extends StatelessWidget {
               child: const MarkedPlate(),
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
           const _Introduction(),
-          const SizedBox(height: AppSpacing.xl),
-          const GoogleSignInButton(),
-          const SizedBox(height: AppSpacing.sm),
-          const SkipSignInButton(),
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.sm,
+            children: [GoogleSignInButton(), SkipSignInButton()],
+          ),
         ],
       ),
     );

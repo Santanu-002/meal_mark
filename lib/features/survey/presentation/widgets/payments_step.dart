@@ -38,40 +38,44 @@ class PaymentsStep extends ConsumerWidget {
           title: SurveyStrings.paymentsTitle,
           message: SurveyStrings.paymentsMessage,
         ),
-        AppOptionGroup(
-          value: draft.tracksPayments,
-          options: const [true, false],
-          titleOf: (isTracked) => isTracked
-              ? SurveyStrings.trackPayments
-              : PaymentsStrings.justMeals,
-          messageOf: (isTracked) => isTracked
-              ? SurveyStrings.trackPaymentsHelp
-              : SurveyStrings.justMealsHelp,
-          onChanged: (isTracked) =>
-              survey.setTracksPayments(tracksPayments: isTracked),
-        ),
-        if (draft.tracksPayments) ...[
-          const SizedBox(height: AppSpacing.lg),
-          LabeledField(
-            label: PaymentsStrings.howYouPay,
-            child: Column(
-              spacing: AppSpacing.sm,
-              children: [
-                for (final vendor in draft.vendors)
-                  VendorTile(
-                    vendor,
-                    key: ValueKey(vendor.id),
-                    subtitle: _summaryOf(
-                      draft.payments.firstOrNullWhere(
-                        (setup) => setup.vendorId == vendor.id,
-                      ),
-                    ),
-                    onTap: () => onOpenPayment(vendor),
-                  ),
-              ],
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.lg,
+          children: [
+            AppOptionGroup(
+              value: draft.tracksPayments,
+              options: const [true, false],
+              titleOf: (isTracked) => isTracked
+                  ? SurveyStrings.trackPayments
+                  : PaymentsStrings.justMeals,
+              messageOf: (isTracked) => isTracked
+                  ? SurveyStrings.trackPaymentsHelp
+                  : SurveyStrings.justMealsHelp,
+              onChanged: (isTracked) =>
+                  survey.setTracksPayments(tracksPayments: isTracked),
             ),
-          ),
-        ],
+            if (draft.tracksPayments)
+              LabeledField(
+                label: PaymentsStrings.howYouPay,
+                child: Column(
+                  spacing: AppSpacing.sm,
+                  children: [
+                    for (final vendor in draft.vendors)
+                      VendorTile(
+                        vendor,
+                        key: ValueKey(vendor.id),
+                        subtitle: _summaryOf(
+                          draft.payments.firstOrNullWhere(
+                            (setup) => setup.vendorId == vendor.id,
+                          ),
+                        ),
+                        onTap: () => onOpenPayment(vendor),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }

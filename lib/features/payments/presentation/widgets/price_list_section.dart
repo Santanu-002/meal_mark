@@ -98,43 +98,54 @@ class PriceListSection extends ConsumerWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.lg,
       children: [
-        Text(PaymentsStrings.prices, style: context.textTheme.titleLarge),
-        if (prices.isEmpty && menus.isEmpty)
-          const Text(PaymentsStrings.noPrices),
-        if (menus.isNotEmpty) const Text(MenuStrings.comesFirst),
-        for (final price in prices)
-          AppCardTile(
-            key: ValueKey(price.id),
-            title: MealsStrings.perPlate(price.pricePaise),
-            subtitle: Text(detailsOf(mealOf(price), price)),
-            onTap: () => open(isMenu: false, old: [price]),
-          ),
-        AppButton(
-          label: PaymentsStrings.addPrice,
-          variant: AppButtonVariant.tonal,
-          icon: const Icon(Icons.add_rounded),
-          onPressed: () => open(isMenu: false),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(MenuStrings.title, style: context.textTheme.titleLarge),
-        if (menus.isEmpty) const Text(MenuStrings.none),
-        for (final menu in menus)
-          AppCardTile(
-            key: ValueKey(menu.first.id),
-            leading: const Icon(Icons.restaurant_menu_rounded),
-            title: mealOf(menu.first),
-            subtitle: Text(
-              detailsOf(PaymentsStrings.daysOf(menu.length), menu.first),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.sm,
+          children: [
+            Text(PaymentsStrings.prices, style: context.textTheme.titleLarge),
+            if (prices.isEmpty && menus.isEmpty)
+              const Text(PaymentsStrings.noPrices),
+            if (menus.isNotEmpty) const Text(MenuStrings.comesFirst),
+            for (final price in prices)
+              AppCardTile(
+                key: ValueKey(price.id),
+                title: MealsStrings.perPlate(price.pricePaise),
+                subtitle: Text(detailsOf(mealOf(price), price)),
+                onTap: () => open(isMenu: false, old: [price]),
+              ),
+            AppButton(
+              label: PaymentsStrings.addPrice,
+              variant: AppButtonVariant.tonal,
+              icon: const Icon(Icons.add_rounded),
+              onPressed: () => open(isMenu: false),
             ),
-            onTap: () => open(isMenu: true, old: menu),
-          ),
-        AppButton(
-          label: MenuStrings.add,
-          variant: AppButtonVariant.tonal,
-          icon: const Icon(Icons.add_rounded),
-          onPressed: () => open(isMenu: true),
+          ],
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.sm,
+          children: [
+            Text(MenuStrings.title, style: context.textTheme.titleLarge),
+            if (menus.isEmpty) const Text(MenuStrings.none),
+            for (final menu in menus)
+              AppCardTile(
+                key: ValueKey(menu.first.id),
+                leading: const Icon(Icons.restaurant_menu_rounded),
+                title: mealOf(menu.first),
+                subtitle: Text(
+                  detailsOf(PaymentsStrings.daysOf(menu.length), menu.first),
+                ),
+                onTap: () => open(isMenu: true, old: menu),
+              ),
+            AppButton(
+              label: MenuStrings.add,
+              variant: AppButtonVariant.tonal,
+              icon: const Icon(Icons.add_rounded),
+              onPressed: () => open(isMenu: true),
+            ),
+          ],
         ),
       ],
     );
