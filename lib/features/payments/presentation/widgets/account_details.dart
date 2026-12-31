@@ -65,24 +65,29 @@ class AccountDetails extends ConsumerWidget {
             ),
           ],
         ),
-        AppCardTile(
-          leading: const Icon(Icons.receipt_long_rounded),
-          title: BillsStrings.bills,
-          subtitle: const Text(BillsStrings.billsHelp),
-          onTap: onOpenBills,
-        ),
-        AppCardTile(
-          leading: const Icon(Icons.payments_rounded),
-          title: PaymentsStrings.howYouPay,
-          subtitle: Text(
-            PaymentsStrings.summaryOf(
-              terms.charging,
-              terms.fixedPaise,
-              terms.cycle,
-              terms.cycleDays,
+        Column(
+          spacing: AppSpacing.sm,
+          children: [
+            AppCardTile(
+              leading: const Icon(Icons.receipt_long_rounded),
+              title: BillsStrings.bills,
+              subtitle: const Text(BillsStrings.billsHelp),
+              onTap: onOpenBills,
             ),
-          ),
-          onTap: onEditTerms,
+            AppCardTile(
+              leading: const Icon(Icons.payments_rounded),
+              title: PaymentsStrings.howYouPay,
+              subtitle: Text(
+                PaymentsStrings.summaryOf(
+                  terms.charging,
+                  terms.fixedPaise,
+                  terms.cycle,
+                  terms.cycleDays,
+                ),
+              ),
+              onTap: onEditTerms,
+            ),
+          ],
         ),
         if (terms.charging == Charging.perPlate) PriceListSection(terms),
         EntryList(
