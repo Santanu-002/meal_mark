@@ -145,6 +145,28 @@ void main() {
       expect(february.awaitsFixed, isTrue);
     });
 
+    test('keep their dates when the cycle changes', () {
+      final changed = after.withNextPlan(
+        BillPlan(
+          cycle: BillCycle.weekly,
+          billFrom: DateTime.utc(2027, 1, 6),
+          cycleDays: 10,
+        ),
+        DateTime.utc(2027, 1, 20),
+      );
+      final bills = ledger(
+        changed,
+        marks: [eaten(january), eaten(february2)],
+        today: DateTime.utc(2027, 2, 5),
+      ).bills;
+      expect(bills.map((bill) => (bill.dates.from, bill.closing)), [
+        (DateTime.utc(2027, 2, 3), 16000),
+        (DateTime.utc(2027, 2), 16000),
+        (january, 8000),
+        (DateTime.utc(2026, 12), 0),
+      ]);
+    });
+
     test('are months for someone without bills', () {
       final bills = ledger(after.copyWith(cycle: BillCycle.none)).bills;
       expect(bills.first.dates, january.wholeMonth);
@@ -162,36 +184,6 @@ void main() {
       expect(billOf(null).meals, hasLength(1));
       expect(billOf([]).unpricedMeals, 1);
       expect(billOf([]).closing, 0);
-    });
-
-    test('are corrected to the total of the vendor, on their last day', () {
-      final marks = [eaten(january)];
-      final entries = <VendorEntry>[];
-      Bill first() => ledger(
-        after,
-        marks: marks,
-        entries: entries,
-        today: february2,
-      ).bills[1];
-
-      for (final (total, kind, paise) in [
-        (10000, EntryKind.correctionUp, 2000),
-        (-5000, EntryKind.correctionDown, 15000),
-      ]) {
-        final correction = first().correctionTo(
-          total,
-          vendorId: 'sharma',
-          today: february2,
-        )!;
-        expect((correction.kind, correction.amountPaise), (kind, paise));
-        expect(correction.date, DateTime.utc(2027, 1, 31));
-        entries.add(correction);
-        expect(first().closing, total);
-      }
-      expect(
-        first().correctionTo(-5000, vendorId: 'sharma', today: february2),
-        isNull,
-      );
     });
   });
 

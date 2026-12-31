@@ -95,8 +95,7 @@ class Ledger {
     );
   }
 
-  /// Every bill until today, newest first. Without bills, a month each. They
-  /// follow the current cycle, also from before it was chosen.
+  /// Every bill until today, newest first. Without bills, a month each.
   List<Bill> get bills {
     final lines = <BillLine>[
       for (final entry in _entries) EntryLine(entry),
@@ -108,12 +107,12 @@ class Ledger {
         ),
     ].sortedBy((line) => line.date);
     final first = lines.firstOrNull?.date ?? today;
-    final byBill = lines.groupBy((line) => _datesOf(line.date));
+    final byBill = lines.groupBy((line) => terms.periodOf(line.date));
 
     final openFixed = terms.openFixedBill(today);
 
     final bills = <Bill>[];
-    var dates = _datesOf(
+    var dates = terms.periodOf(
       first.isBefore(terms.countFrom) ? first : terms.countFrom,
     );
     while (!dates.from.isAfter(today)) {
@@ -129,12 +128,10 @@ class Ledger {
           lines: byBill[dates] ?? const [],
         ),
       );
-      dates = _datesOf(dates.to.plusDays(1));
+      dates = terms.periodOf(dates.to.plusDays(1));
     }
     return bills.reversed.toList();
   }
-
-  DateRange _datesOf(DateTime date) => terms.billOf(date) ?? date.wholeMonth;
 
   /// What changes for the meals so far if [other] are the prices.
   PriceEffect effectOf(PriceList other) {

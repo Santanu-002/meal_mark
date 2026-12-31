@@ -4675,6 +4675,379 @@ class PaymentTermsTableCompanion extends UpdateCompanion<PaymentTermsRow> {
   }
 }
 
+class $PastBillPlansTable extends PastBillPlans
+    with TableInfo<$PastBillPlansTable, PastBillPlanRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PastBillPlansTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _vendorIdMeta = const VerificationMeta(
+    'vendorId',
+  );
+  @override
+  late final GeneratedColumn<String> vendorId = GeneratedColumn<String>(
+    'vendor_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES vendors (id)',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> until =
+      GeneratedColumn<String>(
+        'until',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($PastBillPlansTable.$converteruntil);
+  static const VerificationMeta _cycleMeta = const VerificationMeta('cycle');
+  @override
+  late final GeneratedColumn<String> cycle = GeneratedColumn<String>(
+    'cycle',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> billFrom =
+      GeneratedColumn<String>(
+        'bill_from',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($PastBillPlansTable.$converterbillFrom);
+  static const VerificationMeta _cycleDaysMeta = const VerificationMeta(
+    'cycleDays',
+  );
+  @override
+  late final GeneratedColumn<int> cycleDays = GeneratedColumn<int>(
+    'cycle_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    vendorId,
+    until,
+    cycle,
+    billFrom,
+    cycleDays,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'past_bill_plans';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PastBillPlanRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('vendor_id')) {
+      context.handle(
+        _vendorIdMeta,
+        vendorId.isAcceptableOrUnknown(data['vendor_id']!, _vendorIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vendorIdMeta);
+    }
+    if (data.containsKey('cycle')) {
+      context.handle(
+        _cycleMeta,
+        cycle.isAcceptableOrUnknown(data['cycle']!, _cycleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cycleMeta);
+    }
+    if (data.containsKey('cycle_days')) {
+      context.handle(
+        _cycleDaysMeta,
+        cycleDays.isAcceptableOrUnknown(data['cycle_days']!, _cycleDaysMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cycleDaysMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {vendorId, until};
+  @override
+  PastBillPlanRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PastBillPlanRow(
+      vendorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vendor_id'],
+      )!,
+      until: $PastBillPlansTable.$converteruntil.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}until'],
+        )!,
+      ),
+      cycle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cycle'],
+      )!,
+      billFrom: $PastBillPlansTable.$converterbillFrom.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}bill_from'],
+        )!,
+      ),
+      cycleDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cycle_days'],
+      )!,
+    );
+  }
+
+  @override
+  $PastBillPlansTable createAlias(String alias) {
+    return $PastBillPlansTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, String> $converteruntil =
+      const DateConverter();
+  static TypeConverter<DateTime, String> $converterbillFrom =
+      const DateConverter();
+}
+
+class PastBillPlanRow extends DataClass implements Insertable<PastBillPlanRow> {
+  final String vendorId;
+
+  /// The last day of its last bill.
+  final DateTime until;
+  final String cycle;
+
+  /// Any day on which a bill starts.
+  final DateTime billFrom;
+  final int cycleDays;
+  const PastBillPlanRow({
+    required this.vendorId,
+    required this.until,
+    required this.cycle,
+    required this.billFrom,
+    required this.cycleDays,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['vendor_id'] = Variable<String>(vendorId);
+    {
+      map['until'] = Variable<String>(
+        $PastBillPlansTable.$converteruntil.toSql(until),
+      );
+    }
+    map['cycle'] = Variable<String>(cycle);
+    {
+      map['bill_from'] = Variable<String>(
+        $PastBillPlansTable.$converterbillFrom.toSql(billFrom),
+      );
+    }
+    map['cycle_days'] = Variable<int>(cycleDays);
+    return map;
+  }
+
+  PastBillPlansCompanion toCompanion(bool nullToAbsent) {
+    return PastBillPlansCompanion(
+      vendorId: Value(vendorId),
+      until: Value(until),
+      cycle: Value(cycle),
+      billFrom: Value(billFrom),
+      cycleDays: Value(cycleDays),
+    );
+  }
+
+  factory PastBillPlanRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PastBillPlanRow(
+      vendorId: serializer.fromJson<String>(json['vendorId']),
+      until: serializer.fromJson<DateTime>(json['until']),
+      cycle: serializer.fromJson<String>(json['cycle']),
+      billFrom: serializer.fromJson<DateTime>(json['billFrom']),
+      cycleDays: serializer.fromJson<int>(json['cycleDays']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'vendorId': serializer.toJson<String>(vendorId),
+      'until': serializer.toJson<DateTime>(until),
+      'cycle': serializer.toJson<String>(cycle),
+      'billFrom': serializer.toJson<DateTime>(billFrom),
+      'cycleDays': serializer.toJson<int>(cycleDays),
+    };
+  }
+
+  PastBillPlanRow copyWith({
+    String? vendorId,
+    DateTime? until,
+    String? cycle,
+    DateTime? billFrom,
+    int? cycleDays,
+  }) => PastBillPlanRow(
+    vendorId: vendorId ?? this.vendorId,
+    until: until ?? this.until,
+    cycle: cycle ?? this.cycle,
+    billFrom: billFrom ?? this.billFrom,
+    cycleDays: cycleDays ?? this.cycleDays,
+  );
+  PastBillPlanRow copyWithCompanion(PastBillPlansCompanion data) {
+    return PastBillPlanRow(
+      vendorId: data.vendorId.present ? data.vendorId.value : this.vendorId,
+      until: data.until.present ? data.until.value : this.until,
+      cycle: data.cycle.present ? data.cycle.value : this.cycle,
+      billFrom: data.billFrom.present ? data.billFrom.value : this.billFrom,
+      cycleDays: data.cycleDays.present ? data.cycleDays.value : this.cycleDays,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PastBillPlanRow(')
+          ..write('vendorId: $vendorId, ')
+          ..write('until: $until, ')
+          ..write('cycle: $cycle, ')
+          ..write('billFrom: $billFrom, ')
+          ..write('cycleDays: $cycleDays')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(vendorId, until, cycle, billFrom, cycleDays);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PastBillPlanRow &&
+          other.vendorId == this.vendorId &&
+          other.until == this.until &&
+          other.cycle == this.cycle &&
+          other.billFrom == this.billFrom &&
+          other.cycleDays == this.cycleDays);
+}
+
+class PastBillPlansCompanion extends UpdateCompanion<PastBillPlanRow> {
+  final Value<String> vendorId;
+  final Value<DateTime> until;
+  final Value<String> cycle;
+  final Value<DateTime> billFrom;
+  final Value<int> cycleDays;
+  final Value<int> rowid;
+  const PastBillPlansCompanion({
+    this.vendorId = const Value.absent(),
+    this.until = const Value.absent(),
+    this.cycle = const Value.absent(),
+    this.billFrom = const Value.absent(),
+    this.cycleDays = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PastBillPlansCompanion.insert({
+    required String vendorId,
+    required DateTime until,
+    required String cycle,
+    required DateTime billFrom,
+    required int cycleDays,
+    this.rowid = const Value.absent(),
+  }) : vendorId = Value(vendorId),
+       until = Value(until),
+       cycle = Value(cycle),
+       billFrom = Value(billFrom),
+       cycleDays = Value(cycleDays);
+  static Insertable<PastBillPlanRow> custom({
+    Expression<String>? vendorId,
+    Expression<String>? until,
+    Expression<String>? cycle,
+    Expression<String>? billFrom,
+    Expression<int>? cycleDays,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (vendorId != null) 'vendor_id': vendorId,
+      if (until != null) 'until': until,
+      if (cycle != null) 'cycle': cycle,
+      if (billFrom != null) 'bill_from': billFrom,
+      if (cycleDays != null) 'cycle_days': cycleDays,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PastBillPlansCompanion copyWith({
+    Value<String>? vendorId,
+    Value<DateTime>? until,
+    Value<String>? cycle,
+    Value<DateTime>? billFrom,
+    Value<int>? cycleDays,
+    Value<int>? rowid,
+  }) {
+    return PastBillPlansCompanion(
+      vendorId: vendorId ?? this.vendorId,
+      until: until ?? this.until,
+      cycle: cycle ?? this.cycle,
+      billFrom: billFrom ?? this.billFrom,
+      cycleDays: cycleDays ?? this.cycleDays,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (vendorId.present) {
+      map['vendor_id'] = Variable<String>(vendorId.value);
+    }
+    if (until.present) {
+      map['until'] = Variable<String>(
+        $PastBillPlansTable.$converteruntil.toSql(until.value),
+      );
+    }
+    if (cycle.present) {
+      map['cycle'] = Variable<String>(cycle.value);
+    }
+    if (billFrom.present) {
+      map['bill_from'] = Variable<String>(
+        $PastBillPlansTable.$converterbillFrom.toSql(billFrom.value),
+      );
+    }
+    if (cycleDays.present) {
+      map['cycle_days'] = Variable<int>(cycleDays.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PastBillPlansCompanion(')
+          ..write('vendorId: $vendorId, ')
+          ..write('until: $until, ')
+          ..write('cycle: $cycle, ')
+          ..write('billFrom: $billFrom, ')
+          ..write('cycleDays: $cycleDays, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $VendorEntriesTable extends VendorEntries
     with TableInfo<$VendorEntriesTable, VendorEntryRow> {
   @override
@@ -5153,6 +5526,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $VendorPricesTable vendorPrices = $VendorPricesTable(this);
   late final $PaymentTermsTableTable paymentTermsTable =
       $PaymentTermsTableTable(this);
+  late final $PastBillPlansTable pastBillPlans = $PastBillPlansTable(this);
   late final $VendorEntriesTable vendorEntries = $VendorEntriesTable(this);
   late final Index markHistoryMealDate = Index(
     'mark_history_meal_date',
@@ -5172,6 +5546,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     holidayRules,
     vendorPrices,
     paymentTermsTable,
+    pastBillPlans,
     vendorEntries,
     markHistoryMealDate,
   ];
@@ -5500,6 +5875,24 @@ final class $$VendorsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$PastBillPlansTable, List<PastBillPlanRow>>
+  _pastBillPlansRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.pastBillPlans,
+    aliasName: 'vendors__id__past_bill_plans__vendor_id',
+  );
+
+  $$PastBillPlansTableProcessedTableManager get pastBillPlansRefs {
+    final manager = $$PastBillPlansTableTableManager(
+      $_db,
+      $_db.pastBillPlans,
+    ).filter((f) => f.vendorId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_pastBillPlansRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$VendorEntriesTable, List<VendorEntryRow>>
   _vendorEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.vendorEntries,
@@ -5699,6 +6092,31 @@ class $$VendorsTableFilterComposer
           }) => $$PaymentTermsTableTableFilterComposer(
             $db: $db,
             $table: $db.paymentTermsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> pastBillPlansRefs(
+    Expression<bool> Function($$PastBillPlansTableFilterComposer f) f,
+  ) {
+    final $$PastBillPlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pastBillPlans,
+      getReferencedColumn: (t) => t.vendorId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PastBillPlansTableFilterComposer(
+            $db: $db,
+            $table: $db.pastBillPlans,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5954,6 +6372,31 @@ class $$VendorsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> pastBillPlansRefs<T extends Object>(
+    Expression<T> Function($$PastBillPlansTableAnnotationComposer a) f,
+  ) {
+    final $$PastBillPlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pastBillPlans,
+      getReferencedColumn: (t) => t.vendorId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PastBillPlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.pastBillPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> vendorEntriesRefs<T extends Object>(
     Expression<T> Function($$VendorEntriesTableAnnotationComposer a) f,
   ) {
@@ -6000,6 +6443,7 @@ class $$VendorsTableTableManager
             bool holidayRulesRefs,
             bool vendorPricesRefs,
             bool paymentTermsTableRefs,
+            bool pastBillPlansRefs,
             bool vendorEntriesRefs,
           })
         > {
@@ -6066,6 +6510,7 @@ class $$VendorsTableTableManager
                 holidayRulesRefs = false,
                 vendorPricesRefs = false,
                 paymentTermsTableRefs = false,
+                pastBillPlansRefs = false,
                 vendorEntriesRefs = false,
               }) {
                 return PrefetchHooks(
@@ -6077,6 +6522,7 @@ class $$VendorsTableTableManager
                     if (holidayRulesRefs) db.holidayRules,
                     if (vendorPricesRefs) db.vendorPrices,
                     if (paymentTermsTableRefs) db.paymentTermsTable,
+                    if (pastBillPlansRefs) db.pastBillPlans,
                     if (vendorEntriesRefs) db.vendorEntries,
                   ],
                   addJoins: null,
@@ -6202,6 +6648,26 @@ class $$VendorsTableTableManager
                           referencedColumn: 'vendor_id',
                           typedResults: items,
                         ),
+                      if (pastBillPlansRefs)
+                        await $_getPrefetchedDataByColumns<
+                          VendorRow,
+                          $VendorsTable,
+                          PastBillPlanRow,
+                          $PastBillPlansTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$VendorsTableReferences
+                              ._pastBillPlansRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$VendorsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).pastBillPlansRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'vendor_id',
+                          typedResults: items,
+                        ),
                       if (vendorEntriesRefs)
                         await $_getPrefetchedDataByColumns<
                           VendorRow,
@@ -6249,6 +6715,7 @@ typedef $$VendorsTableProcessedTableManager =
         bool holidayRulesRefs,
         bool vendorPricesRefs,
         bool paymentTermsTableRefs,
+        bool pastBillPlansRefs,
         bool vendorEntriesRefs,
       })
     >;
@@ -9775,6 +10242,328 @@ typedef $$PaymentTermsTableTableProcessedTableManager =
       PaymentTermsRow,
       PrefetchHooks Function({bool vendorId})
     >;
+typedef $$PastBillPlansTableCreateCompanionBuilder =
+    PastBillPlansCompanion Function({
+      required String vendorId,
+      required DateTime until,
+      required String cycle,
+      required DateTime billFrom,
+      required int cycleDays,
+      Value<int> rowid,
+    });
+typedef $$PastBillPlansTableUpdateCompanionBuilder =
+    PastBillPlansCompanion Function({
+      Value<String> vendorId,
+      Value<DateTime> until,
+      Value<String> cycle,
+      Value<DateTime> billFrom,
+      Value<int> cycleDays,
+      Value<int> rowid,
+    });
+
+final class $$PastBillPlansTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $PastBillPlansTable, PastBillPlanRow> {
+  $$PastBillPlansTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $VendorsTable _vendorIdTable(_$AppDatabase db) =>
+      db.vendors.createAlias('past_bill_plans__vendor_id__vendors__id');
+
+  $$VendorsTableProcessedTableManager get vendorId {
+    final $_column = $_itemColumn<String>('vendor_id')!;
+
+    final manager = $$VendorsTableTableManager(
+      $_db,
+      $_db.vendors,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_vendorIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PastBillPlansTableFilterComposer
+    extends Composer<_$AppDatabase, $PastBillPlansTable> {
+  $$PastBillPlansTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get until =>
+      $composableBuilder(
+        column: $table.until,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get cycle => $composableBuilder(
+    column: $table.cycle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get billFrom =>
+      $composableBuilder(
+        column: $table.billFrom,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get cycleDays => $composableBuilder(
+    column: $table.cycleDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$VendorsTableFilterComposer get vendorId {
+    final $$VendorsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableFilterComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PastBillPlansTableOrderingComposer
+    extends Composer<_$AppDatabase, $PastBillPlansTable> {
+  $$PastBillPlansTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get until => $composableBuilder(
+    column: $table.until,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cycle => $composableBuilder(
+    column: $table.cycle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get billFrom => $composableBuilder(
+    column: $table.billFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cycleDays => $composableBuilder(
+    column: $table.cycleDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$VendorsTableOrderingComposer get vendorId {
+    final $$VendorsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableOrderingComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PastBillPlansTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PastBillPlansTable> {
+  $$PastBillPlansTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<DateTime, String> get until =>
+      $composableBuilder(column: $table.until, builder: (column) => column);
+
+  GeneratedColumn<String> get cycle =>
+      $composableBuilder(column: $table.cycle, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get billFrom =>
+      $composableBuilder(column: $table.billFrom, builder: (column) => column);
+
+  GeneratedColumn<int> get cycleDays =>
+      $composableBuilder(column: $table.cycleDays, builder: (column) => column);
+
+  $$VendorsTableAnnotationComposer get vendorId {
+    final $$VendorsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PastBillPlansTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PastBillPlansTable,
+          PastBillPlanRow,
+          $$PastBillPlansTableFilterComposer,
+          $$PastBillPlansTableOrderingComposer,
+          $$PastBillPlansTableAnnotationComposer,
+          $$PastBillPlansTableCreateCompanionBuilder,
+          $$PastBillPlansTableUpdateCompanionBuilder,
+          (PastBillPlanRow, $$PastBillPlansTableReferences),
+          PastBillPlanRow,
+          PrefetchHooks Function({bool vendorId})
+        > {
+  $$PastBillPlansTableTableManager(_$AppDatabase db, $PastBillPlansTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PastBillPlansTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PastBillPlansTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PastBillPlansTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> vendorId = const Value.absent(),
+                Value<DateTime> until = const Value.absent(),
+                Value<String> cycle = const Value.absent(),
+                Value<DateTime> billFrom = const Value.absent(),
+                Value<int> cycleDays = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PastBillPlansCompanion(
+                vendorId: vendorId,
+                until: until,
+                cycle: cycle,
+                billFrom: billFrom,
+                cycleDays: cycleDays,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String vendorId,
+                required DateTime until,
+                required String cycle,
+                required DateTime billFrom,
+                required int cycleDays,
+                Value<int> rowid = const Value.absent(),
+              }) => PastBillPlansCompanion.insert(
+                vendorId: vendorId,
+                until: until,
+                cycle: cycle,
+                billFrom: billFrom,
+                cycleDays: cycleDays,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PastBillPlansTable, PastBillPlanRow>(table),
+                  $$PastBillPlansTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({vendorId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (vendorId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.vendorId,
+                        referencedTable: $$PastBillPlansTableReferences
+                            ._vendorIdTable(db),
+                        referencedColumn: $$PastBillPlansTableReferences
+                            ._vendorIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PastBillPlansTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PastBillPlansTable,
+      PastBillPlanRow,
+      $$PastBillPlansTableFilterComposer,
+      $$PastBillPlansTableOrderingComposer,
+      $$PastBillPlansTableAnnotationComposer,
+      $$PastBillPlansTableCreateCompanionBuilder,
+      $$PastBillPlansTableUpdateCompanionBuilder,
+      (PastBillPlanRow, $$PastBillPlansTableReferences),
+      PastBillPlanRow,
+      PrefetchHooks Function({bool vendorId})
+    >;
 typedef $$VendorEntriesTableCreateCompanionBuilder =
     VendorEntriesCompanion Function({
       required String id,
@@ -10158,6 +10947,8 @@ class $AppDatabaseManager {
       $$VendorPricesTableTableManager(_db, _db.vendorPrices);
   $$PaymentTermsTableTableTableManager get paymentTermsTable =>
       $$PaymentTermsTableTableTableManager(_db, _db.paymentTermsTable);
+  $$PastBillPlansTableTableManager get pastBillPlans =>
+      $$PastBillPlansTableTableManager(_db, _db.pastBillPlans);
   $$VendorEntriesTableTableManager get vendorEntries =>
       $$VendorEntriesTableTableManager(_db, _db.vendorEntries);
 }

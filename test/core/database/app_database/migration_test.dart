@@ -111,6 +111,21 @@ void main() {
     },
   );
 
+  test('version 6 keeps how vendors are paid, with no earlier plan', () async {
+    final database = await openFrom(6, [
+      version2Rows.first,
+      'INSERT INTO payment_terms (vendor_id, charging, pays_in_advance, '
+          'cycle, bill_from, cycle_days, count_from, fixed_from) '
+          "VALUES ('sharma', 'perPlate', 0, 'monthly', '2026-12-01', 15, "
+          "'2026-12-30', '2026-12-01')",
+    ]);
+
+    final terms = await database.select(database.paymentTermsTable).getSingle();
+    expect(terms.cycle, 'monthly');
+    expect(terms.billFrom, DateTime.utc(2026, 12));
+    expect(await database.select(database.pastBillPlans).get(), isEmpty);
+  });
+
   test('an upgrade that fails changes nothing', () async {
     final schema = await verifier.schemaAt(3);
     version2Rows.forEach(schema.rawDatabase.execute);

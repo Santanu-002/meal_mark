@@ -43,6 +43,64 @@ void main() {
     expect(billOn(twice, 2, 16), '2027-02-16 2027-02-28');
   });
 
+  group('another plan', () {
+    final january20 = DateTime.utc(2027, 1, 20);
+    final monthly = terms(BillCycle.monthly);
+    BillPlan plan(BillCycle cycle) => BillPlan(
+      cycle: cycle,
+      billFrom: DateTime.utc(2027, 1, 6),
+      cycleDays: 10,
+    );
+
+    test('starts after the running bill, with a shorter one', () {
+      final weekly = monthly.withNextPlan(plan(BillCycle.weekly), january20);
+      expect(weekly.planStartsAfter(january20), DateTime.utc(2027, 2));
+      expect(billOn(weekly, 1, 31), '2027-01-01 2027-01-31');
+      expect(billOn(weekly, 2, 1), '2027-02-01 2027-02-02');
+      expect(billOn(weekly, 2, 3), '2027-02-03 2027-02-09');
+      expect(weekly.firstBillFrom(DateTime.utc(2027, 2)).day, 3);
+    });
+
+    test('can change again, or go back, before it starts', () {
+      final weekly = monthly.withNextPlan(plan(BillCycle.weekly), january20);
+      final twice = weekly.withNextPlan(plan(BillCycle.everyDays), january20);
+      expect(twice.pastPlans, hasLength(1));
+      expect(weekly.withNextPlan(monthly.billPlan, january20), monthly);
+    });
+
+    test('leaves every day in one period, whatever came before', () {
+      var changed = monthly;
+      for (final (index, cycle) in [
+        BillCycle.none,
+        BillCycle.weekly,
+        BillCycle.twiceAMonth,
+        BillCycle.everyDays,
+        BillCycle.none,
+        BillCycle.monthly,
+      ].indexed) {
+        changed = changed.withNextPlan(
+          plan(cycle),
+          DateTime.utc(2027, 2 + index * 2, 11),
+        );
+      }
+      expect(changed.pastPlans, hasLength(6));
+
+      var period = changed.periodOf(DateTime.utc(2027));
+      while (period.from.isBefore(DateTime.utc(2028, 6))) {
+        for (
+          var date = period.from;
+          !date.isAfter(period.to);
+          date = date.plusDays(1)
+        ) {
+          expect(changed.periodOf(date), period);
+        }
+        final next = changed.periodOf(period.to.plusDays(1));
+        expect(next.from, period.to.plusDays(1));
+        period = next;
+      }
+    });
+  });
+
   test('every few days', () {
     final every = terms(BillCycle.everyDays);
     expect(billOn(every, 1, 10), '2027-01-01 2027-01-10');

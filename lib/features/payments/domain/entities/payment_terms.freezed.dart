@@ -19,7 +19,8 @@ mixin _$PaymentTerms {
  DateTime get countFrom;/// Any day on which a bill starts.
  DateTime get billFrom;/// Bills that start before it are charged already, or not at all.
  DateTime get fixedFrom; Charging get charging;/// The amount of each bill, for [Charging.fixed].
- int? get fixedPaise; bool get paysInAdvance; BillCycle get cycle; int get cycleDays;
+ int? get fixedPaise; bool get paysInAdvance; BillCycle get cycle; int get cycleDays;/// How often bills came before, oldest first. Each has an end.
+ List<BillPlan> get pastPlans;
 /// Create a copy of PaymentTerms
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +32,20 @@ $PaymentTermsCopyWith<PaymentTerms> get copyWith => _$PaymentTermsCopyWithImpl<P
 @override
 bool operator ==(Object other) {
   final _this = this as PaymentTerms;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentTerms&&(identical(other.vendorId, _this.vendorId) || other.vendorId == _this.vendorId)&&(identical(other.countFrom, _this.countFrom) || other.countFrom == _this.countFrom)&&(identical(other.billFrom, _this.billFrom) || other.billFrom == _this.billFrom)&&(identical(other.fixedFrom, _this.fixedFrom) || other.fixedFrom == _this.fixedFrom)&&(identical(other.charging, _this.charging) || other.charging == _this.charging)&&(identical(other.fixedPaise, _this.fixedPaise) || other.fixedPaise == _this.fixedPaise)&&(identical(other.paysInAdvance, _this.paysInAdvance) || other.paysInAdvance == _this.paysInAdvance)&&(identical(other.cycle, _this.cycle) || other.cycle == _this.cycle)&&(identical(other.cycleDays, _this.cycleDays) || other.cycleDays == _this.cycleDays));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentTerms&&(identical(other.vendorId, _this.vendorId) || other.vendorId == _this.vendorId)&&(identical(other.countFrom, _this.countFrom) || other.countFrom == _this.countFrom)&&(identical(other.billFrom, _this.billFrom) || other.billFrom == _this.billFrom)&&(identical(other.fixedFrom, _this.fixedFrom) || other.fixedFrom == _this.fixedFrom)&&(identical(other.charging, _this.charging) || other.charging == _this.charging)&&(identical(other.fixedPaise, _this.fixedPaise) || other.fixedPaise == _this.fixedPaise)&&(identical(other.paysInAdvance, _this.paysInAdvance) || other.paysInAdvance == _this.paysInAdvance)&&(identical(other.cycle, _this.cycle) || other.cycle == _this.cycle)&&(identical(other.cycleDays, _this.cycleDays) || other.cycleDays == _this.cycleDays)&&const DeepCollectionEquality().equals(other.pastPlans, _this.pastPlans));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PaymentTerms;
-  return Object.hash(runtimeType,_this.vendorId,_this.countFrom,_this.billFrom,_this.fixedFrom,_this.charging,_this.fixedPaise,_this.paysInAdvance,_this.cycle,_this.cycleDays);
+  return Object.hash(runtimeType,_this.vendorId,_this.countFrom,_this.billFrom,_this.fixedFrom,_this.charging,_this.fixedPaise,_this.paysInAdvance,_this.cycle,_this.cycleDays,const DeepCollectionEquality().hash(_this.pastPlans));
 }
 
 @override
 String toString() {
   final _this = this as PaymentTerms;
-  return 'PaymentTerms(vendorId: ${_this.vendorId}, countFrom: ${_this.countFrom}, billFrom: ${_this.billFrom}, fixedFrom: ${_this.fixedFrom}, charging: ${_this.charging}, fixedPaise: ${_this.fixedPaise}, paysInAdvance: ${_this.paysInAdvance}, cycle: ${_this.cycle}, cycleDays: ${_this.cycleDays})';
+  return 'PaymentTerms(vendorId: ${_this.vendorId}, countFrom: ${_this.countFrom}, billFrom: ${_this.billFrom}, fixedFrom: ${_this.fixedFrom}, charging: ${_this.charging}, fixedPaise: ${_this.fixedPaise}, paysInAdvance: ${_this.paysInAdvance}, cycle: ${_this.cycle}, cycleDays: ${_this.cycleDays}, pastPlans: ${_this.pastPlans})';
 }
 
 
@@ -55,7 +56,7 @@ abstract mixin class $PaymentTermsCopyWith<$Res>  {
   factory $PaymentTermsCopyWith(PaymentTerms value, $Res Function(PaymentTerms) _then) = _$PaymentTermsCopyWithImpl;
 @useResult
 $Res call({
- String vendorId, DateTime countFrom, DateTime billFrom, DateTime fixedFrom, Charging charging, int? fixedPaise, bool paysInAdvance, BillCycle cycle, int cycleDays
+ String vendorId, DateTime countFrom, DateTime billFrom, DateTime fixedFrom, Charging charging, int? fixedPaise, bool paysInAdvance, BillCycle cycle, int cycleDays, List<BillPlan> pastPlans
 });
 
 
@@ -72,7 +73,7 @@ class _$PaymentTermsCopyWithImpl<$Res>
 
 /// Create a copy of PaymentTerms
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? vendorId = null,Object? countFrom = null,Object? billFrom = null,Object? fixedFrom = null,Object? charging = null,Object? fixedPaise = freezed,Object? paysInAdvance = null,Object? cycle = null,Object? cycleDays = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? vendorId = null,Object? countFrom = null,Object? billFrom = null,Object? fixedFrom = null,Object? charging = null,Object? fixedPaise = freezed,Object? paysInAdvance = null,Object? cycle = null,Object? cycleDays = null,Object? pastPlans = null,}) {
   return _then(PaymentTerms(
 vendorId: null == vendorId ? _self.vendorId : vendorId // ignore: cast_nullable_to_non_nullable
 as String,countFrom: null == countFrom ? _self.countFrom : countFrom // ignore: cast_nullable_to_non_nullable
@@ -83,7 +84,8 @@ as Charging,fixedPaise: freezed == fixedPaise ? _self.fixedPaise : fixedPaise //
 as int?,paysInAdvance: null == paysInAdvance ? _self.paysInAdvance : paysInAdvance // ignore: cast_nullable_to_non_nullable
 as bool,cycle: null == cycle ? _self.cycle : cycle // ignore: cast_nullable_to_non_nullable
 as BillCycle,cycleDays: null == cycleDays ? _self.cycleDays : cycleDays // ignore: cast_nullable_to_non_nullable
-as int,
+as int,pastPlans: null == pastPlans ? _self.pastPlans : pastPlans // ignore: cast_nullable_to_non_nullable
+as List<BillPlan>,
   ));
 }
 
@@ -168,10 +170,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String vendorId,  DateTime countFrom,  DateTime billFrom,  DateTime fixedFrom,  Charging charging,  int? fixedPaise,  bool paysInAdvance,  BillCycle cycle,  int cycleDays)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String vendorId,  DateTime countFrom,  DateTime billFrom,  DateTime fixedFrom,  Charging charging,  int? fixedPaise,  bool paysInAdvance,  BillCycle cycle,  int cycleDays,  List<BillPlan> pastPlans)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PaymentTerms() when $default != null:
-return $default(_that.vendorId,_that.countFrom,_that.billFrom,_that.fixedFrom,_that.charging,_that.fixedPaise,_that.paysInAdvance,_that.cycle,_that.cycleDays);case _:
+return $default(_that.vendorId,_that.countFrom,_that.billFrom,_that.fixedFrom,_that.charging,_that.fixedPaise,_that.paysInAdvance,_that.cycle,_that.cycleDays,_that.pastPlans);case _:
   return orElse();
 
 }
@@ -189,10 +191,10 @@ return $default(_that.vendorId,_that.countFrom,_that.billFrom,_that.fixedFrom,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String vendorId,  DateTime countFrom,  DateTime billFrom,  DateTime fixedFrom,  Charging charging,  int? fixedPaise,  bool paysInAdvance,  BillCycle cycle,  int cycleDays)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String vendorId,  DateTime countFrom,  DateTime billFrom,  DateTime fixedFrom,  Charging charging,  int? fixedPaise,  bool paysInAdvance,  BillCycle cycle,  int cycleDays,  List<BillPlan> pastPlans)  $default,) {final _that = this;
 switch (_that) {
 case _PaymentTerms():
-return $default(_that.vendorId,_that.countFrom,_that.billFrom,_that.fixedFrom,_that.charging,_that.fixedPaise,_that.paysInAdvance,_that.cycle,_that.cycleDays);case _:
+return $default(_that.vendorId,_that.countFrom,_that.billFrom,_that.fixedFrom,_that.charging,_that.fixedPaise,_that.paysInAdvance,_that.cycle,_that.cycleDays,_that.pastPlans);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +211,10 @@ return $default(_that.vendorId,_that.countFrom,_that.billFrom,_that.fixedFrom,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String vendorId,  DateTime countFrom,  DateTime billFrom,  DateTime fixedFrom,  Charging charging,  int? fixedPaise,  bool paysInAdvance,  BillCycle cycle,  int cycleDays)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String vendorId,  DateTime countFrom,  DateTime billFrom,  DateTime fixedFrom,  Charging charging,  int? fixedPaise,  bool paysInAdvance,  BillCycle cycle,  int cycleDays,  List<BillPlan> pastPlans)?  $default,) {final _that = this;
 switch (_that) {
 case _PaymentTerms() when $default != null:
-return $default(_that.vendorId,_that.countFrom,_that.billFrom,_that.fixedFrom,_that.charging,_that.fixedPaise,_that.paysInAdvance,_that.cycle,_that.cycleDays);case _:
+return $default(_that.vendorId,_that.countFrom,_that.billFrom,_that.fixedFrom,_that.charging,_that.fixedPaise,_that.paysInAdvance,_that.cycle,_that.cycleDays,_that.pastPlans);case _:
   return null;
 
 }
@@ -224,7 +226,7 @@ return $default(_that.vendorId,_that.countFrom,_that.billFrom,_that.fixedFrom,_t
 
 
 class _PaymentTerms extends PaymentTerms {
-  const _PaymentTerms({required this.vendorId, required this.countFrom, required this.billFrom, required this.fixedFrom, this.charging = Charging.perPlate, this.fixedPaise, this.paysInAdvance = false, this.cycle = BillCycle.monthly, this.cycleDays = PaymentTerms.usualCycleDays}): super._();
+  const _PaymentTerms({required this.vendorId, required this.countFrom, required this.billFrom, required this.fixedFrom, this.charging = Charging.perPlate, this.fixedPaise, this.paysInAdvance = false, this.cycle = BillCycle.monthly, this.cycleDays = PaymentTerms.usualCycleDays,  List<BillPlan> pastPlans = const []}): _pastPlans = pastPlans,super._();
   
 
 @override final  String vendorId;
@@ -240,6 +242,15 @@ class _PaymentTerms extends PaymentTerms {
 @override@JsonKey() final  bool paysInAdvance;
 @override@JsonKey() final  BillCycle cycle;
 @override@JsonKey() final  int cycleDays;
+/// How often bills came before, oldest first. Each has an end.
+ final  List<BillPlan> _pastPlans;
+/// How often bills came before, oldest first. Each has an end.
+@override@JsonKey() List<BillPlan> get pastPlans {
+  if (_pastPlans is EqualUnmodifiableListView) return _pastPlans;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_pastPlans);
+}
+
 
 /// Create a copy of PaymentTerms
 /// with the given fields replaced by the non-null parameter values.
@@ -251,18 +262,18 @@ _$PaymentTermsCopyWith<_PaymentTerms> get copyWith => __$PaymentTermsCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentTerms&&(identical(other.vendorId, vendorId) || other.vendorId == vendorId)&&(identical(other.countFrom, countFrom) || other.countFrom == countFrom)&&(identical(other.billFrom, billFrom) || other.billFrom == billFrom)&&(identical(other.fixedFrom, fixedFrom) || other.fixedFrom == fixedFrom)&&(identical(other.charging, charging) || other.charging == charging)&&(identical(other.fixedPaise, fixedPaise) || other.fixedPaise == fixedPaise)&&(identical(other.paysInAdvance, paysInAdvance) || other.paysInAdvance == paysInAdvance)&&(identical(other.cycle, cycle) || other.cycle == cycle)&&(identical(other.cycleDays, cycleDays) || other.cycleDays == cycleDays));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentTerms&&(identical(other.vendorId, vendorId) || other.vendorId == vendorId)&&(identical(other.countFrom, countFrom) || other.countFrom == countFrom)&&(identical(other.billFrom, billFrom) || other.billFrom == billFrom)&&(identical(other.fixedFrom, fixedFrom) || other.fixedFrom == fixedFrom)&&(identical(other.charging, charging) || other.charging == charging)&&(identical(other.fixedPaise, fixedPaise) || other.fixedPaise == fixedPaise)&&(identical(other.paysInAdvance, paysInAdvance) || other.paysInAdvance == paysInAdvance)&&(identical(other.cycle, cycle) || other.cycle == cycle)&&(identical(other.cycleDays, cycleDays) || other.cycleDays == cycleDays)&&const DeepCollectionEquality().equals(other.pastPlans, _pastPlans));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,vendorId,countFrom,billFrom,fixedFrom,charging,fixedPaise,paysInAdvance,cycle,cycleDays);
+    return Object.hash(runtimeType,vendorId,countFrom,billFrom,fixedFrom,charging,fixedPaise,paysInAdvance,cycle,cycleDays,const DeepCollectionEquality().hash(_pastPlans));
 }
 
 @override
 String toString() {
-    return 'PaymentTerms(vendorId: $vendorId, countFrom: $countFrom, billFrom: $billFrom, fixedFrom: $fixedFrom, charging: $charging, fixedPaise: $fixedPaise, paysInAdvance: $paysInAdvance, cycle: $cycle, cycleDays: $cycleDays)';
+    return 'PaymentTerms(vendorId: $vendorId, countFrom: $countFrom, billFrom: $billFrom, fixedFrom: $fixedFrom, charging: $charging, fixedPaise: $fixedPaise, paysInAdvance: $paysInAdvance, cycle: $cycle, cycleDays: $cycleDays, pastPlans: $pastPlans)';
 }
 
 
@@ -273,7 +284,7 @@ abstract mixin class _$PaymentTermsCopyWith<$Res> implements $PaymentTermsCopyWi
   factory _$PaymentTermsCopyWith(_PaymentTerms value, $Res Function(_PaymentTerms) _then) = __$PaymentTermsCopyWithImpl;
 @override @useResult
 $Res call({
- String vendorId, DateTime countFrom, DateTime billFrom, DateTime fixedFrom, Charging charging, int? fixedPaise, bool paysInAdvance, BillCycle cycle, int cycleDays
+ String vendorId, DateTime countFrom, DateTime billFrom, DateTime fixedFrom, Charging charging, int? fixedPaise, bool paysInAdvance, BillCycle cycle, int cycleDays, List<BillPlan> pastPlans
 });
 
 
@@ -290,7 +301,7 @@ class __$PaymentTermsCopyWithImpl<$Res>
 
 /// Create a copy of PaymentTerms
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? vendorId = null,Object? countFrom = null,Object? billFrom = null,Object? fixedFrom = null,Object? charging = null,Object? fixedPaise = freezed,Object? paysInAdvance = null,Object? cycle = null,Object? cycleDays = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? vendorId = null,Object? countFrom = null,Object? billFrom = null,Object? fixedFrom = null,Object? charging = null,Object? fixedPaise = freezed,Object? paysInAdvance = null,Object? cycle = null,Object? cycleDays = null,Object? pastPlans = null,}) {
   return _then(_PaymentTerms(
 vendorId: null == vendorId ? _self.vendorId : vendorId // ignore: cast_nullable_to_non_nullable
 as String,countFrom: null == countFrom ? _self.countFrom : countFrom // ignore: cast_nullable_to_non_nullable
@@ -301,7 +312,8 @@ as Charging,fixedPaise: freezed == fixedPaise ? _self.fixedPaise : fixedPaise //
 as int?,paysInAdvance: null == paysInAdvance ? _self.paysInAdvance : paysInAdvance // ignore: cast_nullable_to_non_nullable
 as bool,cycle: null == cycle ? _self.cycle : cycle // ignore: cast_nullable_to_non_nullable
 as BillCycle,cycleDays: null == cycleDays ? _self.cycleDays : cycleDays // ignore: cast_nullable_to_non_nullable
-as int,
+as int,pastPlans: null == pastPlans ? _self._pastPlans : pastPlans // ignore: cast_nullable_to_non_nullable
+as List<BillPlan>,
   ));
 }
 

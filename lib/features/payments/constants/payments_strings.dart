@@ -26,6 +26,7 @@ abstract final class PaymentsStrings {
   static const cycle = 'How often do you settle up?';
   static const cycleDays = 'Number of days';
   static const billFrom = 'Bills start on';
+  static const changedBills = 'Which bills does this change?';
   static const countFrom = 'Count meals from';
 
   static const timing = 'When do you pay?';
@@ -123,6 +124,9 @@ abstract final class PaymentsStrings {
     BillCycle.none => 'No fixed time',
   };
 
+  static String changedBillsOf({required bool keepsBills}) =>
+      keepsBills ? 'From the next one' : 'Earlier ones too';
+
   static String daysOf(int days) => days == 1 ? '1 day' : '$days days';
 
   static String answerOf(PaidAnswer answer) => switch (answer) {
@@ -177,11 +181,14 @@ abstract final class PaymentsStrings {
         : cycleOf(cycle),
   ].join(' · ');
 
+  static String dueOf(int paise) => '${paise.asRupees} due';
+  static String aheadOf(int paise) => '${paise.asRupees} paid ahead';
+
   /// Such as `₹280 due · ₹2,920 paid ahead`.
   static String balanceOf(Account account) => [
-    if (account.due > 0) '${account.due.asRupees} due',
+    if (account.due > 0) dueOf(account.due),
     if (account.dueLater > 0) '${account.dueLater.asRupees} on this bill',
-    if (account.advance > 0) '${account.advance.asRupees} paid ahead',
+    if (account.advance > 0) aheadOf(account.advance),
     if (account.unpricedMeals > 0) withoutPrice(account.unpricedMeals),
     if (account.isSettled) nothingDue,
   ].join(' · ');

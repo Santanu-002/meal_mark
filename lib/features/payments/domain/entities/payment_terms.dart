@@ -1,10 +1,12 @@
-import 'dart:math';
-
+import 'package:dartx/dartx.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:meal_mark/core/extensions/date_extensions.dart';
+import 'package:meal_mark/features/payments/domain/entities/bill_plan.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
+
+export 'package:meal_mark/features/payments/domain/entities/bill_plan.dart';
 
 part 'payment_terms.freezed.dart';
 
@@ -13,21 +15,6 @@ enum Charging {
 
   /// The same amount for every bill, whatever is eaten.
   fixed,
-}
-
-/// How often the user settles up.
-enum BillCycle {
-  weekly,
-
-  /// From the 1st to the 15th, and from the 16th to the end.
-  twiceAMonth,
-  monthly,
-
-  /// Every [PaymentTerms.cycleDays] days.
-  everyDays,
-
-  /// No fixed time.
-  none,
 }
 
 /// How a vendor is paid.
@@ -51,6 +38,9 @@ abstract class PaymentTerms with _$PaymentTerms {
     @Default(false) bool paysInAdvance,
     @Default(BillCycle.monthly) BillCycle cycle,
     @Default(PaymentTerms.usualCycleDays) int cycleDays,
+
+    /// How often bills came before, oldest first. Each has an end.
+    @Default([]) List<BillPlan> pastPlans,
   }) = _PaymentTerms;
 
   const PaymentTerms._();
@@ -58,21 +48,59 @@ abstract class PaymentTerms with _$PaymentTerms {
   static const usualCycleDays = 15;
   static const cycleDayOptions = [10, 14, usualCycleDays, 20, 28, 30, 45, 60];
 
-  /// The bill that [date] is in. Null without a [cycle].
-  DateRange? billOf(DateTime date) => switch (cycle) {
-    BillCycle.weekly => _everyDays(DateTime.daysPerWeek, date),
-    BillCycle.everyDays => _everyDays(cycleDays, date),
-    BillCycle.twiceAMonth when date.day <= 15 => (
-      from: date.monthAfter(0),
-      to: date.monthAfter(0).plusDays(14),
-    ),
-    BillCycle.twiceAMonth => (
-      from: date.monthAfter(0).plusDays(15),
-      to: date.wholeMonth.to,
-    ),
-    BillCycle.monthly => _monthly(date),
-    BillCycle.none => null,
+  BillPlan get billPlan =>
+      BillPlan(cycle: cycle, billFrom: billFrom, cycleDays: cycleDays);
+
+  /// The bill that [date] is in. Null if there was no cycle then.
+  DateRange? billOf(DateTime date) =>
+      _planOn(date).cycle == BillCycle.none ? null : periodOf(date);
+
+  /// The bill that [date] is in, or its month if there was no cycle then. It is
+  /// shorter next to a change of plan, so that every day is in one period.
+  DateRange periodOf(DateTime date) {
+    final plan = _planOn(date);
+    final (:from, :to) = plan.billOf(date) ?? date.wholeMonth;
+    final before = pastPlans
+        .lastOrNullWhere((past) => past.until!.isBefore(date))
+        ?.until;
+    final until = plan.until;
+    return (
+      from: before == null ? from : from.orLater(before.plusDays(1)),
+      to: until != null && until.isBefore(to) ? until : to,
+    );
+  }
+
+  BillPlan _planOn(DateTime date) =>
+      pastPlans.firstOrNullWhere((past) => !past.until!.isBefore(date)) ??
+      billPlan;
+
+  /// The day after the last past plan, if that is still to come.
+  DateTime? planStartsAfter(DateTime today) => switch (pastPlans.lastOrNull) {
+    BillPlan(:final until?) when !until.isBefore(today) => until.plusDays(1),
+    _ => null,
   };
+
+  /// These terms with [plan] once the running bill ends. Earlier bills keep
+  /// their dates.
+  PaymentTerms withNextPlan(BillPlan plan, DateTime today) {
+    if (plan == billPlan) return this;
+
+    final isWaiting = planStartsAfter(today) != null;
+    final isUndone = isWaiting && plan.isSameAs(pastPlans.last);
+    return copyWith(
+      cycle: plan.cycle,
+      billFrom: plan.billFrom,
+      cycleDays: plan.cycleDays,
+      pastPlans: isUndone
+          ? pastPlans.dropLast(1)
+          : isWaiting
+          ? pastPlans
+          : [
+              ...pastPlans,
+              billPlan.copyWith(until: billOf(today)?.to ?? today.plusDays(-1)),
+            ],
+    );
+  }
 
   /// The bills whose fixed amount is due by [today] and not charged yet: when
   /// they start if paid in advance, and when they end otherwise.
@@ -95,9 +123,9 @@ abstract class PaymentTerms with _$PaymentTerms {
     return bill == null || bill.from.isBefore(fixedFrom) ? null : bill;
   }
 
-  /// The first day from [date] on that starts a bill.
+  /// The first day from [date] on that starts a whole bill.
   DateTime firstBillFrom(DateTime date) {
-    final bill = billOf(date);
+    final bill = billPlan.billOf(date);
     return bill == null || bill.from == date ? date : bill.to.plusDays(1);
   }
 
@@ -113,22 +141,4 @@ abstract class PaymentTerms with _$PaymentTerms {
   DateTime chargeDateOf(DateRange bill) => paysInAdvance ? bill.from : bill.to;
 
   DateRange? _after(DateRange bill) => billOf(bill.to.plusDays(1));
-
-  DateRange _everyDays(int days, DateTime date) {
-    final from = date.plusDays(-(date.difference(billFrom).inDays % days));
-    return (from: from, to: from.plusDays(days - 1));
-  }
-
-  DateRange _monthly(DateTime date) {
-    final thisMonth = _startIn(date);
-    return date.isBefore(thisMonth)
-        ? (from: _startIn(date.monthAfter(-1)), to: thisMonth.plusDays(-1))
-        : (from: thisMonth, to: _startIn(date.monthAfter(1)).plusDays(-1));
-  }
-
-  /// A bill from the 31st starts on the last day of shorter months.
-  DateTime _startIn(DateTime month) {
-    final (:from, :to) = month.wholeMonth;
-    return from.plusDays(min(billFrom.day, to.day) - 1);
-  }
 }

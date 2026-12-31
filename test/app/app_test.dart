@@ -868,6 +868,15 @@ void main() {
       await tapText(tester, 'How you pay');
       expect(find.text('Have you already paid Sharma?'), findsNothing);
       expect(find.text('Price of a plate'), findsNothing);
+      expect(find.text('Which bills does this change?'), findsNothing);
+      await tapText(tester, 'Monthly');
+      await tapText(tester, 'Weekly');
+      expect(find.textContaining('This applies from'), findsOneWidget);
+      await tapText(tester, 'From the next one');
+      await tapText(tester, 'Earlier ones too');
+      expect(find.textContaining('This applies from'), findsNothing);
+      await tapText(tester, 'Weekly');
+      await tapText(tester, 'Monthly');
       await tapText(tester, 'Per plate');
       await tapText(tester, 'Fixed amount');
       expect(find.textContaining('This applies from'), findsOneWidget);

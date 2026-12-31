@@ -1,3 +1,4 @@
+import 'package:dartx/dartx.dart';
 import 'package:drift/drift.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
@@ -80,6 +81,7 @@ class PaymentLocalDataSource {
     await (_db.delete(
       _db.paymentTermsTable,
     )..where((row) => row.vendorId.equals(vendorId))).go();
+    await _removePastPlans(vendorId);
   });
 
   /// Vendors that were removed are no longer charged.
@@ -105,16 +107,34 @@ class PaymentLocalDataSource {
 
   JoinedSelectStatement _termsWhere(Expression<bool> condition) =>
       _db.select(_db.paymentTermsTable).join([
-        innerJoin(
-          _db.vendors,
-          _db.vendors.id.equalsExp(_db.paymentTermsTable.vendorId),
-          useColumns: false,
-        ),
-      ])..where(condition);
+          innerJoin(
+            _db.vendors,
+            _db.vendors.id.equalsExp(_db.paymentTermsTable.vendorId),
+            useColumns: false,
+          ),
+          // One row for each past plan, or a single one if there is none.
+          leftOuterJoin(
+            _db.pastBillPlans,
+            _db.pastBillPlans.vendorId.equalsExp(
+              _db.paymentTermsTable.vendorId,
+            ),
+          ),
+        ])
+        ..where(condition)
+        ..orderBy([OrderingTerm.asc(_db.pastBillPlans.until)]);
 
   List<PaymentTerms> _toTerms(List<TypedResult> rows) => [
-    for (final row in rows) row.readTable(_db.paymentTermsTable)._toEntity(),
+    for (final MapEntry(key: terms, value: rows)
+        in rows.groupBy((row) => row.readTable(_db.paymentTermsTable)).entries)
+      terms._toEntity([
+        for (final row in rows)
+          ?row.readTableOrNull(_db.pastBillPlans)?._toEntity(),
+      ]),
   ];
+
+  Future<void> _removePastPlans(String vendorId) => (_db.delete(
+    _db.pastBillPlans,
+  )..where((row) => row.vendorId.equals(vendorId))).go();
 
   /// A form that was open for long must not charge a bill again.
   Future<void> _saveTerms(PaymentTerms terms) async {
@@ -140,6 +160,20 @@ class PaymentLocalDataSource {
             // A row alone would skip the empty values instead of saving them.
           ).toCompanion(false),
         );
+    await _removePastPlans(terms.vendorId);
+    for (final plan in terms.pastPlans) {
+      await _db
+          .into(_db.pastBillPlans)
+          .insert(
+            PastBillPlanRow(
+              vendorId: terms.vendorId,
+              until: plan.until!,
+              cycle: plan.cycle.name,
+              billFrom: plan.billFrom,
+              cycleDays: plan.cycleDays,
+            ),
+          );
+    }
   }
 
   static VendorEntriesCompanion _toRow(VendorEntry entry) => VendorEntryRow(
@@ -154,7 +188,7 @@ class PaymentLocalDataSource {
 }
 
 extension on PaymentTermsRow {
-  PaymentTerms _toEntity() => PaymentTerms(
+  PaymentTerms _toEntity(List<BillPlan> pastPlans) => PaymentTerms(
     vendorId: vendorId,
     charging: Charging.values.byName(charging),
     fixedPaise: fixedPaise,
@@ -164,6 +198,16 @@ extension on PaymentTermsRow {
     cycleDays: cycleDays,
     countFrom: countFrom,
     fixedFrom: fixedFrom,
+    pastPlans: pastPlans,
+  );
+}
+
+extension on PastBillPlanRow {
+  BillPlan _toEntity() => BillPlan(
+    cycle: BillCycle.values.byName(cycle),
+    billFrom: billFrom,
+    cycleDays: cycleDays,
+    until: until,
   );
 }
 

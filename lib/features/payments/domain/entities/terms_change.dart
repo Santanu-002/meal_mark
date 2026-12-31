@@ -12,7 +12,7 @@ abstract class TermsChange with _$TermsChange {
   const factory TermsChange({
     required PaymentTerms terms,
 
-    /// When it applies. Null if it only changes when bills of plates end.
+    /// When it applies. Null if it applies at once.
     DateTime? startsOn,
 
     /// The fixed amount of the running bill, if it was not charged yet.

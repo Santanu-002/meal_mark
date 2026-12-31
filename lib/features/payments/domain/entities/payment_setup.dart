@@ -47,6 +47,9 @@ abstract class PaymentSetup with _$PaymentSetup {
     DateTime? useFrom,
 
     int? owedPaise,
+
+    /// Whether another cycle leaves the bills until now as they are.
+    @Default(true) bool keepsBills,
   }) = _PaymentSetup;
 
   /// The usual answers for a new vendor.
@@ -105,6 +108,9 @@ abstract class PaymentSetup with _$PaymentSetup {
     billFrom: other.billFrom,
   );
 
+  BillPlan get billPlan =>
+      BillPlan(cycle: cycle, billFrom: billFrom, cycleDays: cycleDays);
+
   bool get isFixed => charging == Charging.fixed;
 
   bool get paysInAdvance => paid == PaidAnswer.paid || paid == PaidAnswer.later;
@@ -135,12 +141,17 @@ abstract class PaymentSetup with _$PaymentSetup {
   /// as it was, and a new fixed amount starts with a whole bill, so that no
   /// date is charged twice.
   TermsChange changing(PaymentTerms terms, DateTime today) {
-    final changed = _on(terms);
+    final changed = keepsBills || billPlan == terms.billPlan
+        ? _on(terms.withNextPlan(billPlan, today))
+        : _on(terms.copyWith(pastPlans: const []));
+    final planStart = changed.planStartsAfter(today);
     final isUnaffected = !isFixed && terms.charging != Charging.fixed;
-    if (changed == terms || isUnaffected) return TermsChange(terms: changed);
+    if (changed == terms) return TermsChange(terms: changed);
+    if (isUnaffected) return TermsChange(terms: changed, startsOn: planStart);
 
     final running = terms.openFixedBill(today);
-    final free = running?.to.plusDays(1) ?? terms.fixedFrom.orLater(today);
+    final free = (running?.to.plusDays(1) ?? terms.fixedFrom.orLater(today))
+        .orLater(planStart ?? today);
     final startsOn = isFixed ? changed.firstBillFrom(free) : free;
     return TermsChange(
       terms: changed.copyWith(fixedFrom: startsOn),

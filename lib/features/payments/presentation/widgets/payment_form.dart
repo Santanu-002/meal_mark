@@ -176,6 +176,16 @@ class _PaymentFormState extends State<PaymentForm> {
                     _change(_setup.copyWith(pricePaise: paise)),
               ),
             CycleFields(setup: _setup, today: widget.today, onChanged: _change),
+            if (!_isNew && _setup.billPlan != _original.billPlan)
+              AppDropdown(
+                label: PaymentsStrings.changedBills,
+                value: _setup.keepsBills,
+                options: const [true, false],
+                labelOf: (keepsBills) =>
+                    PaymentsStrings.changedBillsOf(keepsBills: keepsBills),
+                onChanged: (keepsBills) =>
+                    _change(_setup.copyWith(keepsBills: keepsBills)),
+              ),
             if (widget.asksCountFrom && _isNew)
               AppDateField(
                 label: PaymentsStrings.countFrom,

@@ -8,6 +8,7 @@ import 'package:meal_mark/core/database/tables/mark_history.dart';
 import 'package:meal_mark/core/database/tables/meal_days.dart';
 import 'package:meal_mark/core/database/tables/meal_marks.dart';
 import 'package:meal_mark/core/database/tables/meals.dart';
+import 'package:meal_mark/core/database/tables/past_bill_plans.dart';
 import 'package:meal_mark/core/database/tables/payment_terms.dart';
 import 'package:meal_mark/core/database/tables/profiles.dart';
 import 'package:meal_mark/core/database/tables/vendor_entries.dart';
@@ -32,6 +33,7 @@ part 'app_database.g.dart';
     HolidayRules,
     VendorPrices,
     PaymentTermsTable,
+    PastBillPlans,
     VendorEntries,
   ],
 )
@@ -40,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'meal_mark'));
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -89,5 +91,6 @@ class AppDatabase extends _$AppDatabase {
       await migrator.addColumn(vendorPrices, vendorPrices.endsOn);
       await migrator.addColumn(vendorPrices, vendorPrices.dish);
     },
+    from6To7: (migrator, schema) => migrator.createTable(schema.pastBillPlans),
   );
 }

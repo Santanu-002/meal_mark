@@ -136,6 +136,26 @@ void main() {
     );
   });
 
+  test('keeps the bill plans from before, until payments stop', () async {
+    await save(perPlate);
+    var terms = perPlate.newTerms;
+    for (final (cycle, today) in [
+      (BillCycle.weekly, march5),
+      (BillCycle.twiceAMonth, DateTime.utc(2026, 6, 5)),
+    ]) {
+      final change = PaymentSetup.of(terms)
+          .withCycle(cycle, today)
+          .changing(terms, today);
+      await payments.change(change);
+      terms = change.terms;
+    }
+
+    expect(terms.pastPlans, hasLength(2));
+    expect(await payments.watchTerms('me').first, [terms]);
+    await payments.removeTerms('sharma');
+    expect(await database.select(database.pastBillPlans).get(), isEmpty);
+  });
+
   test('a new way of charging ends a menu and the price of a meal', () async {
     await save(perPlate);
     final base = VendorPrice(

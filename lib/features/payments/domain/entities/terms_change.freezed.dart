@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TermsChange {
 
- PaymentTerms get terms;/// When it applies. Null if it only changes when bills of plates end.
+ PaymentTerms get terms;/// When it applies. Null if it applies at once.
  DateTime? get startsOn;/// The fixed amount of the running bill, if it was not charged yet.
  VendorEntry? get lastBill;/// All earlier prices end when these start. Null keeps them.
  List<VendorPrice>? get prices;
@@ -243,7 +243,7 @@ class _TermsChange implements TermsChange {
   
 
 @override final  PaymentTerms terms;
-/// When it applies. Null if it only changes when bills of plates end.
+/// When it applies. Null if it applies at once.
 @override final  DateTime? startsOn;
 /// The fixed amount of the running bill, if it was not charged yet.
 @override final  VendorEntry? lastBill;

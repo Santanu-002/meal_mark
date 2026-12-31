@@ -146,9 +146,36 @@ void main() {
       final weekly = PaymentSetup.of(perPlate)
           .withCycle(BillCycle.weekly, january20)
           .changing(perPlate, january20);
-      expect(weekly.startsOn, isNull);
+      expect(weekly.startsOn, february);
       expect(weekly.prices, isNull);
       expect(weekly.terms.fixedFrom, perPlate.fixedFrom);
+    });
+
+    test('can also change earlier bills, if they were wrong', () {
+      final weekly = PaymentSetup.of(perPlate)
+          .withCycle(BillCycle.weekly, january20)
+          .copyWith(keepsBills: false)
+          .changing(perPlate, january20);
+      expect(weekly.startsOn, isNull);
+      expect(weekly.terms.pastPlans, isEmpty);
+      expect(weekly.terms.billOf(january20)!.from, DateTime.utc(2027, 1, 18));
+    });
+
+    test('to a fixed amount and weekly bills waits for the running bill', () {
+      final change = PaymentSetup.of(perPlate)
+          .withCycle(BillCycle.weekly, january20)
+          .copyWith(
+            billFrom: DateTime.utc(2027, 1, 20),
+            charging: Charging.fixed,
+            pricePaise: 50000,
+          )
+          .changing(perPlate, january20);
+      // The first whole week after January.
+      expect(change.startsOn, DateTime.utc(2027, 2, 3));
+      expect(
+        change.terms.billsToCharge(DateTime.utc(2027, 2, 9)).single.from,
+        DateTime.utc(2027, 2, 3),
+      );
     });
   });
 }
