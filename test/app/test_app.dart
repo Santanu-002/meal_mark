@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
@@ -20,11 +21,14 @@ import 'package:meal_mark/features/auth/domain/repositories/auth_repository.dart
 import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers.dart';
 import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
+import 'package:meal_mark/features/profile/data/datasources/picture_picker_local_datasource.dart';
+import 'package:meal_mark/features/profile/domain/entities/picture_source.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 import 'package:meal_mark/features/profile/domain/repositories/profile_repository.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_di_providers.dart';
 
+import '../features/profile/fake_picture_server.dart';
 import '../features/sync/fake_sync_server.dart';
 import 'fake_background_service.dart';
 import 'fake_notification_service.dart';
@@ -32,6 +36,17 @@ import 'fake_notification_service.dart';
 class MockAuthRepository extends Mock implements AuthRepository {}
 
 class MockProfileRepository extends Mock implements ProfileRepository {}
+
+/// The gallery and the camera, which both give [next].
+class FakePicturePicker implements PicturePickerLocalDataSource {
+  Future<Uint8List?> Function() next = () async => null;
+
+  @override
+  Future<Uint8List?> pick(PictureSource source) => next();
+
+  @override
+  Future<Uint8List?> takeLost() async => null;
+}
 
 const newUser = Profile(id: '1');
 const asha = Profile(id: '1', displayName: 'Asha');
@@ -63,6 +78,8 @@ class TestApp {
   }
 
   final FakeSyncServer server;
+  final pictures = FakePictureServer();
+  final picker = FakePicturePicker();
   final phone = FakeNotificationService();
   final background = FakeBackgroundService();
   final auth = MockAuthRepository();
@@ -118,6 +135,8 @@ class TestApp {
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
         profileRepositoryProvider.overrideWithValue(profiles),
+        pictureRemoteDataSourceProvider.overrideWithValue(pictures),
+        picturePickerDataSourceProvider.overrideWithValue(picker),
         appDatabaseProvider.overrideWithValue(database),
         backgroundServiceProvider.overrideWithValue(background),
         notificationServiceProvider.overrideWithValue(phone),

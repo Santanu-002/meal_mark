@@ -1,0 +1,43 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
+import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
+import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
+
+final pictureSyncProvider = AsyncNotifierProvider<PictureSyncNotifier, void>(
+  PictureSyncNotifier.new,
+);
+
+/// Brings the picture on this device and the one of the account together, when
+/// asked to. The profile does not know whether the account syncs.
+class PictureSyncNotifier extends AsyncNotifier<void> {
+  late Future<void> _cancelled;
+  Future<void> _last = Future.value();
+
+  /// First gets what there is on this device in order.
+  @override
+  Future<void> build() async {
+    final session = ref.watch(sessionProvider);
+    final cancelled = Completer<void>();
+    ref.onDispose(cancelled.complete);
+    _cancelled = cancelled.future;
+
+    final ownerId = session.ownerId;
+    if (ownerId == null) return;
+    final repository = ref.watch(pictureRepositoryProvider);
+    if (session is SignedIn) await repository.moveGuestPicture(ownerId);
+    await repository.saveLost(ownerId);
+  }
+
+  /// One at a time. What fails is tried again the next time.
+  Future<void> sync() => _last = _last.then((_) async {
+    await future;
+    final session = ref.read(sessionProvider);
+    if (session is! SignedIn) return;
+    await ref
+        .read(pictureRepositoryProvider)
+        .sync(session.userId, cancelled: _cancelled);
+  });
+}

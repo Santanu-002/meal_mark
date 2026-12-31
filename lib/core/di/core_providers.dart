@@ -1,6 +1,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:workmanager/workmanager.dart';
@@ -42,6 +43,12 @@ final notificationServiceProvider = Provider<NotificationService>(
 final supabaseAuthProvider = Provider<GoTrueClient>(
   (ref) => Supabase.instance.client.auth,
 );
+
+final supabaseStorageProvider = Provider<SupabaseStorageClient>(
+  (ref) => Supabase.instance.client.storage,
+);
+
+final imagePickerProvider = Provider<ImagePicker>((ref) => ImagePicker());
 
 final googleSignInProvider = Provider<GoogleSignIn>(
   (ref) => GoogleSignIn.instance,

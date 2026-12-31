@@ -29,6 +29,7 @@ export 'package:meal_mark/core/common/widgets/labels/app_tag.dart';
 export 'package:meal_mark/core/common/widgets/layout/app_card.dart';
 export 'package:meal_mark/core/common/widgets/layout/app_card_tile.dart';
 export 'package:meal_mark/core/common/widgets/layout/app_message_card.dart';
+export 'package:meal_mark/core/common/widgets/layout/app_profile_avatar.dart';
 export 'package:meal_mark/core/common/widgets/layout/app_scaffold.dart';
 export 'package:meal_mark/core/common/widgets/layout/app_sheet.dart';
 export 'package:meal_mark/core/common/widgets/layout/fade_slide_in.dart';

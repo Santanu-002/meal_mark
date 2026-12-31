@@ -34,6 +34,9 @@ abstract final class AppSizes {
   /// Round icons for meals and providers.
   static const double avatar = 40;
 
+  /// The user's picture, where they change it.
+  static const double largeAvatar = 88;
+
   /// A meal in the calendar.
   static const double markDot = 10;
 
