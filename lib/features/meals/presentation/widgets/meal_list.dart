@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/time_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
+import 'package:meal_mark/features/meals/domain/entities/week_times.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/round_icon.dart';
 
@@ -77,7 +79,12 @@ class _MealListItem extends StatelessWidget {
       child: AppCardTile(
         leading: RoundIcon(meal.icon.data),
         title: meal.name,
-        subtitle: Text(MealsStrings.platesOf(meal.halfPlates)),
+        subtitle: Text(
+          [
+            MealsStrings.platesOf(meal.halfPlates),
+            ?meal.times.usualMinute?.asTime.format(context),
+          ].join(' · '),
+        ),
         trailing: ReorderableDragStartListener(
           index: index,
           child: const SizedBox.square(
