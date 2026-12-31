@@ -101,6 +101,8 @@ abstract final class AppTheme {
         shape: const StadiumBorder(),
         side: BorderSide(color: colors.lineStrong),
       ),
+      // From edge to edge, with no space of its own.
+      dividerTheme: DividerThemeData(color: colors.line, space: 1),
       listTileTheme: const ListTileThemeData(
         contentPadding: EdgeInsets.only(
           left: AppSpacing.md,

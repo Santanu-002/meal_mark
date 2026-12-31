@@ -33,23 +33,12 @@ class AppTileGroup extends StatelessWidget {
         child: Column(
           children: [
             for (final (index, tile) in tiles.indexed) ...[
-              if (index > 0) const _Line(),
+              if (index > 0) const Divider(),
               tile,
             ],
           ],
         ),
       ),
     ],
-  );
-}
-
-/// Starts where the titles do, after the icons.
-class _Line extends StatelessWidget {
-  const _Line();
-
-  @override
-  Widget build(BuildContext context) => const Divider(
-    height: 1,
-    indent: AppSpacing.md + AppSizes.actionIcon + AppSpacing.sm,
   );
 }
