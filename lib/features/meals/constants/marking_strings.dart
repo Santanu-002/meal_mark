@@ -23,6 +23,23 @@ abstract final class MarkingStrings {
   static const openAppReason = 'You haven’t opened it for a week.';
   static const markedAutomatically = 'Marked automatically';
 
+  static const settings = 'Marking & notifications';
+  static const settingsHelp =
+      'This is for all your meals, and for those you add later. To change only '
+      'one, open it in Meals.';
+  static const differs = 'Different for each meal';
+  static const differsHelp =
+      'Not all meals are marked the same way. What you choose here changes all '
+      'of them. To change only one, open it in Meals.';
+  static const noMeals = 'Add a meal first.';
+
+  static const offTitle = 'Notifications are off on this phone';
+  static const offMessage =
+      'Your meals are set to notify you when they are marked, but this phone '
+      'does not allow it.';
+  static const turnOn = 'Turn on';
+  static const notNow = 'Not now';
+
   static const offerTitle = 'Mark meals automatically?';
   static const offerMessage =
       'They count as eaten after their time, from now on. You only change the '

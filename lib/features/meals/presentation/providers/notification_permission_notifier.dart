@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:meal_mark/features/meals/domain/repositories/mark_notice_repository.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_di_providers.dart';
+import 'package:meal_mark/features/meals/presentation/providers/meals_provider.dart';
 
 /// Whether the phone lets the app show notifications. The user can change that
 /// in its settings, so it checks again on returning to the app.
@@ -12,6 +13,15 @@ final notificationPermissionProvider =
     AsyncNotifierProvider.autoDispose<NotificationPermissionNotifier, bool>(
       NotificationPermissionNotifier.new,
     );
+
+/// Whether the user's meals would notify them, but the phone does not let them.
+final missesNotificationsProvider = Provider.autoDispose<bool>((ref) {
+  final wantsThem = ref
+      .watch(activeMealsProvider)
+      .any((meal) => meal.isAutomatic && meal.notifiesWhenMarked);
+  return wantsThem &&
+      !(ref.watch(notificationPermissionProvider).value ?? true);
+});
 
 class NotificationPermissionNotifier extends AsyncNotifier<bool> {
   MarkNoticeRepository get _repository =>

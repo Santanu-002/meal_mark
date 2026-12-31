@@ -19,5 +19,9 @@ abstract class MealSettings with _$MealSettings {
 
     /// Whether the user has chosen if payments are tracked.
     @Default(false) bool hasChosenPayments,
+
+    /// Whether the user wants no notifications on this phone, although their
+    /// meals would send some.
+    @Default(false) bool hasDeclinedNotifications,
   }) = _MealSettings;
 }

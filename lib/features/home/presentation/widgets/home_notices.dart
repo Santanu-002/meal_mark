@@ -9,6 +9,7 @@ import 'package:meal_mark/features/meals/presentation/widgets/current_holiday_ca
 import 'package:meal_mark/features/meals/presentation/widgets/gap_card.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/guest_meals_card.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/marking_offer_card.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/notifications_off_card.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/payments_offer_card.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
@@ -20,6 +21,7 @@ class HomeNotices extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(mealSettingsProvider);
     final notices = [
       if (ref.watch(hasGuestMealsProvider).value ?? false)
         const GuestMealsCard(),
@@ -29,7 +31,14 @@ class HomeNotices extends ConsumerWidget {
           when marks.isNotEmpty)
         GapCard(marks),
       // One offer at a time, so that today’s meals stay in view.
-      if (ref.watch(offersSyncProvider))
+      if (ref.watch(missesNotificationsProvider) &&
+          !settings.hasDeclinedNotifications)
+        NotificationsOffCard(
+          onDeclined: () => ref
+              .read(mealSettingsProvider.notifier)
+              .save(settings.copyWith(hasDeclinedNotifications: true)),
+        )
+      else if (ref.watch(offersSyncProvider))
         const SyncOfferCard()
       else if (ref.watch(offersMarkingProvider))
         const MarkingOfferCard()
