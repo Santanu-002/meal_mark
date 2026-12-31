@@ -23,7 +23,7 @@ import 'package:meal_mark/features/payments/presentation/providers/payments_prov
 import 'package:meal_mark/features/payments/presentation/widgets/balance_list.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/payments_offer_card.dart';
 
-/// Today's meals, ready to mark, and the month so far.
+/// Today's meals, ready to mark, the month so far and what is owed.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -86,20 +86,29 @@ class HomeScreen extends ConsumerWidget {
             )
           else
             DayMeals(date: ref.watch(todayProvider), vendorId: vendorId),
-          if (ref.watch(paymentTermsProvider).value?.isNotEmpty ?? false)
-            BalanceList(
-              vendorId: vendorId,
-              onOpen: (vendor) => context.pushNamed(
-                AppRoute.vendorAccount.name,
-                queryParameters: {AppRoute.idParameter: vendor.id},
-              ),
-            ),
           const SizedBox(height: AppSpacing.sm),
-          MealCalendar(
-            vendorId: vendorId,
-            onDayTap: (date) => context.pushNamed(
-              AppRoute.day.name,
-              pathParameters: {AppRoute.dateParameter: date.isoDate},
+          // A week is shorter than a month.
+          KeepHeight(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.lg,
+              children: [
+                MealCalendar(
+                  vendorId: vendorId,
+                  onDayTap: (date) => context.pushNamed(
+                    AppRoute.day.name,
+                    pathParameters: {AppRoute.dateParameter: date.isoDate},
+                  ),
+                ),
+                if (ref.watch(paymentTermsProvider).value?.isNotEmpty ?? false)
+                  BalanceList(
+                    vendorId: vendorId,
+                    onOpen: (vendor) => context.pushNamed(
+                      AppRoute.vendorAccount.name,
+                      queryParameters: {AppRoute.idParameter: vendor.id},
+                    ),
+                  ),
+              ],
             ),
           ),
         ],

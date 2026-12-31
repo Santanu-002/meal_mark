@@ -115,16 +115,14 @@ class _MealCalendarState extends ConsumerState<MealCalendar> {
             ),
           ],
         ),
-        KeepHeight(
-          child: MealPlanView(
+        MealPlanView(
+          range: range,
+          builder: (plan) => CalendarGrid(
             range: range,
-            builder: (plan) => CalendarGrid(
-              range: range,
-              plan: plan,
-              view: settings.view,
-              vendorId: widget.vendorId,
-              onDayTap: widget.onDayTap,
-            ),
+            plan: plan,
+            view: settings.view,
+            vendorId: widget.vendorId,
+            onDayTap: widget.onDayTap,
           ),
         ),
       ],
