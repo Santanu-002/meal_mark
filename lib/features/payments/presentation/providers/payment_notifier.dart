@@ -8,6 +8,7 @@ import 'package:meal_mark/features/meals/presentation/providers/meals_providers.
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
+import 'package:meal_mark/features/payments/domain/payment_start.dart';
 import 'package:meal_mark/features/payments/domain/repositories/payment_repository.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_di_providers.dart';
 
@@ -23,13 +24,12 @@ class PaymentNotifier extends AsyncNotifier<void> with ActionRunner {
   FutureOr<void> build() {}
 
   /// Starts tracking the payments of vendors that had none.
-  Future<bool> start(List<PaymentSetup> setups) => run(
+  Future<bool> start(List<PaymentStart> starts) => run(
     () => _repository.save(
-      terms: [for (final setup in setups) setup.newTerms],
-      prices: [
-        for (final setup in setups) ...setup.pricesFrom(setup.countFrom),
-      ],
-      entries: [for (final setup in setups) ...setup.entries],
+      terms: [for (final start in starts) start.terms],
+      prices: [for (final start in starts) ...start.prices],
+      entries: [for (final start in starts) ...start.entries],
+      marks: [for (final start in starts) ...start.pastMarks],
     ),
   );
 

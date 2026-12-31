@@ -17,7 +17,6 @@ void main() {
     paidPaise: 300000,
     paidOn: today,
     useFrom: today,
-    leftPaise: 120000,
     owedPaise: 20000,
   );
 
@@ -33,14 +32,12 @@ void main() {
     expect(paid.newTerms.paysInAdvance, isTrue);
   });
 
-  test('paid earlier, only what is left today counts', () {
-    final earlier = paid.copyWith(
-      paidOn: DateTime.utc(2026, 12),
-      useFrom: DateTime.utc(2026, 12),
-    );
-    expect(earlier.asksWhatIsLeft, isTrue);
-    expect(earlier.entries.single.kind, EntryKind.openingAdvance);
-    expect(earlier.entries.single.amountPaise, 120000);
+  test('paid earlier counts in full, from the date it applies', () {
+    final december22 = DateTime.utc(2026, 12, 22);
+    final earlier = paid.copyWith(paidOn: december22, useFrom: december22);
+    expect(earlier.paysForPast, isTrue);
+    expect(earlier.newTerms.countFrom, december22);
+    expect(earlier.entries.single.amountPaise, 300000);
   });
 
   test('a fixed amount paid earlier counts in full, with its whole bill', () {
@@ -49,7 +46,6 @@ void main() {
       paidOn: DateTime.utc(2026, 12, 5),
       useFrom: DateTime.utc(2026, 12, 5),
     );
-    expect(earlier.asksWhatIsLeft, isFalse);
     expect(earlier.entries.single.amountPaise, 300000);
     expect(earlier.entries.single.useFrom, DateTime.utc(2026, 12));
     expect(earlier.newTerms.fixedFrom, DateTime.utc(2026, 12));

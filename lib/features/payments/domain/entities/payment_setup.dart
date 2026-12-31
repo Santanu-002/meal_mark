@@ -46,8 +46,6 @@ abstract class PaymentSetup with _$PaymentSetup {
     DateTime? paidOn,
     DateTime? useFrom,
 
-    /// Of the payment, for one that was used before [countFrom].
-    int? leftPaise,
     int? owedPaise,
   }) = _PaymentSetup;
 
@@ -111,12 +109,13 @@ abstract class PaymentSetup with _$PaymentSetup {
 
   bool get paysInAdvance => paid == PaidAnswer.paid || paid == PaidAnswer.later;
 
-  /// Meals from before [countFrom] used some of it, and they are not marked. A
-  /// fixed amount is charged for the whole bill instead.
-  bool get asksWhatIsLeft =>
-      paid == PaidAnswer.paid &&
-      !isFixed &&
-      (useFrom?.isBefore(countFrom) ?? false);
+  /// Whether some of what was paid is used up already.
+  bool get paysForPast =>
+      paid == PaidAnswer.paid && (useFrom?.isBefore(countFrom) ?? false);
+
+  /// Whether meals on [date] are already paid for.
+  bool paysFor(DateTime date) =>
+      paid == PaidAnswer.paid && !(useFrom?.isAfter(date) ?? true);
 
   /// The terms of a vendor that had none.
   PaymentTerms get newTerms {
@@ -124,7 +123,7 @@ abstract class PaymentSetup with _$PaymentSetup {
     final terms = _on(
       PaymentTerms(
         vendorId: vendorId,
-        countFrom: countFrom,
+        countFrom: paysForPast ? start : countFrom,
         billFrom: billFrom,
         fixedFrom: start,
       ),
@@ -185,9 +184,6 @@ abstract class PaymentSetup with _$PaymentSetup {
 
   /// What was paid or owed before.
   List<VendorEntry> get entries => switch (paid) {
-    PaidAnswer.paid when asksWhatIsLeft => [
-      _entry(EntryKind.openingAdvance, leftPaise!),
-    ],
     PaidAnswer.paid => [
       _entry(EntryKind.payment, paidPaise!).copyWith(
         date: paidOn!,

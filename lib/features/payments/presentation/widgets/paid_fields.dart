@@ -68,14 +68,6 @@ class PaidFields extends StatelessWidget {
             ),
           ),
         ],
-        if (setup.asksWhatIsLeft)
-          AppMoneyField(
-            key: const ValueKey(PaymentsStrings.leftOn),
-            label: PaymentsStrings.leftOn(start),
-            initialPaise: setup.leftPaise,
-            canBeZero: true,
-            onChanged: (paise) => onChanged(setup.copyWith(leftPaise: paise)),
-          ),
         if (setup.paid == PaidAnswer.owes)
           AppMoneyField(
             key: const ValueKey(PaymentsStrings.owedOn),

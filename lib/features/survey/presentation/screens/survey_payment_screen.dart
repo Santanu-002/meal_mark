@@ -36,7 +36,9 @@ class SurveyPaymentScreen extends ConsumerWidget {
           if (setups[other.id] case final setup? when other.id != vendor.id)
             other.name: setup,
       },
-      onSaved: survey.savePayment,
+      meals: [for (final meal in draft.meals) meal.copyWith(startsOn: today)],
+      rules: draft.rules,
+      onSaved: (start) => survey.savePayment(start.setup),
       removeTitle: PaymentsStrings.removeSetupTitle,
       removeMessage: PaymentsStrings.removeSetupMessage,
       onRemoved: setup == null ? null : () => survey.removePayment(vendor.id),

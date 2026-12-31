@@ -94,6 +94,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   advance stay apart, because an advance may be for later meals only (`VendorEntry.useFrom`).
 - `PaymentTerms` say how a vendor is paid. A vendor without them is not paid through the app.
   `PaymentSetup` holds the answers of the form, for the survey and the provider page.
+- A payment that applies from a past date also marks the usual meals since then (`findPastMarks`), so that
+  what is left is worked out, not asked. `PaymentStart` holds everything that is saved for a new vendor.
 - A plate's price comes from the mark, then `PriceList`: the meal's own price, then the vendor's, each from
   its start date. A price that is not known is never zero: those meals are counted apart.
 - With a fixed amount, plates cost zero and each bill adds one `fixed` entry, whose ID comes from the vendor

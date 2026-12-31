@@ -21,7 +21,8 @@ enum EntryKind {
   /// Owed before the app was used.
   openingDue,
 
-  /// Left of what was paid before the app was used.
+  /// Left of what was paid before the app was used. No longer added, but still
+  /// saved for those who did.
   openingAdvance(isCredit: true);
 
   const EntryKind({this.isCredit = false});

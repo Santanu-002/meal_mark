@@ -2,7 +2,9 @@ import 'package:drift/drift.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
+import 'package:meal_mark/features/meals/data/datasources/mark_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/price_local_datasource.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
 import 'package:meal_mark/features/payments/domain/entities/terms_change.dart';
@@ -42,7 +44,9 @@ class PaymentLocalDataSource {
     required List<PaymentTerms> terms,
     required List<VendorPrice> prices,
     required List<VendorEntry> entries,
+    List<MealMark> marks = const [],
   }) => _db.transaction(() async {
+    await MarkLocalDataSource(_db).saveAutomaticMarks(marks);
     for (final terms in terms) {
       await _saveTerms(terms);
     }

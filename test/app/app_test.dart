@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
@@ -16,6 +17,7 @@ import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/di/core_providers.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/domain/repositories/auth_repository.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers.dart';
@@ -24,10 +26,13 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/calendar_day.dart';
+import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 import 'package:meal_mark/features/profile/domain/repositories/profile_repository.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
+import 'package:meal_mark/features/survey/data/models/survey_draft_model.dart';
+import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -589,6 +594,118 @@ void main() {
 
       expect(find.text('₹2,500 due'), findsOneWidget);
       expect(find.text('₹500 paid ahead'), findsOneWidget);
+    });
+
+    testWidgets('mark the past that was paid for, without days off', (
+      tester,
+    ) async {
+      final today = DateTime.now().dateOnly;
+      final from = today.plusDays(-9);
+      Future<void> pickDate(Finder icon, DateTime date) async {
+        await tester.tap(icon);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.edit_outlined));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(DatePickerDialog),
+            matching: find.byType(TextField),
+          ),
+          '${date.month}/${date.day}/${date.year}',
+        );
+        await tapText(tester, 'OK');
+      }
+
+      await pumpApp(tester, session: const Guest());
+      await tapText(tester, 'Continue');
+      await tapText(tester, 'Lunch');
+      await tapText(tester, 'Continue');
+      await tapText(tester, 'Add a provider');
+      await tester.enterText(find.byType(TextFormField), 'Sharma');
+      await tapText(tester, 'Save');
+      await tapText(tester, 'Continue');
+      await tapText(tester, 'Sharma');
+      await tester.enterText(field('Price of a plate'), '80');
+      await tapText(tester, 'Yes, I paid in advance');
+      await tester.enterText(field('How much did you pay?'), '3000');
+      await tester.pumpAndSettle();
+      final dates = find.byIcon(Icons.calendar_month_rounded);
+      await tester.ensureVisible(dates.last);
+      await tester.pumpAndSettle();
+      await pickDate(dates.at(1), from);
+      await pickDate(dates.at(2), from);
+      expect(find.text('₹2,280 left today'), findsOneWidget);
+      expect(find.textContaining('9 meals since'), findsOneWidget);
+      await tapText(tester, 'Save');
+      await tapText(tester, 'Continue');
+      await tapText(tester, 'By hand');
+      // Days off count for the past, also for someone who marks by hand.
+      await tapText(tester, 'Continue');
+      await tapText(tester, 'Add days off');
+      await pickDate(dates.first, from);
+      await pickDate(dates.last, from.plusDays(1));
+      await tapText(tester, 'Save');
+      await tapText(tester, 'Finish');
+
+      expect(find.text('₹2,440 paid ahead'), findsOneWidget);
+      final marks = await database.select(database.mealMarks).get();
+      expect(marks, hasLength(7));
+    });
+
+    /// A survey left three days ago, right after what was paid that day.
+    Future<void> resumeSurvey(
+      WidgetTester tester, {
+      required bool isAutomatic,
+    }) async {
+      final then = DateTime.now().dateOnly.plusDays(-3);
+      final draft = SurveyDraft(
+        step: SurveyStep.marking,
+        isAutomatic: isAutomatic,
+        meals: [
+          Meal(
+            id: 'lunch',
+            name: 'Lunch',
+            icon: MealIcon.lunch,
+            startsOn: then,
+          ).withVendor('sharma'),
+        ],
+        vendors: const [
+          Vendor(id: 'sharma', name: 'Sharma', color: VendorColor.orange),
+        ],
+        payments: [
+          PaymentSetup(
+            vendorId: 'sharma',
+            countFrom: then,
+            billFrom: then,
+            pricePaise: 8000,
+            paid: PaidAnswer.paid,
+            paidPaise: 300000,
+            paidOn: then,
+            useFrom: then,
+          ),
+        ],
+      );
+      SharedPreferences.setMockInitialValues({
+        'survey_draft_${Guest.id}': jsonEncode(
+          SurveyDraftModel.fromEntity(draft).toJson(),
+        ),
+      });
+      await pumpApp(tester, session: const Guest());
+      // The days since then may have been days off.
+      await tapText(tester, 'Continue');
+      expect(find.text('Any days off?'), findsOneWidget);
+      await tapText(tester, 'Finish');
+    }
+
+    testWidgets('mark the days since a survey was left', (tester) async {
+      await resumeSurvey(tester, isAutomatic: false);
+      expect(find.text('₹2,760 paid ahead'), findsOneWidget);
+    });
+
+    testWidgets('also count a meal from earlier today', (tester) async {
+      await resumeSurvey(tester, isAutomatic: true);
+      final meal = await database.select(database.meals).getSingle();
+      expect(meal.autoFrom, DateUtils.dateOnly(DateTime.now()));
     });
 
     testWidgets('are offered once to those who set up before', (tester) async {

@@ -8,6 +8,7 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
+import 'package:meal_mark/features/payments/domain/payment_start.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
@@ -30,7 +31,14 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
     listenSelf((previous, next) {
       if (previous != null) repository.saveDraft(ownerId, next).ignore();
     });
-    final draft = repository.getDraft(ownerId);
+    final saved = repository.getDraft(ownerId);
+    // The app is used from the day the survey is finished.
+    final today = ref.read(todayProvider);
+    final draft = saved?.copyWith(
+      payments: [
+        for (final setup in saved.payments) setup.copyWith(countFrom: today),
+      ],
+    );
     // Only read, so that saving the name does not start again.
     final isRegistered = ref.read(profileProvider).value?.isRegistered ?? false;
     final isNewGuest = draft == null && ownerId == Guest.id;
@@ -132,24 +140,38 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
     final settingsNotifier = ref.read(mealSettingsProvider.notifier);
     final paymentNotifier = ref.read(paymentProvider.notifier);
     final SurveyDraft(:tracksPayments, :payments, :vendors) = state;
+    // Meals that are paid for also count if they were earlier today.
+    final paidVendorIds = {
+      if (tracksPayments)
+        for (final setup in payments)
+          if (setup.paysFor(today)) setup.vendorId,
+    };
+    final meals = [
+      for (final meal in state.meals)
+        (state.isAutomatic
+                ? meal.markedFrom(
+                    paidVendorIds.contains(meal.dayOn(today).vendorId)
+                        ? DateTime(now.year, now.month, now.day)
+                        : now,
+                  )
+                : meal)
+            .copyWith(startsOn: today, autoDelay: state.autoDelay),
+    ];
+    final rules = state.steps.contains(SurveyStep.daysOff)
+        ? state.rules
+        : const <HolidayRule>[];
     final isSaved = await ref
         .read(mealEditorProvider.notifier)
-        .saveSetup(
-          meals: [
-            for (final meal in state.meals)
-              (state.isAutomatic ? meal.markedFrom(now) : meal).copyWith(
-                startsOn: today,
-                autoDelay: state.autoDelay,
-              ),
-          ],
-          vendors: state.vendors,
-          rules: state.isAutomatic ? state.rules : const [],
-        );
+        .saveSetup(meals: meals, vendors: vendors, rules: rules);
     if (!isSaved) return;
     final hasPayments = tracksPayments && payments.isNotEmpty;
     // If they cannot be saved, home offers to set them up again.
     final arePaymentsSaved =
-        hasPayments && await paymentNotifier.start(payments);
+        hasPayments &&
+        await paymentNotifier.start([
+          for (final setup in payments)
+            PaymentStart(setup, meals: meals, rules: rules, today: today),
+        ]);
     await repository.removeDraft(ownerId);
     await settingsNotifier.save(
       settings.copyWith(

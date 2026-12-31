@@ -80,6 +80,7 @@ void reloadAccounts(WidgetRef ref) => ref
   ..invalidate(paymentTermsProvider)
   ..invalidate(vendorEntriesProvider)
   ..invalidate(vendorPricesProvider)
+  ..invalidate(holidayRulesProvider)
   ..invalidate(marksProvider);
 
 /// Whether to offer tracking payments, which the survey did not always ask.

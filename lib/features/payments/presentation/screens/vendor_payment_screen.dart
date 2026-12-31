@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/async_extensions.dart';
+import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
@@ -22,12 +24,20 @@ class VendorPaymentScreen extends ConsumerWidget {
     if (vendor == null) return const AppScaffold(body: SizedBox.shrink());
 
     final allTerms = ref.watch(paymentTermsProvider);
-    if (!allTerms.hasValue) {
+    final marks = ref.watch(
+      marksProvider((from: today.monthAfter(-12), to: today)),
+    );
+    final loaded = [
+      allTerms,
+      marks,
+      ref.watch(holidayRulesProvider),
+    ].whenAllLoaded(() => null);
+    if (!loaded.hasValue) {
       return AppScaffold(
         title: vendor.name,
         body: AsyncView(
-          value: allTerms,
-          onRetry: () => ref.invalidate(paymentTermsProvider),
+          value: loaded,
+          onRetry: () => reloadAccounts(ref),
           builder: (_) => const SizedBox.shrink(),
         ),
       );
@@ -44,9 +54,12 @@ class VendorPaymentScreen extends ConsumerWidget {
       setup: terms == null
           ? PaymentSetup.usual(vendor.id, today)
           : PaymentSetup.of(terms),
-      onSaved: (setup) => terms == null
-          ? payments.start([setup])
-          : payments.change(terms, setup),
+      meals: ref.watch(activeMealsProvider),
+      rules: ref.watch(holidayRulesProvider).value ?? const [],
+      marks: marks.requireValue,
+      onSaved: (start) => terms == null
+          ? payments.start([start])
+          : payments.change(terms, start.setup),
       onRemoved: terms == null ? null : () => payments.stop(vendor.id),
     );
   }

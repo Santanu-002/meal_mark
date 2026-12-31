@@ -5,11 +5,16 @@ import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
+import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
+import 'package:meal_mark/features/payments/domain/payment_start.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/cycle_fields.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/paid_fields.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/past_use_card.dart';
 
 /// The page that asks how a vendor is paid.
 class PaymentForm extends StatefulWidget {
@@ -19,6 +24,9 @@ class PaymentForm extends StatefulWidget {
     required this.today,
     required this.onSaved,
     required this.onRemoved,
+    required this.meals,
+    required this.rules,
+    this.marks = const [],
     this.terms,
     this.removeTitle = PaymentsStrings.stopTitle,
     this.removeMessage = PaymentsStrings.stopMessage,
@@ -32,7 +40,12 @@ class PaymentForm extends StatefulWidget {
   /// The answers to start with.
   final PaymentSetup setup;
   final DateTime today;
-  final ValueChanged<PaymentSetup> onSaved;
+  final ValueChanged<PaymentStart> onSaved;
+
+  /// What past meals are worked out from.
+  final List<Meal> meals;
+  final List<HolidayRule> rules;
+  final List<MealMark> marks;
 
   /// Null if there is nothing to remove yet.
   final VoidCallback? onRemoved;
@@ -67,6 +80,27 @@ class _PaymentFormState extends State<PaymentForm> {
 
   bool get _isNew => _terms == null;
 
+  PaymentStart get _start => PaymentStart(
+    _setup,
+    meals: widget.meals,
+    rules: widget.rules,
+    marks: widget.marks,
+    today: widget.today,
+  );
+
+  /// Whether enough is known to work out what is left of a payment.
+  bool get _hasPastUse => switch (_setup) {
+    PaymentSetup(
+      paid: PaidAnswer.paid,
+      paidPaise: _?,
+      paidOn: _?,
+      :final useFrom?,
+    ) =>
+      useFrom.isBefore(widget.today) &&
+          (!_setup.isFixed || _setup.pricePaise != null),
+    _ => false,
+  };
+
   void _change(PaymentSetup setup) => setState(() => _setup = setup);
 
   void _changeWithAmount(PaymentSetup setup) {
@@ -76,7 +110,7 @@ class _PaymentFormState extends State<PaymentForm> {
 
   bool _save() {
     if (!_form.validate()) return false;
-    widget.onSaved(_setup);
+    widget.onSaved(_start);
     return true;
   }
 
@@ -150,14 +184,15 @@ class _PaymentFormState extends State<PaymentForm> {
                 lastDate: widget.today,
                 onChanged: (date) => _change(_setup.copyWith(countFrom: date)),
               ),
-            if (_isNew)
+            if (_isNew) ...[
               PaidFields(
                 vendorName: widget.vendorName,
                 setup: _setup,
                 today: widget.today,
                 onChanged: _change,
-              )
-            else
+              ),
+              if (_hasPastUse) PastUseCard(_start),
+            ] else
               AppDropdown(
                 label: PaymentsStrings.timing,
                 value: _setup.paysInAdvance,

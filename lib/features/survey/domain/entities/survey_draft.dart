@@ -17,7 +17,7 @@ enum SurveyStep {
   payments,
   marking,
 
-  /// Only for automatic marking.
+  /// Only if the app marks meals: automatically, or past ones that were paid.
   daysOff,
 }
 
@@ -49,8 +49,11 @@ abstract class SurveyDraft with _$SurveyDraft {
     SurveyStep.vendors,
     if (vendors.isNotEmpty) SurveyStep.payments,
     SurveyStep.marking,
-    if (isAutomatic) SurveyStep.daysOff,
+    if (isAutomatic || marksPast) SurveyStep.daysOff,
   ];
+
+  bool get marksPast =>
+      tracksPayments && payments.any((setup) => setup.paysForPast);
 
   bool get isFirstStep => step == steps.first;
 

@@ -23,7 +23,6 @@ _PaymentSetupModel _$PaymentSetupModelFromJson(Map<String, dynamic> json) =>
       useFrom: json['use_from'] == null
           ? null
           : DateTime.parse(json['use_from'] as String),
-      leftPaise: (json['left_paise'] as num?)?.toInt(),
       owedPaise: (json['owed_paise'] as num?)?.toInt(),
     );
 
@@ -40,7 +39,6 @@ Map<String, dynamic> _$PaymentSetupModelToJson(_PaymentSetupModel instance) =>
       'paid_paise': instance.paidPaise,
       'paid_on': instance.paidOn?.toIso8601String(),
       'use_from': instance.useFrom?.toIso8601String(),
-      'left_paise': instance.leftPaise,
       'owed_paise': instance.owedPaise,
     };
 

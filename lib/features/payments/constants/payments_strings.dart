@@ -79,9 +79,6 @@ abstract final class PaymentsStrings {
       'Have you already paid $provider?';
 
   /// A null [date] is today.
-  static String leftOn(String? date) => date == null
-      ? 'How much of it is left today?'
-      : 'How much of it was left on $date?';
   static String owedOn(String? date) => date == null
       ? 'How much do you owe today?'
       : 'How much did you owe on $date?';
@@ -98,6 +95,16 @@ abstract final class PaymentsStrings {
       '${MarkingStrings.mealsOf(meals)} without a price';
   static String appliesFrom(String date) =>
       'This applies from $date. The bill before it stays as it is.';
+
+  static const needsPrice = 'Add the price of a plate to see what is left.';
+  static const allUsed = 'All of it is used today';
+  static String leftToday(int paise) => '${paise.asRupees} left today';
+  static String moreToPay(int paise) => '${paise.asRupees} more to pay today';
+  static String stillDue(int paise) =>
+      '${paise.asRupees} is still due for earlier meals.';
+  static String willBeMarked(int meals, String date) =>
+      '${MarkingStrings.mealsOf(meals)} since $date will be marked as eaten. '
+      'Days off you add are left out, and you can change any day later.';
 
   static String chargingOf(Charging charging) => switch (charging) {
     Charging.perPlate => 'Per plate',

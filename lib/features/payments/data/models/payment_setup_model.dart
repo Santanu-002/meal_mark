@@ -22,7 +22,6 @@ abstract class PaymentSetupModel with _$PaymentSetupModel {
     int? paidPaise,
     DateTime? paidOn,
     DateTime? useFrom,
-    int? leftPaise,
     int? owedPaise,
   }) = _PaymentSetupModel;
 
@@ -41,7 +40,6 @@ abstract class PaymentSetupModel with _$PaymentSetupModel {
     paidPaise: setup.paidPaise,
     paidOn: setup.paidOn,
     useFrom: setup.useFrom,
-    leftPaise: setup.leftPaise,
     owedPaise: setup.owedPaise,
   );
 
@@ -59,7 +57,6 @@ abstract class PaymentSetupModel with _$PaymentSetupModel {
     paidPaise: paidPaise,
     paidOn: paidOn,
     useFrom: useFrom,
-    leftPaise: leftPaise,
     owedPaise: owedPaise,
   );
 }

@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
 import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/payments/data/datasources/payment_local_datasource.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
@@ -26,8 +27,14 @@ class PaymentRepositoryImpl implements PaymentRepository {
     List<PaymentTerms> terms = const [],
     List<VendorPrice> prices = const [],
     List<VendorEntry> entries = const [],
+    List<MealMark> marks = const [],
   }) => runCatchingUnit(
-    () => _local.save(terms: terms, prices: prices, entries: entries),
+    () => _local.save(
+      terms: terms,
+      prices: prices,
+      entries: entries,
+      marks: marks,
+    ),
   );
 
   @override
