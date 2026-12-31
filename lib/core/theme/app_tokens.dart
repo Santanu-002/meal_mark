@@ -20,6 +20,9 @@ abstract final class AppSizes {
   /// Icons and spinners inside controls.
   static const double icon = 20;
 
+  /// Icons of icon buttons, as Material sizes them.
+  static const double actionIcon = 24;
+
   /// Icons inside small labels.
   static const double smallIcon = 14;
 

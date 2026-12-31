@@ -62,6 +62,13 @@ abstract final class AppTheme {
         titleTextStyle: AppTextTheme.appBarTitle.copyWith(
           color: colors.onBrand,
         ),
+        // With the space inside an icon button, its icon lines up with the
+        // body.
+        actionsPadding: const EdgeInsetsDirectional.only(
+          end:
+              AppSpacing.lg -
+              (AppSizes.minTouchTarget - AppSizes.actionIcon) / 2,
+        ),
       ),
       actionIconTheme: ActionIconThemeData(
         backButtonIconBuilder: (_) =>

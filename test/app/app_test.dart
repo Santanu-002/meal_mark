@@ -1040,6 +1040,16 @@ void main() {
     expect(find.text('Lunch'), findsNothing);
   });
 
+  testWidgets('app bar icons line up with the page', (tester) async {
+    await addMeal(Guest.id);
+    await pumpApp(tester, session: const Guest());
+
+    expect(
+      tester.getRect(find.byIcon(Icons.settings_rounded)).right,
+      tester.getRect(find.byType(AppCard).first).right,
+    );
+  });
+
   testWidgets('one provider needs no filter', (tester) async {
     await MealLocalDataSource(database).saveVendor(
       Guest.id,
