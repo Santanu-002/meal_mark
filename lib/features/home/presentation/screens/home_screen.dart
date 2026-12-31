@@ -32,6 +32,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref
       ..showErrorsOf(autoMarkProvider)
+      ..showErrorsOf(paymentProvider)
       ..listen(autoMarkProvider, (_, next) {
         if (next case AsyncData(:final value) when value > 0) {
           context.showSnackBar(MarkingStrings.markedEarlier(value));
@@ -70,7 +71,13 @@ class HomeScreen extends ConsumerWidget {
             const MarkingOfferCard()
           else if (ref.watch(offersPaymentsProvider))
             PaymentsOfferCard(
-              onSetUp: () => context.pushNamed(AppRoute.vendors.name),
+              onSetUp: () => switch (ref.read(activeVendorsProvider)) {
+                [final vendor] => context.pushNamed(
+                  AppRoute.vendorPayment.name,
+                  queryParameters: {AppRoute.idParameter: vendor.id},
+                ),
+                _ => context.pushNamed(AppRoute.vendors.name),
+              },
             ),
           Text(MealsStrings.today, style: context.textTheme.headlineMedium),
           if (ref.watch(activeVendorsProvider).length > 1) const VendorFilter(),
@@ -82,13 +89,14 @@ class HomeScreen extends ConsumerWidget {
             )
           else
             DayMeals(date: ref.watch(todayProvider), vendorId: vendorId),
-          BalanceList(
-            vendorId: vendorId,
-            onOpen: (vendor) => context.pushNamed(
-              AppRoute.vendorAccount.name,
-              queryParameters: {AppRoute.idParameter: vendor.id},
+          if (ref.watch(paymentTermsProvider).value?.isNotEmpty ?? false)
+            BalanceList(
+              vendorId: vendorId,
+              onOpen: (vendor) => context.pushNamed(
+                AppRoute.vendorAccount.name,
+                queryParameters: {AppRoute.idParameter: vendor.id},
+              ),
             ),
-          ),
           const SizedBox(height: AppSpacing.sm),
           MealCalendar(
             vendorId: vendorId,

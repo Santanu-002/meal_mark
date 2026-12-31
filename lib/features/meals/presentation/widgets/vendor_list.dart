@@ -5,8 +5,7 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/round_icon.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/vendor_tile.dart';
 
 /// The user's vendors, with a button to add one.
 class VendorList extends StatelessWidget {
@@ -37,11 +36,10 @@ class VendorList extends StatelessWidget {
     spacing: AppSpacing.sm,
     children: [
       for (final vendor in vendors)
-        AppCardTile(
+        VendorTile(
+          vendor,
           key: ValueKey(vendor.id),
-          leading: RoundIcon(vendor.icon.data, color: vendor.color.of(context)),
-          title: vendor.name,
-          subtitle: Text(_mealsOf(vendor)),
+          subtitle: _mealsOf(vendor),
           onTap: () => onOpen(vendor),
         ),
       AppButton(

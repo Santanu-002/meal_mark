@@ -1,11 +1,13 @@
 import 'package:meal_mark/core/extensions/money_extensions.dart';
+import 'package:meal_mark/features/meals/constants/marking_strings.dart';
+import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/payments/domain/account.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
 
 /// Text for payments.
-abstract final class PaymentStrings {
+abstract final class PaymentsStrings {
   static const payments = 'Payments';
   static const setUp = 'Set up payments';
   static const notSetUp = 'Not set up yet';
@@ -17,7 +19,6 @@ abstract final class PaymentStrings {
   static const justMeals = 'Just track meals';
 
   static const charging = 'How do they charge?';
-  static const platePrice = 'Price of a plate';
   static const platePriceHelp = 'Leave empty if you don’t know it yet';
   static const billAmount = 'Amount of each bill';
 
@@ -30,17 +31,23 @@ abstract final class PaymentStrings {
   static const answerRequired = 'Choose an answer';
   static const paidAmount = 'How much did you pay?';
   static const paidOn = 'Paid on';
-  static const useFrom = 'Use from';
+  static const useFrom = 'For meals from';
 
   static const stopTitle = 'Stop tracking payments?';
   static const stopMessage =
       'Their prices and payments will be removed. Marked meals are kept.';
+
+  static const removeSetupTitle = 'Remove these answers?';
+  static const removeSetupMessage = 'You can set this up again, now or later.';
 
   static const nothingDue = 'Nothing due';
   static const due = 'Due now';
   static const thisBill = 'This bill so far';
   static const paidAhead = 'Paid ahead';
   static const removedProvider = 'You removed this provider.';
+  static const removedWithPayments =
+      'You removed this provider. If their last bill is still open, you can add '
+      'it as a charge.';
 
   static const addPayment = 'Add a payment';
   static const addOther = 'Add a charge, discount or refund';
@@ -86,6 +93,11 @@ abstract final class PaymentStrings {
   static String unpriced(int meals) => meals == 1
       ? '1 meal is not counted, because its price is not set.'
       : '$meals meals are not counted, because their price is not set.';
+
+  static String withoutPrice(int meals) =>
+      '${MarkingStrings.mealsOf(meals)} without a price';
+  static String appliesFrom(String date) =>
+      'This applies from $date. The bill before it stays as it is.';
 
   static String chargingOf(Charging charging) => switch (charging) {
     Charging.perPlate => 'Per plate',
@@ -143,7 +155,7 @@ abstract final class PaymentStrings {
     int cycleDays,
   ) => [
     switch ((charging, paise)) {
-      (Charging.perPlate, final paise?) => perPlate(paise),
+      (Charging.perPlate, final paise?) => MealsStrings.perPlate(paise),
       (Charging.fixed, final paise?) => '${paise.asRupees} for each bill',
       _ => chargingOf(charging),
     },
@@ -152,13 +164,12 @@ abstract final class PaymentStrings {
         : cycleOf(cycle),
   ].join(' · ');
 
-  static String perPlate(int paise) => '${paise.asRupees} a plate';
-
   /// Such as `₹280 due · ₹2,920 paid ahead`.
   static String balanceOf(Account account) => [
     if (account.due > 0) '${account.due.asRupees} due',
-    if (account.dueLater > 0) '${account.dueLater.asRupees} so far',
+    if (account.dueLater > 0) '${account.dueLater.asRupees} on this bill',
     if (account.advance > 0) '${account.advance.asRupees} paid ahead',
+    if (account.unpricedMeals > 0) withoutPrice(account.unpricedMeals),
     if (account.isSettled) nothingDue,
   ].join(' · ');
 }

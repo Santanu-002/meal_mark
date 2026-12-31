@@ -28,7 +28,7 @@ lib/
     database/          drift AppDatabase, with one file per table in tables/, and converters/
     di/                providers for services
     error/             AppException, AppFailure, Result
-    extensions/        BuildContext and date shortcuts
+    extensions/        shortcuts for BuildContext, dates, times, money, forms and async values
     network/           Dio client, interceptors, endpoints, response envelope
     services/          wrappers around device storage and other packages
     theme/             colors, tokens, light and dark themes
@@ -98,6 +98,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   its start date. A price that is not known is never zero: those meals are counted apart.
 - With a fixed amount, plates cost zero and each bill adds one `fixed` entry, whose ID comes from the vendor
   and the bill's start, so it is never added twice.
+- `PaymentSetup.changing` alone changes how a vendor is paid. A new way of charging starts where the running
+  bill ends, so that no date is charged twice.
 
 ## Changing saved data
 

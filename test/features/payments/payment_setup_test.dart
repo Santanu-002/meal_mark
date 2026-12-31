@@ -73,16 +73,86 @@ void main() {
     expect(setup.copyWith(pricePaise: null).pricesFrom(today), isEmpty);
   });
 
-  test('switching to a fixed amount starts with the next bill', () {
-    final terms = setup.newTerms;
-    final changed = PaymentSetup.of(terms)
-        .copyWith(charging: Charging.fixed, pricePaise: 300000)
-        .changing(terms.copyWith(paysInAdvance: true), today);
-    expect(changed.fixedPaise, 300000);
-    expect(changed.billsToCharge(today), isEmpty);
-    expect(
-      changed.billsToCharge(DateTime.utc(2027, 1, 31)).single.from,
-      DateTime.utc(2027),
+  group('changing how a vendor is paid', () {
+    final january20 = DateTime.utc(2027, 1, 20);
+    final february = DateTime.utc(2027, 2);
+    final perPlate = setup.newTerms;
+    final fixed = perPlate.copyWith(
+      charging: Charging.fixed,
+      fixedPaise: 300000,
+      fixedFrom: DateTime.utc(2027),
     );
+    final toPlates = PaymentSetup.of(fixed)
+        .copyWith(charging: Charging.perPlate, pricePaise: 8000);
+
+    test('to a fixed amount starts with the next whole bill', () {
+      final change = PaymentSetup.of(perPlate)
+          .copyWith(charging: Charging.fixed, pricePaise: 300000)
+          .changing(perPlate, january20, pricedMealIds: ['lunch']);
+
+      expect(change.startsOn, february);
+      expect(change.lastBill, isNull);
+      expect(change.terms.fixedFrom, february);
+      expect(
+        change.prices!.map(
+          (price) => (price.mealId, price.startsOn, price.pricePaise),
+        ),
+        [(null, february, 0), ('lunch', february, 0)],
+      );
+    });
+
+    test('to plates first charges the running bill, if it was not', () {
+      final change = toPlates.changing(fixed, january20);
+
+      expect(change.lastBill!.amountPaise, 300000);
+      expect(change.lastBill!.date, DateTime.utc(2027, 1, 31));
+      expect(change.prices!.single.startsOn, february);
+    });
+
+    test('to plates waits for the end of a bill paid in advance', () {
+      final change = toPlates.changing(
+        fixed.copyWith(paysInAdvance: true, fixedFrom: february),
+        january20,
+      );
+
+      expect(change.lastBill, isNull);
+      expect(change.prices!.single.startsOn, february);
+    });
+
+    test('and back again on the same day starts on the same date', () {
+      final first = PaymentSetup.of(perPlate)
+          .copyWith(charging: Charging.fixed, pricePaise: 300000)
+          .changing(perPlate, january20);
+      final second = toPlates.changing(first.terms, january20);
+
+      expect(second.lastBill, isNull);
+      expect(second.prices!.single.startsOn, february);
+    });
+
+    test('to weekly bills charges no day twice', () {
+      final change = PaymentSetup.of(fixed)
+          .withCycle(BillCycle.weekly, january20)
+          .changing(fixed, january20);
+
+      expect(change.lastBill!.date, DateTime.utc(2027, 1, 31));
+      // January 31 is a Sunday, and the weeks start on Mondays.
+      expect(change.startsOn, february);
+      expect(change.prices, isNull);
+      expect(change.terms.billsToCharge(DateTime.utc(2027, 2, 6)), isEmpty);
+      expect(
+        change.terms.billsToCharge(DateTime.utc(2027, 2, 7)).single.from,
+        february,
+      );
+    });
+
+    test('changes nothing else for the same answers, or for plates', () {
+      expect(PaymentSetup.of(fixed).changing(fixed, january20).terms, fixed);
+      final weekly = PaymentSetup.of(perPlate)
+          .withCycle(BillCycle.weekly, january20)
+          .changing(perPlate, january20);
+      expect(weekly.startsOn, isNull);
+      expect(weekly.prices, isNull);
+      expect(weekly.terms.fixedFrom, perPlate.fixedFrom);
+    });
   });
 }

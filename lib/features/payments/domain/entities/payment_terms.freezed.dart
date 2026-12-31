@@ -17,7 +17,7 @@ mixin _$PaymentTerms {
 
  String get vendorId;/// Meals before it do not count.
  DateTime get countFrom;/// Any day on which a bill starts.
- DateTime get billFrom;/// Bills that start before it have their [fixedPaise] already.
+ DateTime get billFrom;/// Bills that start before it are charged already, or not at all.
  DateTime get fixedFrom; Charging get charging;/// The amount of each bill, for [Charging.fixed].
  int? get fixedPaise; bool get paysInAdvance; BillCycle get cycle; int get cycleDays;
 /// Create a copy of PaymentTerms
@@ -232,7 +232,7 @@ class _PaymentTerms extends PaymentTerms {
 @override final  DateTime countFrom;
 /// Any day on which a bill starts.
 @override final  DateTime billFrom;
-/// Bills that start before it have their [fixedPaise] already.
+/// Bills that start before it are charged already, or not at all.
 @override final  DateTime fixedFrom;
 @override@JsonKey() final  Charging charging;
 /// The amount of each bill, for [Charging.fixed].

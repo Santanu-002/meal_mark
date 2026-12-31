@@ -69,7 +69,7 @@ class _HistoryItem extends ConsumerWidget {
               MealsStrings.platesOf(mark.halfPlates),
               ?vendor?.name,
               if (mark.pricePaise case final paise?)
-                MealsStrings.pricedAt(paise),
+                MealsStrings.perPlate(paise),
             ],
             if (mark.isCharged) MealsStrings.stillCharged,
             if (reason != null) note ?? MealsStrings.reasonOf(reason),

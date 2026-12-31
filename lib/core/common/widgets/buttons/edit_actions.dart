@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:meal_mark/core/common/widgets/common_widgets.dart';
-import 'package:meal_mark/features/meals/constants/meals_strings.dart';
+import 'package:meal_mark/core/common/widgets/buttons/app_button.dart';
+import 'package:meal_mark/core/common/widgets/buttons/app_button_row.dart';
+import 'package:meal_mark/core/common/widgets/feedback/confirm_dialog.dart';
+import 'package:meal_mark/core/constants/app_strings.dart';
 
 /// Save, and a remove button that asks first. Both close the page or sheet.
 class EditActions extends StatelessWidget {
@@ -27,7 +29,7 @@ class EditActions extends StatelessWidget {
       context,
       title: removeTitle,
       message: removeMessage,
-      confirmLabel: MealsStrings.remove,
+      confirmLabel: AppStrings.remove,
     );
     if (!isConfirmed) return;
     onRemove!();
@@ -39,12 +41,12 @@ class EditActions extends StatelessWidget {
     secondary: onRemove == null
         ? null
         : AppButton(
-            label: MealsStrings.remove,
+            label: AppStrings.remove,
             variant: AppButtonVariant.errorTonal,
             onPressed: () => _confirmRemove(context),
           ),
     primary: AppButton(
-      label: MealsStrings.save,
+      label: AppStrings.save,
       onPressed: () {
         if (onSave()) Navigator.pop(context);
       },

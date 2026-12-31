@@ -62,6 +62,15 @@ void main() {
     today: today ?? DateTime.utc(2027, 1, 2),
   ).account;
 
+  test('with a fixed amount, a changed price costs nothing extra', () {
+    final result = account(
+      after,
+      marks: [eaten(january).copyWith(pricePaise: 9000)],
+      prices: [eightyRupees.copyWith(pricePaise: 0)],
+    );
+    expect(result.isSettled, isTrue);
+  });
+
   test('an advance for later meals does not hide an earlier due', () {
     final result = account(
       inAdvance,

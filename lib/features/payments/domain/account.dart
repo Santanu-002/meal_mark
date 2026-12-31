@@ -42,7 +42,7 @@ class Account extends Equatable {
       .where((charge) => charge.date.isBefore(date))
       .sumBy((charge) => charge.paise);
 
-  bool get isSettled => totalUnpaid == 0 && advance == 0;
+  bool get isSettled => totalUnpaid == 0 && advance == 0 && unpricedMeals == 0;
 
   @override
   List<Object?> get props => [unpaid, advance, bill, billTotal, unpricedMeals];

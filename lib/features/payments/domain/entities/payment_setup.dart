@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
+import 'package:meal_mark/features/payments/domain/entities/terms_change.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
 
 part 'payment_setup.freezed.dart';
@@ -131,14 +132,30 @@ abstract class PaymentSetup with _$PaymentSetup {
     return terms.copyWith(fixedFrom: terms.billOf(start)?.from ?? start);
   }
 
-  /// [terms] with these answers. If the amount only becomes fixed now, the
-  /// first bill that starts from [today] on is the first with it.
-  PaymentTerms changing(PaymentTerms terms, DateTime today) => _on(terms)
-      .copyWith(
-        fixedFrom: isFixed && terms.charging != Charging.fixed
-            ? today
-            : terms.fixedFrom,
-      );
+  /// Changes [terms] to these answers. The running bill of a fixed amount stays
+  /// as it was, and a new fixed amount starts with a whole bill, so that no
+  /// date is charged twice. The meals in [pricedMealIds] had their own price.
+  TermsChange changing(
+    PaymentTerms terms,
+    DateTime today, {
+    Iterable<String> pricedMealIds = const [],
+  }) {
+    final changed = _on(terms);
+    final isUnaffected = !isFixed && terms.charging != Charging.fixed;
+    if (changed == terms || isUnaffected) return TermsChange(terms: changed);
+
+    final running = terms.openFixedBill(today);
+    final free = running?.to.plusDays(1) ?? terms.fixedFrom.orLater(today);
+    final startsOn = isFixed ? changed.firstBillFrom(free) : free;
+    return TermsChange(
+      terms: changed.copyWith(fixedFrom: startsOn),
+      startsOn: startsOn,
+      lastBill: running == null ? null : terms.fixedEntryOf(running),
+      prices: charging == terms.charging
+          ? null
+          : pricesFrom(startsOn, mealIds: pricedMealIds),
+    );
+  }
 
   PaymentTerms _on(PaymentTerms terms) => terms.copyWith(
     billFrom: billFrom,

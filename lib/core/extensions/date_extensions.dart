@@ -10,6 +10,8 @@ extension DateExtensions on DateTime {
 
   DateTime plusDays(int count) => add(Duration(days: count));
 
+  DateTime orLater(DateTime other) => isAfter(other) ? this : other;
+
   DateRange get wholeMonth =>
       (from: monthAfter(0), to: monthAfter(1).plusDays(-1));
 

@@ -29,6 +29,7 @@ abstract final class MealsStrings {
   static const noProvider = 'No provider';
   static const noProviders =
       'Add who your meals come from, such as a tiffin service, mess or canteen.';
+  static const removedProviders = 'Removed';
   static const removeProvider = 'Remove provider';
   static const removeProviderMessage =
       'Your meals will no longer come from them. Days you already marked and '
@@ -49,8 +50,6 @@ abstract final class MealsStrings {
   static const blankNotTaken = 'Only count days I mark';
   static const blankNotTakenHelp = 'Days left blank will not ask to be marked.';
 
-  static const save = 'Save';
-  static const remove = 'Remove';
   static const nameRequired = 'Enter a name';
   static const nameTaken = 'You already have one with this name';
 
@@ -104,7 +103,7 @@ abstract final class MealsStrings {
   static String takenDays(String provider, String days) =>
       '$days: from $provider. Tap a day to change it.';
 
-  static String pricedAt(int paise) => '${paise.asRupees} a plate';
+  static String perPlate(int paise) => '${paise.asRupees} a plate';
 
   /// Two half plates are one plate.
   static String platesOf(int halves) {

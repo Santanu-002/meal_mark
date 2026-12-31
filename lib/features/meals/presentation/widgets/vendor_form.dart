@@ -9,10 +9,8 @@ import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/entities/week_times.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/edit_actions.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/name_field.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/round_icon.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/vendor_meals_field.dart';
 
 /// The page that adds a vendor, or edits [vendor]: how they look, and which

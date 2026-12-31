@@ -5,8 +5,7 @@ import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/edit_actions.dart';
-import 'package:meal_mark/features/payments/constants/payment_strings.dart';
+import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
 
 /// Adds a payment or something else that changes what a vendor is owed, or
@@ -91,10 +90,10 @@ class _EntrySheetState extends State<EntrySheet> {
 
     return AppSheet(
       title: entry == null && kind == EntryKind.payment
-          ? PaymentStrings.addPayment
+          ? PaymentsStrings.addPayment
           : entry == null
-          ? PaymentStrings.addOther
-          : PaymentStrings.kindOf(kind),
+          ? PaymentsStrings.addOther
+          : PaymentsStrings.kindOf(kind),
       hasSidePadding: false,
       children: [
         Form(
@@ -106,25 +105,25 @@ class _EntrySheetState extends State<EntrySheet> {
               if (widget.kinds.length > 1)
                 SidePadding(
                   child: AppDropdown(
-                    label: PaymentStrings.kind,
+                    label: PaymentsStrings.kind,
                     value: kind,
                     options: widget.kinds,
-                    labelOf: PaymentStrings.kindOf,
+                    labelOf: PaymentsStrings.kindOf,
                     onChanged: (kind) => _change(_entry.copyWith(kind: kind)),
                   ),
                 ),
               SidePadding(
                 child: SideBySide(
                   first: AppMoneyField(
-                    label: PaymentStrings.amount,
+                    label: PaymentsStrings.amount,
                     initialPaise: entry?.amountPaise,
                     onChanged: (paise) =>
                         _change(_entry.copyWith(amountPaise: paise ?? 0)),
                   ),
                   second: AppDateField(
                     label: kind == EntryKind.payment
-                        ? PaymentStrings.paidOn
-                        : PaymentStrings.date,
+                        ? PaymentsStrings.paidOn
+                        : PaymentsStrings.date,
                     value: _entry.date,
                     firstDate: _entry.date.isBefore(earliest)
                         ? _entry.date
@@ -136,23 +135,23 @@ class _EntrySheetState extends State<EntrySheet> {
               ),
               SidePadding(
                 child: AppTextField(
-                  label: PaymentStrings.note,
-                  hint: PaymentStrings.noteHintOf(kind),
+                  label: PaymentsStrings.note,
+                  hint: PaymentsStrings.noteHintOf(kind),
                   controller: _note,
                   maxLength: VendorEntry.maxNoteLength,
                 ),
               ),
               if (kind == EntryKind.payment)
                 AppSwitchField(
-                  label: PaymentStrings.forLater,
-                  help: PaymentStrings.forLaterHelp,
+                  label: PaymentsStrings.forLater,
+                  help: PaymentsStrings.forLaterHelp,
                   value: _isForLater,
                   onChanged: (value) => setState(() => _isForLater = value),
                 ),
               if (_isForLater)
                 SidePadding(
                   child: AppDateField(
-                    label: PaymentStrings.useFrom,
+                    label: PaymentsStrings.useFrom,
                     value: _entry.useFrom,
                     firstDate: earliest,
                     lastDate: widget.today.monthAfter(12),
@@ -163,7 +162,7 @@ class _EntrySheetState extends State<EntrySheet> {
                 ),
               if (_due > 0)
                 AppSwitchField(
-                  label: PaymentStrings.clearFirst(_due),
+                  label: PaymentsStrings.clearFirst(_due),
                   value: _clearsDue,
                   onChanged: (value) => setState(() => _clearsDue = value),
                 ),
@@ -174,8 +173,8 @@ class _EntrySheetState extends State<EntrySheet> {
           child: EditActions(
             onSave: _save,
             onRemove: entry == null ? null : () => widget.onRemoved(entry),
-            removeTitle: PaymentStrings.removeEntryTitle,
-            removeMessage: PaymentStrings.removeEntryMessage,
+            removeTitle: PaymentsStrings.removeEntryTitle,
+            removeMessage: PaymentsStrings.removeEntryMessage,
           ),
         ),
       ],

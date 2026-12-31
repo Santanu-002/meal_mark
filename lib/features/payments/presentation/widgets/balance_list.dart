@@ -6,9 +6,8 @@ import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/round_icon.dart';
-import 'package:meal_mark/features/payments/constants/payment_strings.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/vendor_tile.dart';
+import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
 
 /// Where the user stands with each vendor they pay.
@@ -22,9 +21,7 @@ class BalanceList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final terms = ref.watch(paymentTermsProvider);
     final vendors = ref.watch(vendorsByIdProvider);
-    if (terms.value?.isEmpty ?? false) return const SizedBox.shrink();
 
     return AsyncView(
       value: ref.watch(accountsProvider),
@@ -45,18 +42,14 @@ class BalanceList extends ConsumerWidget {
           spacing: AppSpacing.sm,
           children: [
             Text(
-              PaymentStrings.payments,
+              PaymentsStrings.payments,
               style: context.textTheme.headlineMedium,
             ),
             for (final (vendor, account) in shown)
-              AppCardTile(
+              VendorTile(
+                vendor,
                 key: ValueKey(vendor.id),
-                leading: RoundIcon(
-                  vendor.icon.data,
-                  color: vendor.color.of(context),
-                ),
-                title: vendor.name,
-                subtitle: Text(PaymentStrings.balanceOf(account)),
+                subtitle: PaymentsStrings.balanceOf(account),
                 onTap: () => onOpen(vendor),
               ),
           ],

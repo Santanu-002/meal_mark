@@ -520,14 +520,13 @@ void main() {
       await pumpApp(tester, session: const Guest());
       await tapText(tester, 'I’ll mark them myself');
       await tapText(tester, 'Set up payments');
-      await tapText(tester, 'Sharma');
-      await tapText(tester, 'Set up payments');
       await tester.enterText(field('Price of a plate'), '80');
       await tapText(tester, 'Save');
       expect(find.text('Choose an answer'), findsOneWidget);
       await tapText(tester, 'No, and I have old dues');
       await tester.enterText(field('How much do you owe today?'), '200');
       await tapText(tester, 'Save');
+      await tapText(tester, '₹200 due');
       expect(find.text('Due now'), findsOneWidget);
     }
 
@@ -569,7 +568,7 @@ void main() {
       await tester.enterText(field('How much did you pay?'), '3000');
       await tapText(tester, 'Save');
       expect(find.text('Choose a date'), findsNWidgets(2));
-      for (final label in ['Paid on', 'Use from']) {
+      for (final label in ['Paid on', 'For meals from']) {
         await tapText(tester, label);
         await tester.tap(
           find.descendant(
@@ -612,9 +611,9 @@ void main() {
       expect(find.text('₹200 due'), findsOneWidget);
       await tester.tap(find.byTooltip('Eaten'));
       await tester.pumpAndSettle();
-      expect(find.text('₹200 due · ₹80 so far'), findsOneWidget);
+      expect(find.text('₹200 due · ₹80 on this bill'), findsOneWidget);
 
-      await tapText(tester, '₹200 due · ₹80 so far');
+      await tapText(tester, '₹200 due · ₹80 on this bill');
       await tapText(tester, 'Add a payment');
       await tapText(tester, 'Save');
       expect(find.text('Enter an amount'), findsOneWidget);
@@ -673,7 +672,7 @@ void main() {
       expect(find.textContaining('· Still charged'), findsOneWidget);
       await tester.tapAt(const Offset(20, 20));
       await tester.pumpAndSettle();
-      expect(find.text('₹200 due · ₹95.50 so far'), findsOneWidget);
+      expect(find.text('₹200 due · ₹95.50 on this bill'), findsOneWidget);
     });
 
     testWidgets('can be changed, and stopped', (tester) async {
@@ -683,6 +682,7 @@ void main() {
       expect(find.text('Price of a plate'), findsNothing);
       await tapText(tester, 'Per plate');
       await tapText(tester, 'Fixed amount');
+      expect(find.textContaining('This applies from'), findsOneWidget);
       await tester.enterText(field('Amount of each bill'), '2500');
       await tapText(tester, 'Save');
       expect(find.text('₹2,500 for each bill · Monthly'), findsOneWidget);
@@ -834,7 +834,7 @@ void main() {
     expect(find.text('You removed this provider.'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Sharma Tiffin'), findsNothing);
+    expect(find.text('Removed'), findsOneWidget);
     expect(find.text('Add a provider'), findsOneWidget);
   });
 

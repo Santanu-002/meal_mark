@@ -1,11 +1,11 @@
 import 'package:drift/drift.dart';
-import 'package:uuid/uuid.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/meals/data/datasources/price_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
+import 'package:meal_mark/features/payments/domain/entities/terms_change.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
 
 /// Keeps payments on this device.
@@ -54,6 +54,19 @@ class PaymentLocalDataSource {
     }
   });
 
+  Future<void> change(TermsChange change) => _db.transaction(() async {
+    final TermsChange(:terms, :prices, :startsOn) = change;
+    if (prices != null) {
+      await PriceLocalDataSource(_db)
+          .removePricesOf(terms.vendorId, from: startsOn);
+    }
+    await save(
+      terms: [terms],
+      prices: prices ?? const [],
+      entries: [?change.lastBill],
+    );
+  });
+
   Future<void> removeEntry(String entryId) => (_db.delete(
     _db.vendorEntries,
   )..where((row) => row.id.equals(entryId))).go();
@@ -62,9 +75,7 @@ class PaymentLocalDataSource {
     await (_db.delete(
       _db.vendorEntries,
     )..where((row) => row.vendorId.equals(vendorId))).go();
-    await (_db.delete(
-      _db.vendorPrices,
-    )..where((row) => row.vendorId.equals(vendorId))).go();
+    await PriceLocalDataSource(_db).removePricesOf(vendorId);
     await (_db.delete(
       _db.paymentTermsTable,
     )..where((row) => row.vendorId.equals(vendorId))).go();
@@ -84,25 +95,12 @@ class PaymentLocalDataSource {
         for (final bill in bills) {
           await _db
               .into(_db.vendorEntries)
-              .insertOnConflictUpdate(_toRow(_fixedEntry(terms, bill)));
+              .insertOnConflictUpdate(_toRow(terms.fixedEntryOf(bill)));
         }
         await _saveTerms(terms.copyWith(fixedFrom: bills.last.to.plusDays(1)));
       }
     },
   );
-
-  /// The same bill always gets the same ID, so that syncing cannot repeat it.
-  static VendorEntry _fixedEntry(PaymentTerms terms, DateRange bill) =>
-      VendorEntry(
-        id: const Uuid().v5(
-          Namespace.url.value,
-          '${terms.vendorId}/${bill.from.isoDate}',
-        ),
-        vendorId: terms.vendorId,
-        kind: EntryKind.fixed,
-        amountPaise: terms.fixedPaise!,
-        date: terms.chargeDateOf(bill),
-      );
 
   JoinedSelectStatement _termsWhere(Expression<bool> condition) =>
       _db.select(_db.paymentTermsTable).join([

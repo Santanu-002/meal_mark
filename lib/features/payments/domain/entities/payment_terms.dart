@@ -1,8 +1,10 @@
 import 'dart:math';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:uuid/uuid.dart';
 
 import 'package:meal_mark/core/extensions/date_extensions.dart';
+import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
 
 part 'payment_terms.freezed.dart';
 
@@ -40,7 +42,7 @@ abstract class PaymentTerms with _$PaymentTerms {
     /// Any day on which a bill starts.
     required DateTime billFrom,
 
-    /// Bills that start before it have their [fixedPaise] already.
+    /// Bills that start before it are charged already, or not at all.
     required DateTime fixedFrom,
     @Default(Charging.perPlate) Charging charging,
 
@@ -86,6 +88,27 @@ abstract class PaymentTerms with _$PaymentTerms {
     }
     return bills;
   }
+
+  /// The bill of [today], if its fixed amount is not charged yet.
+  DateRange? openFixedBill(DateTime today) {
+    final bill = charging == Charging.fixed ? billOf(today) : null;
+    return bill == null || bill.from.isBefore(fixedFrom) ? null : bill;
+  }
+
+  /// The first day from [date] on that starts a bill.
+  DateTime firstBillFrom(DateTime date) {
+    final bill = billOf(date);
+    return bill == null || bill.from == date ? date : bill.to.plusDays(1);
+  }
+
+  /// The same bill always gets the same ID, so that syncing cannot repeat it.
+  VendorEntry fixedEntryOf(DateRange bill) => VendorEntry(
+    id: const Uuid().v5(Namespace.url.value, '$vendorId/${bill.from.isoDate}'),
+    vendorId: vendorId,
+    kind: EntryKind.fixed,
+    amountPaise: fixedPaise!,
+    date: chargeDateOf(bill),
+  );
 
   DateTime chargeDateOf(DateRange bill) => paysInAdvance ? bill.from : bill.to;
 

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
-import 'package:meal_mark/features/payments/constants/payment_strings.dart';
+import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
 
@@ -26,27 +26,27 @@ class CycleFields extends StatelessWidget {
     spacing: AppSpacing.md,
     children: [
       AppDropdown(
-        label: PaymentStrings.cycle,
+        label: PaymentsStrings.cycle,
         value: setup.cycle,
         options: [
           for (final cycle in BillCycle.values)
             // A fixed amount is for a bill, so there has to be one.
             if (cycle != BillCycle.none || !setup.isFixed) cycle,
         ],
-        labelOf: PaymentStrings.cycleOf,
+        labelOf: PaymentsStrings.cycleOf,
         onChanged: (cycle) => onChanged(setup.withCycle(cycle, today)),
       ),
       if (setup.cycle == BillCycle.everyDays)
         AppDropdown(
-          label: PaymentStrings.cycleDays,
+          label: PaymentsStrings.cycleDays,
           value: setup.cycleDays,
           options: PaymentTerms.cycleDayOptions,
-          labelOf: PaymentStrings.daysOf,
+          labelOf: PaymentsStrings.daysOf,
           onChanged: (days) => onChanged(setup.copyWith(cycleDays: days)),
         ),
       if (setup.cycle != BillCycle.twiceAMonth && setup.cycle != BillCycle.none)
         AppDateField(
-          label: PaymentStrings.billFrom,
+          label: PaymentsStrings.billFrom,
           value: setup.billFrom,
           firstDate: today.monthAfter(-12),
           lastDate: today.monthAfter(12),

@@ -4,8 +4,8 @@ import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/edit_actions.dart';
-import 'package:meal_mark/features/payments/constants/payment_strings.dart';
+import 'package:meal_mark/features/meals/constants/meals_strings.dart';
+import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/cycle_fields.dart';
@@ -19,7 +19,9 @@ class PaymentForm extends StatefulWidget {
     required this.today,
     required this.onSaved,
     required this.onRemoved,
-    this.isNew = true,
+    this.terms,
+    this.removeTitle = PaymentsStrings.stopTitle,
+    this.removeMessage = PaymentsStrings.stopMessage,
     this.asksCountFrom = false,
     this.others = const {},
     super.key,
@@ -35,8 +37,12 @@ class PaymentForm extends StatefulWidget {
   /// Null if there is nothing to remove yet.
   final VoidCallback? onRemoved;
 
-  /// Whether to ask what was paid before. Later, there are entries for it.
-  final bool isNew;
+  final String removeTitle;
+  final String removeMessage;
+
+  /// What is being changed. For a new vendor, the form also asks what was paid
+  /// before, for which there are entries later.
+  final PaymentTerms? terms;
 
   /// Whether meals of earlier dates are marked already.
   final bool asksCountFrom;
@@ -52,12 +58,14 @@ class _PaymentFormState extends State<PaymentForm> {
   final _form = GlobalKey<FormState>();
 
   // These stay the same while the page closes after saving.
-  late final _isNew = widget.isNew;
+  late final _terms = widget.terms;
   late final _original = widget.setup;
   late PaymentSetup _setup = widget.setup;
 
   /// A new one makes the amount field show the amount of [_setup] again.
   var _amountKey = UniqueKey();
+
+  bool get _isNew => _terms == null;
 
   void _change(PaymentSetup setup) => setState(() => _setup = setup);
 
@@ -75,6 +83,10 @@ class _PaymentFormState extends State<PaymentForm> {
   @override
   Widget build(BuildContext context) {
     final isFixed = _setup.isFixed;
+    final startsOn = switch (_terms) {
+      final terms? => _setup.changing(terms, widget.today).startsOn,
+      null => null,
+    };
 
     return AppScaffold(
       title: widget.vendorName,
@@ -82,8 +94,8 @@ class _PaymentFormState extends State<PaymentForm> {
       footer: EditActions(
         onSave: _save,
         onRemove: widget.onRemoved,
-        removeTitle: PaymentStrings.stopTitle,
-        removeMessage: PaymentStrings.stopMessage,
+        removeTitle: widget.removeTitle,
+        removeMessage: widget.removeMessage,
       ),
       body: Form(
         key: _form,
@@ -99,16 +111,16 @@ class _PaymentFormState extends State<PaymentForm> {
                       in widget.others.entries)
                     AppActionChip(
                       icon: Icons.copy_rounded,
-                      label: PaymentStrings.sameAs(name),
+                      label: PaymentsStrings.sameAs(name),
                       onPressed: () => _changeWithAmount(_setup.like(other)),
                     ),
                 ],
               ),
             AppDropdown(
-              label: PaymentStrings.charging,
+              label: PaymentsStrings.charging,
               value: _setup.charging,
               options: Charging.values,
-              labelOf: PaymentStrings.chargingOf,
+              labelOf: PaymentsStrings.chargingOf,
               onChanged: (charging) => _changeWithAmount(
                 _setup.charged(charging, _original, widget.today),
               ),
@@ -118,10 +130,13 @@ class _PaymentFormState extends State<PaymentForm> {
               AppMoneyField(
                 key: _amountKey,
                 label: isFixed
-                    ? PaymentStrings.billAmount
-                    : PaymentStrings.platePrice,
-                helper: isFixed ? null : PaymentStrings.platePriceHelp,
-                isRequired: isFixed,
+                    ? PaymentsStrings.billAmount
+                    : MealsStrings.platePrice,
+                // Without one, plates would stay free after a fixed amount.
+                isRequired: isFixed || !_isNew,
+                helper: isFixed || !_isNew
+                    ? null
+                    : PaymentsStrings.platePriceHelp,
                 initialPaise: _setup.pricePaise,
                 onChanged: (paise) =>
                     _change(_setup.copyWith(pricePaise: paise)),
@@ -129,7 +144,7 @@ class _PaymentFormState extends State<PaymentForm> {
             CycleFields(setup: _setup, today: widget.today, onChanged: _change),
             if (widget.asksCountFrom && _isNew)
               AppDateField(
-                label: PaymentStrings.countFrom,
+                label: PaymentsStrings.countFrom,
                 value: _setup.countFrom,
                 firstDate: widget.today.monthAfter(-12),
                 lastDate: widget.today,
@@ -144,15 +159,21 @@ class _PaymentFormState extends State<PaymentForm> {
               )
             else
               AppDropdown(
-                label: PaymentStrings.timing,
+                label: PaymentsStrings.timing,
                 value: _setup.paysInAdvance,
                 options: const [true, false],
                 labelOf: (value) =>
-                    PaymentStrings.timingOf(paysInAdvance: value),
+                    PaymentsStrings.timingOf(paysInAdvance: value),
                 onChanged: (value) => _change(
                   _setup.copyWith(
                     paid: value ? PaidAnswer.later : PaidAnswer.after,
                   ),
+                ),
+              ),
+            if (startsOn != null)
+              Text(
+                PaymentsStrings.appliesFrom(
+                  MaterialLocalizations.of(context).formatShortDate(startsOn),
                 ),
               ),
           ],

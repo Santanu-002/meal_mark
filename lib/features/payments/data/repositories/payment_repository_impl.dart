@@ -4,6 +4,7 @@ import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/payments/data/datasources/payment_local_datasource.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
+import 'package:meal_mark/features/payments/domain/entities/terms_change.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
 import 'package:meal_mark/features/payments/domain/repositories/payment_repository.dart';
 
@@ -28,6 +29,10 @@ class PaymentRepositoryImpl implements PaymentRepository {
   }) => runCatchingUnit(
     () => _local.save(terms: terms, prices: prices, entries: entries),
   );
+
+  @override
+  Future<Result<Unit>> change(TermsChange change) =>
+      runCatchingUnit(() => _local.change(change));
 
   @override
   Future<Result<Unit>> removeEntry(String entryId) =>

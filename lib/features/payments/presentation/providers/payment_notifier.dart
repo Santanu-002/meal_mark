@@ -35,16 +35,13 @@ class PaymentNotifier extends AsyncNotifier<void> with ActionRunner {
 
   /// Earlier meals keep their prices.
   Future<bool> change(PaymentTerms terms, PaymentSetup setup) {
-    final today = ref.read(todayProvider);
     final prices = ref.read(vendorPricesProvider).value ?? const [];
-    return run(
-      () => _repository.save(
-        terms: [setup.changing(terms, today)],
-        prices: setup.charging == terms.charging
-            ? const []
-            : setup.pricesFrom(today, mealIds: _mealsOf(terms, prices)),
-      ),
+    final change = setup.changing(
+      terms,
+      ref.read(todayProvider),
+      pricedMealIds: _mealsOf(terms, prices),
     );
+    return run(() => _repository.change(change));
   }
 
   static Iterable<String> _mealsOf(

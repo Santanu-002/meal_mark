@@ -5,9 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/round_icon.dart';
-import 'package:meal_mark/features/payments/constants/payment_strings.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/vendor_tile.dart';
+import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/survey/constants/survey_strings.dart';
 import 'package:meal_mark/features/survey/presentation/providers/survey_providers.dart';
@@ -20,8 +19,8 @@ class PaymentsStep extends ConsumerWidget {
   final ValueChanged<Vendor> onOpenPayment;
 
   static String _summaryOf(PaymentSetup? setup) => setup == null
-      ? PaymentStrings.notSetUp
-      : PaymentStrings.summaryOf(
+      ? PaymentsStrings.notSetUp
+      : PaymentsStrings.summaryOf(
           setup.charging,
           setup.pricePaise,
           setup.cycle,
@@ -44,7 +43,7 @@ class PaymentsStep extends ConsumerWidget {
           options: const [true, false],
           titleOf: (isTracked) => isTracked
               ? SurveyStrings.trackPayments
-              : PaymentStrings.justMeals,
+              : PaymentsStrings.justMeals,
           messageOf: (isTracked) => isTracked
               ? SurveyStrings.trackPaymentsHelp
               : SurveyStrings.justMealsHelp,
@@ -54,23 +53,17 @@ class PaymentsStep extends ConsumerWidget {
         if (draft.tracksPayments) ...[
           const SizedBox(height: AppSpacing.lg),
           LabeledField(
-            label: PaymentStrings.howYouPay,
+            label: PaymentsStrings.howYouPay,
             child: Column(
               spacing: AppSpacing.sm,
               children: [
                 for (final vendor in draft.vendors)
-                  AppCardTile(
+                  VendorTile(
+                    vendor,
                     key: ValueKey(vendor.id),
-                    leading: RoundIcon(
-                      vendor.icon.data,
-                      color: vendor.color.of(context),
-                    ),
-                    title: vendor.name,
-                    subtitle: Text(
-                      _summaryOf(
-                        draft.payments.firstOrNullWhere(
-                          (setup) => setup.vendorId == vendor.id,
-                        ),
+                    subtitle: _summaryOf(
+                      draft.payments.firstOrNullWhere(
+                        (setup) => setup.vendorId == vendor.id,
                       ),
                     ),
                     onTap: () => onOpenPayment(vendor),

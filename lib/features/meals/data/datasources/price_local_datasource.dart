@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 
 /// Keeps what vendors ask for a plate on this device.
@@ -49,6 +50,17 @@ class PriceLocalDataSource {
           ).toCompanion(false),
         );
   });
+
+  /// Removes what [vendorId] charges from a date on, or all of it.
+  Future<void> removePricesOf(String vendorId, {DateTime? from}) =>
+      (_db.delete(_db.vendorPrices)..where((row) {
+            final isTheirs = row.vendorId.equals(vendorId);
+            return from == null
+                ? isTheirs
+                : isTheirs &
+                      row.startsOn.isBiggerOrEqual(Variable(from.isoDate));
+          }))
+          .go();
 
   Future<void> removePrice(String priceId) => (_db.delete(
     _db.vendorPrices,

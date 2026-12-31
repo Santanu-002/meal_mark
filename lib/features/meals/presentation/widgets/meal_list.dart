@@ -7,7 +7,6 @@ import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/week_times.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/round_icon.dart';
 
 /// Meals that can be opened, and dragged into another order: by the handle, or
 /// anywhere after a long press.

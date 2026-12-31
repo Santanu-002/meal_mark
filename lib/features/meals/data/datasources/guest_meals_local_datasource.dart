@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/core/extensions/date_extensions.dart';
 
 /// Changes who owns the meals, vendors and days off on this device. Their marks and
 /// history go with them.
@@ -33,8 +34,23 @@ class GuestMealsLocalDataSource {
               (row) => row.ownerId.equals(from) & row.autoFrom.isNotNull(),
             ))
             .write(MealsCompanion(autoFrom: Value(DateTime.now())));
+        await _skipFixedBillsOf(from);
         await move(from: from, to: to);
       });
+
+  /// Bills that started while those meals did not count are not charged.
+  Future<void> _skipFixedBillsOf(String ownerId) {
+    final today = DateTime.now().dateOnly;
+    final vendorIds = _db.selectOnly(_db.vendors)
+      ..addColumns([_db.vendors.id])
+      ..where(_db.vendors.ownerId.equals(ownerId));
+    return (_db.update(_db.paymentTermsTable)..where(
+          (row) =>
+              row.vendorId.isInQuery(vendorIds) &
+              row.fixedFrom.isSmallerThan(Variable(today.isoDate)),
+        ))
+        .write(PaymentTermsTableCompanion(fixedFrom: Value(today)));
+  }
 
   Future<void> archive(String ownerId) => _db.transaction(() async {
     await _updateMeals(ownerId, const MealsCompanion(isArchived: Value(true)));

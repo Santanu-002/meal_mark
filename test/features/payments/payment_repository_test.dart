@@ -3,9 +3,12 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/core/extensions/date_extensions.dart';
+import 'package:meal_mark/features/meals/data/datasources/guest_meals_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/price_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
+import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/payments/data/datasources/payment_local_datasource.dart';
 import 'package:meal_mark/features/payments/data/models/payment_setup_model.dart';
 import 'package:meal_mark/features/payments/data/repositories/payment_repository_impl.dart';
@@ -88,8 +91,8 @@ void main() {
 
   test('clears a value that no longer applies', () async {
     await save(fixed);
+    await payments.change(perPlate.changing(fixed.newTerms, january));
     await payments.save(
-      terms: [perPlate.changing(fixed.newTerms, january)],
       entries: [
         VendorEntry(
           id: 'a',
@@ -101,11 +104,35 @@ void main() {
         ),
       ],
     );
-    final [entry] = await entries();
+    final entry = (await entries()).firstWhere((entry) => entry.id == 'a');
     await payments.save(entries: [entry.copyWith(useFrom: null)]);
 
     expect((await payments.watchTerms('me').first).single.fixedPaise, isNull);
-    expect((await entries()).single.useFrom, isNull);
+    expect((await entries()).map((entry) => entry.useFrom), [null, null]);
+  });
+
+  test('a new way of charging replaces only later prices', () async {
+    await save(perPlate);
+    await payments.save(
+      prices: [
+        for (final startsOn in [march5, DateTime.utc(2026, 5)])
+          VendorPrice(
+            id: startsOn.isoDate,
+            vendorId: 'sharma',
+            startsOn: startsOn,
+            pricePaise: 9000,
+          ),
+      ],
+    );
+    await payments.change(
+      fixed.changing(perPlate.newTerms, DateTime.utc(2026, 3, 10)),
+    );
+
+    final prices = await PriceLocalDataSource(database).watchPrices('me').first;
+    expect(
+      [for (final price in prices) (price.startsOn, price.pricePaise)],
+      [(DateTime.utc(2026, 4), 0), (march5, 9000), (january, 8000)],
+    );
   });
 
   group('fixed amounts', () {
@@ -137,6 +164,15 @@ void main() {
         250000,
         250000,
       ]);
+    });
+
+    test('skip the time another account was used', () async {
+      await save(fixed);
+      await GuestMealsLocalDataSource(database).replace(from: 'me', to: '1');
+      await payments.chargeFixed('1', DateTime.now().dateOnly);
+
+      expect(await payments.watchTerms('1').first, hasLength(1));
+      expect(await entries('1'), isEmpty);
     });
 
     test('stop when the vendor is removed', () async {

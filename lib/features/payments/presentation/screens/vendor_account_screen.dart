@@ -7,7 +7,7 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
-import 'package:meal_mark/features/payments/constants/payment_strings.dart';
+import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/account_details.dart';
 
@@ -57,7 +57,12 @@ class VendorAccountScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.lg,
             children: [
-              if (vendor.isArchived) const Text(PaymentStrings.removedProvider),
+              if (vendor.isArchived)
+                Text(
+                  terms == null
+                      ? PaymentsStrings.removedProvider
+                      : PaymentsStrings.removedWithPayments,
+                ),
               if ((terms, accounts[vendor.id]) case (
                 final terms?,
                 final account?,
@@ -69,11 +74,11 @@ class VendorAccountScreen extends ConsumerWidget {
                 )
               else if (!vendor.isArchived)
                 AppMessageCard(
-                  title: PaymentStrings.offerTitle,
-                  message: PaymentStrings.offerMessage,
+                  title: PaymentsStrings.offerTitle,
+                  message: PaymentsStrings.offerMessage,
                   actions: [
                     AppButton(
-                      label: PaymentStrings.setUp,
+                      label: PaymentsStrings.setUp,
                       variant: AppButtonVariant.tonal,
                       onPressed: () => onEditTerms(vendor),
                     ),

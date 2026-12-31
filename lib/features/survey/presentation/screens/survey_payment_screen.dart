@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
+import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/payment_form.dart';
 import 'package:meal_mark/features/survey/presentation/providers/survey_providers.dart';
@@ -36,6 +37,8 @@ class SurveyPaymentScreen extends ConsumerWidget {
             other.name: setup,
       },
       onSaved: survey.savePayment,
+      removeTitle: PaymentsStrings.removeSetupTitle,
+      removeMessage: PaymentsStrings.removeSetupMessage,
       onRemoved: setup == null ? null : () => survey.removePayment(vendor.id),
     );
   }

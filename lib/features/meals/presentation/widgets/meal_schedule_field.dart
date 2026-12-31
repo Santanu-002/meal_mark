@@ -8,7 +8,6 @@ import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/entities/week_times.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/different_time_row.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/round_icon.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/time_button.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/weekday_names.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/weekday_tile.dart';

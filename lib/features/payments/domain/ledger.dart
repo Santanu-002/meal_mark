@@ -106,15 +106,11 @@ class Ledger {
 
   /// Null if the price is not known.
   int? _costOf(MealMark mark) {
-    final price =
-        mark.pricePaise ??
-        prices
-            .find(
-              vendorId: terms.vendorId,
-              mealId: mark.mealId,
-              date: mark.date,
-            )
-            ?.pricePaise;
+    final usual = prices
+        .find(vendorId: terms.vendorId, mealId: mark.mealId, date: mark.date)
+        ?.pricePaise;
+    // With a fixed amount, no plate costs extra.
+    final price = usual == 0 ? 0 : mark.pricePaise ?? usual;
     return price == null
         ? null
         : (price * mark.halfPlates / Meal.onePlate).round();

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
-import 'package:meal_mark/features/payments/constants/payment_strings.dart';
+import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/account.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
@@ -59,11 +59,11 @@ class AccountDetails extends ConsumerWidget {
           spacing: AppSpacing.sm,
           children: [
             AppButton(
-              label: PaymentStrings.addPayment,
+              label: PaymentsStrings.addPayment,
               onPressed: () => open(const [EntryKind.payment]),
             ),
             AppButton(
-              label: PaymentStrings.addOther,
+              label: PaymentsStrings.addOther,
               variant: AppButtonVariant.tonal,
               onPressed: () => open(EntryKind.otherThanPayment),
             ),
@@ -71,9 +71,9 @@ class AccountDetails extends ConsumerWidget {
         ),
         AppCardTile(
           leading: const Icon(Icons.receipt_long_rounded),
-          title: PaymentStrings.howYouPay,
+          title: PaymentsStrings.howYouPay,
           subtitle: Text(
-            PaymentStrings.summaryOf(
+            PaymentsStrings.summaryOf(
               terms.charging,
               terms.fixedPaise,
               terms.cycle,

@@ -6,10 +6,10 @@ import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
+import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/edit_actions.dart';
-import 'package:meal_mark/features/payments/constants/payment_strings.dart';
+import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 
 /// Adds a price that starts on a date, or edits [price].
 class PriceSheet extends StatefulWidget {
@@ -66,7 +66,9 @@ class _PriceSheetState extends State<PriceSheet> {
     final earliest = widget.today.monthAfter(-12);
 
     return AppSheet(
-      title: price == null ? PaymentStrings.addPrice : PaymentStrings.editPrice,
+      title: price == null
+          ? PaymentsStrings.addPrice
+          : PaymentsStrings.editPrice,
       children: [
         Form(
           key: _form,
@@ -76,13 +78,13 @@ class _PriceSheetState extends State<PriceSheet> {
             children: [
               SideBySide(
                 first: AppMoneyField(
-                  label: PaymentStrings.platePrice,
+                  label: MealsStrings.platePrice,
                   initialPaise: _paise,
                   canBeZero: true,
                   onChanged: (paise) => _paise = paise,
                 ),
                 second: AppDateField(
-                  label: PaymentStrings.startsOn,
+                  label: PaymentsStrings.startsOn,
                   value: _startsOn,
                   firstDate: price?.startsOn.isBefore(earliest) ?? false
                       ? price!.startsOn
@@ -94,10 +96,10 @@ class _PriceSheetState extends State<PriceSheet> {
               ),
               if (meals.length > 1)
                 AppDropdown<Meal?>(
-                  label: PaymentStrings.pricedMeal,
+                  label: PaymentsStrings.pricedMeal,
                   value: meals.firstOrNullWhere((meal) => meal.id == _mealId),
                   options: [null, ...meals],
-                  labelOf: (meal) => meal?.name ?? PaymentStrings.allMeals,
+                  labelOf: (meal) => meal?.name ?? PaymentsStrings.allMeals,
                   onChanged: (meal) => setState(() => _mealId = meal?.id),
                 ),
             ],
@@ -106,8 +108,8 @@ class _PriceSheetState extends State<PriceSheet> {
         EditActions(
           onSave: _save,
           onRemove: price == null ? null : () => widget.onRemoved(price),
-          removeTitle: PaymentStrings.removePriceTitle,
-          removeMessage: PaymentStrings.removePriceMessage,
+          removeTitle: PaymentsStrings.removePriceTitle,
+          removeMessage: PaymentsStrings.removePriceMessage,
         ),
       ],
     );

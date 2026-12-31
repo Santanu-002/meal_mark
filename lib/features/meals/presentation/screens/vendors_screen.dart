@@ -7,6 +7,7 @@ import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/vendor_list.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/vendor_tile.dart';
 
 /// Settings for who the user's meals come from.
 class VendorsScreen extends ConsumerWidget {
@@ -26,18 +27,36 @@ class VendorsScreen extends ConsumerWidget {
       body: AsyncView(
         value: ref.watch(vendorsProvider),
         onRetry: () => ref.invalidate(vendorsProvider),
-        builder: (_) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.md,
-          children: [
-            if (vendors.isEmpty) const Text(MealsStrings.noProviders),
-            VendorList(
-              meals: ref.watch(activeMealsProvider),
-              vendors: vendors,
-              onOpen: onOpen,
-            ),
-          ],
-        ),
+        builder: (allVendors) {
+          final removed = allVendors.where((vendor) => vendor.isArchived);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.md,
+            children: [
+              if (vendors.isEmpty) const Text(MealsStrings.noProviders),
+              VendorList(
+                meals: ref.watch(activeMealsProvider),
+                vendors: vendors,
+                onOpen: onOpen,
+              ),
+              if (removed.isNotEmpty)
+                LabeledField(
+                  label: MealsStrings.removedProviders,
+                  child: Column(
+                    spacing: AppSpacing.sm,
+                    children: [
+                      for (final vendor in removed)
+                        VendorTile(
+                          vendor,
+                          key: ValueKey(vendor.id),
+                          onTap: () => onOpen(vendor),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }

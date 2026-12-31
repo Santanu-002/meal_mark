@@ -63,7 +63,7 @@ class _PriceDialogState extends State<_PriceDialog> {
         onPressed: () => Navigator.pop(context),
       ),
       AppButton(
-        label: MealsStrings.save,
+        label: AppStrings.save,
         variant: AppButtonVariant.text,
         onPressed: () {
           if (_form.validate()) Navigator.pop(context, _paise);

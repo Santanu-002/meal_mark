@@ -14,7 +14,6 @@ import 'package:meal_mark/features/meals/presentation/providers/meals_providers.
 import 'package:meal_mark/features/meals/presentation/widgets/mark_sheet.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_colors.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/round_icon.dart';
 
 /// A meal on a date. It can be marked in one tap, or opened for more.
 class DayMealTile extends ConsumerWidget {
