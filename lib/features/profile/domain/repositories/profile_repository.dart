@@ -13,6 +13,11 @@ abstract interface class ProfileRepository {
   /// an account has a name, the guest's is forgotten.
   Future<void> saveName(String userId, String name);
 
+  /// Gives the guest's name to an account, and the next [sync] sends it. If the
+  /// account has a name already, that stays unless the guest's [replaces] it.
+  /// False if nothing changes for the account.
+  Future<bool> moveGuestName(String userId, {required bool replaces});
+
   /// Copies an account's name to the guest on this device before sign-out.
   Future<void> copyToGuest(String userId);
 

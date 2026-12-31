@@ -51,18 +51,54 @@ void main() {
     expect(await stored('another user'), isNull);
   });
 
-  test('keeps the name of a guest until an account has one', () async {
-    await repository.saveName(Guest.id, 'Ravi');
-    expect((await stored(Guest.id))?.displayName, 'Ravi');
+  group('the name of a guest', () {
+    setUp(() async {
+      await repository.saveName(Guest.id, 'Ravi');
+      when(() => remote.saveName('Ravi', cancelled: any(named: 'cancelled')))
+          .thenAnswer((_) async => const Profile(id: '1', displayName: 'Ravi'));
+    });
 
-    when(() => remote.getProfile(cancelled: any(named: 'cancelled')))
-        .thenAnswer((_) async => const Profile(id: '1'));
-    await sync();
-    expect((await stored(Guest.id))?.displayName, 'Ravi');
+    test('stays theirs until it is given to an account', () async {
+      await sync();
 
-    await repository.saveName('1', 'Ravi');
-    expect(await stored(Guest.id), isNull);
-    expect((await stored('1'))?.displayName, 'Ravi');
+      expect((await stored(Guest.id))?.displayName, 'Ravi');
+      expect(await stored('1'), asha);
+    });
+
+    test('replaces the one of the account', () async {
+      await sync();
+      expect(await repository.moveGuestName('1', replaces: true), isTrue);
+      expect(await stored(Guest.id), isNull);
+      expect((await stored('1'))?.displayName, 'Ravi');
+
+      await sync();
+      verify(() => remote.saveName('Ravi', cancelled: any(named: 'cancelled')))
+          .called(1);
+    });
+
+    test('is dropped if the account keeps its own', () async {
+      await sync();
+      expect(await repository.moveGuestName('1', replaces: false), isFalse);
+
+      expect(await stored(Guest.id), isNull);
+      expect(await stored('1'), asha);
+    });
+
+    test('is used if the account has none', () async {
+      when(() => remote.getProfile(cancelled: any(named: 'cancelled')))
+          .thenAnswer((_) async => const Profile(id: '1'));
+      await sync();
+      expect(await repository.moveGuestName('1', replaces: false), isTrue);
+
+      expect((await stored('1'))?.displayName, 'Ravi');
+    });
+
+    test('comes back on signing out', () async {
+      await sync();
+      await repository.copyToGuest('1');
+
+      expect((await stored(Guest.id))?.displayName, 'Asha');
+    });
   });
 
   test('tells listeners about changes', () async {

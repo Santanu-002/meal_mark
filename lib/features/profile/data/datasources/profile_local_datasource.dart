@@ -32,6 +32,21 @@ class ProfileLocalDataSource {
   Future<void> removeProfile(String userId) =>
       (_db.delete(_db.profiles)..where((row) => row.id.equals(userId))).go();
 
+  /// Gives the guest's name to [userId]. One that they have already stays, unless
+  /// it [replaces] that. False if nothing changes for them.
+  Future<bool> moveGuestName(String userId, {required bool replaces}) =>
+      _db.transaction(() async {
+        final guest = await _select(Guest.id).getSingleOrNull();
+        final name = guest?.displayName;
+        if (name == null) return false;
+
+        await removeProfile(Guest.id);
+        final own = await _select(userId).getSingleOrNull();
+        if (own?.displayName != null && !replaces) return false;
+        await saveUnsentName(userId, name);
+        return true;
+      });
+
   /// Lets the guest go on with the name of [userId].
   Future<void> copyToGuest(String userId) => _db.transaction(() async {
     final own = await _select(userId).getSingleOrNull();

@@ -6,6 +6,7 @@ import 'package:meal_mark/app/router/routes/app_route.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/theme/app_theme.dart';
+import 'package:meal_mark/features/home/presentation/providers/guest_profile_trigger.dart';
 import 'package:meal_mark/features/home/presentation/providers/picture_sync_trigger.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
@@ -21,6 +22,7 @@ class MealMarkApp extends ConsumerWidget {
       // Keeps syncing on every screen, and once the app is closed.
       ..listen(syncWorkerProvider, (_, _) {})
       ..listen(syncJobProvider, (_, _) {})
+      ..listen(guestProfileTriggerProvider, (_, _) {})
       ..listen(pictureSyncTriggerProvider, (_, _) {})
       // Tells the user once they are marked, and shows that day if they ask.
       ..listen(markNoticeProvider, (_, _) {})

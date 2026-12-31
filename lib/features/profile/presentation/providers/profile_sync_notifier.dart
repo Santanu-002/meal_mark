@@ -37,6 +37,17 @@ class ProfileSyncNotifier extends AsyncNotifier<void> {
     ref.invalidateSelf();
   }
 
+  /// Lets the account go on with the name from before signing in. With
+  /// [replaces], even if it has one.
+  Future<void> moveFromGuest({required bool replaces}) async {
+    final session = ref.read(sessionProvider);
+    if (session is! SignedIn) return;
+    final hasMoved = await ref
+        .read(profileRepositoryProvider)
+        .moveGuestName(session.userId, replaces: replaces);
+    if (hasMoved && ref.mounted) ref.invalidateSelf();
+  }
+
   Future<void> copyToGuest() async {
     final ownerId = ref.read(ownerIdProvider);
     if (ownerId == null || ownerId == Guest.id) return;

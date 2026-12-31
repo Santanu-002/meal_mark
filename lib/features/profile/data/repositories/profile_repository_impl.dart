@@ -23,6 +23,10 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
+  Future<bool> moveGuestName(String userId, {required bool replaces}) =>
+      _local.moveGuestName(userId, replaces: replaces);
+
+  @override
   Future<void> copyToGuest(String userId) => _local.copyToGuest(userId);
 
   @override
@@ -33,7 +37,6 @@ class ProfileRepositoryImpl implements ProfileRepository {
             ? await _remote.getProfile(cancelled: cancelled)
             : await _remote.saveName(unsentName, cancelled: cancelled);
         await _local.saveSynced(latest, sentName: unsentName);
-        if (latest.isRegistered) await _local.removeProfile(Guest.id);
         return unit;
       });
 }

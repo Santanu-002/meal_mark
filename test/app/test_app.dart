@@ -82,6 +82,8 @@ class TestApp {
       ),
     );
     when(() => profiles.copyToGuest(any())).thenAnswer((_) async {});
+    when(() => profiles.moveGuestName(any(), replaces: any(named: 'replaces')))
+        .thenAnswer((_) async => false);
     when(() => profiles.watch('1')).thenAnswer((_) => stored.stream);
     when(() => auth.signOut()).thenAnswer((_) async => right(unit));
   }
@@ -135,6 +137,7 @@ class TestApp {
   Future<ProviderContainer> createContainer({
     UserSession session = const SignedIn('1'),
     Stream<UserSession>? changes,
+    ProfileRepository? profileRepository,
   }) async {
     when(() => auth.session).thenReturn(session);
     when(() => auth.watchSession())
@@ -143,7 +146,9 @@ class TestApp {
       retry: (_, _) => null,
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
-        profileRepositoryProvider.overrideWithValue(profiles),
+        profileRepositoryProvider.overrideWithValue(
+          profileRepository ?? profiles,
+        ),
         pictureRemoteDataSourceProvider.overrideWithValue(pictures),
         picturePickerDataSourceProvider.overrideWithValue(picker),
         appDatabaseProvider.overrideWithValue(database),
@@ -163,13 +168,18 @@ class TestApp {
     WidgetTester tester, {
     UserSession session = const SignedOut(),
     Stream<UserSession>? changes,
+    ProfileRepository? profileRepository,
     bool settle = true,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 844)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final container = await createContainer(session: session, changes: changes);
+    final container = await createContainer(
+      session: session,
+      changes: changes,
+      profileRepository: profileRepository,
+    );
     // Startup waits for this behind the splash screen.
     var isLoaded = false;
     final loading = AppBootstrap.loadFirstScreen(container)

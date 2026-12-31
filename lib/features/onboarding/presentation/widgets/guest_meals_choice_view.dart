@@ -9,9 +9,10 @@ import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/onboarding/constants/onboarding_strings.dart';
 import 'package:meal_mark/features/onboarding/presentation/widgets/onboarding_question.dart';
+import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 
 /// Asks what to keep when both the account and this phone have meals. The other
-/// side is removed.
+/// side is removed, together with its name and picture.
 class GuestMealsChoiceView extends ConsumerStatefulWidget {
   const GuestMealsChoiceView({super.key});
 
@@ -28,13 +29,19 @@ class _GuestMealsChoiceViewState extends ConsumerState<GuestMealsChoiceView> {
 
   Future<void> _useBackup() async {
     final meals = ref.read(guestMealsProvider.notifier);
+    final profile = ref.read(profileSyncProvider.notifier);
+    final picture = ref.read(pictureSyncProvider.notifier);
     final isConfirmed = await showConfirmDialog(
       context,
       title: MealsStrings.keepAccountMealsTitle,
       message: MealsStrings.keepAccountMealsMessage,
       confirmLabel: MealsStrings.replace,
     );
-    if (isConfirmed) await meals.keepAccountMeals();
+    if (!isConfirmed) return;
+    // Only for an account that has none.
+    await profile.moveFromGuest(replaces: false);
+    await picture.moveFromGuest(replaces: false);
+    await meals.keepAccountMeals();
   }
 
   Future<void> _replaceBackup() async {

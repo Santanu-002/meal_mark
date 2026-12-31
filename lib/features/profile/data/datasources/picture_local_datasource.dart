@@ -60,17 +60,27 @@ class PictureLocalDataSource {
         );
   });
 
-  /// Gives the guest's picture to [ownerId], unless they have one.
-  Future<void> moveGuestPicture(String ownerId) => _db.transaction(() async {
+  /// Gives the guest's picture to [ownerId]. One that they have already stays,
+  /// unless it [replaces] that.
+  Future<void> moveGuestPicture(
+    String ownerId, {
+    required bool replaces,
+  }) => _db.transaction(() async {
     final guest = await getPicture(Guest.id);
     if (guest == null) return;
+    await _remove(Guest.id);
+
     final own = await getPicture(ownerId);
-    if (guest.bytes != null && own?.bytes == null) {
+    if (replaces) {
+      // Without a picture, the guest only removed the account's if this
+      // device had it.
+      if (guest.bytes == null && own == null) return;
+      await _save(ownerId, guest.bytes, isUnsent: true);
+    } else if (guest.bytes != null && own?.bytes == null) {
       // The account may have one that this device does not know. If the user
       // removed that here, this one replaces it.
       await _save(ownerId, guest.bytes, isUnsent: own != null);
     }
-    await _remove(Guest.id);
   });
 
   /// Copies an account's picture to guest on this device before sign-out so the

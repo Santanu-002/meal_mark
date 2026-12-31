@@ -230,7 +230,7 @@ void main() {
     setUp(() => choose(beach, as: Guest.id));
 
     test('goes with them to an account without one', () async {
-      await phone.moveGuestPicture('1');
+      await phone.moveGuestPicture('1', replaces: false);
       expect(await shown(to: Guest.id), isNull);
       expect(await shown(), beach);
 
@@ -238,9 +238,44 @@ void main() {
       expect(server.pictures['1']!.bytes, beach);
     });
 
-    test('makes way for the one of the account', () async {
+    test('replaces the one of the account', () async {
       server.put('1', forest);
-      await phone.moveGuestPicture('1');
+      await choose(forest);
+      await phone.moveGuestPicture('1', replaces: true);
+      expect(await shown(to: Guest.id), isNull);
+
+      await sync();
+
+      expect(await shown(), beach);
+      expect(server.pictures['1']!.bytes, beach);
+    });
+
+    test('also if they removed theirs after signing out', () async {
+      await choose(forest);
+      await sync();
+      await phone.copyToGuest('1');
+      await phone.remove(Guest.id);
+
+      await phone.moveGuestPicture('1', replaces: true);
+      await sync();
+
+      expect(await shown(), isNull);
+      expect(server.pictures, isEmpty);
+    });
+
+    test('changes nothing if they never had one here', () async {
+      server.put('1', forest);
+      await phone.remove(Guest.id);
+      await phone.moveGuestPicture('1', replaces: true);
+
+      await sync();
+
+      expect(await shown(), forest);
+    });
+
+    test('makes way for the one of the account with its backup', () async {
+      server.put('1', forest);
+      await phone.moveGuestPicture('1', replaces: false);
 
       await sync();
 
@@ -248,10 +283,10 @@ void main() {
       expect(server.pictures['1']!.bytes, forest);
     });
 
-    test('is dropped if the account has one on this phone', () async {
+    test('is dropped if that is on this phone already', () async {
       await choose(forest);
 
-      await phone.moveGuestPicture('1');
+      await phone.moveGuestPicture('1', replaces: false);
 
       expect(await shown(), forest);
       expect(await shown(to: Guest.id), isNull);
@@ -262,7 +297,7 @@ void main() {
       await sync();
       await phone.remove('1');
 
-      await phone.moveGuestPicture('1');
+      await phone.moveGuestPicture('1', replaces: false);
       await sync();
 
       expect(await shown(), beach);

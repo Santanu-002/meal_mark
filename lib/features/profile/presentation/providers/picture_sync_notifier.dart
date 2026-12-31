@@ -26,9 +26,17 @@ class PictureSyncNotifier extends AsyncNotifier<void> {
 
     final ownerId = session.ownerId;
     if (ownerId == null) return;
-    final repository = ref.watch(pictureRepositoryProvider);
-    if (session is SignedIn) await repository.moveGuestPicture(ownerId);
-    await repository.saveLost(ownerId);
+    await ref.watch(pictureRepositoryProvider).saveLost(ownerId);
+  }
+
+  /// Lets the account go on with the picture from before signing in. With
+  /// [replaces], even if it has one.
+  Future<void> moveFromGuest({required bool replaces}) async {
+    final session = ref.read(sessionProvider);
+    if (session is! SignedIn) return;
+    await ref
+        .read(pictureRepositoryProvider)
+        .moveGuestPicture(session.userId, replaces: replaces);
   }
 
   Future<void> copyToGuest() async {
