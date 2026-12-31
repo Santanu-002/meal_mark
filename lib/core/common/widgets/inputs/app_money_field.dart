@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/common/widgets/inputs/app_text_field.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/core/extensions/money_extensions.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Asks for an amount in rupees, and gives it in paise.
 class AppMoneyField extends StatefulWidget {
@@ -76,7 +77,7 @@ class _AppMoneyFieldState extends State<AppMoneyField> {
     label: widget.label,
     helper: widget.helper,
     hint: AppStrings.amountHint,
-    prefix: const Text('₹'),
+    prefix: const Icon(Icons.currency_rupee_rounded, size: AppSizes.icon),
     controller: _text,
     autofocus: widget.autofocus,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
