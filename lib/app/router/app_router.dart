@@ -9,6 +9,7 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
+import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
 
 /// Moves between screens by itself when the user signs in, registers, finishes
 /// the survey or signs out.
@@ -21,6 +22,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ref.read(sessionProvider),
       ref.read(profileProvider),
       ref.read(mealsProvider),
+      ref.read(accountOpenerProvider),
     ),
   );
   // Only what the redirect depends on. A refresh while a page is closing, such
@@ -39,6 +41,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     )
     ..listen(
       mealsProvider.select((meals) => (meals.isLoading, meals.value?.isEmpty)),
+      (_, _) => router.refresh(),
+    )
+    ..listen(
+      accountOpenerProvider.select((opened) => opened.hasValue),
       (_, _) => router.refresh(),
     )
     ..onDispose(router.dispose);
@@ -63,6 +69,7 @@ String? _redirect(
   UserSession session,
   AsyncValue<Profile?> profile,
   AsyncValue<List<Meal>> meals,
+  AsyncValue<void> opened,
 ) {
   if (session is SignedOut) return _unlessAt(location, AppRoute.welcome);
 
@@ -77,6 +84,8 @@ String? _redirect(
   if (meals.isLoading) return null;
   final isSetUp = meals.value?.isNotEmpty ?? true;
   if (!isSetUp) {
+    // They may be on the server, or a guest's that are about to move.
+    if (!opened.hasValue) return _unlessAt(location, AppRoute.registration);
     return _surveyPaths.contains(location) ? null : AppRoute.survey.path;
   }
 

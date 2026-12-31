@@ -1,6 +1,7 @@
 import 'package:dartx/dartx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/core/extensions/async_extensions.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
@@ -40,7 +41,7 @@ final _fixedChargesProvider = FutureProvider<void>((ref) async {
   final result = await ref
       .watch(paymentRepositoryProvider)
       .chargeFixed(ownerId, today);
-  result.getOrElse((failure) => throw failure);
+  result.orThrow;
 });
 
 /// The marks, prices and payments of each vendor, by vendor ID.

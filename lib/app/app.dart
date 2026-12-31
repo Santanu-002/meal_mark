@@ -7,6 +7,7 @@ import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/theme/app_theme.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
+import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
 
 class MealMarkApp extends ConsumerWidget {
   const MealMarkApp({super.key});
@@ -16,6 +17,8 @@ class MealMarkApp extends ConsumerWidget {
     // Keeps marking meals on every screen.
     ref
       ..listen(autoMarkProvider, (_, _) {})
+      // Keeps syncing on every screen.
+      ..listen(syncWorkerProvider, (_, _) {})
       // Tells the user once they are marked, and shows that day if they ask.
       ..listen(markNoticeProvider, (_, _) {})
       ..listen(openedNoticeProvider, (_, opened) {

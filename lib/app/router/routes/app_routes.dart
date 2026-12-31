@@ -21,6 +21,7 @@ import 'package:meal_mark/features/payments/presentation/screens/vendor_payment_
 import 'package:meal_mark/features/survey/presentation/screens/survey_payment_screen.dart';
 import 'package:meal_mark/features/survey/presentation/screens/survey_screen.dart';
 import 'package:meal_mark/features/survey/presentation/screens/survey_vendor_screen.dart';
+import 'package:meal_mark/features/sync/presentation/screens/sync_screen.dart';
 
 final appRoutes = [
   GoRoute(
@@ -103,6 +104,11 @@ final appRoutes = [
     path: AppRoute.calendarSettings.path,
     name: AppRoute.calendarSettings.name,
     builder: (_, _) => const CalendarSettingsScreen(),
+  ),
+  GoRoute(
+    path: AppRoute.sync.path,
+    name: AppRoute.sync.name,
+    builder: (_, _) => const SyncScreen(),
   ),
   GoRoute(
     path: AppRoute.welcome.path,

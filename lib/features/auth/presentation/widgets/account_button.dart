@@ -8,11 +8,13 @@ import 'package:meal_mark/features/auth/presentation/widgets/sign_out_button.dar
 
 /// Signs a guest in, and everyone else out.
 class AccountButton extends ConsumerWidget {
-  const AccountButton({super.key});
+  const AccountButton({this.beforeSignOut, super.key});
+
+  final Future<void> Function()? beforeSignOut;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
       ref.watch(sessionProvider) is Guest
       ? const GuestSignInButton()
-      : const SignOutButton();
+      : SignOutButton(beforeSignOut: beforeSignOut);
 }

@@ -12,6 +12,9 @@ import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/profile/constants/profile_strings.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 import 'package:meal_mark/features/profile/presentation/widgets/name_sheet.dart';
+import 'package:meal_mark/features/sync/constants/sync_strings.dart';
+import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
+import 'package:meal_mark/features/sync/presentation/widgets/sync_status_text.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -45,10 +48,26 @@ class SettingsScreen extends StatelessWidget {
           label: MealsStrings.calendar,
           route: AppRoute.calendarSettings,
         ),
+        _SettingsTile(
+          icon: Icons.cloud_sync_rounded,
+          label: SyncStrings.title,
+          route: AppRoute.sync,
+          subtitle: SyncStatusText(),
+        ),
         SizedBox(height: AppSpacing.md),
-        AccountButton(),
+        _AccountButton(),
       ],
     ),
+  );
+}
+
+/// Sends what is waiting before the user signs out, if there is time.
+class _AccountButton extends ConsumerWidget {
+  const _AccountButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => AccountButton(
+    beforeSignOut: ref.read(syncWorkerProvider.notifier).sendWaiting,
   );
 }
 
@@ -73,16 +92,19 @@ class _SettingsTile extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.route,
+    this.subtitle,
   });
 
   final IconData icon;
   final String label;
   final AppRoute route;
+  final Widget? subtitle;
 
   @override
   Widget build(BuildContext context) => AppCardTile(
     leading: Icon(icon),
     title: label,
+    subtitle: subtitle,
     onTap: () => context.pushNamed(route.name),
   );
 }

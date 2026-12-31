@@ -19,5 +19,8 @@ class AuthNotifier extends AsyncNotifier<void> with ActionRunner {
 
   Future<void> signIn() => run(_repository.signInWithGoogle);
 
-  Future<void> signOut() => run(_repository.signOut);
+  Future<void> signOut({Future<void> Function()? before}) => run(() async {
+    await before?.call();
+    return _repository.signOut();
+  });
 }

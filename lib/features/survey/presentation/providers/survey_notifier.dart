@@ -13,6 +13,7 @@ import 'package:meal_mark/features/payments/presentation/providers/payments_prov
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 import 'package:meal_mark/features/survey/presentation/providers/survey_di_providers.dart';
+import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
 
 final surveyProvider =
     NotifierProvider.autoDispose<SurveyNotifier, SurveyDraft>(
@@ -169,6 +170,10 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
     final rules = state.steps.contains(SurveyStep.daysOff)
         ? state.rules
         : const <HolidayRule>[];
+    // First, so that everything saved below is noted for the first sync.
+    if (asksSync) {
+      await ref.read(syncSettingsProvider.notifier).saveAnswer(syncs: syncs);
+    }
     final isSaved = await ref
         .read(mealEditorProvider.notifier)
         .saveSetup(meals: meals, vendors: vendors, rules: rules);
@@ -187,7 +192,6 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
         hasChosenMarking: true,
         hasChosenPayments:
             arePaymentsSaved || vendors.isNotEmpty && !tracksPayments,
-        syncs: asksSync ? syncs : null,
       ),
     );
   }

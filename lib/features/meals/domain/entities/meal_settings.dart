@@ -19,9 +19,5 @@ abstract class MealSettings with _$MealSettings {
 
     /// Whether the user has chosen if payments are tracked.
     @Default(false) bool hasChosenPayments,
-
-    /// Whether to sync with the account, once the app can. Null if the user was
-    /// never asked, such as a guest.
-    bool? syncs,
   }) = _MealSettings;
 }

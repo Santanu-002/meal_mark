@@ -11,6 +11,8 @@ import 'package:meal_mark/features/meals/presentation/widgets/guest_meals_card.d
 import 'package:meal_mark/features/meals/presentation/widgets/marking_offer_card.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/payments_offer_card.dart';
+import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
+import 'package:meal_mark/features/sync/presentation/widgets/sync_offer_card.dart';
 
 /// Questions and offers for the user, if there are any, each with a gap below.
 class HomeNotices extends ConsumerWidget {
@@ -38,6 +40,7 @@ class HomeNotices extends ConsumerWidget {
             _ => context.pushNamed(AppRoute.vendors.name),
           },
         ),
+      if (ref.watch(offersSyncProvider)) const SyncOfferCard(),
     ];
 
     return Column(

@@ -9,6 +9,8 @@ abstract final class AppStrings {
   static const clear = 'Clear';
   static const save = 'Save';
   static const remove = 'Remove';
+  static const today = 'Today';
+  static const todayInSentence = 'today';
   static const dateRequired = 'Choose a date';
   static const amountHint = '0';
   static const amountRequired = 'Enter an amount';
