@@ -10,7 +10,7 @@ import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers
 
 /// Which control started a sign-in or sign-out, so only that one spins and
 /// reports its error.
-enum AuthSource { googleButton, accountTile, signOutButton }
+enum AuthSource { googleButton, accountTile, signOutButton, syncBanner }
 
 final authProvider = AsyncNotifierProvider<AuthNotifier, void>(
   AuthNotifier.new,

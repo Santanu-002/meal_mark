@@ -32,10 +32,6 @@ abstract final class SyncStrings {
     AccountOpeningStep.finishing => 'Finishing setup',
   };
 
-  static const signInMessage =
-      'Sign in to keep your meals in your account, and to use them on another '
-      'phone.';
-
   static const offerTitle = 'Keep your meals in your account?';
   static const offerMessage =
       'If you lose or change this phone, sign in and they are back.';

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
-import 'package:meal_mark/features/auth/presentation/widgets/google_sign_in_button.dart';
+import 'package:meal_mark/features/auth/presentation/widgets/sign_in_banner.dart';
 import 'package:meal_mark/features/home/constants/home_strings.dart';
 import 'package:meal_mark/features/home/domain/entities/settings_banner.dart';
 import 'package:meal_mark/features/home/presentation/providers/settings_banner_notifier.dart';
@@ -15,15 +15,17 @@ class SettingsBannerCard extends ConsumerWidget {
   final SettingsBanner banner;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AppMessageCard(
-    title: HomeStrings.bannerTitleOf(banner),
-    message: HomeStrings.bannerMessageOf(banner),
-    onClose: () => ref.read(settingsBannerProvider.notifier).close(banner),
-    actions: [
-      switch (banner) {
-        SettingsBanner.signIn => const GoogleSignInButton(),
-        SettingsBanner.notifications => const TurnOnNotificationsButton(),
-      },
-    ],
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    void close() => ref.read(settingsBannerProvider.notifier).close(banner);
+
+    return switch (banner) {
+      SettingsBanner.signIn => SignInBanner(onClose: close),
+      SettingsBanner.notifications => AppMessageCard(
+        title: HomeStrings.notificationsTitle,
+        message: HomeStrings.notificationsMessage,
+        onClose: close,
+        actions: const [TurnOnNotificationsButton()],
+      ),
+    };
+  }
 }

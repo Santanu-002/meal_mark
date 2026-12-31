@@ -142,15 +142,32 @@ void main() {
       expect(server.rows, hasLength(16));
     });
 
-    testWidgets('asks a guest to sign in', (tester) async {
+    testWidgets('shows a guest the sign-in banner, which stays', (
+      tester,
+    ) async {
       await app.addMeal(Guest.id, id: 'guest');
       await app.pump(tester, session: const Guest());
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
+      expect(find.byTooltip('Close'), findsOneWidget);
       await tester.tapText('Sync and backup');
 
       expect(find.text('Sync with my account'), findsNothing);
-      expect(find.widgetWithText(AppButton, 'Sign in'), findsOneWidget);
+      expect(find.text('Back up your meals'), findsOneWidget);
+      expect(find.byTooltip('Close'), findsNothing);
+
+      // The settings below it have the same banner, and say nothing.
+      final signIn = Completer<Either<AppFailure, Unit>>();
+      when(() => app.auth.signInWithGoogle()).thenAnswer((_) => signIn.future);
+      await tester.tap(find.text('Continue with Google'));
+      await tester.pump();
+      expect(find.byType(AppSpinner, skipOffstage: false), findsOneWidget);
+      signIn.complete(left(const ServerFailure('No luck')));
+      await tester.pumpAndSettle();
+      expect(find.text('No luck'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      expect(find.text('No luck'), findsNothing);
     });
   });
 
