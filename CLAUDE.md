@@ -64,6 +64,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   signed-out, unregistered and signed-in users may see.
 - **Names:** show `displayName` from `profileProvider`, never the Google name, which only fills in the form
   (`suggestedNameProvider`). Guests have a profile too, only on the device.
+- **Pictures:** show the user with `ProfileAvatar`, which reads the picture from the database, and anyone else with
+  `AppProfileAvatar`. It is a small JPEG without the details of the photo, such as where it was taken.
 - **Features** depend one way: any may use `auth`, `payments` and `sync` use `meals`, `home` and `survey` use all
   of these, and `home`, `onboarding` and `survey` use `profile`. Never the reverse.
 - **Domain** imports no Flutter, service or data code.
@@ -83,6 +85,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   Nothing marks meals while the app is closed: they are saved on the next open, with the time they were due.
 - `findMarkNotices` says what to tell the user in the coming week, by the same `MealPlan`. `markNoticeProvider`
   gives it to the phone, which notifies on time even if the app is closed. `NotificationService` alone knows the package.
+- `Marking` is how meals are marked. The settings change it for all of them with `markAll`, and a new meal starts
+  with what most others do (`Marking.usualOf`).
 - Before turning notifications on, call `requestNotifications`. It asks for permission, and offers the phone's
   settings after a refusal.
   Notifiers that change the plan use `changePlan` from `PlanChanger`, so that the old plan counts until then.
@@ -133,6 +137,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   the app do it.
 - `accountOpenerProvider` brings the meals back after signing in, before the survey can start. If both the phone
   and the account have meals, the user chooses, and the others are archived.
+- The user's picture is not a row. `pictureSyncTriggerProvider` syncs it after the meals, straight with the Supabase
+  bucket, where each account has one file. Without sync, it never leaves the phone.
 - Rows made on two phones for the same thing need the same ID, such as a fixed amount. Make it from what it is
   about (uuid v5).
 
