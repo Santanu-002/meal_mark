@@ -13,6 +13,7 @@ import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/meal_plan.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/mark_history_list.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/plate_price_field.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/plates_dropdown.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/reason_picker.dart';
 
@@ -34,20 +35,43 @@ class MarkSheet extends ConsumerWidget {
         ref.watch(markHistoryProvider((mealId: mealId, date: date))).value ??
         const <MarkChange>[];
     final latest = history.firstOrNull;
+    final usualPrice = switch (dayMeal.vendorId) {
+      final vendorId? =>
+        ref
+            .watch(priceListProvider)
+            .find(vendorId: vendorId, mealId: mealId, date: date)
+            ?.pricePaise,
+      null => null,
+    };
 
     return AppSheet(
       title: dayMeal.meal.name,
       subtitle: MaterialLocalizations.of(context).formatFullDate(date),
+      hasSidePadding: false,
       children: [
-        _StatusButtons(dayMeal),
+        SidePadding(child: _StatusButtons(dayMeal)),
         if (dayMeal.state == DayMealState.eaten ||
             dayMeal.state == DayMealState.upcoming)
-          _DetailFields(dayMeal),
+          SidePadding(child: _DetailFields(dayMeal, usualPrice: usualPrice)),
+        // Without a price, or with a fixed amount, it would change nothing.
+        if (dayMeal.state == DayMealState.skipped && (usualPrice ?? 0) > 0)
+          AppSwitchField(
+            label: MealsStrings.stillCharged,
+            help: MealsStrings.stillChargedHelp,
+            value: dayMeal.isCharged,
+            onChanged: (isCharged) => ref
+                .read(markProvider.notifier)
+                .save(
+                  dayMeal
+                      .toMark(MarkStatus.skipped)
+                      .copyWith(isCharged: isCharged),
+                ),
+          ),
         if (latest != null &&
             latest.mark.status != MarkStatus.planned &&
             (history.isEdited || latest.mark.status != MarkStatus.eaten))
-          ReasonPicker(latest, key: ValueKey(latest.id)),
-        if (history.isNotEmpty) MarkHistoryList(history),
+          SidePadding(child: ReasonPicker(latest, key: ValueKey(latest.id))),
+        if (history.isNotEmpty) SidePadding(child: MarkHistoryList(history)),
       ],
     );
   }
@@ -55,9 +79,12 @@ class MarkSheet extends ConsumerWidget {
 
 /// Changes a meal. Before it is eaten, this changes the plan of that date.
 class _DetailFields extends ConsumerWidget {
-  const _DetailFields(this.dayMeal);
+  const _DetailFields(this.dayMeal, {required this.usualPrice});
 
   final DayMeal dayMeal;
+
+  /// Null if there is none, and zero if the vendor gets a fixed amount.
+  final int? usualPrice;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,8 +111,20 @@ class _DetailFields extends ConsumerWidget {
         ),
         _VendorDropdown(
           vendorId: dayMeal.vendorId,
-          onChanged: (vendorId) => save(mark.copyWith(vendorId: vendorId)),
+          // The other vendor has their own price.
+          onChanged: (vendorId) =>
+              save(mark.copyWith(vendorId: vendorId, pricePaise: null)),
         ),
+        if ((dayMeal.pricePaise ?? usualPrice, usualPrice) case (
+          final price?,
+          != 0,
+        ))
+          PlatePriceField(
+            paise: price,
+            onChanged: (paise) => save(
+              mark.copyWith(pricePaise: paise == usualPrice ? null : paise),
+            ),
+          ),
       ],
     );
   }

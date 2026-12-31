@@ -68,7 +68,10 @@ class _HistoryItem extends ConsumerWidget {
                 mark.status == MarkStatus.planned) ...[
               MealsStrings.platesOf(mark.halfPlates),
               ?vendor?.name,
+              if (mark.pricePaise case final paise?)
+                MealsStrings.pricedAt(paise),
             ],
+            if (mark.isCharged) MealsStrings.stillCharged,
             if (reason != null) note ?? MealsStrings.reasonOf(reason),
           ].join(' · '),
           style: TextStyle(color: context.colorScheme.onSurfaceVariant),

@@ -1,3 +1,4 @@
+import 'package:meal_mark/core/extensions/money_extensions.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
@@ -30,8 +31,8 @@ abstract final class MealsStrings {
       'Add who your meals come from, such as a tiffin service, mess or canteen.';
   static const removeProvider = 'Remove provider';
   static const removeProviderMessage =
-      'Your meals will no longer come from them. Days you already marked are '
-      'kept.';
+      'Your meals will no longer come from them. Days you already marked and '
+      'payments are kept.';
 
   static const icon = 'Icon';
   static const color = 'Color';
@@ -75,6 +76,11 @@ abstract final class MealsStrings {
   static const takeIt = 'Take it this day';
   static const time = 'Time';
 
+  static const platePrice = 'Price of a plate';
+  static const changePrice = 'Price this time';
+  static const stillCharged = 'Still charged';
+  static const stillChargedHelp = 'You pay for it although you skipped it.';
+
   static const history = 'History';
   static const reasonTitle = 'Why? (optional)';
   static const reasonNote = 'Reason';
@@ -97,6 +103,8 @@ abstract final class MealsStrings {
 
   static String takenDays(String provider, String days) =>
       '$days: from $provider. Tap a day to change it.';
+
+  static String pricedAt(int paise) => '${paise.asRupees} a plate';
 
   /// Two half plates are one plate.
   static String platesOf(int halves) {
