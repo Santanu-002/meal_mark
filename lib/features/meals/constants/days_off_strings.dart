@@ -1,5 +1,4 @@
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
-import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 
 /// Text for days off.
 abstract final class DaysOffStrings {
@@ -14,8 +13,12 @@ abstract final class DaysOffStrings {
       'Your usual meals apply again. Days you already marked are kept.';
 
   static const when = 'When?';
+  static const range = 'Away or a holiday';
+  static const monthly = 'Some weeks of the month';
+  static const alternate = 'Every second week';
   static const from = 'From';
   static const to = 'Until';
+  static const dateRequired = 'Choose a date';
   static const noEnd = 'I don’t know when it ends';
   static const weekday = 'Day';
   static const weeks = 'Which weeks of the month?';
@@ -50,10 +53,4 @@ abstract final class DaysOffStrings {
       weeks.length == 5
       ? 'Every $weekday'
       : '${weeks.map(week).join(', ')} $weekday of the month';
-
-  static String kindOf(HolidayDates dates) => switch (dates) {
-    HolidayRange() => 'Away or a holiday',
-    MonthlyHoliday() => 'Some weeks of the month',
-    AlternateHoliday() => 'Every second week',
-  };
 }

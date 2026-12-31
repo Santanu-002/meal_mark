@@ -46,7 +46,7 @@ class HolidayList extends StatelessWidget {
         for (final rule in rules)
           AppCardTile(
             key: ValueKey(rule.id),
-            title: rule.targetLabel(meals, vendors),
+            title: rule.target.label(meals, vendors),
             subtitle: Text(rule.datesLabel(context)),
             onTap: () => open(rule),
           ),

@@ -8,9 +8,11 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/weekday_names.dart';
 
-/// Describes days off in words.
-extension HolidayLabels on HolidayRule {
-  String targetLabel(Iterable<Meal> meals, Iterable<Vendor> vendors) {
+/// What days off are for: one meal, the meals from one vendor, or all.
+typedef HolidayTarget = ({String? mealId, String? vendorId});
+
+extension HolidayTargetLabel on HolidayTarget {
+  String label(Iterable<Meal> meals, Iterable<Vendor> vendors) {
     final meal = meals.firstOrNullWhere((meal) => meal.id == mealId);
     final vendor = vendors.firstOrNullWhere((vendor) => vendor.id == vendorId);
     return meal?.name ??
@@ -18,6 +20,11 @@ extension HolidayLabels on HolidayRule {
             ? DaysOffStrings.allMeals
             : DaysOffStrings.mealsFrom(vendor.name));
   }
+}
+
+/// Describes days off in words.
+extension HolidayLabels on HolidayRule {
+  HolidayTarget get target => (mealId: mealId, vendorId: vendorId);
 
   String datesLabel(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
