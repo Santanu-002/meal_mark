@@ -458,6 +458,43 @@ void main() {
       expect(find.widgetWithText(AppStatusBadge, 'Eaten'), findsOneWidget);
     });
 
+    testWidgets('asks about sync only with an account', (tester) async {
+      stored.add(asha);
+      syncReturns(right(asha));
+      Future<void> finish({required bool syncs}) async {
+        await tapText(tester, 'Lunch');
+        await tapText(tester, 'Continue');
+        await tapText(tester, 'Skip');
+        await tapText(tester, 'By hand');
+        await tapText(tester, 'Continue');
+        final sync = find.widgetWithText(
+          AppSwitchField,
+          'Sync with my account',
+        );
+        expect(tester.widget<AppSwitchField>(sync).value, isTrue);
+        if (!syncs) await tapText(tester, 'Sync with my account');
+        await tapText(tester, 'Finish');
+      }
+
+      Future<Object?> saved(String ownerId) async {
+        final preferences = await SharedPreferences.getInstance();
+        final settings = preferences.getString('meal_settings_$ownerId')!;
+        return (jsonDecode(settings) as Map)['syncs'];
+      }
+
+      await pumpApp(tester, session: const SignedIn('1'));
+      await finish(syncs: true);
+      expect(find.byTooltip('Settings'), findsOneWidget);
+      expect(await saved('1'), isTrue);
+
+      await database.delete(database.mealDays).go();
+      await database.delete(database.meals).go();
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(tester, session: const SignedIn('1'));
+      await finish(syncs: false);
+      expect(await saved('1'), isFalse);
+    });
+
     testWidgets('continues where it stopped', (tester) async {
       await pumpApp(tester, session: const Guest());
       await tapText(tester, 'Continue');

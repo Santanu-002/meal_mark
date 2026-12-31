@@ -17,7 +17,9 @@ mixin _$MealSettings {
 
  CalendarView get view; CalendarColors get colors;/// Whether the user has chosen between automatic marking and by hand.
  bool get hasChosenMarking;/// Whether the user has chosen if payments are tracked.
- bool get hasChosenPayments;
+ bool get hasChosenPayments;/// Whether to sync with the account, once the app can. Null if the user was
+/// never asked, such as a guest.
+ bool? get syncs;
 /// Create a copy of MealSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +31,20 @@ $MealSettingsCopyWith<MealSettings> get copyWith => _$MealSettingsCopyWithImpl<M
 @override
 bool operator ==(Object other) {
   final _this = this as MealSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MealSettings&&(identical(other.view, _this.view) || other.view == _this.view)&&(identical(other.colors, _this.colors) || other.colors == _this.colors)&&(identical(other.hasChosenMarking, _this.hasChosenMarking) || other.hasChosenMarking == _this.hasChosenMarking)&&(identical(other.hasChosenPayments, _this.hasChosenPayments) || other.hasChosenPayments == _this.hasChosenPayments));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MealSettings&&(identical(other.view, _this.view) || other.view == _this.view)&&(identical(other.colors, _this.colors) || other.colors == _this.colors)&&(identical(other.hasChosenMarking, _this.hasChosenMarking) || other.hasChosenMarking == _this.hasChosenMarking)&&(identical(other.hasChosenPayments, _this.hasChosenPayments) || other.hasChosenPayments == _this.hasChosenPayments)&&(identical(other.syncs, _this.syncs) || other.syncs == _this.syncs));
 }
 
 
 @override
 int get hashCode {
   final _this = this as MealSettings;
-  return Object.hash(runtimeType,_this.view,_this.colors,_this.hasChosenMarking,_this.hasChosenPayments);
+  return Object.hash(runtimeType,_this.view,_this.colors,_this.hasChosenMarking,_this.hasChosenPayments,_this.syncs);
 }
 
 @override
 String toString() {
   final _this = this as MealSettings;
-  return 'MealSettings(view: ${_this.view}, colors: ${_this.colors}, hasChosenMarking: ${_this.hasChosenMarking}, hasChosenPayments: ${_this.hasChosenPayments})';
+  return 'MealSettings(view: ${_this.view}, colors: ${_this.colors}, hasChosenMarking: ${_this.hasChosenMarking}, hasChosenPayments: ${_this.hasChosenPayments}, syncs: ${_this.syncs})';
 }
 
 
@@ -53,7 +55,7 @@ abstract mixin class $MealSettingsCopyWith<$Res>  {
   factory $MealSettingsCopyWith(MealSettings value, $Res Function(MealSettings) _then) = _$MealSettingsCopyWithImpl;
 @useResult
 $Res call({
- CalendarView view, CalendarColors colors, bool hasChosenMarking, bool hasChosenPayments
+ CalendarView view, CalendarColors colors, bool hasChosenMarking, bool hasChosenPayments, bool? syncs
 });
 
 
@@ -70,13 +72,14 @@ class _$MealSettingsCopyWithImpl<$Res>
 
 /// Create a copy of MealSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? view = null,Object? colors = null,Object? hasChosenMarking = null,Object? hasChosenPayments = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? view = null,Object? colors = null,Object? hasChosenMarking = null,Object? hasChosenPayments = null,Object? syncs = freezed,}) {
   return _then(MealSettings(
 view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
 as CalendarView,colors: null == colors ? _self.colors : colors // ignore: cast_nullable_to_non_nullable
 as CalendarColors,hasChosenMarking: null == hasChosenMarking ? _self.hasChosenMarking : hasChosenMarking // ignore: cast_nullable_to_non_nullable
 as bool,hasChosenPayments: null == hasChosenPayments ? _self.hasChosenPayments : hasChosenPayments // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,syncs: freezed == syncs ? _self.syncs : syncs // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -161,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CalendarView view,  CalendarColors colors,  bool hasChosenMarking,  bool hasChosenPayments)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CalendarView view,  CalendarColors colors,  bool hasChosenMarking,  bool hasChosenPayments,  bool? syncs)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MealSettings() when $default != null:
-return $default(_that.view,_that.colors,_that.hasChosenMarking,_that.hasChosenPayments);case _:
+return $default(_that.view,_that.colors,_that.hasChosenMarking,_that.hasChosenPayments,_that.syncs);case _:
   return orElse();
 
 }
@@ -182,10 +185,10 @@ return $default(_that.view,_that.colors,_that.hasChosenMarking,_that.hasChosenPa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CalendarView view,  CalendarColors colors,  bool hasChosenMarking,  bool hasChosenPayments)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CalendarView view,  CalendarColors colors,  bool hasChosenMarking,  bool hasChosenPayments,  bool? syncs)  $default,) {final _that = this;
 switch (_that) {
 case _MealSettings():
-return $default(_that.view,_that.colors,_that.hasChosenMarking,_that.hasChosenPayments);case _:
+return $default(_that.view,_that.colors,_that.hasChosenMarking,_that.hasChosenPayments,_that.syncs);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +205,10 @@ return $default(_that.view,_that.colors,_that.hasChosenMarking,_that.hasChosenPa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CalendarView view,  CalendarColors colors,  bool hasChosenMarking,  bool hasChosenPayments)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CalendarView view,  CalendarColors colors,  bool hasChosenMarking,  bool hasChosenPayments,  bool? syncs)?  $default,) {final _that = this;
 switch (_that) {
 case _MealSettings() when $default != null:
-return $default(_that.view,_that.colors,_that.hasChosenMarking,_that.hasChosenPayments);case _:
+return $default(_that.view,_that.colors,_that.hasChosenMarking,_that.hasChosenPayments,_that.syncs);case _:
   return null;
 
 }
@@ -217,7 +220,7 @@ return $default(_that.view,_that.colors,_that.hasChosenMarking,_that.hasChosenPa
 
 
 class _MealSettings implements MealSettings {
-  const _MealSettings({this.view = CalendarView.month, this.colors = CalendarColors.vendor, this.hasChosenMarking = false, this.hasChosenPayments = false});
+  const _MealSettings({this.view = CalendarView.month, this.colors = CalendarColors.vendor, this.hasChosenMarking = false, this.hasChosenPayments = false, this.syncs});
   
 
 @override@JsonKey() final  CalendarView view;
@@ -226,6 +229,9 @@ class _MealSettings implements MealSettings {
 @override@JsonKey() final  bool hasChosenMarking;
 /// Whether the user has chosen if payments are tracked.
 @override@JsonKey() final  bool hasChosenPayments;
+/// Whether to sync with the account, once the app can. Null if the user was
+/// never asked, such as a guest.
+@override final  bool? syncs;
 
 /// Create a copy of MealSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +243,18 @@ _$MealSettingsCopyWith<_MealSettings> get copyWith => __$MealSettingsCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MealSettings&&(identical(other.view, view) || other.view == view)&&(identical(other.colors, colors) || other.colors == colors)&&(identical(other.hasChosenMarking, hasChosenMarking) || other.hasChosenMarking == hasChosenMarking)&&(identical(other.hasChosenPayments, hasChosenPayments) || other.hasChosenPayments == hasChosenPayments));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MealSettings&&(identical(other.view, view) || other.view == view)&&(identical(other.colors, colors) || other.colors == colors)&&(identical(other.hasChosenMarking, hasChosenMarking) || other.hasChosenMarking == hasChosenMarking)&&(identical(other.hasChosenPayments, hasChosenPayments) || other.hasChosenPayments == hasChosenPayments)&&(identical(other.syncs, syncs) || other.syncs == syncs));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,view,colors,hasChosenMarking,hasChosenPayments);
+    return Object.hash(runtimeType,view,colors,hasChosenMarking,hasChosenPayments,syncs);
 }
 
 @override
 String toString() {
-    return 'MealSettings(view: $view, colors: $colors, hasChosenMarking: $hasChosenMarking, hasChosenPayments: $hasChosenPayments)';
+    return 'MealSettings(view: $view, colors: $colors, hasChosenMarking: $hasChosenMarking, hasChosenPayments: $hasChosenPayments, syncs: $syncs)';
 }
 
 
@@ -259,7 +265,7 @@ abstract mixin class _$MealSettingsCopyWith<$Res> implements $MealSettingsCopyWi
   factory _$MealSettingsCopyWith(_MealSettings value, $Res Function(_MealSettings) _then) = __$MealSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- CalendarView view, CalendarColors colors, bool hasChosenMarking, bool hasChosenPayments
+ CalendarView view, CalendarColors colors, bool hasChosenMarking, bool hasChosenPayments, bool? syncs
 });
 
 
@@ -276,13 +282,14 @@ class __$MealSettingsCopyWithImpl<$Res>
 
 /// Create a copy of MealSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? view = null,Object? colors = null,Object? hasChosenMarking = null,Object? hasChosenPayments = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? view = null,Object? colors = null,Object? hasChosenMarking = null,Object? hasChosenPayments = null,Object? syncs = freezed,}) {
   return _then(_MealSettings(
 view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
 as CalendarView,colors: null == colors ? _self.colors : colors // ignore: cast_nullable_to_non_nullable
 as CalendarColors,hasChosenMarking: null == hasChosenMarking ? _self.hasChosenMarking : hasChosenMarking // ignore: cast_nullable_to_non_nullable
 as bool,hasChosenPayments: null == hasChosenPayments ? _self.hasChosenPayments : hasChosenPayments // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,syncs: freezed == syncs ? _self.syncs : syncs // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 

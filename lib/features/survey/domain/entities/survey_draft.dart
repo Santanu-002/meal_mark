@@ -19,6 +19,9 @@ enum SurveyStep {
 
   /// Only if the app marks meals: automatically, or past ones that were paid.
   daysOff,
+
+  /// Only with an account.
+  sync,
 }
 
 /// The answers so far.
@@ -29,6 +32,10 @@ abstract class SurveyDraft with _$SurveyDraft {
 
     /// Not for an account that has a name already.
     @Default(false) bool asksName,
+
+    /// Not for a guest. Never saved, as it depends on whose draft it is.
+    @Default(false) bool asksSync,
+    @Default(true) bool syncs,
     @Default(true) bool isAutomatic,
     @Default(Meal.usualAutoDelay) int autoDelay,
     @Default(false) bool notifiesWhenMarked,
@@ -51,6 +58,7 @@ abstract class SurveyDraft with _$SurveyDraft {
     if (vendors.isNotEmpty) SurveyStep.payments,
     SurveyStep.marking,
     if (isAutomatic || marksPast) SurveyStep.daysOff,
+    if (asksSync) SurveyStep.sync,
   ];
 
   bool get marksPast =>

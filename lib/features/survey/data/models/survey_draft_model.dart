@@ -22,6 +22,7 @@ abstract class SurveyDraftModel with _$SurveyDraftModel {
     required List<VendorModel> vendors,
     // Drafts of earlier versions have none of these.
     @Default(false) bool asksName,
+    @Default(true) bool syncs,
     @Default(true) bool isAutomatic,
     @Default(Meal.usualAutoDelay) int autoDelay,
     @Default(false) bool notifiesWhenMarked,
@@ -38,6 +39,7 @@ abstract class SurveyDraftModel with _$SurveyDraftModel {
     meals: draft.meals.map(MealModel.fromEntity).toList(),
     vendors: draft.vendors.map(VendorModel.fromEntity).toList(),
     asksName: draft.asksName,
+    syncs: draft.syncs,
     isAutomatic: draft.isAutomatic,
     autoDelay: draft.autoDelay,
     notifiesWhenMarked: draft.notifiesWhenMarked,
@@ -53,6 +55,7 @@ abstract class SurveyDraftModel with _$SurveyDraftModel {
     meals: meals.map((meal) => meal.toEntity()).toList(),
     vendors: vendors.map((vendor) => vendor.toEntity()).toList(),
     asksName: asksName,
+    syncs: syncs,
     isAutomatic: isAutomatic,
     autoDelay: autoDelay,
     notifiesWhenMarked: notifiesWhenMarked,

@@ -78,6 +78,13 @@ void main() {
     expect(repository.getDraft('2')!.notifiesWhenMarked, isFalse);
   });
 
+  test('syncs by a draft from before that question', () async {
+    final json = SurveyDraftModel.fromEntity(draft).toJson()..remove('syncs');
+    final repository = await build({'survey_draft_1': jsonEncode(json)});
+
+    expect(repository.getDraft('1')!.syncs, isTrue);
+  });
+
   test('starts again when a draft cannot be read', () async {
     final repository = await build({'survey_draft_1': '{"step": "gone"}'});
 

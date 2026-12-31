@@ -20,6 +20,7 @@ _SurveyDraftModel _$SurveyDraftModelFromJson(Map<String, dynamic> json) =>
           .map((e) => VendorModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       asksName: json['asks_name'] as bool? ?? false,
+      syncs: json['syncs'] as bool? ?? true,
       isAutomatic: json['is_automatic'] as bool? ?? true,
       autoDelay: (json['auto_delay'] as num?)?.toInt() ?? Meal.usualAutoDelay,
       notifiesWhenMarked: json['notifies_when_marked'] as bool? ?? false,
@@ -44,6 +45,7 @@ Map<String, dynamic> _$SurveyDraftModelToJson(_SurveyDraftModel instance) =>
       'meals': instance.meals,
       'vendors': instance.vendors,
       'asks_name': instance.asksName,
+      'syncs': instance.syncs,
       'is_automatic': instance.isAutomatic,
       'auto_delay': instance.autoDelay,
       'notifies_when_marked': instance.notifiesWhenMarked,
@@ -59,4 +61,5 @@ const _$SurveyStepEnumMap = {
   SurveyStep.payments: 'payments',
   SurveyStep.marking: 'marking',
   SurveyStep.daysOff: 'daysOff',
+  SurveyStep.sync: 'sync',
 };

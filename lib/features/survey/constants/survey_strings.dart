@@ -32,6 +32,13 @@ abstract final class SurveyStrings {
       'Add when you are away, holidays, or days such as the 2nd and 4th '
       'Saturday. You can also do this later.';
 
+  static const syncTitle = 'Keep your meals in your account?';
+  static const syncMessage =
+      'Your meals and payments stay on this phone either way.';
+  static const sync = 'Sync with my account';
+  static const syncHelp =
+      'Also saves them on our servers, to use them on another phone.';
+
   static const continueLabel = 'Continue';
   static const skip = 'Skip';
   static const finish = 'Finish';

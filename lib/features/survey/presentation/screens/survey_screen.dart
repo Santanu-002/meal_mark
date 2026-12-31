@@ -17,6 +17,7 @@ import 'package:meal_mark/features/survey/presentation/widgets/meals_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/name_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/notify_sheet.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/payments_step.dart';
+import 'package:meal_mark/features/survey/presentation/widgets/sync_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/vendors_step.dart';
 
 /// Sets up the user's meals, one question at a time.
@@ -76,6 +77,7 @@ class _SurveyScreenState extends ConsumerState<SurveyScreen> {
                     onOpenPayment: widget.onOpenPayment,
                   ),
                   SurveyStep.daysOff => const DaysOffStep(),
+                  SurveyStep.sync => const SyncStep(),
                 },
               ),
             ),

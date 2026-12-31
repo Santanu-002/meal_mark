@@ -35,6 +35,7 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
     // The app is used from the day the survey is finished.
     final today = ref.read(todayProvider);
     final draft = saved?.copyWith(
+      asksSync: ownerId != Guest.id,
       payments: [
         for (final setup in saved.payments) setup.copyWith(countFrom: today),
       ],
@@ -42,12 +43,10 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
     // Only read, so that saving the name does not start again.
     final isRegistered = ref.read(profileProvider).value?.isRegistered ?? false;
     final isNewGuest = draft == null && ownerId == Guest.id;
+    final started = draft ?? SurveyDraft(asksSync: ownerId != Guest.id);
     return isRegistered && !isNewGuest
-        ? draft ?? const SurveyDraft()
-        : (draft ?? const SurveyDraft()).copyWith(
-            step: SurveyStep.name,
-            asksName: true,
-          );
+        ? started
+        : started.copyWith(step: SurveyStep.name, asksName: true);
   }
 
   void goTo(SurveyStep step) => state = state.copyWith(step: step);
@@ -71,6 +70,8 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
 
   void setNotifies({required bool notifies}) =>
       state = state.copyWith(notifiesWhenMarked: notifies);
+
+  void setSyncs({required bool syncs}) => state = state.copyWith(syncs: syncs);
 
   void setTracksPayments({required bool tracksPayments}) =>
       state = state.copyWith(tracksPayments: tracksPayments);
@@ -142,7 +143,8 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
     final settings = ref.read(mealSettingsProvider);
     final settingsNotifier = ref.read(mealSettingsProvider.notifier);
     final paymentNotifier = ref.read(paymentProvider.notifier);
-    final SurveyDraft(:tracksPayments, :payments, :vendors) = state;
+    final SurveyDraft(:tracksPayments, :payments, :vendors, :asksSync, :syncs) =
+        state;
     // Meals that are paid for also count if they were earlier today.
     final paidVendorIds = {
       if (tracksPayments)
@@ -185,6 +187,7 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
         hasChosenMarking: true,
         hasChosenPayments:
             arePaymentsSaved || vendors.isNotEmpty && !tracksPayments,
+        syncs: asksSync ? syncs : null,
       ),
     );
   }

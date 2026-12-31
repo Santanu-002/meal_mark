@@ -12,6 +12,7 @@ _MealSettingsModel _$MealSettingsModelFromJson(Map<String, dynamic> json) =>
       colors: $enumDecode(_$CalendarColorsEnumMap, json['colors']),
       hasChosenMarking: json['has_chosen_marking'] as bool,
       hasChosenPayments: json['has_chosen_payments'] as bool? ?? false,
+      syncs: json['syncs'] as bool?,
     );
 
 Map<String, dynamic> _$MealSettingsModelToJson(_MealSettingsModel instance) =>
@@ -20,6 +21,7 @@ Map<String, dynamic> _$MealSettingsModelToJson(_MealSettingsModel instance) =>
       'colors': _$CalendarColorsEnumMap[instance.colors]!,
       'has_chosen_marking': instance.hasChosenMarking,
       'has_chosen_payments': instance.hasChosenPayments,
+      'syncs': instance.syncs,
     };
 
 const _$CalendarViewEnumMap = {
