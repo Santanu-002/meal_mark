@@ -24,8 +24,7 @@ class PlatePriceField extends StatelessWidget {
     hint: AppStrings.select,
     icon: Icons.edit_rounded,
     format: (paise) => paise.asRupees,
-    pick: () =>
-        showDialog<int>(context: context, builder: (_) => _PriceDialog(paise)),
+    pick: () => showAppDialog<int>(context, _PriceDialog(paise)),
     onChanged: onChanged,
   );
 }
@@ -44,8 +43,8 @@ class _PriceDialogState extends State<_PriceDialog> {
   late int? _paise = widget.paise;
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text(MealsStrings.changePrice),
+  Widget build(BuildContext context) => AppDialog(
+    title: MealsStrings.changePrice,
     content: Form(
       key: _form,
       child: AppMoneyField(
@@ -56,19 +55,9 @@ class _PriceDialogState extends State<_PriceDialog> {
         onChanged: (paise) => _paise = paise,
       ),
     ),
-    actions: [
-      AppButton(
-        label: AppStrings.cancel,
-        variant: AppButtonVariant.text,
-        onPressed: () => Navigator.pop(context),
-      ),
-      AppButton(
-        label: AppStrings.save,
-        variant: AppButtonVariant.text,
-        onPressed: () {
-          if (_form.validate()) Navigator.pop(context, _paise);
-        },
-      ),
-    ],
+    confirmLabel: AppStrings.save,
+    onConfirm: () {
+      if (_form.validate()) Navigator.pop(context, _paise);
+    },
   );
 }

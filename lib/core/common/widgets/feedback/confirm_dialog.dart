@@ -1,35 +1,43 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/app_haptic.dart';
-import 'package:meal_mark/core/common/widgets/buttons/app_button.dart';
-import 'package:meal_mark/core/constants/app_strings.dart';
+import 'package:meal_mark/core/common/widgets/layout/app_dialog.dart';
 
 /// Asks before something that is hard to undo. Returns whether to go ahead.
+/// Leave out [message] if the [title] says it all.
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
-  required String message,
   required String confirmLabel,
+  String? message,
 }) async {
-  final isConfirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        AppButton(
-          label: AppStrings.cancel,
-          variant: AppButtonVariant.text,
-          onPressed: () => Navigator.pop(context, false),
-        ),
-        AppButton(
-          label: confirmLabel,
-          haptic: AppHaptic.warning,
-          variant: AppButtonVariant.text,
-          onPressed: () => Navigator.pop(context, true),
-        ),
-      ],
-    ),
+  final isConfirmed = await showAppDialog<bool>(
+    context,
+    _ConfirmDialog(title: title, message: message, confirmLabel: confirmLabel),
   );
   return isConfirmed ?? false;
+}
+
+class _ConfirmDialog extends StatelessWidget {
+  const _ConfirmDialog({
+    required this.title,
+    required this.message,
+    required this.confirmLabel,
+  });
+
+  final String title;
+  final String? message;
+  final String confirmLabel;
+
+  @override
+  Widget build(BuildContext context) => AppDialog(
+    title: title,
+    content: switch (message) {
+      final message? => Text(message),
+      null => null,
+    },
+    confirmLabel: confirmLabel,
+    confirmHaptic: AppHaptic.warning,
+    onConfirm: () => Navigator.pop(context, true),
+  );
 }
