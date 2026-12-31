@@ -2,6 +2,7 @@
 abstract final class AppStrings {
   static const loading = 'Loading';
   static const appName = 'Meal Mark';
+  static const notificationChannel = 'Meal updates';
   static const tryAgain = 'Try again';
   static const cancel = 'Cancel';
   static const select = 'Select';

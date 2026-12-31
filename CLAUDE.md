@@ -79,6 +79,11 @@ Service → data source → repository → provider → screen. Each layer uses 
   day off beats another time.
 - `AutoMarker` alone decides which automatic marks are due. It goes through every date since
   `Meal.autoFrom`, never replaces a mark, and asks about gaps of over a week. `autoMarkProvider` runs it.
+  Nothing marks meals while the app is closed: they are saved on the next open, with the time they were due.
+- `findMarkNotices` says what to tell the user in the coming week, by the same `MealPlan`. `markNoticeProvider`
+  gives it to the phone, which notifies on time even if the app is closed. `NotificationService` alone knows the package.
+- Before turning notifications on, call `requestNotifications`. It asks for permission, and offers the phone's
+  settings after a refusal.
   Notifiers that change the plan use `changePlan` from `PlanChanger`, so that the old plan counts until then.
 - `Meal` alone changes its days, such as with `withTimesFrom`. Do not edit `days` in widgets. Times are
   minutes after midnight, and `WeekTimes` maps weekdays to them.

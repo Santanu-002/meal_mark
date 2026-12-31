@@ -1,9 +1,11 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/core/services/notifications/notification_service.dart';
 import 'package:meal_mark/core/services/preferences/app_preferences.dart';
 
 // Services. Only data sources may use them.
@@ -24,6 +26,11 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
   ref.onDispose(database.close);
   return database;
 });
+
+/// Set up at startup by `AppBootstrap`.
+final notificationServiceProvider = Provider<NotificationService>(
+  (ref) => NotificationService(FlutterLocalNotificationsPlugin()),
+);
 
 final supabaseAuthProvider = Provider<GoTrueClient>(
   (ref) => Supabase.instance.client.auth,

@@ -12,6 +12,8 @@ void main() {
     'package:supabase_flutter/',
     'package:google_sign_in/',
     'package:drift',
+    'package:flutter_local_notifications/',
+    'package:timezone/',
     'core/database/',
     'core/di/',
     'core/network/client/',

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The logo, in white: the phone gives it a color. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="1200"
+    android:viewportHeight="1200">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M450 1077A500 500 0 1 1 750 1077V795.5L806.5 739A63 63 0 0 0 825 694V665C825 520 786 396 718 332A25 25 0 0 0 675 350V1094.3A500 500 0 0 1 525 1094.3V694.8A137.5 137.5 0 0 0 625 562.5V350A25 25 0 0 0 575 350V512.5A12.5 12.5 0 0 1 562.5 525H525A12.5 12.5 0 0 1 512.5 512.5V350A25 25 0 0 0 462.5 350V512.5A12.5 12.5 0 0 1 450 525H412.5A12.5 12.5 0 0 1 400 512.5V350A25 25 0 0 0 350 350V562.5A137.5 137.5 0 0 0 450 694.8Z"/>
+</vector>

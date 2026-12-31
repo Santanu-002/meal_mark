@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/app/router/app_router.dart';
+import 'package:meal_mark/app/router/routes/app_route.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
+import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/theme/app_theme.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 
@@ -12,7 +14,20 @@ class MealMarkApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Keeps marking meals on every screen.
-    ref.listen(autoMarkProvider, (_, _) {});
+    ref
+      ..listen(autoMarkProvider, (_, _) {})
+      // Tells the user once they are marked, and shows that day if they ask.
+      ..listen(markNoticeProvider, (_, _) {})
+      ..listen(openedNoticeProvider, (_, opened) {
+        if (opened case AsyncData(value: final date)) {
+          ref
+              .read(goRouterProvider)
+              .pushNamed(
+                AppRoute.day.name,
+                pathParameters: {AppRoute.dateParameter: date.isoDate},
+              );
+        }
+      });
 
     return MaterialApp.router(
       title: AppStrings.appName,

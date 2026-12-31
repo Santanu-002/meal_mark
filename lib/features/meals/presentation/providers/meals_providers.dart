@@ -2,11 +2,13 @@ export 'package:meal_mark/features/meals/presentation/providers/auto_mark_notifi
 export 'package:meal_mark/features/meals/presentation/providers/guest_meals_notifier.dart';
 export 'package:meal_mark/features/meals/presentation/providers/holiday_notifier.dart';
 export 'package:meal_mark/features/meals/presentation/providers/holidays_provider.dart';
+export 'package:meal_mark/features/meals/presentation/providers/mark_notice_notifier.dart';
 export 'package:meal_mark/features/meals/presentation/providers/mark_notifier.dart';
 export 'package:meal_mark/features/meals/presentation/providers/marks_provider.dart';
 export 'package:meal_mark/features/meals/presentation/providers/meal_editor_notifier.dart';
 export 'package:meal_mark/features/meals/presentation/providers/meal_settings_notifier.dart';
 export 'package:meal_mark/features/meals/presentation/providers/meals_provider.dart';
+export 'package:meal_mark/features/meals/presentation/providers/notification_permission_notifier.dart';
 export 'package:meal_mark/features/meals/presentation/providers/price_notifier.dart';
 export 'package:meal_mark/features/meals/presentation/providers/prices_provider.dart';
 export 'package:meal_mark/features/meals/presentation/providers/today_provider.dart';

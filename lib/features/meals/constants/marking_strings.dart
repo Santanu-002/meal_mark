@@ -11,6 +11,16 @@ abstract final class MarkingStrings {
   static const markAutomaticallyHelp =
       'Counts as eaten after its time. Without a time, at the end of the day.';
   static const delay = 'Mark it';
+  static const notify = 'Notify me when it’s done';
+  static const allowTitle = 'Allow notifications?';
+  static const allowMessage =
+      'Your phone blocks notifications from Meal Mark. You can allow them in '
+      'its settings.';
+  static const openSettings = 'Open settings';
+
+  static const changeMark = 'Didn’t eat? Tap to change it.';
+  static const openApp = 'Open Meal Mark to keep marking your meals';
+  static const openAppReason = 'You haven’t opened it for a week.';
   static const markedAutomatically = 'Marked automatically';
 
   static const offerTitle = 'Mark meals automatically?';
@@ -30,6 +40,15 @@ abstract final class MarkingStrings {
 
   static String markedEarlier(int meals) =>
       '${mealsOf(meals)} from earlier days marked automatically';
+
+  static String markedAsEaten(List<String> meals) {
+    final names = switch (meals) {
+      [final only] => only,
+      [...final others, final last] => '${others.join(', ')} and $last',
+      [] => '',
+    };
+    return '$names marked as eaten';
+  }
 
   static String mealsOf(int count) => count == 1 ? '1 meal' : '$count meals';
 

@@ -62,7 +62,14 @@ abstract final class AppBootstrap {
       ],
     );
 
-    // 7. Read what is saved for the first screen.
+    // 7. Set up notifications. Without them, everything else still works.
+    try {
+      await container.read(notificationServiceProvider).init();
+    } catch (error, stackTrace) {
+      log('Notification setup failed', error: error, stackTrace: stackTrace);
+    }
+
+    // 8. Read what is saved for the first screen.
     try {
       await loadFirstScreen(container);
     } catch (_) {
