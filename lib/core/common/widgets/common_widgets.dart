@@ -12,6 +12,7 @@ export 'package:meal_mark/core/common/widgets/feedback/error_message.dart';
 export 'package:meal_mark/core/common/widgets/feedback/error_snack_bar.dart';
 export 'package:meal_mark/core/common/widgets/inputs/app_date_field.dart';
 export 'package:meal_mark/core/common/widgets/inputs/app_dropdown.dart';
+export 'package:meal_mark/core/common/widgets/inputs/app_money_field.dart';
 export 'package:meal_mark/core/common/widgets/inputs/app_option_tile.dart';
 export 'package:meal_mark/core/common/widgets/inputs/app_switch_field.dart';
 export 'package:meal_mark/core/common/widgets/inputs/app_text_field.dart';

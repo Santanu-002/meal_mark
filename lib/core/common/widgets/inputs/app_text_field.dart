@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/inputs/labeled_field.dart';
@@ -23,6 +24,7 @@ class AppTextField extends StatelessWidget {
     this.textInputAction,
     this.textCapitalization = TextCapitalization.sentences,
     this.autofillHints,
+    this.inputFormatters,
     this.maxLength,
     this.maxLines = 1,
     this.autofocus = false,
@@ -56,6 +58,9 @@ class AppTextField extends StatelessWidget {
   /// What the device may fill in, from [AutofillHints].
   final Iterable<String>? autofillHints;
 
+  /// What can be typed.
+  final List<TextInputFormatter>? inputFormatters;
+
   /// Stops typing at this length, without showing a counter.
   final int? maxLength;
   final int maxLines;
@@ -77,6 +82,7 @@ class AppTextField extends StatelessWidget {
       textInputAction: textInputAction,
       textCapitalization: textCapitalization,
       autofillHints: autofillHints,
+      inputFormatters: inputFormatters,
       validator: validator,
       onChanged: onChanged,
       onFieldSubmitted: onSubmitted,
