@@ -11,6 +11,7 @@ export 'package:meal_mark/core/common/widgets/feedback/app_snack_bar.dart';
 export 'package:meal_mark/core/common/widgets/feedback/app_spinner.dart';
 export 'package:meal_mark/core/common/widgets/feedback/async_view.dart';
 export 'package:meal_mark/core/common/widgets/feedback/confirm_dialog.dart';
+export 'package:meal_mark/core/common/widgets/feedback/error_below.dart';
 export 'package:meal_mark/core/common/widgets/feedback/error_message.dart';
 export 'package:meal_mark/core/common/widgets/feedback/error_snack_bar.dart';
 export 'package:meal_mark/core/common/widgets/feedback/list_skeleton.dart';

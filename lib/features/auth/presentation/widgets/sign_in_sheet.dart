@@ -21,7 +21,9 @@ class SignInSheet extends ConsumerWidget {
     return const AppSheet(
       title: AuthStrings.signIn,
       subtitle: AuthStrings.signInSheetMessage,
-      children: [GoogleSignInButton(source: AuthSource.accountTile)],
+      children: [
+        GoogleSignInButton(source: AuthSource.signInSheet, isInSheet: true),
+      ],
     );
   }
 }

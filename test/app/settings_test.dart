@@ -183,8 +183,17 @@ void main() {
         findsNothing,
       );
 
-      second.complete(right(unit));
+      second.complete(left(const ServerFailure('No luck here')));
       await tester.pumpAndSettle();
+      // In the sheet, as it covers a snack bar.
+      expect(
+        find.descendant(
+          of: find.byType(SignInSheet),
+          matching: find.text('No luck here'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('No luck here'), findsOneWidget);
     });
 
     testWidgets('can close the banner, and still sign in', (tester) async {
