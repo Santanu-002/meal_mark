@@ -50,6 +50,13 @@ abstract class PaymentSetup with _$PaymentSetup {
     int? owedPaise,
   }) = _PaymentSetup;
 
+  /// The usual answers for a new vendor.
+  factory PaymentSetup.usual(String vendorId, DateTime today) => PaymentSetup(
+    vendorId: vendorId,
+    countFrom: today,
+    billFrom: today.monthAfter(0),
+  );
+
   /// For changing [terms].
   factory PaymentSetup.of(PaymentTerms terms) => PaymentSetup(
     vendorId: terms.vendorId,
@@ -73,6 +80,22 @@ abstract class PaymentSetup with _$PaymentSetup {
       _ => today.monthAfter(0),
     },
   );
+
+  /// Changes how the vendor charges. The amount of [original] comes back with
+  /// its own way of charging.
+  PaymentSetup charged(
+    Charging charging,
+    PaymentSetup original,
+    DateTime today,
+  ) {
+    final changed = copyWith(
+      charging: charging,
+      pricePaise: charging == original.charging ? original.pricePaise : null,
+    );
+    return changed.isFixed && cycle == BillCycle.none
+        ? changed.withCycle(BillCycle.monthly, today)
+        : changed;
+  }
 
   /// Charged and billed like [other], but with its own payments.
   PaymentSetup like(PaymentSetup other) => copyWith(

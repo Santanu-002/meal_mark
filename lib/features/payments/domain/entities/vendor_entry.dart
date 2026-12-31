@@ -29,8 +29,8 @@ enum EntryKind {
   /// Whether it lowers what the user owes.
   final bool isCredit;
 
-  /// What the user can add. The others are added by the app.
-  static const forUser = [payment, charge, discount, refund];
+  /// What else the user can add. The others are added by the app.
+  static const otherThanPayment = [charge, discount, refund];
 }
 
 /// Anything other than a meal that changes what a vendor is owed.

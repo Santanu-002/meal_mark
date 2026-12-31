@@ -75,6 +75,13 @@ final accountsProvider = Provider.autoDispose<AsyncValue<Map<String, Account>>>(
   },
 );
 
+/// Loads them again after an error.
+void reloadAccounts(WidgetRef ref) => ref
+  ..invalidate(paymentTermsProvider)
+  ..invalidate(vendorEntriesProvider)
+  ..invalidate(vendorPricesProvider)
+  ..invalidate(marksProvider);
+
 /// Whether to offer tracking payments, which the survey did not always ask.
 final offersPaymentsProvider = Provider<bool>(
   (ref) =>
