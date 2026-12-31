@@ -119,7 +119,7 @@ class _PriceSheetState extends State<PriceSheet> {
             ],
           ),
         ),
-        PriceEffectText(switch (_price) {
+        ?PriceEffectText.of(switch (_price) {
           final price? => widget.previewOf([price]),
           null => null,
         }),

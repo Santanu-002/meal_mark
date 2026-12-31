@@ -40,19 +40,25 @@ class BalanceList extends ConsumerWidget {
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.md,
           children: [
             Text(
               PaymentsStrings.payments,
               style: context.textTheme.headlineMedium,
             ),
-            for (final (vendor, account) in shown)
-              VendorTile(
-                vendor,
-                key: ValueKey(vendor.id),
-                subtitle: PaymentsStrings.balanceOf(account),
-                onTap: () => onOpen(vendor),
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.sm,
+              children: [
+                for (final (vendor, account) in shown)
+                  VendorTile(
+                    vendor,
+                    key: ValueKey(vendor.id),
+                    subtitle: PaymentsStrings.balanceOf(account),
+                    onTap: () => onOpen(vendor),
+                  ),
+              ],
+            ),
           ],
         );
       },

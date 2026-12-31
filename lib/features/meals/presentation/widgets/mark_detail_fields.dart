@@ -14,7 +14,7 @@ import 'package:meal_mark/features/meals/presentation/widgets/plates_dropdown.da
 
 /// The details of a meal. Before it is eaten, a change to them is a plan for
 /// that date.
-class MarkDetailFields extends StatelessWidget {
+class MarkDetailFields extends ConsumerWidget {
   const MarkDetailFields(
     this.mark, {
     required this.usualPrice,
@@ -29,11 +29,16 @@ class MarkDetailFields extends StatelessWidget {
   final ValueChanged<MealMark> onChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isEaten = this.mark.status == MarkStatus.eaten;
     final mark = isEaten
         ? this.mark
         : this.mark.copyWith(status: MarkStatus.planned);
+    // Including one that was removed later.
+    final vendors = [
+      for (final vendor in ref.watch(vendorsProvider).value ?? const <Vendor>[])
+        if (!vendor.isArchived || vendor.id == mark.vendorId) vendor,
+    ];
     final plates = PlatesDropdown(
       halfPlates: mark.halfPlates,
       onChanged: (halfPlates) =>
@@ -51,12 +56,19 @@ class MarkDetailFields extends StatelessWidget {
             onChanged: (time) =>
                 onChanged(mark.copyWith(minute: time.minuteOfDay)),
           ),
-        _VendorDropdown(
-          vendorId: mark.vendorId,
-          // The other vendor has their own price.
-          onChanged: (vendorId) =>
-              onChanged(mark.copyWith(vendorId: vendorId, pricePaise: null)),
-        ),
+        if (vendors.isNotEmpty)
+          AppDropdown<Vendor?>(
+            label: MealsStrings.provider,
+            value: vendors.firstOrNullWhere(
+              (vendor) => vendor.id == mark.vendorId,
+            ),
+            options: [null, ...vendors],
+            labelOf: (vendor) => vendor?.name ?? MealsStrings.noProvider,
+            // The other vendor has their own price.
+            onChanged: (vendor) => onChanged(
+              mark.copyWith(vendorId: vendor?.id, pricePaise: null),
+            ),
+          ),
         if ((mark.pricePaise ?? usualPrice, usualPrice) case (
           final price?,
           != 0,
@@ -73,30 +85,6 @@ class MarkDetailFields extends StatelessWidget {
         else
           plates,
       ],
-    );
-  }
-}
-
-class _VendorDropdown extends ConsumerWidget {
-  const _VendorDropdown({required this.vendorId, required this.onChanged});
-
-  final String? vendorId;
-  final ValueChanged<String?> onChanged;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final vendors = [
-      for (final vendor in ref.watch(vendorsProvider).value ?? const <Vendor>[])
-        if (!vendor.isArchived || vendor.id == vendorId) vendor,
-    ];
-    if (vendors.isEmpty) return const SizedBox.shrink();
-
-    return AppDropdown<Vendor?>(
-      label: MealsStrings.provider,
-      value: vendors.firstOrNullWhere((vendor) => vendor.id == vendorId),
-      options: [null, ...vendors],
-      labelOf: (vendor) => vendor?.name ?? MealsStrings.noProvider,
-      onChanged: (vendor) => onChanged(vendor?.id),
     );
   }
 }

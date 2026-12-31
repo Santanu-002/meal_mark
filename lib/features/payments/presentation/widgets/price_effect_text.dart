@@ -9,20 +9,21 @@ typedef PricePreview = ({PriceEffect? effect, bool replacesOther});
 /// Says what a new price replaces, and what it changes about meals that are
 /// marked already.
 class PriceEffectText extends StatelessWidget {
-  const PriceEffectText(this.preview, {super.key});
+  const PriceEffectText._(this._text);
 
-  /// Null while the price is not complete.
-  final PricePreview? preview;
-
-  @override
-  Widget build(BuildContext context) {
+  /// Null if there is nothing to say, so that it leaves no gap. That is also
+  /// while the price is not complete, without a [preview].
+  static PriceEffectText? of(PricePreview? preview) {
     final text = [
       if (preview?.replacesOther ?? false) MenuStrings.replacesOther,
       if (preview?.effect case final effect?) MenuStrings.effectOf(effect),
     ].where((part) => part.isNotEmpty).join(' ');
-
-    return text.isEmpty
-        ? const SizedBox.shrink()
-        : Semantics(liveRegion: true, child: Text(text));
+    return text.isEmpty ? null : PriceEffectText._(text);
   }
+
+  final String _text;
+
+  @override
+  Widget build(BuildContext context) =>
+      Semantics(liveRegion: true, child: Text(_text));
 }

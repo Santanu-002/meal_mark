@@ -156,31 +156,37 @@ class _MenuSheetState extends State<MenuSheet> {
                 ),
               ),
               if (_endsOn != null) const Text(MenuStrings.afterEnd),
-              for (final MapEntry(key: weekday, value: day) in _days.entries)
-                MenuDayFields(
-                  key: ObjectKey(day),
-                  label: context.localizations.weekdayName(weekday),
-                  day: day,
-                  onChanged: () => setState(() {}),
-                ),
               FormField<void>(
                 validator: (_) =>
                     _days.values.every((day) => day.pricePaise == null)
                     ? MenuStrings.dayRequired
                     : null,
-                builder: (field) => field.errorText == null || prices.isNotEmpty
-                    ? const SizedBox.shrink()
-                    : Text(
-                        field.errorText!,
+                builder: (field) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.md,
+                  children: [
+                    for (final MapEntry(key: weekday, value: day)
+                        in _days.entries)
+                      MenuDayFields(
+                        key: ObjectKey(day),
+                        label: context.localizations.weekdayName(weekday),
+                        day: day,
+                        onChanged: () => setState(() {}),
+                      ),
+                    if (field.errorText case final error? when prices.isEmpty)
+                      Text(
+                        error,
                         style: TextStyle(
                           color: context.colors.errorMessage.text,
                         ),
                       ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
-        PriceEffectText(prices.isEmpty ? null : widget.previewOf(prices)),
+        ?PriceEffectText.of(prices.isEmpty ? null : widget.previewOf(prices)),
         EditActions(
           onSave: _save,
           onRemove: isNew ? null : widget.onRemoved,
