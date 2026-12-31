@@ -28,6 +28,8 @@ class SyncWorker extends Notifier<bool> {
 
   static const _signOutPatience = Duration(seconds: 8);
 
+  /// Nothing is planned while the app is not on the screen.
+  bool _isOpen = true;
   String? _ownerId;
   Future<void> _cancelled = Future.value();
   Timer? _timer;
@@ -53,7 +55,7 @@ class SyncWorker extends Notifier<bool> {
     if (_ownerId == null) return false;
 
     final lifecycle = AppLifecycleListener(
-      onShow: () => _wake(SyncCause.opened),
+      onShow: _return,
       onHide: _sendBeforeLeaving,
     );
     ref
@@ -79,16 +81,25 @@ class SyncWorker extends Notifier<bool> {
     }
   }
 
+  /// After that, the phone's job takes over.
   void _sendBeforeLeaving() {
-    final status = ref.read(syncStatusProvider).value;
-    if (status != null && status.waiting > 0) _wake(SyncCause.change);
+    _stop();
+    if (ref.read(syncStatusProvider).value?.hasUnsent ?? false) {
+      _wake(SyncCause.change);
+    }
+    _isOpen = false;
+  }
+
+  void _return() {
+    _isOpen = true;
+    _wake(SyncCause.opened);
   }
 
   /// Syncs after [delay], or earlier if that is planned already.
   void _wake(SyncCause cause, [Duration delay = Duration.zero]) {
     final now = DateTime.now();
     final at = now.add(delay);
-    if (_nextAt?.isBefore(at) ?? false) return;
+    if (!_isOpen || (_nextAt?.isBefore(at) ?? false)) return;
 
     _stop();
     _nextAt = at;
@@ -108,10 +119,15 @@ class SyncWorker extends Notifier<bool> {
   /// the rest stays in the queue until they sign in again.
   Future<void> sendWaiting() async {
     final status = ref.read(syncStatusProvider).value;
-    if (status == null || status.waiting == status.refused) return;
+    if (!(status?.hasUnsent ?? false)) return;
     await _run(SyncCause.change)
         .timeout(_signOutPatience, onTimeout: () => right(unit));
   }
+
+  /// Syncs because the phone asked for it, such as when there is internet again.
+  /// False if it has to ask again later.
+  Future<bool> syncForJob() async =>
+      !(await _run(SyncCause.background)).isTemporaryFailure;
 
   /// Runs one sync at a time, and plans the next.
   Future<Result<Unit>> _run(SyncCause cause) async {
@@ -142,9 +158,9 @@ class SyncWorker extends Notifier<bool> {
     _running = null;
     state = false;
     result.match(
-      (failure) {
+      (_) {
         _failures++;
-        if (isTemporary(failure)) {
+        if (result.isTemporaryFailure) {
           _wake(SyncCause.timer, retryDelay(_failures));
         }
       },

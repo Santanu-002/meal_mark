@@ -17,8 +17,9 @@ class MealMarkApp extends ConsumerWidget {
     // Keeps marking meals on every screen.
     ref
       ..listen(autoMarkProvider, (_, _) {})
-      // Keeps syncing on every screen.
+      // Keeps syncing on every screen, and once the app is closed.
       ..listen(syncWorkerProvider, (_, _) {})
+      ..listen(syncJobProvider, (_, _) {})
       // Tells the user once they are marked, and shows that day if they ask.
       ..listen(markNoticeProvider, (_, _) {})
       ..listen(openedNoticeProvider, (_, opened) {

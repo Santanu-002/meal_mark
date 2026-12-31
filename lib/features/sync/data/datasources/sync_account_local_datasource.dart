@@ -26,6 +26,9 @@ class SyncAccountLocalDataSource {
   Future<T> transaction<T>(Future<T> Function() action) =>
       _db.transaction(action);
 
+  /// Lets every screen read again what another connection has changed.
+  void reload() => _db.markTablesUpdated(_db.allTables);
+
   Stream<SyncStatus?> watchStatus(String ownerId) =>
       _status(ownerId).watchSingleOrNull().distinct();
 

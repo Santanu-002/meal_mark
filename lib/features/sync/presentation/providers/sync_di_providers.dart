@@ -4,9 +4,12 @@ import 'package:meal_mark/core/di/core_providers.dart';
 import 'package:meal_mark/core/di/network_providers.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_di_providers.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_account_local_datasource.dart';
+import 'package:meal_mark/features/sync/data/datasources/sync_job_local_datasource.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_remote_datasource.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_rows_local_datasource.dart';
+import 'package:meal_mark/features/sync/data/repositories/sync_job_repository_impl.dart';
 import 'package:meal_mark/features/sync/data/repositories/sync_repository_impl.dart';
+import 'package:meal_mark/features/sync/domain/repositories/sync_job_repository.dart';
 import 'package:meal_mark/features/sync/domain/repositories/sync_repository.dart';
 
 final syncRemoteDataSourceProvider = Provider<SyncRemoteDataSource>(
@@ -26,3 +29,9 @@ final syncRepositoryProvider = Provider<SyncRepository>((ref) {
     ref.watch(guestMealsRepositoryProvider),
   );
 });
+
+final syncJobRepositoryProvider = Provider<SyncJobRepository>(
+  (ref) => SyncJobRepositoryImpl(
+    SyncJobLocalDataSource(ref.watch(backgroundServiceProvider)),
+  ),
+);

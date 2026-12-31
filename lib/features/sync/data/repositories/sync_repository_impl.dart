@@ -32,6 +32,9 @@ class SyncRepositoryImpl implements SyncRepository {
   /// Longer than any request takes. Each request extends it.
   static const _turn = Duration(minutes: 2);
 
+  /// How often to look whether the other one is done.
+  static const _turnCheck = Duration(seconds: 1);
+
   final SyncRemoteDataSource _remote;
   final SyncAccountLocalDataSource _account;
   final SyncRowsLocalDataSource _rows;
@@ -149,9 +152,10 @@ class SyncRepositoryImpl implements SyncRepository {
   }) => runCatchingUnit(() async {
     final status = await _account.getStatus(ownerId);
     if (!shouldSync(status, cause, DateTime.now())) return;
-    if (!await _account.reserve(ownerId, _turn)) return;
-
     final run = _Run(ownerId, cancelled);
+    await _waitForTurn(run);
+    if (run.isCancelled) return;
+
     final id = await _account.startRun(
       ownerId,
       cause,
@@ -183,6 +187,17 @@ class SyncRepositoryImpl implements SyncRepository {
       await _account.release(ownerId);
     }
   });
+
+  /// The app may have been opened while the phone's job is syncing, which has its
+  /// own connection to the database.
+  Future<void> _waitForTurn(_Run run) async {
+    var hasWaited = false;
+    while (!run.isCancelled && !await _account.reserve(run.ownerId, _turn)) {
+      hasWaited = true;
+      await Future<void>.delayed(_turnCheck);
+    }
+    if (hasWaited) _account.reload();
+  }
 
   /// Opening the app often finds nothing new, which is not worth a line.
   Future<void> _finish(int id, _Run run, {bool isWorthLogging = false}) =>

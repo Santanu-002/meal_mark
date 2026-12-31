@@ -1,4 +1,5 @@
 import 'package:meal_mark/core/error/app_failure.dart';
+import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_frequency.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_run.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_status.dart';
@@ -21,6 +22,20 @@ DateTime? nextSyncAt(SyncStatus status) {
   if (!status.isOn || frequency == SyncFrequency.manual) return null;
   return syncedAt?.add(frequency.interval ?? Duration.zero) ??
       DateTime.fromMillisecondsSinceEpoch(0);
+}
+
+/// When the phone should sync if the app is closed by then, or null if there is
+/// no need to.
+DateTime? nextJobAt(SyncStatus? status) {
+  if (status == null) return null;
+  final isUpToDate =
+      status.frequency == SyncFrequency.everyChange && !status.hasUnsent;
+  return isUpToDate ? null : nextSyncAt(status);
+}
+
+extension SyncResult on Result<Object> {
+  /// Whether to try the same again after a while.
+  bool get isTemporaryFailure => fold(isTemporary, (_) => false);
 }
 
 /// Whether [failure] may be gone by itself after a while.

@@ -48,8 +48,16 @@ part 'app_database.g.dart';
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor])
-    : super(executor ?? driftDatabase(name: 'meal_mark'));
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
+
+  static QueryExecutor _open() => driftDatabase(
+    name: 'meal_mark',
+    native: DriftNativeOptions(
+      // A sync in the background has its own connection. Each waits while the
+      // other saves.
+      setup: (database) => database.execute('PRAGMA busy_timeout = 10000'),
+    ),
+  );
 
   @override
   int get schemaVersion => 9;

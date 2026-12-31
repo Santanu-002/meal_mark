@@ -8,9 +8,9 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:meal_mark/app/bootstrap/app_container.dart';
+import 'package:meal_mark/app/bootstrap/background_entry.dart';
 import 'package:meal_mark/core/config/env.dart';
 import 'package:meal_mark/core/constants/app_assets.dart';
 import 'package:meal_mark/core/di/core_providers.dart';
@@ -35,16 +35,10 @@ abstract final class AppBootstrap {
     });
     await GoogleFonts.pendingFonts([AppTextTheme.textTheme]);
 
-    // 3. Load what is saved on the device.
-    final sharedPreferences = await SharedPreferences.getInstance();
+    // 3. Create the providers, with what is saved on the device.
+    final container = await createAppContainer();
 
-    // 4. Restore the saved sign-in. Works offline.
-    await Supabase.initialize(
-      url: Env.supabaseUrl,
-      publishableKey: Env.supabasePublishableKey,
-    );
-
-    // 5. Set up Google sign-in, which allows this only once per run.
+    // 4. Set up Google sign-in, which allows this only once per run.
     // Without it, everything but signing in still works.
     try {
       await GoogleSignIn.instance.initialize(
@@ -54,23 +48,20 @@ abstract final class AppBootstrap {
       log('Google setup failed', error: error, stackTrace: stackTrace);
     }
 
-    // 6. Create the providers.
-    final container = ProviderContainer(
-      // Users retry failed requests themselves, so automatic retries are off.
-      retry: (_, _) => null,
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(sharedPreferences),
-      ],
-    );
-
-    // 7. Set up notifications. Without them, everything else still works.
+    // 5. Set up notifications, and syncing while the app is closed. Without
+    // them, everything else still works.
     try {
       await container.read(notificationServiceProvider).init();
     } catch (error, stackTrace) {
       log('Notification setup failed', error: error, stackTrace: stackTrace);
     }
+    try {
+      await container.read(backgroundServiceProvider).init(backgroundEntry);
+    } catch (error, stackTrace) {
+      log('Background setup failed', error: error, stackTrace: stackTrace);
+    }
 
-    // 8. Read what is saved for the first screen.
+    // 6. Read what is saved for the first screen.
     try {
       await loadFirstScreen(container);
     } catch (_) {
