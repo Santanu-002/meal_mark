@@ -173,8 +173,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   Style them, and any other Material widget, in `AppTheme` rather than where they are used.
 - Pages and sheets add their own padding, inside what scrolls, so that content never stops short of the
   app bar. What stays above the page goes in the scaffold's `header`. A list in an `AppScaffold` with `hasPadding: false` uses `AppScaffold.padding` itself. In an
-  `AppSheet`, a part that reaches the edges, such as `AppSwitchField`, needs `hasSidePadding: false` and
-  `SidePadding` around the rest. Buttons that stay in view go in the scaffold's `footer`.
+  `AppScaffold` or `AppSheet`, a part that reaches the edges, such as `AppSwitchField`, needs
+  `hasSidePadding: false` and `SidePadding` around the rest. Buttons that stay in view go in the scaffold's `footer`.
 - Two short inputs share a row with `SideBySide`. A required field starts empty with the hint "Select" and
   has a `validator`, rather than a value the user did not choose.
 - End a page or sheet that has two buttons with `AppButtonRow`: the main one, and a

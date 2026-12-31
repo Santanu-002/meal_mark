@@ -22,21 +22,25 @@ class MarkingSettingsScreen extends ConsumerWidget {
     return AppScaffold(
       title: MarkingStrings.settings,
       layout: AppScaffoldLayout.scroll,
+      hasSidePadding: false,
       body: AsyncView(
         value: ref.watch(mealsProvider),
         onRetry: () => ref.invalidate(mealsProvider),
+        loading: const SidePadding(child: ListSkeleton()),
         builder: (_) => meals.isEmpty
-            ? const Text(MarkingStrings.noMeals)
+            ? const SidePadding(child: Text(MarkingStrings.noMeals))
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpacing.lg,
                 children: [
                   if (ref.watch(missesNotificationsProvider))
-                    const NotificationsOffCard(),
-                  Text(
-                    Marking.differs(meals)
-                        ? MarkingStrings.differsHelp
-                        : MarkingStrings.settingsHelp,
+                    const SidePadding(child: NotificationsOffCard()),
+                  SidePadding(
+                    child: Text(
+                      Marking.differs(meals)
+                          ? MarkingStrings.differsHelp
+                          : MarkingStrings.settingsHelp,
+                    ),
                   ),
                   MarkingChoice(
                     marking: Marking.usualOf(meals),

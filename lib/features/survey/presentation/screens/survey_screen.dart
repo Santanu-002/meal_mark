@@ -57,39 +57,44 @@ class _SurveyScreenState extends ConsumerState<SurveyScreen> {
         if (!didPop) goBack();
       },
       child: AppScaffold(
+        hasSidePadding: false,
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.lg,
           children: [
-            const _Progress(),
+            const SidePadding(child: _Progress()),
             Expanded(
               child: FadeSlideIn(
                 key: ValueKey(step),
                 delay: Duration.zero,
                 child: switch (step) {
-                  SurveyStep.name => NameStep(formKey: _nameForm),
+                  SurveyStep.name => SidePadding(
+                    child: NameStep(formKey: _nameForm),
+                  ),
                   SurveyStep.marking => const MarkingStep(),
-                  SurveyStep.meals => const MealsStep(),
-                  SurveyStep.vendors => VendorsStep(
-                    onOpenVendor: widget.onOpenVendor,
+                  SurveyStep.meals => const SidePadding(child: MealsStep()),
+                  SurveyStep.vendors => SidePadding(
+                    child: VendorsStep(onOpenVendor: widget.onOpenVendor),
                   ),
-                  SurveyStep.payments => PaymentsStep(
-                    onOpenPayment: widget.onOpenPayment,
+                  SurveyStep.payments => SidePadding(
+                    child: PaymentsStep(onOpenPayment: widget.onOpenPayment),
                   ),
-                  SurveyStep.daysOff => const DaysOffStep(),
+                  SurveyStep.daysOff => const SidePadding(child: DaysOffStep()),
                   SurveyStep.sync => const SyncStep(),
                 },
               ),
             ),
-            AppButtonRow(
-              secondary: isFirst
-                  ? null
-                  : AppButton(
-                      label: SurveyStrings.back,
-                      variant: AppButtonVariant.tonal,
-                      onPressed: goBack,
-                    ),
-              primary: _NextButton(nameForm: _nameForm),
+            SidePadding(
+              child: AppButtonRow(
+                secondary: isFirst
+                    ? null
+                    : AppButton(
+                        label: SurveyStrings.back,
+                        variant: AppButtonVariant.tonal,
+                        onPressed: goBack,
+                      ),
+                primary: _NextButton(nameForm: _nameForm),
+              ),
             ),
           ],
         ),

@@ -7,7 +7,8 @@ import 'package:meal_mark/features/meals/domain/entities/marking.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/auto_delay_dropdown.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/notify_field.dart';
 
-/// Chooses how all meals are marked, in the survey and in the settings.
+/// Chooses how all meals are marked, in the survey and in the settings. It
+/// reaches the edges, and adds its own padding at the sides.
 class MarkingChoice extends StatelessWidget {
   const MarkingChoice({
     required this.marking,
@@ -27,30 +28,33 @@ class MarkingChoice extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      AppOptionGroup(
-        value: isUndecided ? null : marking.isAutomatic,
-        options: const [true, false],
-        titleOf: (isAutomatic) =>
-            isAutomatic ? MarkingStrings.automatic : MarkingStrings.byHand,
-        messageOf: (isAutomatic) => isAutomatic
-            ? MarkingStrings.automaticHelp
-            : MarkingStrings.byHandHelp,
-        onChanged: (isAutomatic) =>
-            onChanged(marking.copyWith(isAutomatic: isAutomatic)),
+      SidePadding(
+        child: AppOptionGroup(
+          value: isUndecided ? null : marking.isAutomatic,
+          options: const [true, false],
+          titleOf: (isAutomatic) =>
+              isAutomatic ? MarkingStrings.automatic : MarkingStrings.byHand,
+          messageOf: (isAutomatic) => isAutomatic
+              ? MarkingStrings.automaticHelp
+              : MarkingStrings.byHandHelp,
+          onChanged: (isAutomatic) =>
+              onChanged(marking.copyWith(isAutomatic: isAutomatic)),
+        ),
       ),
       if (marking.isAutomatic && !isUndecided) ...[
         const SizedBox(height: AppSpacing.lg),
-        AutoDelayDropdown(
-          minutes: marking.autoDelay,
-          onChanged: (minutes) =>
-              onChanged(marking.copyWith(autoDelay: minutes)),
+        SidePadding(
+          child: AutoDelayDropdown(
+            minutes: marking.autoDelay,
+            onChanged: (minutes) =>
+                onChanged(marking.copyWith(autoDelay: minutes)),
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         NotifyField(
           value: marking.notifies,
           onChanged: (notifies) =>
               onChanged(marking.copyWith(notifies: notifies)),
-          hasSidePadding: false,
         ),
       ],
     ],

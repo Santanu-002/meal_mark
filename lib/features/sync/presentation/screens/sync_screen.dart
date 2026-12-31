@@ -25,11 +25,13 @@ class SyncScreen extends ConsumerWidget {
     return AppScaffold(
       title: SyncStrings.title,
       layout: AppScaffoldLayout.scroll,
+      hasSidePadding: false,
       body: ref.watch(sessionProvider) is Guest
-          ? const _GuestMessage()
+          ? const SidePadding(child: _GuestMessage())
           : AsyncView(
               value: ref.watch(syncStatusProvider),
               onRetry: () => ref.invalidate(syncStatusProvider),
+              loading: const SidePadding(child: ListSkeleton()),
               builder: (status) => _Settings(status),
             ),
     );
@@ -64,7 +66,8 @@ class _Settings extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.lg,
       children: [
-        if (status != null && status.isOn) SyncStatusCard(status),
+        if (status != null && status.isOn)
+          SidePadding(child: SyncStatusCard(status)),
         AppSwitchField(
           label: SyncStrings.sync,
           help: SyncStrings.syncHelp,
@@ -74,17 +77,18 @@ class _Settings extends ConsumerWidget {
               : (isOn) => isOn
                     ? turnOnSync(context, ref)
                     : settings.turnOff(frequency),
-          hasSidePadding: false,
         ),
         if (status != null && status.isOn) ...[
-          AppDropdown(
-            label: SyncStrings.frequency,
-            value: frequency,
-            options: SyncFrequency.values,
-            labelOf: SyncStrings.frequencyOf,
-            onChanged: settings.setFrequency,
+          SidePadding(
+            child: AppDropdown(
+              label: SyncStrings.frequency,
+              value: frequency,
+              options: SyncFrequency.values,
+              labelOf: SyncStrings.frequencyOf,
+              onChanged: settings.setFrequency,
+            ),
           ),
-          const SyncRunList(),
+          const SidePadding(child: SyncRunList()),
         ],
       ],
     );

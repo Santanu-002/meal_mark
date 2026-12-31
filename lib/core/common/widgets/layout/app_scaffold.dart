@@ -26,6 +26,7 @@ class AppScaffold extends StatelessWidget {
     this.backgroundColor,
     this.layout = AppScaffoldLayout.fixed,
     this.hasPadding = true,
+    this.hasSidePadding = true,
     this.header,
     this.footer,
     super.key,
@@ -42,6 +43,10 @@ class AppScaffold extends StatelessWidget {
   /// Turn off for a list, which then adds [padding] itself so that it scrolls up
   /// to the edges.
   final bool hasPadding;
+
+  /// Turn off for a [body] with parts that reach the edges, such as an
+  /// `AppSwitchField`. The others then go in a `SidePadding`.
+  final bool hasSidePadding;
 
   /// Stays above the body while it scrolls, such as a filter. It adds its own
   /// padding, so that it can scroll sideways up to the edges.
@@ -61,7 +66,11 @@ class AppScaffold extends StatelessWidget {
     final hasBackButton =
         ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
     final padded = Padding(
-      padding: hasPadding ? padding : EdgeInsets.zero,
+      padding: switch ((hasPadding, hasSidePadding)) {
+        (false, _) => EdgeInsets.zero,
+        (true, false) => padding.copyWith(left: 0, right: 0),
+        (true, true) => padding,
+      },
       child: body,
     );
 
