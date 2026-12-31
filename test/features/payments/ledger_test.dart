@@ -111,6 +111,40 @@ void main() {
       expect(bills.first.closing, -10000);
     });
 
+    test('leave a payment for later meals to the bill of those', () {
+      final [february, first, _] = ledger(
+        after,
+        marks: [eaten(january)],
+        entries: [
+          entry(
+            EntryKind.payment,
+            3000,
+            DateTime.utc(2027, 1, 31),
+            useFrom: DateTime.utc(2027, 2),
+          ),
+        ],
+        today: february2,
+      ).bills;
+      expect(first.closing, 8000);
+      expect(february.closing, -292000);
+    });
+
+    test('say what keeps them from matching a total', () {
+      final [february, first, _] = ledger(
+        after.copyWith(
+          charging: Charging.fixed,
+          fixedPaise: 300000,
+          fixedFrom: DateTime.utc(2027, 2),
+        ),
+        marks: [eaten(january)],
+        prices: [],
+        today: february2,
+      ).bills;
+      expect((first.unpricedMeals, first.awaitsFixed), (1, false));
+      expect((february.unpricedMeals, february.unpricedBefore), (0, 1));
+      expect(february.awaitsFixed, isTrue);
+    });
+
     test('are months for someone without bills', () {
       final bills = ledger(after.copyWith(cycle: BillCycle.none)).bills;
       expect(bills.first.dates, january.wholeMonth);
@@ -141,8 +175,8 @@ void main() {
       ).bills[1];
 
       for (final (total, kind, paise) in [
-        (10000, EntryKind.charge, 2000),
-        (-5000, EntryKind.discount, 15000),
+        (10000, EntryKind.correctionUp, 2000),
+        (-5000, EntryKind.correctionDown, 15000),
       ]) {
         final correction = first().correctionTo(
           total,
@@ -175,13 +209,39 @@ void main() {
           ]),
         );
 
-    expect(effect(january), (meals: 1, paise: 1000, changesEarlierBill: false));
+    expect(effect(january), (
+      meals: 1,
+      paise: 1000,
+      unpriced: 0,
+      changesMatchedBill: false,
+      changesEarlierBill: false,
+    ));
     expect(effect(DateTime.utc(2026, 12, 31)), (
       meals: 2,
       paise: 2000,
+      unpriced: 0,
+      changesMatchedBill: false,
       changesEarlierBill: true,
     ));
     expect(effect(DateTime.utc(2027, 1, 3)).meals, 0);
+  });
+
+  test('a price that goes is no saving, and a matched total is noticed', () {
+    final effect = ledger(
+      after,
+      marks: [eaten(january)],
+      entries: [entry(EntryKind.correctionUp, 20, DateTime.utc(2027, 1, 2))],
+    ).effectOf(PriceList(const []));
+    expect((effect.meals, effect.paise, effect.unpriced), (0, 0, 1));
+    expect(effect.changesMatchedBill, isTrue);
+  });
+
+  test('a fixed amount after the running bill is not on it', () {
+    final result = account(
+      after.copyWith(cycle: BillCycle.weekly),
+      entries: [entry(EntryKind.fixed, 3000, DateTime.utc(2027, 1, 31))],
+    );
+    expect(result.billTotal, 0);
   });
 
   test('with a fixed amount, a changed price costs nothing extra', () {

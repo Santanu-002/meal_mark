@@ -7,7 +7,7 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/account.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/amount_row.dart';
-import 'package:meal_mark/features/payments/presentation/widgets/date_range.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/date_range_text.dart';
 
 /// What is due to a vendor, and what was paid ahead.
 class AccountCard extends StatelessWidget {

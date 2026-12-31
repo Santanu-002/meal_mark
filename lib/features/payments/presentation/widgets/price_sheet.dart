@@ -1,4 +1,3 @@
-import 'package:dartx/dartx.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
@@ -10,8 +9,8 @@ import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
-import 'package:meal_mark/features/payments/domain/ledger.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/price_effect_text.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/priced_meal_dropdown.dart';
 
 /// Adds a price that starts on a date, or edits [price].
 class PriceSheet extends StatefulWidget {
@@ -19,7 +18,8 @@ class PriceSheet extends StatefulWidget {
     required this.vendorId,
     required this.meals,
     required this.today,
-    required this.effectOf,
+    required this.earliest,
+    required this.previewOf,
     required this.onSaved,
     required this.onRemoved,
     this.price,
@@ -32,8 +32,12 @@ class PriceSheet extends StatefulWidget {
   final List<Meal> meals;
   final DateTime today;
 
-  /// What the prices would change about the meals so far.
-  final PriceEffect? Function(List<VendorPrice> prices) effectOf;
+  /// The first date it can start. One from before it stays on its dates,
+  /// because the vendor charged in another way after that.
+  final DateTime earliest;
+
+  /// What saving the prices would do.
+  final PricePreview Function(List<VendorPrice> prices) previewOf;
   final ValueChanged<VendorPrice> onSaved;
   final VoidCallback onRemoved;
   final VendorPrice? price;
@@ -73,11 +77,7 @@ class _PriceSheetState extends State<PriceSheet> {
   @override
   Widget build(BuildContext context) {
     final price = widget.price;
-    final meals = [
-      for (final meal in widget.meals)
-        if (!meal.isArchived || meal.id == _mealId) meal,
-    ];
-    final earliest = widget.today.monthAfter(-12);
+    final isEarlier = price?.startsOn.isBefore(widget.earliest) ?? false;
 
     return AppSheet(
       title: price == null
@@ -100,27 +100,26 @@ class _PriceSheetState extends State<PriceSheet> {
                 second: AppDateField(
                   label: PaymentsStrings.startsOn,
                   value: _startsOn,
-                  firstDate: price?.startsOn.isBefore(earliest) ?? false
-                      ? price!.startsOn
-                      : earliest,
-                  lastDate: widget.today.monthAfter(12),
+                  isEnabled: !isEarlier,
+                  firstDate: widget.earliest,
+                  lastDate: widget.today
+                      .orLater(widget.earliest)
+                      .monthAfter(12),
                   validator: AppDateField.required,
                   onChanged: (date) => setState(() => _startsOn = date),
                 ),
               ),
-              if (meals.length > 1)
-                AppDropdown<Meal?>(
-                  label: PaymentsStrings.pricedMeal,
-                  value: meals.firstOrNullWhere((meal) => meal.id == _mealId),
-                  options: [null, ...meals],
-                  labelOf: (meal) => meal?.name ?? PaymentsStrings.allMeals,
-                  onChanged: (meal) => setState(() => _mealId = meal?.id),
+              if (widget.meals.length > 1)
+                PricedMealDropdown(
+                  meals: widget.meals,
+                  mealId: _mealId,
+                  onChanged: (mealId) => setState(() => _mealId = mealId),
                 ),
             ],
           ),
         ),
         PriceEffectText(switch (_price) {
-          final price? => widget.effectOf([price]),
+          final price? => widget.previewOf([price]),
           null => null,
         }),
         EditActions(

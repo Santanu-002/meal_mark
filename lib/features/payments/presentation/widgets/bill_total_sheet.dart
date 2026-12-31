@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
-import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/features/payments/constants/bills_strings.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/bill.dart';
@@ -46,7 +46,6 @@ class _BillTotalSheetState extends State<BillTotalSheet> {
       _total!,
       vendorId: widget.vendorId,
       today: widget.today,
-      note: BillsStrings.correction,
     );
     if (correction != null) widget.onSaved(correction);
     Navigator.pop(context);
@@ -61,6 +60,7 @@ class _BillTotalSheetState extends State<BillTotalSheet> {
       title: BillsStrings.totalOn(
         MaterialLocalizations.of(context).formatShortMonthDay(date),
       ),
+      subtitle: BillsStrings.totalHelp,
       children: [
         Form(
           key: _form,
@@ -86,10 +86,13 @@ class _BillTotalSheetState extends State<BillTotalSheet> {
           ),
         ),
         if (_total case final total?)
-          Text(
-            total == bill.closing
-                ? BillsStrings.matches
-                : BillsStrings.willAdd(total - bill.closing),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              total == bill.closing
+                  ? BillsStrings.matches
+                  : BillsStrings.willAdd(total - bill.closing),
+            ),
           ),
         AppButton(label: AppStrings.save, onPressed: _save),
       ],

@@ -45,13 +45,10 @@ class PriceList {
 }
 
 extension PriceChanges on Iterable<VendorPrice> {
-  /// These prices once [added] take the place of [removed].
-  List<VendorPrice> changed({
-    required List<VendorPrice> added,
-    List<VendorPrice> removed = const [],
-  }) => [
+  /// These prices once [added] take the place of those they replace.
+  List<VendorPrice> changed({required List<VendorPrice> added}) => [
     for (final price in this)
-      if (!removed.contains(price) && !added.any(price.replaces)) price,
+      if (!added.any(price.replaces)) price,
     ...added,
   ];
 }

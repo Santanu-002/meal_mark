@@ -13,8 +13,16 @@ import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
 
 /// What other prices change about [meals] that are marked already: they cost
-/// [paise] more, or less if below zero.
-typedef PriceEffect = ({int meals, int paise, bool changesEarlierBill});
+/// [paise] more, or less if below zero. [unpriced] others lose their price.
+typedef PriceEffect = ({
+  int meals,
+  int paise,
+  int unpriced,
+  bool changesEarlierBill,
+
+  /// Whether a total that the user matched to the vendor's changes too.
+  bool changesMatchedBill,
+});
 
 /// Works out where the user stands with a vendor. None of it is saved, so it
 /// is right again as soon as a mark, price or payment changes.
@@ -57,7 +65,11 @@ class Ledger {
     final billed = [
       for (final mark in _meals)
         if (_costOf(mark) case final paise?) _charge(mark.date, paise),
-      for (final entry in _entriesOf({EntryKind.charge, EntryKind.fixed}))
+      for (final entry in _entriesOf({
+        EntryKind.charge,
+        EntryKind.correctionUp,
+        EntryKind.fixed,
+      }))
         _charge(entry.date, entry.amountPaise),
     ];
     final (:unpaid, :advance) = _settle([
@@ -72,12 +84,19 @@ class Ledger {
       bill: bill,
       billTotal: bill == null
           ? 0
-          : _sum(billed.where((charge) => !charge.date.isBefore(bill.from))),
+          : _sum(
+              billed.where(
+                (charge) =>
+                    !charge.date.isBefore(bill.from) &&
+                    !charge.date.isAfter(bill.to),
+              ),
+            ),
       unpricedMeals: _meals.count((mark) => _costOf(mark) == null),
     );
   }
 
-  /// Every bill until today, newest first. Without bills, a month each.
+  /// Every bill until today, newest first. Without bills, a month each. They
+  /// follow the current cycle, also from before it was chosen.
   List<Bill> get bills {
     final lines = <BillLine>[
       for (final entry in _entries) EntryLine(entry),
@@ -91,6 +110,8 @@ class Ledger {
     final first = lines.firstOrNull?.date ?? today;
     final byBill = lines.groupBy((line) => _datesOf(line.date));
 
+    final openFixed = terms.openFixedBill(today);
+
     final bills = <Bill>[];
     var dates = _datesOf(
       first.isBefore(terms.countFrom) ? first : terms.countFrom,
@@ -100,6 +121,11 @@ class Ledger {
         Bill(
           dates: dates,
           opening: bills.lastOrNull?.closing ?? 0,
+          unpricedBefore: switch (bills.lastOrNull) {
+            final before? => before.unpricedBefore + before.unpricedMeals,
+            null => 0,
+          },
+          awaitsFixed: dates == openFixed,
           lines: byBill[dates] ?? const [],
         ),
       );
@@ -116,12 +142,22 @@ class Ledger {
       for (final mark in _meals)
         if (_costOf(mark, other) != _costOf(mark)) mark,
     ];
+    final [unpriced, priced] = changed.partition(
+      (mark) => _costOf(mark, other) == null,
+    );
+    final first = changed.map((mark) => mark.date).min();
     final bill = _bill;
     return (
-      meals: changed.length,
-      paise: changed.sumBy(
-        (mark) => (_costOf(mark, other) ?? 0) - (_costOf(mark) ?? 0),
+      meals: priced.length,
+      paise: priced.sumBy(
+        (mark) => _costOf(mark, other)! - (_costOf(mark) ?? 0),
       ),
+      unpriced: unpriced.length,
+      changesMatchedBill:
+          first != null &&
+          _entries.any(
+            (entry) => entry.kind.isCorrection && !entry.date.isBefore(first),
+          ),
       changesEarlierBill:
           bill != null && changed.any((mark) => mark.date.isBefore(bill.from)),
     );

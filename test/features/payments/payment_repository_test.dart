@@ -229,6 +229,14 @@ void main() {
       expect(await entries('1'), isEmpty);
     });
 
+    test('are the only ones that start again with another account', () async {
+      await save(perPlate);
+      await GuestMealsLocalDataSource(database).replace(from: 'me', to: '1');
+
+      final [terms] = await payments.watchTerms('1').first;
+      expect(terms.fixedFrom, perPlate.newTerms.fixedFrom);
+    });
+
     test('stop when the vendor is removed', () async {
       await save(fixed);
       await meals.archiveVendor('sharma');

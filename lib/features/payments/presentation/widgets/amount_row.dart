@@ -18,10 +18,13 @@ class AmountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-    child: Row(
+    // The amount goes below its label if the text is too large for both.
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       spacing: AppSpacing.sm,
       children: [
-        Expanded(child: Text([label, ?detail].join('\n'))),
+        Text([label, ?detail].join('\n')),
         Text(amount, style: context.textTheme.titleMedium),
       ],
     ),

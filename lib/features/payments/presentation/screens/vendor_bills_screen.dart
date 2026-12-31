@@ -6,7 +6,7 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/payments/constants/bills_strings.dart';
 import 'package:meal_mark/features/payments/domain/bill.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
-import 'package:meal_mark/features/payments/presentation/widgets/date_range.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/date_range_text.dart';
 
 /// The bills of a vendor, newest first.
 class VendorBillsScreen extends ConsumerWidget {

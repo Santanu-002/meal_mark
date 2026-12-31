@@ -6,6 +6,7 @@ import 'package:meal_mark/core/extensions/money_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/tile_amount.dart';
 
 /// What was paid, charged or given back, newest first.
 class EntryList extends StatelessWidget {
@@ -38,13 +39,7 @@ class EntryList extends StatelessWidget {
                 ?entry.note,
               ].join(' · '),
             ),
-            trailing: Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
-              child: Text(
-                entry.amountPaise.asRupees,
-                style: context.textTheme.titleMedium,
-              ),
-            ),
+            trailing: TileAmount(entry.amountPaise.asRupees),
             onTap: () => onOpen(entry),
           ),
       ],

@@ -47,6 +47,7 @@ class GuestMealsLocalDataSource {
     return (_db.update(_db.paymentTermsTable)..where(
           (row) =>
               row.vendorId.isInQuery(vendorIds) &
+              row.fixedPaise.isNotNull() &
               row.fixedFrom.isSmallerThan(Variable(today.isoDate)),
         ))
         .write(PaymentTermsTableCompanion(fixedFrom: Value(today)));

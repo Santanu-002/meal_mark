@@ -10,7 +10,7 @@ import 'package:meal_mark/features/payments/constants/bills_strings.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/bill.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/amount_row.dart';
-import 'package:meal_mark/features/payments/presentation/widgets/date_range.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/date_range_text.dart';
 
 /// How the balance before a bill became the one at its end.
 class BillSummary extends StatelessWidget {

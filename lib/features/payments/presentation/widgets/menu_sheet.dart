@@ -12,9 +12,9 @@ import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/weekday_names.dart';
 import 'package:meal_mark/features/payments/constants/menu_strings.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
-import 'package:meal_mark/features/payments/domain/ledger.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/menu_day_fields.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/price_effect_text.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/priced_meal_dropdown.dart';
 
 /// Adds what is served on each weekday from a date on, or edits [menu].
 class MenuSheet extends StatefulWidget {
@@ -24,7 +24,8 @@ class MenuSheet extends StatefulWidget {
     required this.last,
     required this.meals,
     required this.today,
-    required this.effectOf,
+    required this.earliest,
+    required this.previewOf,
     required this.onSaved,
     required this.onRemoved,
     super.key,
@@ -42,8 +43,12 @@ class MenuSheet extends StatefulWidget {
   final List<Meal> meals;
   final DateTime today;
 
-  /// What the prices would change about the meals so far.
-  final PriceEffect? Function(List<VendorPrice> prices) effectOf;
+  /// The first date it can start. One from before it stays on its dates,
+  /// because the vendor charged in another way after that.
+  final DateTime earliest;
+
+  /// What saving the prices would do.
+  final PricePreview Function(List<VendorPrice> prices) previewOf;
   final ValueChanged<List<VendorPrice>> onSaved;
   final VoidCallback onRemoved;
 
@@ -91,12 +96,10 @@ class _MenuSheetState extends State<MenuSheet> {
   Widget build(BuildContext context) {
     final isNew = widget.menu.isEmpty;
     final startsOn = _startsOn;
-    final meals = [
-      for (final meal in widget.meals)
-        if (!meal.isArchived || meal.id == _mealId) meal,
-    ];
-    final earliest = widget.today.monthAfter(-12);
-    final latest = widget.today.monthAfter(12);
+    final MenuSheet(:meals, :earliest) = widget;
+    final isEarlier = !isNew && widget.menu.first.startsOn.isBefore(earliest);
+    final latest = widget.today.orLater(earliest).monthAfter(12);
+    final prices = _prices;
 
     return AppSheet(
       title: isNew ? MenuStrings.add : MenuStrings.edit,
@@ -121,20 +124,17 @@ class _MenuSheetState extends State<MenuSheet> {
                   ),
                 ),
               if (meals.length > 1)
-                AppDropdown<Meal?>(
-                  label: PaymentsStrings.pricedMeal,
-                  value: meals.firstOrNullWhere((meal) => meal.id == _mealId),
-                  options: [null, ...meals],
-                  labelOf: (meal) => meal?.name ?? PaymentsStrings.allMeals,
-                  onChanged: (meal) => setState(() => _mealId = meal?.id),
+                PricedMealDropdown(
+                  meals: meals,
+                  mealId: _mealId,
+                  onChanged: (mealId) => setState(() => _mealId = mealId),
                 ),
               SideBySide(
                 first: AppDateField(
                   label: PaymentsStrings.startsOn,
                   value: startsOn,
-                  firstDate: startsOn != null && startsOn.isBefore(earliest)
-                      ? startsOn
-                      : earliest,
+                  isEnabled: !isEarlier,
+                  firstDate: earliest,
                   lastDate: latest,
                   validator: AppDateField.required,
                   onChanged: (date) => setState(() {
@@ -147,9 +147,12 @@ class _MenuSheetState extends State<MenuSheet> {
                   value: _endsOn,
                   firstDate: startsOn ?? earliest,
                   lastDate: latest,
+                  isEnabled: !isEarlier,
                   onChanged: (date) => setState(() => _endsOn = date),
+                  onCleared: () => setState(() => _endsOn = null),
                 ),
               ),
+              if (_endsOn != null) const Text(MenuStrings.afterEnd),
               for (final MapEntry(key: weekday, value: day) in _days.entries)
                 MenuDayFields(
                   key: ObjectKey(day),
@@ -162,7 +165,7 @@ class _MenuSheetState extends State<MenuSheet> {
                     _days.values.every((day) => day.pricePaise == null)
                     ? MenuStrings.dayRequired
                     : null,
-                builder: (field) => field.errorText == null
+                builder: (field) => field.errorText == null || prices.isNotEmpty
                     ? const SizedBox.shrink()
                     : Text(
                         field.errorText!,
@@ -172,7 +175,7 @@ class _MenuSheetState extends State<MenuSheet> {
             ],
           ),
         ),
-        PriceEffectText(_prices.isEmpty ? null : widget.effectOf(_prices)),
+        PriceEffectText(prices.isEmpty ? null : widget.previewOf(prices)),
         EditActions(
           onSave: _save,
           onRemove: isNew ? null : widget.onRemoved,

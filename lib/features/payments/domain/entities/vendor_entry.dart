@@ -23,12 +23,18 @@ enum EntryKind {
 
   /// Left of what was paid before the app was used. No longer added, but still
   /// saved for those who did.
-  openingAdvance(isCredit: true);
+  openingAdvance(isCredit: true),
+
+  /// Added or taken off so that a bill matches the vendor's total.
+  correctionUp,
+  correctionDown(isCredit: true);
 
   const EntryKind({this.isCredit = false});
 
   /// Whether it lowers what the user owes.
   final bool isCredit;
+
+  bool get isCorrection => this == correctionUp || this == correctionDown;
 
   /// What else the user can add. The others are added by the app.
   static const otherThanPayment = [charge, discount, refund];

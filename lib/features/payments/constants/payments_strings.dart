@@ -97,6 +97,9 @@ abstract final class PaymentsStrings {
   static String appliesFrom(String date) =>
       'This applies from $date. The bill before it stays as it is.';
 
+  static const pricesEnd =
+      'Prices and menus you added end then, even if you change back later.';
+
   static const needsPrice = 'Add the price of a plate to see what is left.';
   static const allUsed = 'All of it is used today';
   static String leftToday(int paise) => '${paise.asRupees} left today';
@@ -120,7 +123,7 @@ abstract final class PaymentsStrings {
     BillCycle.none => 'No fixed time',
   };
 
-  static String daysOf(int days) => '$days days';
+  static String daysOf(int days) => days == 1 ? '1 day' : '$days days';
 
   static String answerOf(PaidAnswer answer) => switch (answer) {
     PaidAnswer.paid => 'Yes, I paid in advance',
@@ -153,6 +156,8 @@ abstract final class PaymentsStrings {
     EntryKind.fixed => 'Fixed amount',
     EntryKind.openingDue => 'Old dues',
     EntryKind.openingAdvance => 'Left of an earlier payment',
+    EntryKind.correctionUp ||
+    EntryKind.correctionDown => 'To match their total',
   };
 
   /// Such as `₹80 a plate · Monthly`.

@@ -1,5 +1,6 @@
 import 'package:meal_mark/core/extensions/money_extensions.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
+import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/bill.dart';
 
 /// Text for bills.
@@ -17,11 +18,12 @@ abstract final class BillsStrings {
   static const setTotal = 'Their total is different';
   static const needsPrices =
       'To enter their total, first add the prices that are missing.';
-  static const direction = 'What do they say?';
+  static const needsFixed =
+      'The fixed amount is added when this bill ends. You can enter their '
+      'total then.';
+  static const totalHelp = 'Include earlier dues, and what you paid.';
+  static const direction = 'By their total';
   static const matches = 'This is already your total.';
-
-  /// The note of what is added to match the total.
-  static const correction = 'To match their total';
 
   static String directionOf({required bool isAhead}) =>
       isAhead ? 'I paid ahead' : 'I owe them';
@@ -29,7 +31,7 @@ abstract final class BillsStrings {
 
   /// Below zero, it is paid ahead.
   static String balanceOf(int paise) => switch (paise) {
-    0 => 'Nothing due',
+    0 => PaymentsStrings.nothingDue,
     > 0 => '${paise.asRupees} due',
     _ => '${(-paise).asRupees} paid ahead',
   };
@@ -39,8 +41,7 @@ abstract final class BillsStrings {
     balanceOf(bill.closing),
   ].join(' · ');
 
-  /// Below zero, it is a discount.
   static String willAdd(int paise) => paise > 0
-      ? 'A charge of ${paise.asRupees} will be added to this bill.'
-      : 'A discount of ${(-paise).asRupees} will be added to this bill.';
+      ? '${paise.asRupees} will be added to this bill.'
+      : '${(-paise).asRupees} will be taken off this bill.';
 }

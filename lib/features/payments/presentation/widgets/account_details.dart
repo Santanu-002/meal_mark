@@ -84,8 +84,7 @@ class AccountDetails extends ConsumerWidget {
           ),
           onTap: onEditTerms,
         ),
-        if (terms.charging == Charging.perPlate)
-          PriceListSection(vendorId: terms.vendorId),
+        if (terms.charging == Charging.perPlate) PriceListSection(terms),
         EntryList(
           entries: entries,
           onOpen: (entry) => open([entry.kind], entry),

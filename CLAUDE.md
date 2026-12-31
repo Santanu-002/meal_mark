@@ -102,7 +102,7 @@ Service → data source → repository → provider → screen. Each layer uses 
 - A new price also counts for past meals from its start date. `Ledger.effectOf` tells the user what it changes
   before they save it.
 - `Ledger.bills` works out every `Bill`, and each closing is the next opening. To match the vendor's total,
-  `Bill.correctionTo` adds a charge or discount that the user can see and remove.
+  `Bill.correctionTo` adds an entry that the user can see and remove.
 - With a fixed amount, plates cost zero and each bill adds one `fixed` entry, whose ID comes from the vendor
   and the bill's start, so it is never added twice.
 - `PaymentSetup.changing` alone changes how a vendor is paid. A new way of charging starts where the running

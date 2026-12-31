@@ -31,27 +31,33 @@ class MenuDayFields extends StatelessWidget {
   final VoidCallback onChanged;
 
   @override
-  Widget build(BuildContext context) => SideBySide(
-    first: AppTextField(
-      label: label,
-      hint: MenuStrings.dishHint,
-      initialValue: day._dish,
-      maxLength: VendorPrice.maxDishLength,
-      textInputAction: TextInputAction.next,
-      onChanged: (dish) {
-        day._dish = dish;
-        onChanged();
-      },
-    ),
-    second: AppMoneyField(
-      label: MenuStrings.price,
-      initialPaise: day.pricePaise,
-      isRequired: day.dish != null,
-      canBeZero: true,
-      onChanged: (paise) {
-        day.pricePaise = paise;
-        onChanged();
-      },
+  Widget build(BuildContext context) => Semantics(
+    // Every day has the same two fields.
+    container: true,
+    explicitChildNodes: true,
+    label: label,
+    child: SideBySide(
+      first: AppTextField(
+        label: label,
+        hint: MenuStrings.dishHint,
+        initialValue: day._dish,
+        maxLength: VendorPrice.maxDishLength,
+        textInputAction: TextInputAction.next,
+        onChanged: (dish) {
+          day._dish = dish;
+          onChanged();
+        },
+      ),
+      second: AppMoneyField(
+        label: MenuStrings.price,
+        initialPaise: day.pricePaise,
+        isRequired: day.dish != null,
+        canBeZero: true,
+        onChanged: (paise) {
+          day.pricePaise = paise;
+          onChanged();
+        },
+      ),
     ),
   );
 }

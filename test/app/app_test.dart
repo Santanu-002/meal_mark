@@ -850,10 +850,10 @@ void main() {
       await tapText(tester, 'Their total is different');
       await tester.enterText(field('Amount'), '300');
       await tester.pumpAndSettle();
-      expect(find.textContaining('A charge of ₹20 will be'), findsOneWidget);
+      expect(find.textContaining('₹20 will be added'), findsOneWidget);
       await tapText(tester, 'Save');
       expect(find.text('₹300 due'), findsOneWidget);
-      expect(find.textContaining('To match their total'), findsOneWidget);
+      expect(find.text('To match their total'), findsNWidgets(2));
 
       // A line opens the meal, to correct it.
       await tapText(tester, 'Lunch');

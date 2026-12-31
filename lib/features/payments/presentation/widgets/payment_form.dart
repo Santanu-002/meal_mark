@@ -207,9 +207,12 @@ class _PaymentFormState extends State<PaymentForm> {
               ),
             if (startsOn != null)
               Text(
-                PaymentsStrings.appliesFrom(
-                  MaterialLocalizations.of(context).formatShortDate(startsOn),
-                ),
+                [
+                  PaymentsStrings.appliesFrom(
+                    MaterialLocalizations.of(context).formatShortDate(startsOn),
+                  ),
+                  if (isFixed && !_original.isFixed) PaymentsStrings.pricesEnd,
+                ].join(' '),
               ),
           ],
         ),

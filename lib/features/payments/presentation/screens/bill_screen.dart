@@ -42,14 +42,20 @@ class BillScreen extends ConsumerWidget {
             itemCount: lines.length + 1,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (context, index) => index > 0
-                ? BillLineTile(lines[index - 1], vendorId: vendorId!)
+                ? BillLineTile(
+                    lines[index - 1],
+                    key: ValueKey(lines[index - 1].id),
+                    vendorId: vendorId!,
+                  )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: AppSpacing.lg,
                     children: [
                       BillSummary(bill, isRunning: bill.isRunning(today)),
-                      if (bill.unpricedMeals > 0)
+                      if (bill.unpricedBefore + bill.unpricedMeals > 0)
                         const Text(BillsStrings.needsPrices)
+                      else if (bill.awaitsFixed)
+                        const Text(BillsStrings.needsFixed)
                       else
                         AppButton(
                           label: BillsStrings.setTotal,
