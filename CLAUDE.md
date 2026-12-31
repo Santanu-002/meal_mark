@@ -54,6 +54,8 @@ Service → data source → repository → provider → screen. Each layer uses 
 - **Providers:** `x_di_providers.dart` builds the feature's data sources and repository.
   Notifiers hold state. Widgets import the `x_providers.dart` barrel. Notifiers that only run actions
   use the `ActionRunner` mixin.
+- **Queries:** end a watched list with `distinctLists`, so that screens rebuild only for a real change. Save many
+  rows with one `batch`, not a statement each. Filter by owner with a subquery or a join that uses an index.
 - **Storage:** app data goes in drift, and simple flags and unfinished drafts in `AppPreferences`. Repositories return
   drift streams, so screens update when a sync writes to the database.
 - **Navigation:** add screens to `AppRoute` and `appRoutes`. `meals`, `payments` and
@@ -137,7 +139,7 @@ Service → data source → repository → provider → screen. Each layer uses 
   `AppOptionGroup` and `OptionPicker`.
   Style them, and any other Material widget, in `AppTheme` rather than where they are used.
 - Pages and sheets add their own padding, inside what scrolls, so that content never stops short of the
-  app bar. A list in an `AppScaffold` with `hasPadding: false` uses `AppScaffold.padding` itself. In an
+  app bar. What stays above the page goes in the scaffold's `header`. A list in an `AppScaffold` with `hasPadding: false` uses `AppScaffold.padding` itself. In an
   `AppSheet`, a part that reaches the edges, such as `AppSwitchField`, needs `hasSidePadding: false` and
   `SidePadding` around the rest. Buttons that stay in view go in the scaffold's `footer`.
 - Two short inputs share a row with `SideBySide`. A required field starts empty with the hint "Select" and
@@ -174,7 +176,13 @@ Service → data source → repository → provider → screen. Each layer uses 
 - Build long lists with `ListView.builder` or `ListView.separated`, with stable keys.
 - Show loaded data with `AsyncView`, and failed actions with `ref.showErrorsOf`. Show other messages with
   `context.showSnackBar(message, type: ...)`.
-- Finish startup work in `AppBootstrap` behind the native splash, not on a loading screen.
+- While data loads, `AsyncView` shimmers as a `ListSkeleton`. Pass `loading:` where the content has another
+  shape, built from `AppSkeleton`. Use `AppSkeleton.partial` to show what is known, such as dates, and wrap only
+  what is not in `Skeleton.replace` with a `Bone`. A shimmer never has colors of its own.
+- Finish startup work in `AppBootstrap` behind the native splash, not on a loading screen. What home needs goes
+  in `homeReadyProvider`.
+- Watch a provider in the smallest widget that shows it, with `select` for a part of it. Use a `StatefulWidget`
+  only for what the widget itself owns, such as a controller or the month that shows.
 - Check screens in light and dark mode, with large text, and on small screens.
 
 ## Tests
