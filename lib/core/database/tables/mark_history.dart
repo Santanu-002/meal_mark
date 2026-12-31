@@ -23,6 +23,12 @@ class MarkHistory extends Table {
   /// Marked by the app rather than the user.
   BoolColumn get isAutomatic => boolean().withDefault(const Constant(false))();
 
+  /// The price of a plate, if it was not the usual one.
+  IntColumn get pricePaise => integer().nullable()();
+
+  /// Skipped, but still to be paid for.
+  BoolColumn get isCharged => boolean().withDefault(const Constant(false))();
+
   TextColumn get reason => text().nullable()();
   TextColumn get note => text().nullable()();
 

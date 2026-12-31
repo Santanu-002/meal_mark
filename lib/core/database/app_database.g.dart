@@ -1868,6 +1868,32 @@ class $MealMarksTable extends MealMarks
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _pricePaiseMeta = const VerificationMeta(
+    'pricePaise',
+  );
+  @override
+  late final GeneratedColumn<int> pricePaise = GeneratedColumn<int>(
+    'price_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isChargedMeta = const VerificationMeta(
+    'isCharged',
+  );
+  @override
+  late final GeneratedColumn<bool> isCharged = GeneratedColumn<bool>(
+    'is_charged',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_charged" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     mealId,
@@ -1877,6 +1903,8 @@ class $MealMarksTable extends MealMarks
     halfPlates,
     minute,
     isAutomatic,
+    pricePaise,
+    isCharged,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1935,6 +1963,18 @@ class $MealMarksTable extends MealMarks
         ),
       );
     }
+    if (data.containsKey('price_paise')) {
+      context.handle(
+        _pricePaiseMeta,
+        pricePaise.isAcceptableOrUnknown(data['price_paise']!, _pricePaiseMeta),
+      );
+    }
+    if (data.containsKey('is_charged')) {
+      context.handle(
+        _isChargedMeta,
+        isCharged.isAcceptableOrUnknown(data['is_charged']!, _isChargedMeta),
+      );
+    }
     return context;
   }
 
@@ -1974,6 +2014,14 @@ class $MealMarksTable extends MealMarks
         DriftSqlType.bool,
         data['${effectivePrefix}is_automatic'],
       )!,
+      pricePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}price_paise'],
+      ),
+      isCharged: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_charged'],
+      )!,
     );
   }
 
@@ -1997,6 +2045,12 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
 
   /// Marked by the app rather than the user.
   final bool isAutomatic;
+
+  /// The price of a plate, if it was not the usual one.
+  final int? pricePaise;
+
+  /// Skipped, but still to be paid for.
+  final bool isCharged;
   const MealMarkRow({
     required this.mealId,
     required this.date,
@@ -2005,6 +2059,8 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
     required this.halfPlates,
     this.minute,
     required this.isAutomatic,
+    this.pricePaise,
+    required this.isCharged,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2024,6 +2080,10 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
       map['minute'] = Variable<int>(minute);
     }
     map['is_automatic'] = Variable<bool>(isAutomatic);
+    if (!nullToAbsent || pricePaise != null) {
+      map['price_paise'] = Variable<int>(pricePaise);
+    }
+    map['is_charged'] = Variable<bool>(isCharged);
     return map;
   }
 
@@ -2040,6 +2100,10 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
           ? const Value.absent()
           : Value(minute),
       isAutomatic: Value(isAutomatic),
+      pricePaise: pricePaise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pricePaise),
+      isCharged: Value(isCharged),
     );
   }
 
@@ -2056,6 +2120,8 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
       halfPlates: serializer.fromJson<int>(json['halfPlates']),
       minute: serializer.fromJson<int?>(json['minute']),
       isAutomatic: serializer.fromJson<bool>(json['isAutomatic']),
+      pricePaise: serializer.fromJson<int?>(json['pricePaise']),
+      isCharged: serializer.fromJson<bool>(json['isCharged']),
     );
   }
   @override
@@ -2069,6 +2135,8 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
       'halfPlates': serializer.toJson<int>(halfPlates),
       'minute': serializer.toJson<int?>(minute),
       'isAutomatic': serializer.toJson<bool>(isAutomatic),
+      'pricePaise': serializer.toJson<int?>(pricePaise),
+      'isCharged': serializer.toJson<bool>(isCharged),
     };
   }
 
@@ -2080,6 +2148,8 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
     int? halfPlates,
     Value<int?> minute = const Value.absent(),
     bool? isAutomatic,
+    Value<int?> pricePaise = const Value.absent(),
+    bool? isCharged,
   }) => MealMarkRow(
     mealId: mealId ?? this.mealId,
     date: date ?? this.date,
@@ -2088,6 +2158,8 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
     halfPlates: halfPlates ?? this.halfPlates,
     minute: minute.present ? minute.value : this.minute,
     isAutomatic: isAutomatic ?? this.isAutomatic,
+    pricePaise: pricePaise.present ? pricePaise.value : this.pricePaise,
+    isCharged: isCharged ?? this.isCharged,
   );
   MealMarkRow copyWithCompanion(MealMarksCompanion data) {
     return MealMarkRow(
@@ -2102,6 +2174,10 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
       isAutomatic: data.isAutomatic.present
           ? data.isAutomatic.value
           : this.isAutomatic,
+      pricePaise: data.pricePaise.present
+          ? data.pricePaise.value
+          : this.pricePaise,
+      isCharged: data.isCharged.present ? data.isCharged.value : this.isCharged,
     );
   }
 
@@ -2114,7 +2190,9 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
           ..write('vendorId: $vendorId, ')
           ..write('halfPlates: $halfPlates, ')
           ..write('minute: $minute, ')
-          ..write('isAutomatic: $isAutomatic')
+          ..write('isAutomatic: $isAutomatic, ')
+          ..write('pricePaise: $pricePaise, ')
+          ..write('isCharged: $isCharged')
           ..write(')'))
         .toString();
   }
@@ -2128,6 +2206,8 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
     halfPlates,
     minute,
     isAutomatic,
+    pricePaise,
+    isCharged,
   );
   @override
   bool operator ==(Object other) =>
@@ -2139,7 +2219,9 @@ class MealMarkRow extends DataClass implements Insertable<MealMarkRow> {
           other.vendorId == this.vendorId &&
           other.halfPlates == this.halfPlates &&
           other.minute == this.minute &&
-          other.isAutomatic == this.isAutomatic);
+          other.isAutomatic == this.isAutomatic &&
+          other.pricePaise == this.pricePaise &&
+          other.isCharged == this.isCharged);
 }
 
 class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
@@ -2150,6 +2232,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
   final Value<int> halfPlates;
   final Value<int?> minute;
   final Value<bool> isAutomatic;
+  final Value<int?> pricePaise;
+  final Value<bool> isCharged;
   final Value<int> rowid;
   const MealMarksCompanion({
     this.mealId = const Value.absent(),
@@ -2159,6 +2243,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
     this.halfPlates = const Value.absent(),
     this.minute = const Value.absent(),
     this.isAutomatic = const Value.absent(),
+    this.pricePaise = const Value.absent(),
+    this.isCharged = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MealMarksCompanion.insert({
@@ -2169,6 +2255,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
     required int halfPlates,
     this.minute = const Value.absent(),
     this.isAutomatic = const Value.absent(),
+    this.pricePaise = const Value.absent(),
+    this.isCharged = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : mealId = Value(mealId),
        date = Value(date),
@@ -2182,6 +2270,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
     Expression<int>? halfPlates,
     Expression<int>? minute,
     Expression<bool>? isAutomatic,
+    Expression<int>? pricePaise,
+    Expression<bool>? isCharged,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2192,6 +2282,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
       if (halfPlates != null) 'half_plates': halfPlates,
       if (minute != null) 'minute': minute,
       if (isAutomatic != null) 'is_automatic': isAutomatic,
+      if (pricePaise != null) 'price_paise': pricePaise,
+      if (isCharged != null) 'is_charged': isCharged,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2204,6 +2296,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
     Value<int>? halfPlates,
     Value<int?>? minute,
     Value<bool>? isAutomatic,
+    Value<int?>? pricePaise,
+    Value<bool>? isCharged,
     Value<int>? rowid,
   }) {
     return MealMarksCompanion(
@@ -2214,6 +2308,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
       halfPlates: halfPlates ?? this.halfPlates,
       minute: minute ?? this.minute,
       isAutomatic: isAutomatic ?? this.isAutomatic,
+      pricePaise: pricePaise ?? this.pricePaise,
+      isCharged: isCharged ?? this.isCharged,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2244,6 +2340,12 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
     if (isAutomatic.present) {
       map['is_automatic'] = Variable<bool>(isAutomatic.value);
     }
+    if (pricePaise.present) {
+      map['price_paise'] = Variable<int>(pricePaise.value);
+    }
+    if (isCharged.present) {
+      map['is_charged'] = Variable<bool>(isCharged.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2260,6 +2362,8 @@ class MealMarksCompanion extends UpdateCompanion<MealMarkRow> {
           ..write('halfPlates: $halfPlates, ')
           ..write('minute: $minute, ')
           ..write('isAutomatic: $isAutomatic, ')
+          ..write('pricePaise: $pricePaise, ')
+          ..write('isCharged: $isCharged, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2371,6 +2475,32 @@ class $MarkHistoryTable extends MarkHistory
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _pricePaiseMeta = const VerificationMeta(
+    'pricePaise',
+  );
+  @override
+  late final GeneratedColumn<int> pricePaise = GeneratedColumn<int>(
+    'price_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isChargedMeta = const VerificationMeta(
+    'isCharged',
+  );
+  @override
+  late final GeneratedColumn<bool> isCharged = GeneratedColumn<bool>(
+    'is_charged',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_charged" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
   @override
   late final GeneratedColumn<String> reason = GeneratedColumn<String>(
@@ -2400,6 +2530,8 @@ class $MarkHistoryTable extends MarkHistory
     halfPlates,
     minute,
     isAutomatic,
+    pricePaise,
+    isCharged,
     reason,
     note,
   ];
@@ -2473,6 +2605,18 @@ class $MarkHistoryTable extends MarkHistory
         ),
       );
     }
+    if (data.containsKey('price_paise')) {
+      context.handle(
+        _pricePaiseMeta,
+        pricePaise.isAcceptableOrUnknown(data['price_paise']!, _pricePaiseMeta),
+      );
+    }
+    if (data.containsKey('is_charged')) {
+      context.handle(
+        _isChargedMeta,
+        isCharged.isAcceptableOrUnknown(data['is_charged']!, _isChargedMeta),
+      );
+    }
     if (data.containsKey('reason')) {
       context.handle(
         _reasonMeta,
@@ -2532,6 +2676,14 @@ class $MarkHistoryTable extends MarkHistory
         DriftSqlType.bool,
         data['${effectivePrefix}is_automatic'],
       )!,
+      pricePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}price_paise'],
+      ),
+      isCharged: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_charged'],
+      )!,
       reason: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}reason'],
@@ -2565,6 +2717,12 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
 
   /// Marked by the app rather than the user.
   final bool isAutomatic;
+
+  /// The price of a plate, if it was not the usual one.
+  final int? pricePaise;
+
+  /// Skipped, but still to be paid for.
+  final bool isCharged;
   final String? reason;
   final String? note;
   const MarkHistoryRow({
@@ -2577,6 +2735,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
     required this.halfPlates,
     this.minute,
     required this.isAutomatic,
+    this.pricePaise,
+    required this.isCharged,
     this.reason,
     this.note,
   });
@@ -2600,6 +2760,10 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
       map['minute'] = Variable<int>(minute);
     }
     map['is_automatic'] = Variable<bool>(isAutomatic);
+    if (!nullToAbsent || pricePaise != null) {
+      map['price_paise'] = Variable<int>(pricePaise);
+    }
+    map['is_charged'] = Variable<bool>(isCharged);
     if (!nullToAbsent || reason != null) {
       map['reason'] = Variable<String>(reason);
     }
@@ -2624,6 +2788,10 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
           ? const Value.absent()
           : Value(minute),
       isAutomatic: Value(isAutomatic),
+      pricePaise: pricePaise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pricePaise),
+      isCharged: Value(isCharged),
       reason: reason == null && nullToAbsent
           ? const Value.absent()
           : Value(reason),
@@ -2646,6 +2814,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
       halfPlates: serializer.fromJson<int>(json['halfPlates']),
       minute: serializer.fromJson<int?>(json['minute']),
       isAutomatic: serializer.fromJson<bool>(json['isAutomatic']),
+      pricePaise: serializer.fromJson<int?>(json['pricePaise']),
+      isCharged: serializer.fromJson<bool>(json['isCharged']),
       reason: serializer.fromJson<String?>(json['reason']),
       note: serializer.fromJson<String?>(json['note']),
     );
@@ -2663,6 +2833,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
       'halfPlates': serializer.toJson<int>(halfPlates),
       'minute': serializer.toJson<int?>(minute),
       'isAutomatic': serializer.toJson<bool>(isAutomatic),
+      'pricePaise': serializer.toJson<int?>(pricePaise),
+      'isCharged': serializer.toJson<bool>(isCharged),
       'reason': serializer.toJson<String?>(reason),
       'note': serializer.toJson<String?>(note),
     };
@@ -2678,6 +2850,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
     int? halfPlates,
     Value<int?> minute = const Value.absent(),
     bool? isAutomatic,
+    Value<int?> pricePaise = const Value.absent(),
+    bool? isCharged,
     Value<String?> reason = const Value.absent(),
     Value<String?> note = const Value.absent(),
   }) => MarkHistoryRow(
@@ -2690,6 +2864,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
     halfPlates: halfPlates ?? this.halfPlates,
     minute: minute.present ? minute.value : this.minute,
     isAutomatic: isAutomatic ?? this.isAutomatic,
+    pricePaise: pricePaise.present ? pricePaise.value : this.pricePaise,
+    isCharged: isCharged ?? this.isCharged,
     reason: reason.present ? reason.value : this.reason,
     note: note.present ? note.value : this.note,
   );
@@ -2708,6 +2884,10 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
       isAutomatic: data.isAutomatic.present
           ? data.isAutomatic.value
           : this.isAutomatic,
+      pricePaise: data.pricePaise.present
+          ? data.pricePaise.value
+          : this.pricePaise,
+      isCharged: data.isCharged.present ? data.isCharged.value : this.isCharged,
       reason: data.reason.present ? data.reason.value : this.reason,
       note: data.note.present ? data.note.value : this.note,
     );
@@ -2725,6 +2905,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
           ..write('halfPlates: $halfPlates, ')
           ..write('minute: $minute, ')
           ..write('isAutomatic: $isAutomatic, ')
+          ..write('pricePaise: $pricePaise, ')
+          ..write('isCharged: $isCharged, ')
           ..write('reason: $reason, ')
           ..write('note: $note')
           ..write(')'))
@@ -2742,6 +2924,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
     halfPlates,
     minute,
     isAutomatic,
+    pricePaise,
+    isCharged,
     reason,
     note,
   );
@@ -2758,6 +2942,8 @@ class MarkHistoryRow extends DataClass implements Insertable<MarkHistoryRow> {
           other.halfPlates == this.halfPlates &&
           other.minute == this.minute &&
           other.isAutomatic == this.isAutomatic &&
+          other.pricePaise == this.pricePaise &&
+          other.isCharged == this.isCharged &&
           other.reason == this.reason &&
           other.note == this.note);
 }
@@ -2772,6 +2958,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
   final Value<int> halfPlates;
   final Value<int?> minute;
   final Value<bool> isAutomatic;
+  final Value<int?> pricePaise;
+  final Value<bool> isCharged;
   final Value<String?> reason;
   final Value<String?> note;
   final Value<int> rowid;
@@ -2785,6 +2973,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
     this.halfPlates = const Value.absent(),
     this.minute = const Value.absent(),
     this.isAutomatic = const Value.absent(),
+    this.pricePaise = const Value.absent(),
+    this.isCharged = const Value.absent(),
     this.reason = const Value.absent(),
     this.note = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2799,6 +2989,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
     required int halfPlates,
     this.minute = const Value.absent(),
     this.isAutomatic = const Value.absent(),
+    this.pricePaise = const Value.absent(),
+    this.isCharged = const Value.absent(),
     this.reason = const Value.absent(),
     this.note = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2818,6 +3010,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
     Expression<int>? halfPlates,
     Expression<int>? minute,
     Expression<bool>? isAutomatic,
+    Expression<int>? pricePaise,
+    Expression<bool>? isCharged,
     Expression<String>? reason,
     Expression<String>? note,
     Expression<int>? rowid,
@@ -2832,6 +3026,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
       if (halfPlates != null) 'half_plates': halfPlates,
       if (minute != null) 'minute': minute,
       if (isAutomatic != null) 'is_automatic': isAutomatic,
+      if (pricePaise != null) 'price_paise': pricePaise,
+      if (isCharged != null) 'is_charged': isCharged,
       if (reason != null) 'reason': reason,
       if (note != null) 'note': note,
       if (rowid != null) 'rowid': rowid,
@@ -2848,6 +3044,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
     Value<int>? halfPlates,
     Value<int?>? minute,
     Value<bool>? isAutomatic,
+    Value<int?>? pricePaise,
+    Value<bool>? isCharged,
     Value<String?>? reason,
     Value<String?>? note,
     Value<int>? rowid,
@@ -2862,6 +3060,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
       halfPlates: halfPlates ?? this.halfPlates,
       minute: minute ?? this.minute,
       isAutomatic: isAutomatic ?? this.isAutomatic,
+      pricePaise: pricePaise ?? this.pricePaise,
+      isCharged: isCharged ?? this.isCharged,
       reason: reason ?? this.reason,
       note: note ?? this.note,
       rowid: rowid ?? this.rowid,
@@ -2900,6 +3100,12 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
     if (isAutomatic.present) {
       map['is_automatic'] = Variable<bool>(isAutomatic.value);
     }
+    if (pricePaise.present) {
+      map['price_paise'] = Variable<int>(pricePaise.value);
+    }
+    if (isCharged.present) {
+      map['is_charged'] = Variable<bool>(isCharged.value);
+    }
     if (reason.present) {
       map['reason'] = Variable<String>(reason.value);
     }
@@ -2924,6 +3130,8 @@ class MarkHistoryCompanion extends UpdateCompanion<MarkHistoryRow> {
           ..write('halfPlates: $halfPlates, ')
           ..write('minute: $minute, ')
           ..write('isAutomatic: $isAutomatic, ')
+          ..write('pricePaise: $pricePaise, ')
+          ..write('isCharged: $isCharged, ')
           ..write('reason: $reason, ')
           ..write('note: $note, ')
           ..write('rowid: $rowid')
@@ -3352,6 +3560,1429 @@ class HolidayRulesCompanion extends UpdateCompanion<HolidayRuleRow> {
   }
 }
 
+class $VendorPricesTable extends VendorPrices
+    with TableInfo<$VendorPricesTable, VendorPriceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VendorPricesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _vendorIdMeta = const VerificationMeta(
+    'vendorId',
+  );
+  @override
+  late final GeneratedColumn<String> vendorId = GeneratedColumn<String>(
+    'vendor_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES vendors (id)',
+    ),
+  );
+  static const VerificationMeta _mealIdMeta = const VerificationMeta('mealId');
+  @override
+  late final GeneratedColumn<String> mealId = GeneratedColumn<String>(
+    'meal_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES meals (id)',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> startsOn =
+      GeneratedColumn<String>(
+        'starts_on',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($VendorPricesTable.$converterstartsOn);
+  static const VerificationMeta _pricePaiseMeta = const VerificationMeta(
+    'pricePaise',
+  );
+  @override
+  late final GeneratedColumn<int> pricePaise = GeneratedColumn<int>(
+    'price_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    vendorId,
+    mealId,
+    startsOn,
+    pricePaise,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'vendor_prices';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VendorPriceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('vendor_id')) {
+      context.handle(
+        _vendorIdMeta,
+        vendorId.isAcceptableOrUnknown(data['vendor_id']!, _vendorIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vendorIdMeta);
+    }
+    if (data.containsKey('meal_id')) {
+      context.handle(
+        _mealIdMeta,
+        mealId.isAcceptableOrUnknown(data['meal_id']!, _mealIdMeta),
+      );
+    }
+    if (data.containsKey('price_paise')) {
+      context.handle(
+        _pricePaiseMeta,
+        pricePaise.isAcceptableOrUnknown(data['price_paise']!, _pricePaiseMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pricePaiseMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  VendorPriceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VendorPriceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      vendorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vendor_id'],
+      )!,
+      mealId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meal_id'],
+      ),
+      startsOn: $VendorPricesTable.$converterstartsOn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}starts_on'],
+        )!,
+      ),
+      pricePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}price_paise'],
+      )!,
+    );
+  }
+
+  @override
+  $VendorPricesTable createAlias(String alias) {
+    return $VendorPricesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, String> $converterstartsOn =
+      const DateConverter();
+}
+
+class VendorPriceRow extends DataClass implements Insertable<VendorPriceRow> {
+  final String id;
+  final String vendorId;
+
+  /// Null for every meal without its own price.
+  final String? mealId;
+  final DateTime startsOn;
+  final int pricePaise;
+  const VendorPriceRow({
+    required this.id,
+    required this.vendorId,
+    this.mealId,
+    required this.startsOn,
+    required this.pricePaise,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['vendor_id'] = Variable<String>(vendorId);
+    if (!nullToAbsent || mealId != null) {
+      map['meal_id'] = Variable<String>(mealId);
+    }
+    {
+      map['starts_on'] = Variable<String>(
+        $VendorPricesTable.$converterstartsOn.toSql(startsOn),
+      );
+    }
+    map['price_paise'] = Variable<int>(pricePaise);
+    return map;
+  }
+
+  VendorPricesCompanion toCompanion(bool nullToAbsent) {
+    return VendorPricesCompanion(
+      id: Value(id),
+      vendorId: Value(vendorId),
+      mealId: mealId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mealId),
+      startsOn: Value(startsOn),
+      pricePaise: Value(pricePaise),
+    );
+  }
+
+  factory VendorPriceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VendorPriceRow(
+      id: serializer.fromJson<String>(json['id']),
+      vendorId: serializer.fromJson<String>(json['vendorId']),
+      mealId: serializer.fromJson<String?>(json['mealId']),
+      startsOn: serializer.fromJson<DateTime>(json['startsOn']),
+      pricePaise: serializer.fromJson<int>(json['pricePaise']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'vendorId': serializer.toJson<String>(vendorId),
+      'mealId': serializer.toJson<String?>(mealId),
+      'startsOn': serializer.toJson<DateTime>(startsOn),
+      'pricePaise': serializer.toJson<int>(pricePaise),
+    };
+  }
+
+  VendorPriceRow copyWith({
+    String? id,
+    String? vendorId,
+    Value<String?> mealId = const Value.absent(),
+    DateTime? startsOn,
+    int? pricePaise,
+  }) => VendorPriceRow(
+    id: id ?? this.id,
+    vendorId: vendorId ?? this.vendorId,
+    mealId: mealId.present ? mealId.value : this.mealId,
+    startsOn: startsOn ?? this.startsOn,
+    pricePaise: pricePaise ?? this.pricePaise,
+  );
+  VendorPriceRow copyWithCompanion(VendorPricesCompanion data) {
+    return VendorPriceRow(
+      id: data.id.present ? data.id.value : this.id,
+      vendorId: data.vendorId.present ? data.vendorId.value : this.vendorId,
+      mealId: data.mealId.present ? data.mealId.value : this.mealId,
+      startsOn: data.startsOn.present ? data.startsOn.value : this.startsOn,
+      pricePaise: data.pricePaise.present
+          ? data.pricePaise.value
+          : this.pricePaise,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VendorPriceRow(')
+          ..write('id: $id, ')
+          ..write('vendorId: $vendorId, ')
+          ..write('mealId: $mealId, ')
+          ..write('startsOn: $startsOn, ')
+          ..write('pricePaise: $pricePaise')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, vendorId, mealId, startsOn, pricePaise);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VendorPriceRow &&
+          other.id == this.id &&
+          other.vendorId == this.vendorId &&
+          other.mealId == this.mealId &&
+          other.startsOn == this.startsOn &&
+          other.pricePaise == this.pricePaise);
+}
+
+class VendorPricesCompanion extends UpdateCompanion<VendorPriceRow> {
+  final Value<String> id;
+  final Value<String> vendorId;
+  final Value<String?> mealId;
+  final Value<DateTime> startsOn;
+  final Value<int> pricePaise;
+  final Value<int> rowid;
+  const VendorPricesCompanion({
+    this.id = const Value.absent(),
+    this.vendorId = const Value.absent(),
+    this.mealId = const Value.absent(),
+    this.startsOn = const Value.absent(),
+    this.pricePaise = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VendorPricesCompanion.insert({
+    required String id,
+    required String vendorId,
+    this.mealId = const Value.absent(),
+    required DateTime startsOn,
+    required int pricePaise,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       vendorId = Value(vendorId),
+       startsOn = Value(startsOn),
+       pricePaise = Value(pricePaise);
+  static Insertable<VendorPriceRow> custom({
+    Expression<String>? id,
+    Expression<String>? vendorId,
+    Expression<String>? mealId,
+    Expression<String>? startsOn,
+    Expression<int>? pricePaise,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (vendorId != null) 'vendor_id': vendorId,
+      if (mealId != null) 'meal_id': mealId,
+      if (startsOn != null) 'starts_on': startsOn,
+      if (pricePaise != null) 'price_paise': pricePaise,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VendorPricesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? vendorId,
+    Value<String?>? mealId,
+    Value<DateTime>? startsOn,
+    Value<int>? pricePaise,
+    Value<int>? rowid,
+  }) {
+    return VendorPricesCompanion(
+      id: id ?? this.id,
+      vendorId: vendorId ?? this.vendorId,
+      mealId: mealId ?? this.mealId,
+      startsOn: startsOn ?? this.startsOn,
+      pricePaise: pricePaise ?? this.pricePaise,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (vendorId.present) {
+      map['vendor_id'] = Variable<String>(vendorId.value);
+    }
+    if (mealId.present) {
+      map['meal_id'] = Variable<String>(mealId.value);
+    }
+    if (startsOn.present) {
+      map['starts_on'] = Variable<String>(
+        $VendorPricesTable.$converterstartsOn.toSql(startsOn.value),
+      );
+    }
+    if (pricePaise.present) {
+      map['price_paise'] = Variable<int>(pricePaise.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VendorPricesCompanion(')
+          ..write('id: $id, ')
+          ..write('vendorId: $vendorId, ')
+          ..write('mealId: $mealId, ')
+          ..write('startsOn: $startsOn, ')
+          ..write('pricePaise: $pricePaise, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PaymentTermsTableTable extends PaymentTermsTable
+    with TableInfo<$PaymentTermsTableTable, PaymentTermsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PaymentTermsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _vendorIdMeta = const VerificationMeta(
+    'vendorId',
+  );
+  @override
+  late final GeneratedColumn<String> vendorId = GeneratedColumn<String>(
+    'vendor_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES vendors (id)',
+    ),
+  );
+  static const VerificationMeta _chargingMeta = const VerificationMeta(
+    'charging',
+  );
+  @override
+  late final GeneratedColumn<String> charging = GeneratedColumn<String>(
+    'charging',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fixedPaiseMeta = const VerificationMeta(
+    'fixedPaise',
+  );
+  @override
+  late final GeneratedColumn<int> fixedPaise = GeneratedColumn<int>(
+    'fixed_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _paysInAdvanceMeta = const VerificationMeta(
+    'paysInAdvance',
+  );
+  @override
+  late final GeneratedColumn<bool> paysInAdvance = GeneratedColumn<bool>(
+    'pays_in_advance',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pays_in_advance" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _cycleMeta = const VerificationMeta('cycle');
+  @override
+  late final GeneratedColumn<String> cycle = GeneratedColumn<String>(
+    'cycle',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> billFrom =
+      GeneratedColumn<String>(
+        'bill_from',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($PaymentTermsTableTable.$converterbillFrom);
+  static const VerificationMeta _cycleDaysMeta = const VerificationMeta(
+    'cycleDays',
+  );
+  @override
+  late final GeneratedColumn<int> cycleDays = GeneratedColumn<int>(
+    'cycle_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> countFrom =
+      GeneratedColumn<String>(
+        'count_from',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($PaymentTermsTableTable.$convertercountFrom);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> fixedFrom =
+      GeneratedColumn<String>(
+        'fixed_from',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($PaymentTermsTableTable.$converterfixedFrom);
+  @override
+  List<GeneratedColumn> get $columns => [
+    vendorId,
+    charging,
+    fixedPaise,
+    paysInAdvance,
+    cycle,
+    billFrom,
+    cycleDays,
+    countFrom,
+    fixedFrom,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'payment_terms';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PaymentTermsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('vendor_id')) {
+      context.handle(
+        _vendorIdMeta,
+        vendorId.isAcceptableOrUnknown(data['vendor_id']!, _vendorIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vendorIdMeta);
+    }
+    if (data.containsKey('charging')) {
+      context.handle(
+        _chargingMeta,
+        charging.isAcceptableOrUnknown(data['charging']!, _chargingMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chargingMeta);
+    }
+    if (data.containsKey('fixed_paise')) {
+      context.handle(
+        _fixedPaiseMeta,
+        fixedPaise.isAcceptableOrUnknown(data['fixed_paise']!, _fixedPaiseMeta),
+      );
+    }
+    if (data.containsKey('pays_in_advance')) {
+      context.handle(
+        _paysInAdvanceMeta,
+        paysInAdvance.isAcceptableOrUnknown(
+          data['pays_in_advance']!,
+          _paysInAdvanceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_paysInAdvanceMeta);
+    }
+    if (data.containsKey('cycle')) {
+      context.handle(
+        _cycleMeta,
+        cycle.isAcceptableOrUnknown(data['cycle']!, _cycleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cycleMeta);
+    }
+    if (data.containsKey('cycle_days')) {
+      context.handle(
+        _cycleDaysMeta,
+        cycleDays.isAcceptableOrUnknown(data['cycle_days']!, _cycleDaysMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cycleDaysMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {vendorId};
+  @override
+  PaymentTermsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PaymentTermsRow(
+      vendorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vendor_id'],
+      )!,
+      charging: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}charging'],
+      )!,
+      fixedPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fixed_paise'],
+      ),
+      paysInAdvance: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pays_in_advance'],
+      )!,
+      cycle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cycle'],
+      )!,
+      billFrom: $PaymentTermsTableTable.$converterbillFrom.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}bill_from'],
+        )!,
+      ),
+      cycleDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cycle_days'],
+      )!,
+      countFrom: $PaymentTermsTableTable.$convertercountFrom.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}count_from'],
+        )!,
+      ),
+      fixedFrom: $PaymentTermsTableTable.$converterfixedFrom.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}fixed_from'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $PaymentTermsTableTable createAlias(String alias) {
+    return $PaymentTermsTableTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, String> $converterbillFrom =
+      const DateConverter();
+  static TypeConverter<DateTime, String> $convertercountFrom =
+      const DateConverter();
+  static TypeConverter<DateTime, String> $converterfixedFrom =
+      const DateConverter();
+}
+
+class PaymentTermsRow extends DataClass implements Insertable<PaymentTermsRow> {
+  final String vendorId;
+  final String charging;
+
+  /// The amount of each bill, if it is fixed.
+  final int? fixedPaise;
+  final bool paysInAdvance;
+  final String cycle;
+
+  /// Any day on which a bill starts.
+  final DateTime billFrom;
+  final int cycleDays;
+
+  /// Meals before it do not count.
+  final DateTime countFrom;
+
+  /// Bills that start before it have their fixed amount already.
+  final DateTime fixedFrom;
+  const PaymentTermsRow({
+    required this.vendorId,
+    required this.charging,
+    this.fixedPaise,
+    required this.paysInAdvance,
+    required this.cycle,
+    required this.billFrom,
+    required this.cycleDays,
+    required this.countFrom,
+    required this.fixedFrom,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['vendor_id'] = Variable<String>(vendorId);
+    map['charging'] = Variable<String>(charging);
+    if (!nullToAbsent || fixedPaise != null) {
+      map['fixed_paise'] = Variable<int>(fixedPaise);
+    }
+    map['pays_in_advance'] = Variable<bool>(paysInAdvance);
+    map['cycle'] = Variable<String>(cycle);
+    {
+      map['bill_from'] = Variable<String>(
+        $PaymentTermsTableTable.$converterbillFrom.toSql(billFrom),
+      );
+    }
+    map['cycle_days'] = Variable<int>(cycleDays);
+    {
+      map['count_from'] = Variable<String>(
+        $PaymentTermsTableTable.$convertercountFrom.toSql(countFrom),
+      );
+    }
+    {
+      map['fixed_from'] = Variable<String>(
+        $PaymentTermsTableTable.$converterfixedFrom.toSql(fixedFrom),
+      );
+    }
+    return map;
+  }
+
+  PaymentTermsTableCompanion toCompanion(bool nullToAbsent) {
+    return PaymentTermsTableCompanion(
+      vendorId: Value(vendorId),
+      charging: Value(charging),
+      fixedPaise: fixedPaise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fixedPaise),
+      paysInAdvance: Value(paysInAdvance),
+      cycle: Value(cycle),
+      billFrom: Value(billFrom),
+      cycleDays: Value(cycleDays),
+      countFrom: Value(countFrom),
+      fixedFrom: Value(fixedFrom),
+    );
+  }
+
+  factory PaymentTermsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PaymentTermsRow(
+      vendorId: serializer.fromJson<String>(json['vendorId']),
+      charging: serializer.fromJson<String>(json['charging']),
+      fixedPaise: serializer.fromJson<int?>(json['fixedPaise']),
+      paysInAdvance: serializer.fromJson<bool>(json['paysInAdvance']),
+      cycle: serializer.fromJson<String>(json['cycle']),
+      billFrom: serializer.fromJson<DateTime>(json['billFrom']),
+      cycleDays: serializer.fromJson<int>(json['cycleDays']),
+      countFrom: serializer.fromJson<DateTime>(json['countFrom']),
+      fixedFrom: serializer.fromJson<DateTime>(json['fixedFrom']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'vendorId': serializer.toJson<String>(vendorId),
+      'charging': serializer.toJson<String>(charging),
+      'fixedPaise': serializer.toJson<int?>(fixedPaise),
+      'paysInAdvance': serializer.toJson<bool>(paysInAdvance),
+      'cycle': serializer.toJson<String>(cycle),
+      'billFrom': serializer.toJson<DateTime>(billFrom),
+      'cycleDays': serializer.toJson<int>(cycleDays),
+      'countFrom': serializer.toJson<DateTime>(countFrom),
+      'fixedFrom': serializer.toJson<DateTime>(fixedFrom),
+    };
+  }
+
+  PaymentTermsRow copyWith({
+    String? vendorId,
+    String? charging,
+    Value<int?> fixedPaise = const Value.absent(),
+    bool? paysInAdvance,
+    String? cycle,
+    DateTime? billFrom,
+    int? cycleDays,
+    DateTime? countFrom,
+    DateTime? fixedFrom,
+  }) => PaymentTermsRow(
+    vendorId: vendorId ?? this.vendorId,
+    charging: charging ?? this.charging,
+    fixedPaise: fixedPaise.present ? fixedPaise.value : this.fixedPaise,
+    paysInAdvance: paysInAdvance ?? this.paysInAdvance,
+    cycle: cycle ?? this.cycle,
+    billFrom: billFrom ?? this.billFrom,
+    cycleDays: cycleDays ?? this.cycleDays,
+    countFrom: countFrom ?? this.countFrom,
+    fixedFrom: fixedFrom ?? this.fixedFrom,
+  );
+  PaymentTermsRow copyWithCompanion(PaymentTermsTableCompanion data) {
+    return PaymentTermsRow(
+      vendorId: data.vendorId.present ? data.vendorId.value : this.vendorId,
+      charging: data.charging.present ? data.charging.value : this.charging,
+      fixedPaise: data.fixedPaise.present
+          ? data.fixedPaise.value
+          : this.fixedPaise,
+      paysInAdvance: data.paysInAdvance.present
+          ? data.paysInAdvance.value
+          : this.paysInAdvance,
+      cycle: data.cycle.present ? data.cycle.value : this.cycle,
+      billFrom: data.billFrom.present ? data.billFrom.value : this.billFrom,
+      cycleDays: data.cycleDays.present ? data.cycleDays.value : this.cycleDays,
+      countFrom: data.countFrom.present ? data.countFrom.value : this.countFrom,
+      fixedFrom: data.fixedFrom.present ? data.fixedFrom.value : this.fixedFrom,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PaymentTermsRow(')
+          ..write('vendorId: $vendorId, ')
+          ..write('charging: $charging, ')
+          ..write('fixedPaise: $fixedPaise, ')
+          ..write('paysInAdvance: $paysInAdvance, ')
+          ..write('cycle: $cycle, ')
+          ..write('billFrom: $billFrom, ')
+          ..write('cycleDays: $cycleDays, ')
+          ..write('countFrom: $countFrom, ')
+          ..write('fixedFrom: $fixedFrom')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    vendorId,
+    charging,
+    fixedPaise,
+    paysInAdvance,
+    cycle,
+    billFrom,
+    cycleDays,
+    countFrom,
+    fixedFrom,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PaymentTermsRow &&
+          other.vendorId == this.vendorId &&
+          other.charging == this.charging &&
+          other.fixedPaise == this.fixedPaise &&
+          other.paysInAdvance == this.paysInAdvance &&
+          other.cycle == this.cycle &&
+          other.billFrom == this.billFrom &&
+          other.cycleDays == this.cycleDays &&
+          other.countFrom == this.countFrom &&
+          other.fixedFrom == this.fixedFrom);
+}
+
+class PaymentTermsTableCompanion extends UpdateCompanion<PaymentTermsRow> {
+  final Value<String> vendorId;
+  final Value<String> charging;
+  final Value<int?> fixedPaise;
+  final Value<bool> paysInAdvance;
+  final Value<String> cycle;
+  final Value<DateTime> billFrom;
+  final Value<int> cycleDays;
+  final Value<DateTime> countFrom;
+  final Value<DateTime> fixedFrom;
+  final Value<int> rowid;
+  const PaymentTermsTableCompanion({
+    this.vendorId = const Value.absent(),
+    this.charging = const Value.absent(),
+    this.fixedPaise = const Value.absent(),
+    this.paysInAdvance = const Value.absent(),
+    this.cycle = const Value.absent(),
+    this.billFrom = const Value.absent(),
+    this.cycleDays = const Value.absent(),
+    this.countFrom = const Value.absent(),
+    this.fixedFrom = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PaymentTermsTableCompanion.insert({
+    required String vendorId,
+    required String charging,
+    this.fixedPaise = const Value.absent(),
+    required bool paysInAdvance,
+    required String cycle,
+    required DateTime billFrom,
+    required int cycleDays,
+    required DateTime countFrom,
+    required DateTime fixedFrom,
+    this.rowid = const Value.absent(),
+  }) : vendorId = Value(vendorId),
+       charging = Value(charging),
+       paysInAdvance = Value(paysInAdvance),
+       cycle = Value(cycle),
+       billFrom = Value(billFrom),
+       cycleDays = Value(cycleDays),
+       countFrom = Value(countFrom),
+       fixedFrom = Value(fixedFrom);
+  static Insertable<PaymentTermsRow> custom({
+    Expression<String>? vendorId,
+    Expression<String>? charging,
+    Expression<int>? fixedPaise,
+    Expression<bool>? paysInAdvance,
+    Expression<String>? cycle,
+    Expression<String>? billFrom,
+    Expression<int>? cycleDays,
+    Expression<String>? countFrom,
+    Expression<String>? fixedFrom,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (vendorId != null) 'vendor_id': vendorId,
+      if (charging != null) 'charging': charging,
+      if (fixedPaise != null) 'fixed_paise': fixedPaise,
+      if (paysInAdvance != null) 'pays_in_advance': paysInAdvance,
+      if (cycle != null) 'cycle': cycle,
+      if (billFrom != null) 'bill_from': billFrom,
+      if (cycleDays != null) 'cycle_days': cycleDays,
+      if (countFrom != null) 'count_from': countFrom,
+      if (fixedFrom != null) 'fixed_from': fixedFrom,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PaymentTermsTableCompanion copyWith({
+    Value<String>? vendorId,
+    Value<String>? charging,
+    Value<int?>? fixedPaise,
+    Value<bool>? paysInAdvance,
+    Value<String>? cycle,
+    Value<DateTime>? billFrom,
+    Value<int>? cycleDays,
+    Value<DateTime>? countFrom,
+    Value<DateTime>? fixedFrom,
+    Value<int>? rowid,
+  }) {
+    return PaymentTermsTableCompanion(
+      vendorId: vendorId ?? this.vendorId,
+      charging: charging ?? this.charging,
+      fixedPaise: fixedPaise ?? this.fixedPaise,
+      paysInAdvance: paysInAdvance ?? this.paysInAdvance,
+      cycle: cycle ?? this.cycle,
+      billFrom: billFrom ?? this.billFrom,
+      cycleDays: cycleDays ?? this.cycleDays,
+      countFrom: countFrom ?? this.countFrom,
+      fixedFrom: fixedFrom ?? this.fixedFrom,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (vendorId.present) {
+      map['vendor_id'] = Variable<String>(vendorId.value);
+    }
+    if (charging.present) {
+      map['charging'] = Variable<String>(charging.value);
+    }
+    if (fixedPaise.present) {
+      map['fixed_paise'] = Variable<int>(fixedPaise.value);
+    }
+    if (paysInAdvance.present) {
+      map['pays_in_advance'] = Variable<bool>(paysInAdvance.value);
+    }
+    if (cycle.present) {
+      map['cycle'] = Variable<String>(cycle.value);
+    }
+    if (billFrom.present) {
+      map['bill_from'] = Variable<String>(
+        $PaymentTermsTableTable.$converterbillFrom.toSql(billFrom.value),
+      );
+    }
+    if (cycleDays.present) {
+      map['cycle_days'] = Variable<int>(cycleDays.value);
+    }
+    if (countFrom.present) {
+      map['count_from'] = Variable<String>(
+        $PaymentTermsTableTable.$convertercountFrom.toSql(countFrom.value),
+      );
+    }
+    if (fixedFrom.present) {
+      map['fixed_from'] = Variable<String>(
+        $PaymentTermsTableTable.$converterfixedFrom.toSql(fixedFrom.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PaymentTermsTableCompanion(')
+          ..write('vendorId: $vendorId, ')
+          ..write('charging: $charging, ')
+          ..write('fixedPaise: $fixedPaise, ')
+          ..write('paysInAdvance: $paysInAdvance, ')
+          ..write('cycle: $cycle, ')
+          ..write('billFrom: $billFrom, ')
+          ..write('cycleDays: $cycleDays, ')
+          ..write('countFrom: $countFrom, ')
+          ..write('fixedFrom: $fixedFrom, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $VendorEntriesTable extends VendorEntries
+    with TableInfo<$VendorEntriesTable, VendorEntryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VendorEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _vendorIdMeta = const VerificationMeta(
+    'vendorId',
+  );
+  @override
+  late final GeneratedColumn<String> vendorId = GeneratedColumn<String>(
+    'vendor_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES vendors (id)',
+    ),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountPaiseMeta = const VerificationMeta(
+    'amountPaise',
+  );
+  @override
+  late final GeneratedColumn<int> amountPaise = GeneratedColumn<int>(
+    'amount_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> date =
+      GeneratedColumn<String>(
+        'date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($VendorEntriesTable.$converterdate);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime?, String> useFrom =
+      GeneratedColumn<String>(
+        'use_from',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<DateTime?>($VendorEntriesTable.$converteruseFromn);
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    vendorId,
+    kind,
+    amountPaise,
+    date,
+    useFrom,
+    note,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'vendor_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VendorEntryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('vendor_id')) {
+      context.handle(
+        _vendorIdMeta,
+        vendorId.isAcceptableOrUnknown(data['vendor_id']!, _vendorIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vendorIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('amount_paise')) {
+      context.handle(
+        _amountPaiseMeta,
+        amountPaise.isAcceptableOrUnknown(
+          data['amount_paise']!,
+          _amountPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountPaiseMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  VendorEntryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VendorEntryRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      vendorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vendor_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      amountPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_paise'],
+      )!,
+      date: $VendorEntriesTable.$converterdate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}date'],
+        )!,
+      ),
+      useFrom: $VendorEntriesTable.$converteruseFromn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}use_from'],
+        ),
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+    );
+  }
+
+  @override
+  $VendorEntriesTable createAlias(String alias) {
+    return $VendorEntriesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, String> $converterdate = const DateConverter();
+  static TypeConverter<DateTime, String> $converteruseFrom =
+      const DateConverter();
+  static TypeConverter<DateTime?, String?> $converteruseFromn =
+      NullAwareTypeConverter.wrap($converteruseFrom);
+}
+
+class VendorEntryRow extends DataClass implements Insertable<VendorEntryRow> {
+  final String id;
+  final String vendorId;
+  final String kind;
+  final int amountPaise;
+  final DateTime date;
+
+  /// A payment for meals from this date on only.
+  final DateTime? useFrom;
+  final String? note;
+  const VendorEntryRow({
+    required this.id,
+    required this.vendorId,
+    required this.kind,
+    required this.amountPaise,
+    required this.date,
+    this.useFrom,
+    this.note,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['vendor_id'] = Variable<String>(vendorId);
+    map['kind'] = Variable<String>(kind);
+    map['amount_paise'] = Variable<int>(amountPaise);
+    {
+      map['date'] = Variable<String>(
+        $VendorEntriesTable.$converterdate.toSql(date),
+      );
+    }
+    if (!nullToAbsent || useFrom != null) {
+      map['use_from'] = Variable<String>(
+        $VendorEntriesTable.$converteruseFromn.toSql(useFrom),
+      );
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    return map;
+  }
+
+  VendorEntriesCompanion toCompanion(bool nullToAbsent) {
+    return VendorEntriesCompanion(
+      id: Value(id),
+      vendorId: Value(vendorId),
+      kind: Value(kind),
+      amountPaise: Value(amountPaise),
+      date: Value(date),
+      useFrom: useFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(useFrom),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+    );
+  }
+
+  factory VendorEntryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VendorEntryRow(
+      id: serializer.fromJson<String>(json['id']),
+      vendorId: serializer.fromJson<String>(json['vendorId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      amountPaise: serializer.fromJson<int>(json['amountPaise']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      useFrom: serializer.fromJson<DateTime?>(json['useFrom']),
+      note: serializer.fromJson<String?>(json['note']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'vendorId': serializer.toJson<String>(vendorId),
+      'kind': serializer.toJson<String>(kind),
+      'amountPaise': serializer.toJson<int>(amountPaise),
+      'date': serializer.toJson<DateTime>(date),
+      'useFrom': serializer.toJson<DateTime?>(useFrom),
+      'note': serializer.toJson<String?>(note),
+    };
+  }
+
+  VendorEntryRow copyWith({
+    String? id,
+    String? vendorId,
+    String? kind,
+    int? amountPaise,
+    DateTime? date,
+    Value<DateTime?> useFrom = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+  }) => VendorEntryRow(
+    id: id ?? this.id,
+    vendorId: vendorId ?? this.vendorId,
+    kind: kind ?? this.kind,
+    amountPaise: amountPaise ?? this.amountPaise,
+    date: date ?? this.date,
+    useFrom: useFrom.present ? useFrom.value : this.useFrom,
+    note: note.present ? note.value : this.note,
+  );
+  VendorEntryRow copyWithCompanion(VendorEntriesCompanion data) {
+    return VendorEntryRow(
+      id: data.id.present ? data.id.value : this.id,
+      vendorId: data.vendorId.present ? data.vendorId.value : this.vendorId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      amountPaise: data.amountPaise.present
+          ? data.amountPaise.value
+          : this.amountPaise,
+      date: data.date.present ? data.date.value : this.date,
+      useFrom: data.useFrom.present ? data.useFrom.value : this.useFrom,
+      note: data.note.present ? data.note.value : this.note,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VendorEntryRow(')
+          ..write('id: $id, ')
+          ..write('vendorId: $vendorId, ')
+          ..write('kind: $kind, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('date: $date, ')
+          ..write('useFrom: $useFrom, ')
+          ..write('note: $note')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, vendorId, kind, amountPaise, date, useFrom, note);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VendorEntryRow &&
+          other.id == this.id &&
+          other.vendorId == this.vendorId &&
+          other.kind == this.kind &&
+          other.amountPaise == this.amountPaise &&
+          other.date == this.date &&
+          other.useFrom == this.useFrom &&
+          other.note == this.note);
+}
+
+class VendorEntriesCompanion extends UpdateCompanion<VendorEntryRow> {
+  final Value<String> id;
+  final Value<String> vendorId;
+  final Value<String> kind;
+  final Value<int> amountPaise;
+  final Value<DateTime> date;
+  final Value<DateTime?> useFrom;
+  final Value<String?> note;
+  final Value<int> rowid;
+  const VendorEntriesCompanion({
+    this.id = const Value.absent(),
+    this.vendorId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.amountPaise = const Value.absent(),
+    this.date = const Value.absent(),
+    this.useFrom = const Value.absent(),
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VendorEntriesCompanion.insert({
+    required String id,
+    required String vendorId,
+    required String kind,
+    required int amountPaise,
+    required DateTime date,
+    this.useFrom = const Value.absent(),
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       vendorId = Value(vendorId),
+       kind = Value(kind),
+       amountPaise = Value(amountPaise),
+       date = Value(date);
+  static Insertable<VendorEntryRow> custom({
+    Expression<String>? id,
+    Expression<String>? vendorId,
+    Expression<String>? kind,
+    Expression<int>? amountPaise,
+    Expression<String>? date,
+    Expression<String>? useFrom,
+    Expression<String>? note,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (vendorId != null) 'vendor_id': vendorId,
+      if (kind != null) 'kind': kind,
+      if (amountPaise != null) 'amount_paise': amountPaise,
+      if (date != null) 'date': date,
+      if (useFrom != null) 'use_from': useFrom,
+      if (note != null) 'note': note,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VendorEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? vendorId,
+    Value<String>? kind,
+    Value<int>? amountPaise,
+    Value<DateTime>? date,
+    Value<DateTime?>? useFrom,
+    Value<String?>? note,
+    Value<int>? rowid,
+  }) {
+    return VendorEntriesCompanion(
+      id: id ?? this.id,
+      vendorId: vendorId ?? this.vendorId,
+      kind: kind ?? this.kind,
+      amountPaise: amountPaise ?? this.amountPaise,
+      date: date ?? this.date,
+      useFrom: useFrom ?? this.useFrom,
+      note: note ?? this.note,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (vendorId.present) {
+      map['vendor_id'] = Variable<String>(vendorId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (amountPaise.present) {
+      map['amount_paise'] = Variable<int>(amountPaise.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(
+        $VendorEntriesTable.$converterdate.toSql(date.value),
+      );
+    }
+    if (useFrom.present) {
+      map['use_from'] = Variable<String>(
+        $VendorEntriesTable.$converteruseFromn.toSql(useFrom.value),
+      );
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VendorEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('vendorId: $vendorId, ')
+          ..write('kind: $kind, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('date: $date, ')
+          ..write('useFrom: $useFrom, ')
+          ..write('note: $note, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3362,6 +4993,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $MealMarksTable mealMarks = $MealMarksTable(this);
   late final $MarkHistoryTable markHistory = $MarkHistoryTable(this);
   late final $HolidayRulesTable holidayRules = $HolidayRulesTable(this);
+  late final $VendorPricesTable vendorPrices = $VendorPricesTable(this);
+  late final $PaymentTermsTableTable paymentTermsTable =
+      $PaymentTermsTableTable(this);
+  late final $VendorEntriesTable vendorEntries = $VendorEntriesTable(this);
   late final Index markHistoryMealDate = Index(
     'mark_history_meal_date',
     'CREATE INDEX mark_history_meal_date ON mark_history (meal_id, date)',
@@ -3378,6 +5013,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     mealMarks,
     markHistory,
     holidayRules,
+    vendorPrices,
+    paymentTermsTable,
+    vendorEntries,
     markHistoryMealDate,
   ];
 }
@@ -3665,6 +5303,63 @@ final class $$VendorsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$VendorPricesTable, List<VendorPriceRow>>
+  _vendorPricesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.vendorPrices,
+    aliasName: 'vendors__id__vendor_prices__vendor_id',
+  );
+
+  $$VendorPricesTableProcessedTableManager get vendorPricesRefs {
+    final manager = $$VendorPricesTableTableManager(
+      $_db,
+      $_db.vendorPrices,
+    ).filter((f) => f.vendorId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_vendorPricesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PaymentTermsTableTable, List<PaymentTermsRow>>
+  _paymentTermsTableRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.paymentTermsTable,
+        aliasName: 'vendors__id__payment_terms__vendor_id',
+      );
+
+  $$PaymentTermsTableTableProcessedTableManager get paymentTermsTableRefs {
+    final manager = $$PaymentTermsTableTableTableManager(
+      $_db,
+      $_db.paymentTermsTable,
+    ).filter((f) => f.vendorId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _paymentTermsTableRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$VendorEntriesTable, List<VendorEntryRow>>
+  _vendorEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.vendorEntries,
+    aliasName: 'vendors__id__vendor_entries__vendor_id',
+  );
+
+  $$VendorEntriesTableProcessedTableManager get vendorEntriesRefs {
+    final manager = $$VendorEntriesTableTableManager(
+      $_db,
+      $_db.vendorEntries,
+    ).filter((f) => f.vendorId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_vendorEntriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$VendorsTableFilterComposer
@@ -3797,6 +5492,81 @@ class $$VendorsTableFilterComposer
           }) => $$HolidayRulesTableFilterComposer(
             $db: $db,
             $table: $db.holidayRules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> vendorPricesRefs(
+    Expression<bool> Function($$VendorPricesTableFilterComposer f) f,
+  ) {
+    final $$VendorPricesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vendorPrices,
+      getReferencedColumn: (t) => t.vendorId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorPricesTableFilterComposer(
+            $db: $db,
+            $table: $db.vendorPrices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> paymentTermsTableRefs(
+    Expression<bool> Function($$PaymentTermsTableTableFilterComposer f) f,
+  ) {
+    final $$PaymentTermsTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.paymentTermsTable,
+      getReferencedColumn: (t) => t.vendorId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PaymentTermsTableTableFilterComposer(
+            $db: $db,
+            $table: $db.paymentTermsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> vendorEntriesRefs(
+    Expression<bool> Function($$VendorEntriesTableFilterComposer f) f,
+  ) {
+    final $$VendorEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vendorEntries,
+      getReferencedColumn: (t) => t.vendorId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.vendorEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3975,6 +5745,82 @@ class $$VendorsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> vendorPricesRefs<T extends Object>(
+    Expression<T> Function($$VendorPricesTableAnnotationComposer a) f,
+  ) {
+    final $$VendorPricesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vendorPrices,
+      getReferencedColumn: (t) => t.vendorId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorPricesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vendorPrices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> paymentTermsTableRefs<T extends Object>(
+    Expression<T> Function($$PaymentTermsTableTableAnnotationComposer a) f,
+  ) {
+    final $$PaymentTermsTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.paymentTermsTable,
+          getReferencedColumn: (t) => t.vendorId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PaymentTermsTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.paymentTermsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> vendorEntriesRefs<T extends Object>(
+    Expression<T> Function($$VendorEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$VendorEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vendorEntries,
+      getReferencedColumn: (t) => t.vendorId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vendorEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$VendorsTableTableManager
@@ -3995,6 +5841,9 @@ class $$VendorsTableTableManager
             bool mealMarksRefs,
             bool markHistoryRefs,
             bool holidayRulesRefs,
+            bool vendorPricesRefs,
+            bool paymentTermsTableRefs,
+            bool vendorEntriesRefs,
           })
         > {
   $$VendorsTableTableManager(_$AppDatabase db, $VendorsTable table)
@@ -4058,6 +5907,9 @@ class $$VendorsTableTableManager
                 mealMarksRefs = false,
                 markHistoryRefs = false,
                 holidayRulesRefs = false,
+                vendorPricesRefs = false,
+                paymentTermsTableRefs = false,
+                vendorEntriesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -4066,6 +5918,9 @@ class $$VendorsTableTableManager
                     if (mealMarksRefs) db.mealMarks,
                     if (markHistoryRefs) db.markHistory,
                     if (holidayRulesRefs) db.holidayRules,
+                    if (vendorPricesRefs) db.vendorPrices,
+                    if (paymentTermsTableRefs) db.paymentTermsTable,
+                    if (vendorEntriesRefs) db.vendorEntries,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -4150,6 +6005,66 @@ class $$VendorsTableTableManager
                           referencedColumn: 'vendor_id',
                           typedResults: items,
                         ),
+                      if (vendorPricesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          VendorRow,
+                          $VendorsTable,
+                          VendorPriceRow,
+                          $VendorPricesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$VendorsTableReferences
+                              ._vendorPricesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$VendorsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).vendorPricesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'vendor_id',
+                          typedResults: items,
+                        ),
+                      if (paymentTermsTableRefs)
+                        await $_getPrefetchedDataByColumns<
+                          VendorRow,
+                          $VendorsTable,
+                          PaymentTermsRow,
+                          $PaymentTermsTableTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$VendorsTableReferences
+                              ._paymentTermsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$VendorsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).paymentTermsTableRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'vendor_id',
+                          typedResults: items,
+                        ),
+                      if (vendorEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          VendorRow,
+                          $VendorsTable,
+                          VendorEntryRow,
+                          $VendorEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$VendorsTableReferences
+                              ._vendorEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$VendorsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).vendorEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'vendor_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4175,6 +6090,9 @@ typedef $$VendorsTableProcessedTableManager =
         bool mealMarksRefs,
         bool markHistoryRefs,
         bool holidayRulesRefs,
+        bool vendorPricesRefs,
+        bool paymentTermsTableRefs,
+        bool vendorEntriesRefs,
       })
     >;
 typedef $$MealsTableCreateCompanionBuilder = MealsCompanion Function({
@@ -4277,6 +6195,24 @@ final class $$MealsTableReferences
     ).filter((f) => f.mealId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_holidayRulesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$VendorPricesTable, List<VendorPriceRow>>
+  _vendorPricesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.vendorPrices,
+    aliasName: 'meals__id__vendor_prices__meal_id',
+  );
+
+  $$VendorPricesTableProcessedTableManager get vendorPricesRefs {
+    final manager = $$VendorPricesTableTableManager(
+      $_db,
+      $_db.vendorPrices,
+    ).filter((f) => f.mealId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_vendorPricesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -4438,6 +6374,31 @@ class $$MealsTableFilterComposer extends Composer<_$AppDatabase, $MealsTable> {
           }) => $$HolidayRulesTableFilterComposer(
             $db: $db,
             $table: $db.holidayRules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> vendorPricesRefs(
+    Expression<bool> Function($$VendorPricesTableFilterComposer f) f,
+  ) {
+    final $$VendorPricesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vendorPrices,
+      getReferencedColumn: (t) => t.mealId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorPricesTableFilterComposer(
+            $db: $db,
+            $table: $db.vendorPrices,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4660,6 +6621,31 @@ class $$MealsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> vendorPricesRefs<T extends Object>(
+    Expression<T> Function($$VendorPricesTableAnnotationComposer a) f,
+  ) {
+    final $$VendorPricesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vendorPrices,
+      getReferencedColumn: (t) => t.mealId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorPricesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vendorPrices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$MealsTableTableManager
@@ -4680,6 +6666,7 @@ class $$MealsTableTableManager
             bool mealMarksRefs,
             bool markHistoryRefs,
             bool holidayRulesRefs,
+            bool vendorPricesRefs,
           })
         > {
   $$MealsTableTableManager(_$AppDatabase db, $MealsTable table)
@@ -4763,6 +6750,7 @@ class $$MealsTableTableManager
                 mealMarksRefs = false,
                 markHistoryRefs = false,
                 holidayRulesRefs = false,
+                vendorPricesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -4771,6 +6759,7 @@ class $$MealsTableTableManager
                     if (mealMarksRefs) db.mealMarks,
                     if (markHistoryRefs) db.markHistory,
                     if (holidayRulesRefs) db.holidayRules,
+                    if (vendorPricesRefs) db.vendorPrices,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -4855,6 +6844,26 @@ class $$MealsTableTableManager
                           referencedColumn: 'meal_id',
                           typedResults: items,
                         ),
+                      if (vendorPricesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MealRow,
+                          $MealsTable,
+                          VendorPriceRow,
+                          $VendorPricesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MealsTableReferences
+                              ._vendorPricesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MealsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).vendorPricesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'meal_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4880,6 +6889,7 @@ typedef $$MealsTableProcessedTableManager =
         bool mealMarksRefs,
         bool markHistoryRefs,
         bool holidayRulesRefs,
+        bool vendorPricesRefs,
       })
     >;
 typedef $$MealDaysTableCreateCompanionBuilder = MealDaysCompanion Function({
@@ -5288,6 +7298,8 @@ typedef $$MealMarksTableCreateCompanionBuilder = MealMarksCompanion Function({
   required int halfPlates,
   Value<int?> minute,
   Value<bool> isAutomatic,
+  Value<int?> pricePaise,
+  Value<bool> isCharged,
   Value<int> rowid,
 });
 typedef $$MealMarksTableUpdateCompanionBuilder = MealMarksCompanion Function({
@@ -5298,6 +7310,8 @@ typedef $$MealMarksTableUpdateCompanionBuilder = MealMarksCompanion Function({
   Value<int> halfPlates,
   Value<int?> minute,
   Value<bool> isAutomatic,
+  Value<int?> pricePaise,
+  Value<bool> isCharged,
   Value<int> rowid,
 });
 
@@ -5372,6 +7386,16 @@ class $$MealMarksTableFilterComposer
 
   ColumnFilters<bool> get isAutomatic => $composableBuilder(
     column: $table.isAutomatic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pricePaise => $composableBuilder(
+    column: $table.pricePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isCharged => $composableBuilder(
+    column: $table.isCharged,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5456,6 +7480,16 @@ class $$MealMarksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get pricePaise => $composableBuilder(
+    column: $table.pricePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isCharged => $composableBuilder(
+    column: $table.isCharged,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$MealsTableOrderingComposer get mealId {
     final $$MealsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5530,6 +7564,14 @@ class $$MealMarksTableAnnotationComposer
     column: $table.isAutomatic,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get pricePaise => $composableBuilder(
+    column: $table.pricePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isCharged =>
+      $composableBuilder(column: $table.isCharged, builder: (column) => column);
 
   $$MealsTableAnnotationComposer get mealId {
     final $$MealsTableAnnotationComposer composer = $composerBuilder(
@@ -5613,6 +7655,8 @@ class $$MealMarksTableTableManager
                 Value<int> halfPlates = const Value.absent(),
                 Value<int?> minute = const Value.absent(),
                 Value<bool> isAutomatic = const Value.absent(),
+                Value<int?> pricePaise = const Value.absent(),
+                Value<bool> isCharged = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealMarksCompanion(
                 mealId: mealId,
@@ -5622,6 +7666,8 @@ class $$MealMarksTableTableManager
                 halfPlates: halfPlates,
                 minute: minute,
                 isAutomatic: isAutomatic,
+                pricePaise: pricePaise,
+                isCharged: isCharged,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5633,6 +7679,8 @@ class $$MealMarksTableTableManager
                 required int halfPlates,
                 Value<int?> minute = const Value.absent(),
                 Value<bool> isAutomatic = const Value.absent(),
+                Value<int?> pricePaise = const Value.absent(),
+                Value<bool> isCharged = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealMarksCompanion.insert(
                 mealId: mealId,
@@ -5642,6 +7690,8 @@ class $$MealMarksTableTableManager
                 halfPlates: halfPlates,
                 minute: minute,
                 isAutomatic: isAutomatic,
+                pricePaise: pricePaise,
+                isCharged: isCharged,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5731,6 +7781,8 @@ typedef $$MarkHistoryTableCreateCompanionBuilder =
       required int halfPlates,
       Value<int?> minute,
       Value<bool> isAutomatic,
+      Value<int?> pricePaise,
+      Value<bool> isCharged,
       Value<String?> reason,
       Value<String?> note,
       Value<int> rowid,
@@ -5746,6 +7798,8 @@ typedef $$MarkHistoryTableUpdateCompanionBuilder =
       Value<int> halfPlates,
       Value<int?> minute,
       Value<bool> isAutomatic,
+      Value<int?> pricePaise,
+      Value<bool> isCharged,
       Value<String?> reason,
       Value<String?> note,
       Value<int> rowid,
@@ -5832,6 +7886,16 @@ class $$MarkHistoryTableFilterComposer
 
   ColumnFilters<bool> get isAutomatic => $composableBuilder(
     column: $table.isAutomatic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pricePaise => $composableBuilder(
+    column: $table.pricePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isCharged => $composableBuilder(
+    column: $table.isCharged,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5936,6 +8000,16 @@ class $$MarkHistoryTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get pricePaise => $composableBuilder(
+    column: $table.pricePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isCharged => $composableBuilder(
+    column: $table.isCharged,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get reason => $composableBuilder(
     column: $table.reason,
     builder: (column) => ColumnOrderings(column),
@@ -6027,6 +8101,14 @@ class $$MarkHistoryTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get pricePaise => $composableBuilder(
+    column: $table.pricePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isCharged =>
+      $composableBuilder(column: $table.isCharged, builder: (column) => column);
+
   GeneratedColumn<String> get reason =>
       $composableBuilder(column: $table.reason, builder: (column) => column);
 
@@ -6117,6 +8199,8 @@ class $$MarkHistoryTableTableManager
                 Value<int> halfPlates = const Value.absent(),
                 Value<int?> minute = const Value.absent(),
                 Value<bool> isAutomatic = const Value.absent(),
+                Value<int?> pricePaise = const Value.absent(),
+                Value<bool> isCharged = const Value.absent(),
                 Value<String?> reason = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -6130,6 +8214,8 @@ class $$MarkHistoryTableTableManager
                 halfPlates: halfPlates,
                 minute: minute,
                 isAutomatic: isAutomatic,
+                pricePaise: pricePaise,
+                isCharged: isCharged,
                 reason: reason,
                 note: note,
                 rowid: rowid,
@@ -6145,6 +8231,8 @@ class $$MarkHistoryTableTableManager
                 required int halfPlates,
                 Value<int?> minute = const Value.absent(),
                 Value<bool> isAutomatic = const Value.absent(),
+                Value<int?> pricePaise = const Value.absent(),
+                Value<bool> isCharged = const Value.absent(),
                 Value<String?> reason = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -6158,6 +8246,8 @@ class $$MarkHistoryTableTableManager
                 halfPlates: halfPlates,
                 minute: minute,
                 isAutomatic: isAutomatic,
+                pricePaise: pricePaise,
+                isCharged: isCharged,
                 reason: reason,
                 note: note,
                 rowid: rowid,
@@ -6656,6 +8746,1181 @@ typedef $$HolidayRulesTableProcessedTableManager =
       HolidayRuleRow,
       PrefetchHooks Function({bool mealId, bool vendorId})
     >;
+typedef $$VendorPricesTableCreateCompanionBuilder =
+    VendorPricesCompanion Function({
+      required String id,
+      required String vendorId,
+      Value<String?> mealId,
+      required DateTime startsOn,
+      required int pricePaise,
+      Value<int> rowid,
+    });
+typedef $$VendorPricesTableUpdateCompanionBuilder =
+    VendorPricesCompanion Function({
+      Value<String> id,
+      Value<String> vendorId,
+      Value<String?> mealId,
+      Value<DateTime> startsOn,
+      Value<int> pricePaise,
+      Value<int> rowid,
+    });
+
+final class $$VendorPricesTableReferences
+    extends BaseReferences<_$AppDatabase, $VendorPricesTable, VendorPriceRow> {
+  $$VendorPricesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $VendorsTable _vendorIdTable(_$AppDatabase db) =>
+      db.vendors.createAlias('vendor_prices__vendor_id__vendors__id');
+
+  $$VendorsTableProcessedTableManager get vendorId {
+    final $_column = $_itemColumn<String>('vendor_id')!;
+
+    final manager = $$VendorsTableTableManager(
+      $_db,
+      $_db.vendors,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_vendorIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $MealsTable _mealIdTable(_$AppDatabase db) =>
+      db.meals.createAlias('vendor_prices__meal_id__meals__id');
+
+  $$MealsTableProcessedTableManager? get mealId {
+    final $_column = $_itemColumn<String>('meal_id');
+    if ($_column == null) return null;
+    final manager = $$MealsTableTableManager(
+      $_db,
+      $_db.meals,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_mealIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$VendorPricesTableFilterComposer
+    extends Composer<_$AppDatabase, $VendorPricesTable> {
+  $$VendorPricesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get startsOn =>
+      $composableBuilder(
+        column: $table.startsOn,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get pricePaise => $composableBuilder(
+    column: $table.pricePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$VendorsTableFilterComposer get vendorId {
+    final $$VendorsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableFilterComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$MealsTableFilterComposer get mealId {
+    final $$MealsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mealId,
+      referencedTable: $db.meals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MealsTableFilterComposer(
+            $db: $db,
+            $table: $db.meals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VendorPricesTableOrderingComposer
+    extends Composer<_$AppDatabase, $VendorPricesTable> {
+  $$VendorPricesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startsOn => $composableBuilder(
+    column: $table.startsOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pricePaise => $composableBuilder(
+    column: $table.pricePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$VendorsTableOrderingComposer get vendorId {
+    final $$VendorsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableOrderingComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$MealsTableOrderingComposer get mealId {
+    final $$MealsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mealId,
+      referencedTable: $db.meals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MealsTableOrderingComposer(
+            $db: $db,
+            $table: $db.meals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VendorPricesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VendorPricesTable> {
+  $$VendorPricesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get startsOn =>
+      $composableBuilder(column: $table.startsOn, builder: (column) => column);
+
+  GeneratedColumn<int> get pricePaise => $composableBuilder(
+    column: $table.pricePaise,
+    builder: (column) => column,
+  );
+
+  $$VendorsTableAnnotationComposer get vendorId {
+    final $$VendorsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$MealsTableAnnotationComposer get mealId {
+    final $$MealsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mealId,
+      referencedTable: $db.meals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MealsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.meals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VendorPricesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VendorPricesTable,
+          VendorPriceRow,
+          $$VendorPricesTableFilterComposer,
+          $$VendorPricesTableOrderingComposer,
+          $$VendorPricesTableAnnotationComposer,
+          $$VendorPricesTableCreateCompanionBuilder,
+          $$VendorPricesTableUpdateCompanionBuilder,
+          (VendorPriceRow, $$VendorPricesTableReferences),
+          VendorPriceRow,
+          PrefetchHooks Function({bool vendorId, bool mealId})
+        > {
+  $$VendorPricesTableTableManager(_$AppDatabase db, $VendorPricesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VendorPricesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VendorPricesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VendorPricesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> vendorId = const Value.absent(),
+                Value<String?> mealId = const Value.absent(),
+                Value<DateTime> startsOn = const Value.absent(),
+                Value<int> pricePaise = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VendorPricesCompanion(
+                id: id,
+                vendorId: vendorId,
+                mealId: mealId,
+                startsOn: startsOn,
+                pricePaise: pricePaise,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String vendorId,
+                Value<String?> mealId = const Value.absent(),
+                required DateTime startsOn,
+                required int pricePaise,
+                Value<int> rowid = const Value.absent(),
+              }) => VendorPricesCompanion.insert(
+                id: id,
+                vendorId: vendorId,
+                mealId: mealId,
+                startsOn: startsOn,
+                pricePaise: pricePaise,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VendorPricesTable, VendorPriceRow>(table),
+                  $$VendorPricesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({vendorId = false, mealId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (vendorId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.vendorId,
+                        referencedTable: $$VendorPricesTableReferences
+                            ._vendorIdTable(db),
+                        referencedColumn: $$VendorPricesTableReferences
+                            ._vendorIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (mealId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.mealId,
+                        referencedTable: $$VendorPricesTableReferences
+                            ._mealIdTable(db),
+                        referencedColumn: $$VendorPricesTableReferences
+                            ._mealIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$VendorPricesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VendorPricesTable,
+      VendorPriceRow,
+      $$VendorPricesTableFilterComposer,
+      $$VendorPricesTableOrderingComposer,
+      $$VendorPricesTableAnnotationComposer,
+      $$VendorPricesTableCreateCompanionBuilder,
+      $$VendorPricesTableUpdateCompanionBuilder,
+      (VendorPriceRow, $$VendorPricesTableReferences),
+      VendorPriceRow,
+      PrefetchHooks Function({bool vendorId, bool mealId})
+    >;
+typedef $$PaymentTermsTableTableCreateCompanionBuilder =
+    PaymentTermsTableCompanion Function({
+      required String vendorId,
+      required String charging,
+      Value<int?> fixedPaise,
+      required bool paysInAdvance,
+      required String cycle,
+      required DateTime billFrom,
+      required int cycleDays,
+      required DateTime countFrom,
+      required DateTime fixedFrom,
+      Value<int> rowid,
+    });
+typedef $$PaymentTermsTableTableUpdateCompanionBuilder =
+    PaymentTermsTableCompanion Function({
+      Value<String> vendorId,
+      Value<String> charging,
+      Value<int?> fixedPaise,
+      Value<bool> paysInAdvance,
+      Value<String> cycle,
+      Value<DateTime> billFrom,
+      Value<int> cycleDays,
+      Value<DateTime> countFrom,
+      Value<DateTime> fixedFrom,
+      Value<int> rowid,
+    });
+
+final class $$PaymentTermsTableTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $PaymentTermsTableTable,
+          PaymentTermsRow
+        > {
+  $$PaymentTermsTableTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $VendorsTable _vendorIdTable(_$AppDatabase db) =>
+      db.vendors.createAlias('payment_terms__vendor_id__vendors__id');
+
+  $$VendorsTableProcessedTableManager get vendorId {
+    final $_column = $_itemColumn<String>('vendor_id')!;
+
+    final manager = $$VendorsTableTableManager(
+      $_db,
+      $_db.vendors,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_vendorIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PaymentTermsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $PaymentTermsTableTable> {
+  $$PaymentTermsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get charging => $composableBuilder(
+    column: $table.charging,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fixedPaise => $composableBuilder(
+    column: $table.fixedPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get paysInAdvance => $composableBuilder(
+    column: $table.paysInAdvance,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cycle => $composableBuilder(
+    column: $table.cycle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get billFrom =>
+      $composableBuilder(
+        column: $table.billFrom,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get cycleDays => $composableBuilder(
+    column: $table.cycleDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get countFrom =>
+      $composableBuilder(
+        column: $table.countFrom,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get fixedFrom =>
+      $composableBuilder(
+        column: $table.fixedFrom,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  $$VendorsTableFilterComposer get vendorId {
+    final $$VendorsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableFilterComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PaymentTermsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $PaymentTermsTableTable> {
+  $$PaymentTermsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get charging => $composableBuilder(
+    column: $table.charging,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fixedPaise => $composableBuilder(
+    column: $table.fixedPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get paysInAdvance => $composableBuilder(
+    column: $table.paysInAdvance,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cycle => $composableBuilder(
+    column: $table.cycle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get billFrom => $composableBuilder(
+    column: $table.billFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cycleDays => $composableBuilder(
+    column: $table.cycleDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get countFrom => $composableBuilder(
+    column: $table.countFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fixedFrom => $composableBuilder(
+    column: $table.fixedFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$VendorsTableOrderingComposer get vendorId {
+    final $$VendorsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableOrderingComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PaymentTermsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PaymentTermsTableTable> {
+  $$PaymentTermsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get charging =>
+      $composableBuilder(column: $table.charging, builder: (column) => column);
+
+  GeneratedColumn<int> get fixedPaise => $composableBuilder(
+    column: $table.fixedPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get paysInAdvance => $composableBuilder(
+    column: $table.paysInAdvance,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cycle =>
+      $composableBuilder(column: $table.cycle, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get billFrom =>
+      $composableBuilder(column: $table.billFrom, builder: (column) => column);
+
+  GeneratedColumn<int> get cycleDays =>
+      $composableBuilder(column: $table.cycleDays, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get countFrom =>
+      $composableBuilder(column: $table.countFrom, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get fixedFrom =>
+      $composableBuilder(column: $table.fixedFrom, builder: (column) => column);
+
+  $$VendorsTableAnnotationComposer get vendorId {
+    final $$VendorsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PaymentTermsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PaymentTermsTableTable,
+          PaymentTermsRow,
+          $$PaymentTermsTableTableFilterComposer,
+          $$PaymentTermsTableTableOrderingComposer,
+          $$PaymentTermsTableTableAnnotationComposer,
+          $$PaymentTermsTableTableCreateCompanionBuilder,
+          $$PaymentTermsTableTableUpdateCompanionBuilder,
+          (PaymentTermsRow, $$PaymentTermsTableTableReferences),
+          PaymentTermsRow,
+          PrefetchHooks Function({bool vendorId})
+        > {
+  $$PaymentTermsTableTableTableManager(
+    _$AppDatabase db,
+    $PaymentTermsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PaymentTermsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PaymentTermsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PaymentTermsTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> vendorId = const Value.absent(),
+                Value<String> charging = const Value.absent(),
+                Value<int?> fixedPaise = const Value.absent(),
+                Value<bool> paysInAdvance = const Value.absent(),
+                Value<String> cycle = const Value.absent(),
+                Value<DateTime> billFrom = const Value.absent(),
+                Value<int> cycleDays = const Value.absent(),
+                Value<DateTime> countFrom = const Value.absent(),
+                Value<DateTime> fixedFrom = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PaymentTermsTableCompanion(
+                vendorId: vendorId,
+                charging: charging,
+                fixedPaise: fixedPaise,
+                paysInAdvance: paysInAdvance,
+                cycle: cycle,
+                billFrom: billFrom,
+                cycleDays: cycleDays,
+                countFrom: countFrom,
+                fixedFrom: fixedFrom,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String vendorId,
+                required String charging,
+                Value<int?> fixedPaise = const Value.absent(),
+                required bool paysInAdvance,
+                required String cycle,
+                required DateTime billFrom,
+                required int cycleDays,
+                required DateTime countFrom,
+                required DateTime fixedFrom,
+                Value<int> rowid = const Value.absent(),
+              }) => PaymentTermsTableCompanion.insert(
+                vendorId: vendorId,
+                charging: charging,
+                fixedPaise: fixedPaise,
+                paysInAdvance: paysInAdvance,
+                cycle: cycle,
+                billFrom: billFrom,
+                cycleDays: cycleDays,
+                countFrom: countFrom,
+                fixedFrom: fixedFrom,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PaymentTermsTableTable, PaymentTermsRow>(table),
+                  $$PaymentTermsTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({vendorId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (vendorId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.vendorId,
+                        referencedTable: $$PaymentTermsTableTableReferences
+                            ._vendorIdTable(db),
+                        referencedColumn: $$PaymentTermsTableTableReferences
+                            ._vendorIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PaymentTermsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PaymentTermsTableTable,
+      PaymentTermsRow,
+      $$PaymentTermsTableTableFilterComposer,
+      $$PaymentTermsTableTableOrderingComposer,
+      $$PaymentTermsTableTableAnnotationComposer,
+      $$PaymentTermsTableTableCreateCompanionBuilder,
+      $$PaymentTermsTableTableUpdateCompanionBuilder,
+      (PaymentTermsRow, $$PaymentTermsTableTableReferences),
+      PaymentTermsRow,
+      PrefetchHooks Function({bool vendorId})
+    >;
+typedef $$VendorEntriesTableCreateCompanionBuilder =
+    VendorEntriesCompanion Function({
+      required String id,
+      required String vendorId,
+      required String kind,
+      required int amountPaise,
+      required DateTime date,
+      Value<DateTime?> useFrom,
+      Value<String?> note,
+      Value<int> rowid,
+    });
+typedef $$VendorEntriesTableUpdateCompanionBuilder =
+    VendorEntriesCompanion Function({
+      Value<String> id,
+      Value<String> vendorId,
+      Value<String> kind,
+      Value<int> amountPaise,
+      Value<DateTime> date,
+      Value<DateTime?> useFrom,
+      Value<String?> note,
+      Value<int> rowid,
+    });
+
+final class $$VendorEntriesTableReferences
+    extends BaseReferences<_$AppDatabase, $VendorEntriesTable, VendorEntryRow> {
+  $$VendorEntriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $VendorsTable _vendorIdTable(_$AppDatabase db) =>
+      db.vendors.createAlias('vendor_entries__vendor_id__vendors__id');
+
+  $$VendorsTableProcessedTableManager get vendorId {
+    final $_column = $_itemColumn<String>('vendor_id')!;
+
+    final manager = $$VendorsTableTableManager(
+      $_db,
+      $_db.vendors,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_vendorIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$VendorEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $VendorEntriesTable> {
+  $$VendorEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get date =>
+      $composableBuilder(
+        column: $table.date,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<DateTime?, DateTime, String> get useFrom =>
+      $composableBuilder(
+        column: $table.useFrom,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$VendorsTableFilterComposer get vendorId {
+    final $$VendorsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableFilterComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VendorEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $VendorEntriesTable> {
+  $$VendorEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get useFrom => $composableBuilder(
+    column: $table.useFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$VendorsTableOrderingComposer get vendorId {
+    final $$VendorsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableOrderingComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VendorEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VendorEntriesTable> {
+  $$VendorEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime?, String> get useFrom =>
+      $composableBuilder(column: $table.useFrom, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  $$VendorsTableAnnotationComposer get vendorId {
+    final $$VendorsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vendorId,
+      referencedTable: $db.vendors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VendorsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vendors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VendorEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VendorEntriesTable,
+          VendorEntryRow,
+          $$VendorEntriesTableFilterComposer,
+          $$VendorEntriesTableOrderingComposer,
+          $$VendorEntriesTableAnnotationComposer,
+          $$VendorEntriesTableCreateCompanionBuilder,
+          $$VendorEntriesTableUpdateCompanionBuilder,
+          (VendorEntryRow, $$VendorEntriesTableReferences),
+          VendorEntryRow,
+          PrefetchHooks Function({bool vendorId})
+        > {
+  $$VendorEntriesTableTableManager(_$AppDatabase db, $VendorEntriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VendorEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VendorEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VendorEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> vendorId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int> amountPaise = const Value.absent(),
+                Value<DateTime> date = const Value.absent(),
+                Value<DateTime?> useFrom = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VendorEntriesCompanion(
+                id: id,
+                vendorId: vendorId,
+                kind: kind,
+                amountPaise: amountPaise,
+                date: date,
+                useFrom: useFrom,
+                note: note,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String vendorId,
+                required String kind,
+                required int amountPaise,
+                required DateTime date,
+                Value<DateTime?> useFrom = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VendorEntriesCompanion.insert(
+                id: id,
+                vendorId: vendorId,
+                kind: kind,
+                amountPaise: amountPaise,
+                date: date,
+                useFrom: useFrom,
+                note: note,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VendorEntriesTable, VendorEntryRow>(table),
+                  $$VendorEntriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({vendorId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (vendorId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.vendorId,
+                        referencedTable: $$VendorEntriesTableReferences
+                            ._vendorIdTable(db),
+                        referencedColumn: $$VendorEntriesTableReferences
+                            ._vendorIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$VendorEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VendorEntriesTable,
+      VendorEntryRow,
+      $$VendorEntriesTableFilterComposer,
+      $$VendorEntriesTableOrderingComposer,
+      $$VendorEntriesTableAnnotationComposer,
+      $$VendorEntriesTableCreateCompanionBuilder,
+      $$VendorEntriesTableUpdateCompanionBuilder,
+      (VendorEntryRow, $$VendorEntriesTableReferences),
+      VendorEntryRow,
+      PrefetchHooks Function({bool vendorId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6674,4 +9939,10 @@ class $AppDatabaseManager {
       $$MarkHistoryTableTableManager(_db, _db.markHistory);
   $$HolidayRulesTableTableManager get holidayRules =>
       $$HolidayRulesTableTableManager(_db, _db.holidayRules);
+  $$VendorPricesTableTableManager get vendorPrices =>
+      $$VendorPricesTableTableManager(_db, _db.vendorPrices);
+  $$PaymentTermsTableTableTableManager get paymentTermsTable =>
+      $$PaymentTermsTableTableTableManager(_db, _db.paymentTermsTable);
+  $$VendorEntriesTableTableManager get vendorEntries =>
+      $$VendorEntriesTableTableManager(_db, _db.vendorEntries);
 }

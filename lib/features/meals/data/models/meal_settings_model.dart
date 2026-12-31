@@ -13,6 +13,8 @@ abstract class MealSettingsModel with _$MealSettingsModel {
     required CalendarView view,
     required CalendarColors colors,
     required bool hasChosenMarking,
+    // Settings of earlier versions do not have it.
+    @Default(false) bool hasChosenPayments,
   }) = _MealSettingsModel;
 
   factory MealSettingsModel.fromJson(Json json) =>
@@ -23,6 +25,7 @@ abstract class MealSettingsModel with _$MealSettingsModel {
         view: settings.view,
         colors: settings.colors,
         hasChosenMarking: settings.hasChosenMarking,
+        hasChosenPayments: settings.hasChosenPayments,
       );
 
   const MealSettingsModel._();
@@ -31,5 +34,6 @@ abstract class MealSettingsModel with _$MealSettingsModel {
     view: view,
     colors: colors,
     hasChosenMarking: hasChosenMarking,
+    hasChosenPayments: hasChosenPayments,
   );
 }

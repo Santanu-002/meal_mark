@@ -36,6 +36,8 @@ class DayMeal extends Equatable {
     this.minute,
     this.isAutomatic = false,
     this.isPlanned = false,
+    this.pricePaise,
+    this.isCharged = false,
   });
 
   final Meal meal;
@@ -52,6 +54,12 @@ class DayMeal extends Equatable {
 
   /// Changed in advance, for this date only.
   final bool isPlanned;
+
+  /// The price of a plate, if it is not the usual one.
+  final int? pricePaise;
+
+  /// Skipped, but still to be paid for.
+  final bool isCharged;
 
   bool get isMarked =>
       state == DayMealState.eaten || state == DayMealState.skipped;
@@ -72,6 +80,8 @@ class DayMeal extends Equatable {
     halfPlates: halfPlates ?? this.halfPlates,
     vendorId: vendorId,
     minute: minute,
+    pricePaise: pricePaise,
+    isCharged: status == MarkStatus.skipped && isCharged,
   );
 
   @override
@@ -84,6 +94,8 @@ class DayMeal extends Equatable {
     minute,
     isAutomatic,
     isPlanned,
+    pricePaise,
+    isCharged,
   ];
 }
 
@@ -143,6 +155,8 @@ class MealPlan {
       minute: mark?.minute ?? (day.isOff ? null : day.minute),
       isAutomatic: mark?.isAutomatic ?? false,
       isPlanned: mark?.status == MarkStatus.planned,
+      pricePaise: mark?.pricePaise,
+      isCharged: mark?.isCharged ?? false,
     );
   }
 

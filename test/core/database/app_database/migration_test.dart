@@ -78,6 +78,21 @@ void main() {
     expect(await broken.get(), isEmpty);
   });
 
+  test('version 4 keeps its marks, without a price', () async {
+    final database = await openFrom(4, [
+      ...version2Rows,
+      'UPDATE meal_marks SET minute = 780, is_automatic = 1',
+    ]);
+
+    final mark = await database.select(database.mealMarks).getSingle();
+    expect(mark.minute, 780);
+    expect(mark.isAutomatic, isTrue);
+    expect(mark.pricePaise, isNull);
+    expect(mark.isCharged, isFalse);
+    final change = await database.select(database.markHistory).getSingle();
+    expect(change.isCharged, isFalse);
+  });
+
   test('an upgrade that fails changes nothing', () async {
     final schema = await verifier.schemaAt(3);
     version2Rows.forEach(schema.rawDatabase.execute);

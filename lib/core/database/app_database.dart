@@ -8,7 +8,10 @@ import 'package:meal_mark/core/database/tables/mark_history.dart';
 import 'package:meal_mark/core/database/tables/meal_days.dart';
 import 'package:meal_mark/core/database/tables/meal_marks.dart';
 import 'package:meal_mark/core/database/tables/meals.dart';
+import 'package:meal_mark/core/database/tables/payment_terms.dart';
 import 'package:meal_mark/core/database/tables/profiles.dart';
+import 'package:meal_mark/core/database/tables/vendor_entries.dart';
+import 'package:meal_mark/core/database/tables/vendor_prices.dart';
 import 'package:meal_mark/core/database/tables/vendors.dart';
 
 part 'app_database.g.dart';
@@ -27,6 +30,9 @@ part 'app_database.g.dart';
     MealMarks,
     MarkHistory,
     HolidayRules,
+    VendorPrices,
+    PaymentTermsTable,
+    VendorEntries,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -34,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'meal_mark'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -66,6 +72,16 @@ class AppDatabase extends _$AppDatabase {
       await migrator.addColumn(markHistory, markHistory.minute);
       await migrator.addColumn(markHistory, markHistory.isAutomatic);
       await migrator.createTable(schema.holidayRules);
+    },
+    from4To5: (migrator, schema) async {
+      final Schema5(:mealMarks, :markHistory) = schema;
+      await migrator.addColumn(mealMarks, mealMarks.pricePaise);
+      await migrator.addColumn(mealMarks, mealMarks.isCharged);
+      await migrator.addColumn(markHistory, markHistory.pricePaise);
+      await migrator.addColumn(markHistory, markHistory.isCharged);
+      await migrator.createTable(schema.vendorPrices);
+      await migrator.createTable(schema.paymentTerms);
+      await migrator.createTable(schema.vendorEntries);
     },
   );
 }

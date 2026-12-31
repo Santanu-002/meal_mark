@@ -6,16 +6,19 @@ import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasour
 import 'package:meal_mark/features/meals/data/datasources/mark_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/meal_settings_local_datasource.dart';
+import 'package:meal_mark/features/meals/data/datasources/price_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/repositories/guest_meals_repository_impl.dart';
 import 'package:meal_mark/features/meals/data/repositories/holiday_repository_impl.dart';
 import 'package:meal_mark/features/meals/data/repositories/mark_repository_impl.dart';
 import 'package:meal_mark/features/meals/data/repositories/meal_repository_impl.dart';
 import 'package:meal_mark/features/meals/data/repositories/meal_settings_repository_impl.dart';
+import 'package:meal_mark/features/meals/data/repositories/price_repository_impl.dart';
 import 'package:meal_mark/features/meals/domain/repositories/guest_meals_repository.dart';
 import 'package:meal_mark/features/meals/domain/repositories/holiday_repository.dart';
 import 'package:meal_mark/features/meals/domain/repositories/mark_repository.dart';
 import 'package:meal_mark/features/meals/domain/repositories/meal_repository.dart';
 import 'package:meal_mark/features/meals/domain/repositories/meal_settings_repository.dart';
+import 'package:meal_mark/features/meals/domain/repositories/price_repository.dart';
 
 final mealRepositoryProvider = Provider<MealRepository>(
   (ref) =>
@@ -35,6 +38,11 @@ final holidayRepositoryProvider = Provider<HolidayRepository>(
   (ref) => HolidayRepositoryImpl(
     HolidayLocalDataSource(ref.watch(appDatabaseProvider)),
   ),
+);
+
+final priceRepositoryProvider = Provider<PriceRepository>(
+  (ref) =>
+      PriceRepositoryImpl(PriceLocalDataSource(ref.watch(appDatabaseProvider))),
 );
 
 final mealSettingsRepositoryProvider = Provider<MealSettingsRepository>(

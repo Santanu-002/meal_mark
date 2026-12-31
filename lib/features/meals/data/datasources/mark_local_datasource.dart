@@ -119,6 +119,8 @@ class MarkLocalDataSource {
           halfPlates: mark.halfPlates,
           minute: mark.minute,
           isAutomatic: mark.isAutomatic,
+          pricePaise: mark.pricePaise,
+          isCharged: mark.isCharged,
           // A row alone would skip the empty values instead of saving them.
         ).toCompanion(false),
       );
@@ -144,6 +146,8 @@ class MarkLocalDataSource {
           halfPlates: mark.halfPlates,
           minute: mark.minute,
           isAutomatic: mark.isAutomatic,
+          pricePaise: mark.pricePaise,
+          isCharged: mark.isCharged,
           reason: reason?.name,
         ),
       );
@@ -167,6 +171,8 @@ extension on MealMarkRow {
     vendorId: vendorId,
     minute: minute,
     isAutomatic: isAutomatic,
+    pricePaise: pricePaise,
+    isCharged: isCharged,
   );
 }
 
@@ -182,6 +188,8 @@ extension on MarkHistoryRow {
       vendorId: vendorId,
       minute: minute,
       isAutomatic: isAutomatic,
+      pricePaise: pricePaise,
+      isCharged: isCharged,
     ),
     reason: reason == null ? null : ChangeReason.values.byName(reason!),
     note: note,

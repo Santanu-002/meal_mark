@@ -17,7 +17,9 @@ mixin _$MealMark {
 
  String get mealId; DateTime get date; MarkStatus get status; int get halfPlates; String? get vendorId;/// When it was planned for, in minutes after midnight, if known.
  int? get minute;/// Marked by the app, and not changed by the user since.
- bool get isAutomatic;
+ bool get isAutomatic;/// The price of a plate, if it was not the usual one.
+ int? get pricePaise;/// Skipped, but still to be paid for.
+ bool get isCharged;
 /// Create a copy of MealMark
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +31,20 @@ $MealMarkCopyWith<MealMark> get copyWith => _$MealMarkCopyWithImpl<MealMark>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as MealMark;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MealMark&&(identical(other.mealId, _this.mealId) || other.mealId == _this.mealId)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.halfPlates, _this.halfPlates) || other.halfPlates == _this.halfPlates)&&(identical(other.vendorId, _this.vendorId) || other.vendorId == _this.vendorId)&&(identical(other.minute, _this.minute) || other.minute == _this.minute)&&(identical(other.isAutomatic, _this.isAutomatic) || other.isAutomatic == _this.isAutomatic));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MealMark&&(identical(other.mealId, _this.mealId) || other.mealId == _this.mealId)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.halfPlates, _this.halfPlates) || other.halfPlates == _this.halfPlates)&&(identical(other.vendorId, _this.vendorId) || other.vendorId == _this.vendorId)&&(identical(other.minute, _this.minute) || other.minute == _this.minute)&&(identical(other.isAutomatic, _this.isAutomatic) || other.isAutomatic == _this.isAutomatic)&&(identical(other.pricePaise, _this.pricePaise) || other.pricePaise == _this.pricePaise)&&(identical(other.isCharged, _this.isCharged) || other.isCharged == _this.isCharged));
 }
 
 
 @override
 int get hashCode {
   final _this = this as MealMark;
-  return Object.hash(runtimeType,_this.mealId,_this.date,_this.status,_this.halfPlates,_this.vendorId,_this.minute,_this.isAutomatic);
+  return Object.hash(runtimeType,_this.mealId,_this.date,_this.status,_this.halfPlates,_this.vendorId,_this.minute,_this.isAutomatic,_this.pricePaise,_this.isCharged);
 }
 
 @override
 String toString() {
   final _this = this as MealMark;
-  return 'MealMark(mealId: ${_this.mealId}, date: ${_this.date}, status: ${_this.status}, halfPlates: ${_this.halfPlates}, vendorId: ${_this.vendorId}, minute: ${_this.minute}, isAutomatic: ${_this.isAutomatic})';
+  return 'MealMark(mealId: ${_this.mealId}, date: ${_this.date}, status: ${_this.status}, halfPlates: ${_this.halfPlates}, vendorId: ${_this.vendorId}, minute: ${_this.minute}, isAutomatic: ${_this.isAutomatic}, pricePaise: ${_this.pricePaise}, isCharged: ${_this.isCharged})';
 }
 
 
@@ -53,7 +55,7 @@ abstract mixin class $MealMarkCopyWith<$Res>  {
   factory $MealMarkCopyWith(MealMark value, $Res Function(MealMark) _then) = _$MealMarkCopyWithImpl;
 @useResult
 $Res call({
- String mealId, DateTime date, MarkStatus status, int halfPlates, String? vendorId, int? minute, bool isAutomatic
+ String mealId, DateTime date, MarkStatus status, int halfPlates, String? vendorId, int? minute, bool isAutomatic, int? pricePaise, bool isCharged
 });
 
 
@@ -70,7 +72,7 @@ class _$MealMarkCopyWithImpl<$Res>
 
 /// Create a copy of MealMark
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? mealId = null,Object? date = null,Object? status = null,Object? halfPlates = null,Object? vendorId = freezed,Object? minute = freezed,Object? isAutomatic = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? mealId = null,Object? date = null,Object? status = null,Object? halfPlates = null,Object? vendorId = freezed,Object? minute = freezed,Object? isAutomatic = null,Object? pricePaise = freezed,Object? isCharged = null,}) {
   return _then(MealMark(
 mealId: null == mealId ? _self.mealId : mealId // ignore: cast_nullable_to_non_nullable
 as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
@@ -79,6 +81,8 @@ as MarkStatus,halfPlates: null == halfPlates ? _self.halfPlates : halfPlates // 
 as int,vendorId: freezed == vendorId ? _self.vendorId : vendorId // ignore: cast_nullable_to_non_nullable
 as String?,minute: freezed == minute ? _self.minute : minute // ignore: cast_nullable_to_non_nullable
 as int?,isAutomatic: null == isAutomatic ? _self.isAutomatic : isAutomatic // ignore: cast_nullable_to_non_nullable
+as bool,pricePaise: freezed == pricePaise ? _self.pricePaise : pricePaise // ignore: cast_nullable_to_non_nullable
+as int?,isCharged: null == isCharged ? _self.isCharged : isCharged // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -164,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String mealId,  DateTime date,  MarkStatus status,  int halfPlates,  String? vendorId,  int? minute,  bool isAutomatic)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String mealId,  DateTime date,  MarkStatus status,  int halfPlates,  String? vendorId,  int? minute,  bool isAutomatic,  int? pricePaise,  bool isCharged)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MealMark() when $default != null:
-return $default(_that.mealId,_that.date,_that.status,_that.halfPlates,_that.vendorId,_that.minute,_that.isAutomatic);case _:
+return $default(_that.mealId,_that.date,_that.status,_that.halfPlates,_that.vendorId,_that.minute,_that.isAutomatic,_that.pricePaise,_that.isCharged);case _:
   return orElse();
 
 }
@@ -185,10 +189,10 @@ return $default(_that.mealId,_that.date,_that.status,_that.halfPlates,_that.vend
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String mealId,  DateTime date,  MarkStatus status,  int halfPlates,  String? vendorId,  int? minute,  bool isAutomatic)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String mealId,  DateTime date,  MarkStatus status,  int halfPlates,  String? vendorId,  int? minute,  bool isAutomatic,  int? pricePaise,  bool isCharged)  $default,) {final _that = this;
 switch (_that) {
 case _MealMark():
-return $default(_that.mealId,_that.date,_that.status,_that.halfPlates,_that.vendorId,_that.minute,_that.isAutomatic);case _:
+return $default(_that.mealId,_that.date,_that.status,_that.halfPlates,_that.vendorId,_that.minute,_that.isAutomatic,_that.pricePaise,_that.isCharged);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +209,10 @@ return $default(_that.mealId,_that.date,_that.status,_that.halfPlates,_that.vend
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String mealId,  DateTime date,  MarkStatus status,  int halfPlates,  String? vendorId,  int? minute,  bool isAutomatic)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String mealId,  DateTime date,  MarkStatus status,  int halfPlates,  String? vendorId,  int? minute,  bool isAutomatic,  int? pricePaise,  bool isCharged)?  $default,) {final _that = this;
 switch (_that) {
 case _MealMark() when $default != null:
-return $default(_that.mealId,_that.date,_that.status,_that.halfPlates,_that.vendorId,_that.minute,_that.isAutomatic);case _:
+return $default(_that.mealId,_that.date,_that.status,_that.halfPlates,_that.vendorId,_that.minute,_that.isAutomatic,_that.pricePaise,_that.isCharged);case _:
   return null;
 
 }
@@ -220,7 +224,7 @@ return $default(_that.mealId,_that.date,_that.status,_that.halfPlates,_that.vend
 
 
 class _MealMark extends MealMark {
-  const _MealMark({required this.mealId, required this.date, required this.status, required this.halfPlates, this.vendorId, this.minute, this.isAutomatic = false}): super._();
+  const _MealMark({required this.mealId, required this.date, required this.status, required this.halfPlates, this.vendorId, this.minute, this.isAutomatic = false, this.pricePaise, this.isCharged = false}): super._();
   
 
 @override final  String mealId;
@@ -232,6 +236,10 @@ class _MealMark extends MealMark {
 @override final  int? minute;
 /// Marked by the app, and not changed by the user since.
 @override@JsonKey() final  bool isAutomatic;
+/// The price of a plate, if it was not the usual one.
+@override final  int? pricePaise;
+/// Skipped, but still to be paid for.
+@override@JsonKey() final  bool isCharged;
 
 /// Create a copy of MealMark
 /// with the given fields replaced by the non-null parameter values.
@@ -243,18 +251,18 @@ _$MealMarkCopyWith<_MealMark> get copyWith => __$MealMarkCopyWithImpl<_MealMark>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MealMark&&(identical(other.mealId, mealId) || other.mealId == mealId)&&(identical(other.date, date) || other.date == date)&&(identical(other.status, status) || other.status == status)&&(identical(other.halfPlates, halfPlates) || other.halfPlates == halfPlates)&&(identical(other.vendorId, vendorId) || other.vendorId == vendorId)&&(identical(other.minute, minute) || other.minute == minute)&&(identical(other.isAutomatic, isAutomatic) || other.isAutomatic == isAutomatic));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MealMark&&(identical(other.mealId, mealId) || other.mealId == mealId)&&(identical(other.date, date) || other.date == date)&&(identical(other.status, status) || other.status == status)&&(identical(other.halfPlates, halfPlates) || other.halfPlates == halfPlates)&&(identical(other.vendorId, vendorId) || other.vendorId == vendorId)&&(identical(other.minute, minute) || other.minute == minute)&&(identical(other.isAutomatic, isAutomatic) || other.isAutomatic == isAutomatic)&&(identical(other.pricePaise, pricePaise) || other.pricePaise == pricePaise)&&(identical(other.isCharged, isCharged) || other.isCharged == isCharged));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,mealId,date,status,halfPlates,vendorId,minute,isAutomatic);
+    return Object.hash(runtimeType,mealId,date,status,halfPlates,vendorId,minute,isAutomatic,pricePaise,isCharged);
 }
 
 @override
 String toString() {
-    return 'MealMark(mealId: $mealId, date: $date, status: $status, halfPlates: $halfPlates, vendorId: $vendorId, minute: $minute, isAutomatic: $isAutomatic)';
+    return 'MealMark(mealId: $mealId, date: $date, status: $status, halfPlates: $halfPlates, vendorId: $vendorId, minute: $minute, isAutomatic: $isAutomatic, pricePaise: $pricePaise, isCharged: $isCharged)';
 }
 
 
@@ -265,7 +273,7 @@ abstract mixin class _$MealMarkCopyWith<$Res> implements $MealMarkCopyWith<$Res>
   factory _$MealMarkCopyWith(_MealMark value, $Res Function(_MealMark) _then) = __$MealMarkCopyWithImpl;
 @override @useResult
 $Res call({
- String mealId, DateTime date, MarkStatus status, int halfPlates, String? vendorId, int? minute, bool isAutomatic
+ String mealId, DateTime date, MarkStatus status, int halfPlates, String? vendorId, int? minute, bool isAutomatic, int? pricePaise, bool isCharged
 });
 
 
@@ -282,7 +290,7 @@ class __$MealMarkCopyWithImpl<$Res>
 
 /// Create a copy of MealMark
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? mealId = null,Object? date = null,Object? status = null,Object? halfPlates = null,Object? vendorId = freezed,Object? minute = freezed,Object? isAutomatic = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? mealId = null,Object? date = null,Object? status = null,Object? halfPlates = null,Object? vendorId = freezed,Object? minute = freezed,Object? isAutomatic = null,Object? pricePaise = freezed,Object? isCharged = null,}) {
   return _then(_MealMark(
 mealId: null == mealId ? _self.mealId : mealId // ignore: cast_nullable_to_non_nullable
 as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
@@ -291,6 +299,8 @@ as MarkStatus,halfPlates: null == halfPlates ? _self.halfPlates : halfPlates // 
 as int,vendorId: freezed == vendorId ? _self.vendorId : vendorId // ignore: cast_nullable_to_non_nullable
 as String?,minute: freezed == minute ? _self.minute : minute // ignore: cast_nullable_to_non_nullable
 as int?,isAutomatic: null == isAutomatic ? _self.isAutomatic : isAutomatic // ignore: cast_nullable_to_non_nullable
+as bool,pricePaise: freezed == pricePaise ? _self.pricePaise : pricePaise // ignore: cast_nullable_to_non_nullable
+as int?,isCharged: null == isCharged ? _self.isCharged : isCharged // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

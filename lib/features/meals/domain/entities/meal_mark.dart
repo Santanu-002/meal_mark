@@ -30,6 +30,12 @@ abstract class MealMark with _$MealMark {
 
     /// Marked by the app, and not changed by the user since.
     @Default(false) bool isAutomatic,
+
+    /// The price of a plate, if it was not the usual one.
+    int? pricePaise,
+
+    /// Skipped, but still to be paid for.
+    @Default(false) bool isCharged,
   }) = _MealMark;
 
   const MealMark._();

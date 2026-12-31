@@ -16,5 +16,8 @@ abstract class MealSettings with _$MealSettings {
 
     /// Whether the user has chosen between automatic marking and by hand.
     @Default(false) bool hasChosenMarking,
+
+    /// Whether the user has chosen if payments are tracked.
+    @Default(false) bool hasChosenPayments,
   }) = _MealSettings;
 }

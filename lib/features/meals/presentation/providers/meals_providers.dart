@@ -7,5 +7,6 @@ export 'package:meal_mark/features/meals/presentation/providers/marks_provider.d
 export 'package:meal_mark/features/meals/presentation/providers/meal_editor_notifier.dart';
 export 'package:meal_mark/features/meals/presentation/providers/meal_settings_notifier.dart';
 export 'package:meal_mark/features/meals/presentation/providers/meals_provider.dart';
+export 'package:meal_mark/features/meals/presentation/providers/price_notifier.dart';
 export 'package:meal_mark/features/meals/presentation/providers/today_provider.dart';
 export 'package:meal_mark/features/meals/presentation/providers/vendor_filter_provider.dart';

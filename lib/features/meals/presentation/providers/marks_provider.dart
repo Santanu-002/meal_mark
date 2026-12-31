@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:meal_mark/core/extensions/async_extensions.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
@@ -28,14 +29,8 @@ final mealPlanProvider = Provider.autoDispose
       final rules = ref.watch(holidayRulesProvider);
       final marks = ref.watch(marksProvider(range));
 
-      // The first that is still loading or has failed, if any.
-      for (final value in [meals, rules, marks]) {
-        if (!value.hasValue) {
-          return value.whenData((_) => throw StateError('There is no value'));
-        }
-      }
-      return AsyncData(
-        MealPlan(
+      return [meals, rules, marks].whenAllLoaded(
+        () => MealPlan(
           meals: meals.requireValue,
           marks: marks.requireValue,
           rules: rules.requireValue,
