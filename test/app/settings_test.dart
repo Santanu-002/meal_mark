@@ -82,10 +82,18 @@ void main() {
     testWidgets('can sign in from the banner', (tester) async {
       await launch(tester);
       expect(find.text(signIn), findsOneWidget);
-      expect(find.text('Sign in'), findsNothing);
+      await tester.tapText('Continue with Google');
+      verify(() => app.auth.signInWithGoogle()).called(1);
+    });
+
+    testWidgets('can always sign in from the list, also below the banner', (
+      tester,
+    ) async {
+      await launch(tester);
+      expect(find.text(signIn), findsOneWidget);
       expect(find.text('Sign out'), findsNothing);
 
-      await tester.tapText('Continue with Google');
+      await tester.tapText('Sign in');
       verify(() => app.auth.signInWithGoogle()).called(1);
     });
 

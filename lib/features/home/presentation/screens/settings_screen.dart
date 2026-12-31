@@ -7,7 +7,6 @@ import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/auth/presentation/widgets/account_tile.dart';
 import 'package:meal_mark/features/home/constants/home_strings.dart';
-import 'package:meal_mark/features/home/domain/entities/settings_banner.dart';
 import 'package:meal_mark/features/home/presentation/providers/settings_banner_notifier.dart';
 import 'package:meal_mark/features/home/presentation/widgets/app_version_text.dart';
 import 'package:meal_mark/features/home/presentation/widgets/settings_banner_card.dart';
@@ -81,14 +80,12 @@ class SettingsScreen extends ConsumerWidget {
                 route: AppRoute.sync,
                 subtitle: SyncStatusText(),
               ),
-              // The banner has its own button.
-              if (banner != SettingsBanner.signIn)
-                AccountTile(
-                  // Sends what is waiting, if there is time.
-                  beforeSignOut: ref
-                      .read(syncWorkerProvider.notifier)
-                      .sendWaiting,
-                ),
+              AccountTile(
+                // Sends what is waiting, if there is time.
+                beforeSignOut: ref
+                    .read(syncWorkerProvider.notifier)
+                    .sendWaiting,
+              ),
             ],
           ),
           const AppVersionText(),
