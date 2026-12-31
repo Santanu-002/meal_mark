@@ -24,4 +24,11 @@ class SettingsRepositoryImpl implements SettingsRepository {
   @override
   Future<void> saveClosing(SettingsBanner banner, BannerClosing closing) =>
       _local.saveClosing(banner, closing);
+
+  @override
+  BannerClosing? get syncOfferClosing => _local.syncOfferClosing;
+
+  @override
+  Future<void> closeSyncOffer(BannerClosing closing) =>
+      _local.closeSyncOffer(closing);
 }

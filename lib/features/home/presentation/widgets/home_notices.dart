@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/app/router/routes/app_route.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
+import 'package:meal_mark/features/home/presentation/providers/sync_offer_open_notifier.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/current_holiday_card.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/gap_card.dart';
@@ -38,8 +39,9 @@ class HomeNotices extends ConsumerWidget {
               .read(mealSettingsProvider.notifier)
               .save(settings.copyWith(hasDeclinedNotifications: true)),
         )
-      else if (ref.watch(offersSyncProvider))
-        const SyncOfferCard()
+      else if (ref.watch(offersSyncProvider) &&
+          ref.watch(syncOfferOpenProvider))
+        SyncOfferCard(onClose: ref.read(syncOfferOpenProvider.notifier).close)
       else if (ref.watch(offersMarkingProvider))
         const MarkingOfferCard()
       else if (ref.watch(offersPaymentsProvider))

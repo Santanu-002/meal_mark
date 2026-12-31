@@ -188,7 +188,8 @@ void main() {
     testWidgets('is not asked again after saying no', (tester) async {
       await app.addMeal('1');
       await app.pump(tester, session: const SignedIn('1'));
-      await tester.tapText('Not now');
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
 
       expect(find.text('Keep your meals in your account?'), findsNothing);
       await tester.pump(const Duration(minutes: 1));

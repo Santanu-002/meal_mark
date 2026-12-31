@@ -16,4 +16,9 @@ abstract interface class SettingsRepository {
   BannerClosing? closingOf(SettingsBanner banner);
 
   Future<void> saveClosing(SettingsBanner banner, BannerClosing closing);
+
+  /// The last time the user closed the sync offer on home, if ever.
+  BannerClosing? get syncOfferClosing;
+
+  Future<void> closeSyncOffer(BannerClosing closing);
 }

@@ -212,7 +212,8 @@ void main() {
 
     testWidgets('are asked about after an earlier no, too', (tester) async {
       await app.pump(tester, session: const SignedIn('1'));
-      await tester.tapText('Not now');
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
       await tester.tapText('Sync and backup');
