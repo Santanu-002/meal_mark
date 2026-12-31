@@ -13,6 +13,20 @@ import 'package:meal_mark/features/survey/constants/survey_strings.dart';
 import 'package:meal_mark/features/survey/presentation/providers/survey_providers.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/survey_question.dart';
 
+/// Adds a meal to the survey's answers, or edits [meal].
+void openSurveyMeal(BuildContext context, WidgetRef ref, Meal? meal) {
+  final survey = ref.read(surveyProvider.notifier);
+  showAppSheet(
+    context,
+    MealSheet(
+      meal: meal,
+      others: ref.read(surveyProvider).meals.where((other) => other != meal),
+      onSaved: survey.saveMeal,
+      onRemoved: (meal) => survey.removeMeal(meal.id),
+    ),
+  );
+}
+
 /// Asks which meals the user takes.
 class MealsStep extends ConsumerWidget {
   const MealsStep({super.key});
@@ -22,15 +36,7 @@ class MealsStep extends ConsumerWidget {
     final meals = ref.watch(surveyProvider).meals;
     final survey = ref.read(surveyProvider.notifier);
 
-    void open([Meal? meal]) => showAppSheet(
-      context,
-      MealSheet(
-        meal: meal,
-        others: meals.where((other) => other != meal),
-        onSaved: survey.saveMeal,
-        onRemoved: (meal) => survey.removeMeal(meal.id),
-      ),
-    );
+    void open([Meal? meal]) => openSurveyMeal(context, ref, meal);
 
     return MealList(
       meals: meals,

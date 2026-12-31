@@ -9,7 +9,10 @@ import 'package:meal_mark/features/meals/presentation/providers/meals_providers.
 import 'package:meal_mark/features/survey/constants/survey_strings.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 import 'package:meal_mark/features/survey/presentation/providers/survey_providers.dart';
+import 'package:meal_mark/features/survey/presentation/widgets/days_off_step.dart';
+import 'package:meal_mark/features/survey/presentation/widgets/marking_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/meals_step.dart';
+import 'package:meal_mark/features/survey/presentation/widgets/review_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/vendors_step.dart';
 
 /// Sets up the user's meals, one question at a time.
@@ -24,7 +27,7 @@ class SurveyScreen extends ConsumerWidget {
     ref.showErrorsOf(mealEditorProvider);
     final step = ref.watch(surveyProvider.select((draft) => draft.step));
     final survey = ref.read(surveyProvider.notifier);
-    void goBack() => survey.goTo(SurveyStep.values[step.index - 1]);
+    void goBack() => survey.move(-1);
     final isFirst = step.index == 0;
 
     return PopScope(
@@ -37,14 +40,17 @@ class SurveyScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.lg,
           children: [
-            _Progress(step),
+            const _Progress(),
             Expanded(
               child: FadeSlideIn(
                 key: ValueKey(step),
                 delay: Duration.zero,
                 child: switch (step) {
+                  SurveyStep.marking => const MarkingStep(),
                   SurveyStep.meals => const MealsStep(),
                   SurveyStep.vendors => VendorsStep(onOpenVendor: onOpenVendor),
+                  SurveyStep.daysOff => const DaysOffStep(),
+                  SurveyStep.review => const ReviewStep(),
                 },
               ),
             ),
@@ -65,15 +71,14 @@ class SurveyScreen extends ConsumerWidget {
   }
 }
 
-class _Progress extends StatelessWidget {
-  const _Progress(this.step);
-
-  final SurveyStep step;
+class _Progress extends ConsumerWidget {
+  const _Progress();
 
   @override
-  Widget build(BuildContext context) {
-    final number = step.index + 1;
-    final total = SurveyStep.values.length;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final draft = ref.watch(surveyProvider);
+    final number = draft.steps.indexOf(draft.step) + 1;
+    final total = draft.steps.length;
 
     return LinearProgressIndicator(
       value: number / total,
@@ -90,24 +95,33 @@ class _NextButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final draft = ref.watch(surveyProvider);
     final survey = ref.read(surveyProvider.notifier);
-
-    return switch (draft.step) {
-      SurveyStep.meals => AppButton(
-        label: SurveyStrings.continueLabel,
-        onPressed: () => draft.meals.isEmpty
-            ? context.showSnackBar(
-                SurveyStrings.mealsRequired,
-                type: AppStatus.warning,
-              )
-            : survey.goTo(SurveyStep.vendors),
-      ),
-      SurveyStep.vendors => AppButton(
-        label: draft.vendors.isEmpty
-            ? SurveyStrings.skip
-            : SurveyStrings.finish,
-        isLoading: ref.watch(mealEditorProvider).isLoading,
-        onPressed: survey.finish,
-      ),
+    final isSkipped = switch (draft.step) {
+      SurveyStep.vendors => draft.vendors.isEmpty,
+      SurveyStep.daysOff => draft.rules.isEmpty,
+      _ => false,
     };
+
+    void next() {
+      if (draft.step == SurveyStep.meals && draft.meals.isEmpty) {
+        context.showSnackBar(
+          SurveyStrings.mealsRequired,
+          type: AppStatus.warning,
+        );
+      } else if (draft.isLastStep) {
+        survey.finish();
+      } else {
+        survey.move(1);
+      }
+    }
+
+    return AppButton(
+      label: isSkipped
+          ? SurveyStrings.skip
+          : draft.isLastStep
+          ? SurveyStrings.finish
+          : SurveyStrings.continueLabel,
+      isLoading: ref.watch(mealEditorProvider).isLoading,
+      onPressed: next,
+    );
   }
 }

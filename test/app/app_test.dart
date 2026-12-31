@@ -22,6 +22,7 @@ import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers
 import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/calendar_day.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 import 'package:meal_mark/features/profile/domain/repositories/profile_repository.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
@@ -68,16 +69,20 @@ void main() {
           });
 
   /// Finishes the survey for [ownerId].
-  Future<void> addMeal(String ownerId, {String id = 'lunch'}) =>
-      MealLocalDataSource(database).saveMeal(
-        ownerId,
-        Meal(
-          id: id,
-          name: 'Lunch',
-          icon: MealIcon.lunch,
-          startsOn: DateTime.utc(2026),
-        ),
-      );
+  Future<void> addMeal(
+    String ownerId, {
+    String id = 'lunch',
+    DateTime? autoFrom,
+  }) => MealLocalDataSource(database).saveMeal(
+    ownerId,
+    Meal(
+      id: id,
+      name: 'Lunch',
+      icon: MealIcon.lunch,
+      startsOn: DateTime.utc(2026),
+      autoFrom: autoFrom,
+    ),
+  );
 
   Future<void> pumpApp(
     WidgetTester tester, {
@@ -115,6 +120,12 @@ void main() {
       ),
     );
     if (settle) await tester.pumpAndSettle();
+  }
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text).last);
+    await tester.tap(find.text(text).last);
+    await tester.pumpAndSettle();
   }
 
   group('signed out', () {
@@ -179,7 +190,7 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Which meals do you take?'), findsOneWidget);
+      expect(find.text('How should meals be marked?'), findsOneWidget);
     });
 
     testWidgets('rejects a name the API counts as too long', (tester) async {
@@ -307,6 +318,8 @@ void main() {
   group('the survey', () {
     testWidgets('sets up meals and providers, then marks one', (tester) async {
       await pumpApp(tester, session: const Guest());
+      await tester.tap(find.text('By hand'));
+      await tapText(tester, 'Continue');
 
       await tester.tap(find.text('Continue'));
       await tester.pump();
@@ -336,6 +349,7 @@ void main() {
 
     testWidgets('continues where it stopped', (tester) async {
       await pumpApp(tester, session: const Guest());
+      await tapText(tester, 'Continue');
       await tester.tap(find.text('Dinner'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
@@ -349,6 +363,136 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Dinner'), findsOneWidget);
     });
+
+    testWidgets('plans automatic marking, with days off', (tester) async {
+      await pumpApp(tester, session: const Guest());
+      await tapText(tester, 'Continue');
+      await tapText(tester, 'Lunch');
+      await tapText(tester, 'Continue');
+      await tapText(tester, 'Skip');
+
+      await tapText(tester, 'Add days off');
+      await tapText(tester, 'Save');
+      expect(find.text('All meals'), findsOneWidget);
+      await tapText(tester, 'Continue');
+
+      expect(find.text('Check your plan'), findsOneWidget);
+      expect(find.text('1:00 PM'), findsOneWidget);
+      expect(find.textContaining('to be marked is Lunch'), findsOneWidget);
+      await tapText(tester, 'Finish');
+
+      expect(find.text('Your meals are off'), findsOneWidget);
+      expect(find.text('Mark meals automatically?'), findsNothing);
+      await tapText(tester, 'I’m back');
+      expect(find.text('Your meals are off'), findsNothing);
+      final meal = await database.select(database.meals).getSingle();
+      expect(meal.autoFrom, isNotNull);
+    });
+  });
+
+  group('automatic marking', () {
+    DateTime daysAgo(int days) => DateTime.now().subtract(Duration(days: days));
+
+    testWidgets('is offered to those who set up before', (tester) async {
+      await addMeal(Guest.id);
+      await pumpApp(tester, session: const Guest());
+
+      await tapText(tester, 'Mark automatically');
+      expect(find.text('Mark meals automatically?'), findsNothing);
+      final meal = await database.select(database.meals).getSingle();
+      expect(meal.autoFrom, isNotNull);
+    });
+
+    testWidgets('is offered only once', (tester) async {
+      await addMeal(Guest.id);
+      await pumpApp(tester, session: const Guest());
+      await tapText(tester, 'I’ll mark them myself');
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(tester, session: const Guest());
+      expect(find.text('Mark meals automatically?'), findsNothing);
+    });
+
+    testWidgets('catches up a few days', (tester) async {
+      await addMeal(Guest.id, autoFrom: daysAgo(3));
+      await pumpApp(tester, session: const Guest());
+
+      expect(find.text('3 meals marked while you were away'), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('asks about a long gap, day by day', (tester) async {
+      await addMeal(Guest.id, autoFrom: daysAgo(10));
+      await pumpApp(tester, session: const Guest());
+      expect(find.text('Did you eat as usual?'), findsOneWidget);
+
+      await tapText(tester, 'Choose days');
+      await tester.tap(find.byType(Switch).first);
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Save');
+
+      expect(find.text('Did you eat as usual?'), findsNothing);
+      final marks = await database.select(database.mealMarks).get();
+      expect(marks.where((mark) => mark.status == 'skipped'), hasLength(1));
+      expect(marks.where((mark) => mark.status == 'eaten'), hasLength(9));
+    });
+
+    testWidgets('can be corrected after being away', (tester) async {
+      await addMeal(Guest.id, autoFrom: daysAgo(3));
+      await pumpApp(tester, session: const Guest());
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+      final yesterday = daysAgo(1);
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Days off');
+      await tapText(tester, 'Add days off');
+
+      // From yesterday, by typing the date.
+      await tester.tap(find.byIcon(Icons.calendar_today_rounded).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Switch to input'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextField).last,
+        '${yesterday.month}/${yesterday.day}/${yesterday.year}',
+      );
+      await tapText(tester, 'OK');
+      await tapText(tester, 'Save');
+      await tapText(tester, 'Skip them');
+
+      final marks = await database.select(database.mealMarks).get();
+      expect(marks.where((mark) => mark.status == 'skipped'), hasLength(1));
+      expect(marks.where((mark) => mark.status == 'eaten'), hasLength(2));
+    });
+  });
+
+  testWidgets('a meal can be changed for one date', (tester) async {
+    await addMeal(Guest.id);
+    await pumpApp(tester, session: const Guest());
+    await tapText(tester, 'Lunch');
+
+    await tapText(tester, '1 plate');
+    await tester.tap(find.text('2 plates').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Changed in advance by you'), findsOneWidget);
+
+    await tapText(tester, 'As usual');
+    expect(find.text('Back to the usual plan'), findsOneWidget);
+    expect(await database.select(database.mealMarks).get(), isEmpty);
+  });
+
+  testWidgets('the calendar can show a week, and remembers it', (tester) async {
+    await addMeal(Guest.id);
+    await pumpApp(tester, session: const Guest());
+    await tester.ensureVisible(find.byTooltip('Show a week'));
+    await tester.tap(find.byTooltip('Show a week'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Show a month'), findsOneWidget);
+    expect(find.byType(CalendarDay), findsNWidgets(7));
+
+    await tester.pumpWidget(const SizedBox());
+    await pumpApp(tester, session: const Guest());
+    expect(find.byType(CalendarDay), findsNWidgets(7));
   });
 
   testWidgets('a provider is added and removed on its own page', (

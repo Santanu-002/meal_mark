@@ -1,6 +1,8 @@
+import 'package:dartx/dartx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
+import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
@@ -29,15 +31,43 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
 
   void goTo(SurveyStep step) => state = state.copyWith(step: step);
 
+  /// Goes to the next question that applies, or back with -1.
+  void move(int count) =>
+      goTo(state.steps[state.steps.indexOf(state.step) + count]);
+
+  void setAutomatic({required bool isAutomatic}) {
+    state = state.copyWith(isAutomatic: isAutomatic);
+    setMeals(state.meals);
+  }
+
+  void setAutoDelay(int minutes) => state = state.copyWith(autoDelay: minutes);
+
+  void saveRule(HolidayRule rule) => state = state.copyWith(
+    rules: _upsert(state.rules, rule, (rule) => rule.id),
+  );
+
+  void removeRule(String ruleId) => _removeRules((rule) => rule.id == ruleId);
+
+  void _removeRules(bool Function(HolidayRule rule) test) =>
+      state = state.copyWith(rules: state.rules.whereNot(test).toList());
+
   void saveMeal(Meal meal) =>
       setMeals(_upsert(state.meals, meal, (meal) => meal.id));
 
-  void setMeals(List<Meal> meals) => state = state.copyWith(meals: meals);
+  /// Automatic marking needs times.
+  void setMeals(List<Meal> meals) => state = state.copyWith(
+    meals: state.isAutomatic
+        ? [for (final meal in meals) meal.withUsualTimes()]
+        : meals,
+  );
 
-  void removeMeal(String mealId) => setMeals([
-    for (final meal in state.meals)
-      if (meal.id != mealId) meal,
-  ]);
+  void removeMeal(String mealId) {
+    _removeRules((rule) => rule.mealId == mealId);
+    setMeals([
+      for (final meal in state.meals)
+        if (meal.id != mealId) meal,
+    ]);
+  }
 
   /// Saves [vendor] together with the [meals] it changes.
   void saveVendor(Vendor vendor, List<Meal> meals) => state = state.copyWith(
@@ -48,28 +78,42 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
     ),
   );
 
-  void removeVendor(String vendorId) => state = state.copyWith(
-    vendors: [
-      for (final vendor in state.vendors)
-        if (vendor.id != vendorId) vendor,
-    ],
-    meals: [for (final meal in state.meals) meal.withoutVendor(vendorId)],
-  );
+  void removeVendor(String vendorId) {
+    _removeRules((rule) => rule.vendorId == vendorId);
+    state = state.copyWith(
+      vendors: [
+        for (final vendor in state.vendors)
+          if (vendor.id != vendorId) vendor,
+      ],
+      meals: [for (final meal in state.meals) meal.withoutVendor(vendorId)],
+    );
+  }
 
   /// The router then opens home, as there are meals.
   Future<void> finish() async {
     final ownerId = ref.read(ownerIdProvider)!;
     final repository = ref.read(surveyRepositoryProvider);
     final today = ref.read(todayProvider);
+    final now = DateTime.now();
+    final settings = ref.read(mealSettingsProvider);
+    final settingsNotifier = ref.read(mealSettingsProvider.notifier);
     final isSaved = await ref
         .read(mealEditorProvider.notifier)
         .saveSetup(
           meals: [
-            for (final meal in state.meals) meal.copyWith(startsOn: today),
+            for (final meal in state.meals)
+              meal.copyWith(
+                startsOn: today,
+                autoFrom: state.isAutomatic ? now : null,
+                autoDelay: state.autoDelay,
+              ),
           ],
           vendors: state.vendors,
+          rules: state.isAutomatic ? state.rules : const [],
         );
-    if (isSaved) await repository.removeDraft(ownerId);
+    if (!isSaved) return;
+    await repository.removeDraft(ownerId);
+    await settingsNotifier.save(settings.copyWith(hasChosenMarking: true));
   }
 
   static List<T> _upsert<T>(

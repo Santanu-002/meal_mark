@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SurveyDraftModel {
 
- SurveyStep get step; List<MealModel> get meals; List<VendorModel> get vendors;
+ SurveyStep get step; List<MealModel> get meals; List<VendorModel> get vendors; bool get isAutomatic; int get autoDelay; List<HolidayRuleModel> get rules;
 /// Create a copy of SurveyDraftModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $SurveyDraftModelCopyWith<SurveyDraftModel> get copyWith => _$SurveyDraftModelCo
 @override
 bool operator ==(Object other) {
   final _this = this as SurveyDraftModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SurveyDraftModel&&(identical(other.step, _this.step) || other.step == _this.step)&&const DeepCollectionEquality().equals(other.meals, _this.meals)&&const DeepCollectionEquality().equals(other.vendors, _this.vendors));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SurveyDraftModel&&(identical(other.step, _this.step) || other.step == _this.step)&&const DeepCollectionEquality().equals(other.meals, _this.meals)&&const DeepCollectionEquality().equals(other.vendors, _this.vendors)&&(identical(other.isAutomatic, _this.isAutomatic) || other.isAutomatic == _this.isAutomatic)&&(identical(other.autoDelay, _this.autoDelay) || other.autoDelay == _this.autoDelay)&&const DeepCollectionEquality().equals(other.rules, _this.rules));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SurveyDraftModel;
-  return Object.hash(runtimeType,_this.step,const DeepCollectionEquality().hash(_this.meals),const DeepCollectionEquality().hash(_this.vendors));
+  return Object.hash(runtimeType,_this.step,const DeepCollectionEquality().hash(_this.meals),const DeepCollectionEquality().hash(_this.vendors),_this.isAutomatic,_this.autoDelay,const DeepCollectionEquality().hash(_this.rules));
 }
 
 @override
 String toString() {
   final _this = this as SurveyDraftModel;
-  return 'SurveyDraftModel(step: ${_this.step}, meals: ${_this.meals}, vendors: ${_this.vendors})';
+  return 'SurveyDraftModel(step: ${_this.step}, meals: ${_this.meals}, vendors: ${_this.vendors}, isAutomatic: ${_this.isAutomatic}, autoDelay: ${_this.autoDelay}, rules: ${_this.rules})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $SurveyDraftModelCopyWith<$Res>  {
   factory $SurveyDraftModelCopyWith(SurveyDraftModel value, $Res Function(SurveyDraftModel) _then) = _$SurveyDraftModelCopyWithImpl;
 @useResult
 $Res call({
- SurveyStep step, List<MealModel> meals, List<VendorModel> vendors
+ SurveyStep step, List<MealModel> meals, List<VendorModel> vendors, bool isAutomatic, int autoDelay, List<HolidayRuleModel> rules
 });
 
 
@@ -71,12 +71,15 @@ class _$SurveyDraftModelCopyWithImpl<$Res>
 
 /// Create a copy of SurveyDraftModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? step = null,Object? meals = null,Object? vendors = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? step = null,Object? meals = null,Object? vendors = null,Object? isAutomatic = null,Object? autoDelay = null,Object? rules = null,}) {
   return _then(SurveyDraftModel(
 step: null == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
 as SurveyStep,meals: null == meals ? _self.meals : meals // ignore: cast_nullable_to_non_nullable
 as List<MealModel>,vendors: null == vendors ? _self.vendors : vendors // ignore: cast_nullable_to_non_nullable
-as List<VendorModel>,
+as List<VendorModel>,isAutomatic: null == isAutomatic ? _self.isAutomatic : isAutomatic // ignore: cast_nullable_to_non_nullable
+as bool,autoDelay: null == autoDelay ? _self.autoDelay : autoDelay // ignore: cast_nullable_to_non_nullable
+as int,rules: null == rules ? _self.rules : rules // ignore: cast_nullable_to_non_nullable
+as List<HolidayRuleModel>,
   ));
 }
 
@@ -161,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SurveyStep step,  List<MealModel> meals,  List<VendorModel> vendors)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SurveyStep step,  List<MealModel> meals,  List<VendorModel> vendors,  bool isAutomatic,  int autoDelay,  List<HolidayRuleModel> rules)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SurveyDraftModel() when $default != null:
-return $default(_that.step,_that.meals,_that.vendors);case _:
+return $default(_that.step,_that.meals,_that.vendors,_that.isAutomatic,_that.autoDelay,_that.rules);case _:
   return orElse();
 
 }
@@ -182,10 +185,10 @@ return $default(_that.step,_that.meals,_that.vendors);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SurveyStep step,  List<MealModel> meals,  List<VendorModel> vendors)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SurveyStep step,  List<MealModel> meals,  List<VendorModel> vendors,  bool isAutomatic,  int autoDelay,  List<HolidayRuleModel> rules)  $default,) {final _that = this;
 switch (_that) {
 case _SurveyDraftModel():
-return $default(_that.step,_that.meals,_that.vendors);case _:
+return $default(_that.step,_that.meals,_that.vendors,_that.isAutomatic,_that.autoDelay,_that.rules);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +205,10 @@ return $default(_that.step,_that.meals,_that.vendors);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SurveyStep step,  List<MealModel> meals,  List<VendorModel> vendors)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SurveyStep step,  List<MealModel> meals,  List<VendorModel> vendors,  bool isAutomatic,  int autoDelay,  List<HolidayRuleModel> rules)?  $default,) {final _that = this;
 switch (_that) {
 case _SurveyDraftModel() when $default != null:
-return $default(_that.step,_that.meals,_that.vendors);case _:
+return $default(_that.step,_that.meals,_that.vendors,_that.isAutomatic,_that.autoDelay,_that.rules);case _:
   return null;
 
 }
@@ -217,7 +220,7 @@ return $default(_that.step,_that.meals,_that.vendors);case _:
 @JsonSerializable()
 
 class _SurveyDraftModel extends SurveyDraftModel {
-  const _SurveyDraftModel({required this.step, required  List<MealModel> meals, required  List<VendorModel> vendors}): _meals = meals,_vendors = vendors,super._();
+  const _SurveyDraftModel({required this.step, required  List<MealModel> meals, required  List<VendorModel> vendors, this.isAutomatic = true, this.autoDelay = Meal.usualAutoDelay,  List<HolidayRuleModel> rules = const []}): _meals = meals,_vendors = vendors,_rules = rules,super._();
   factory _SurveyDraftModel.fromJson(Map<String, dynamic> json) => _$SurveyDraftModelFromJson(json);
 
 @override final  SurveyStep step;
@@ -235,6 +238,15 @@ class _SurveyDraftModel extends SurveyDraftModel {
   return EqualUnmodifiableListView(_vendors);
 }
 
+@override@JsonKey() final  bool isAutomatic;
+@override@JsonKey() final  int autoDelay;
+ final  List<HolidayRuleModel> _rules;
+@override@JsonKey() List<HolidayRuleModel> get rules {
+  if (_rules is EqualUnmodifiableListView) return _rules;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_rules);
+}
+
 
 /// Create a copy of SurveyDraftModel
 /// with the given fields replaced by the non-null parameter values.
@@ -249,18 +261,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SurveyDraftModel&&(identical(other.step, step) || other.step == step)&&const DeepCollectionEquality().equals(other.meals, _meals)&&const DeepCollectionEquality().equals(other.vendors, _vendors));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SurveyDraftModel&&(identical(other.step, step) || other.step == step)&&const DeepCollectionEquality().equals(other.meals, _meals)&&const DeepCollectionEquality().equals(other.vendors, _vendors)&&(identical(other.isAutomatic, isAutomatic) || other.isAutomatic == isAutomatic)&&(identical(other.autoDelay, autoDelay) || other.autoDelay == autoDelay)&&const DeepCollectionEquality().equals(other.rules, _rules));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,step,const DeepCollectionEquality().hash(_meals),const DeepCollectionEquality().hash(_vendors));
+    return Object.hash(runtimeType,step,const DeepCollectionEquality().hash(_meals),const DeepCollectionEquality().hash(_vendors),isAutomatic,autoDelay,const DeepCollectionEquality().hash(_rules));
 }
 
 @override
 String toString() {
-    return 'SurveyDraftModel(step: $step, meals: $meals, vendors: $vendors)';
+    return 'SurveyDraftModel(step: $step, meals: $meals, vendors: $vendors, isAutomatic: $isAutomatic, autoDelay: $autoDelay, rules: $rules)';
 }
 
 
@@ -271,7 +283,7 @@ abstract mixin class _$SurveyDraftModelCopyWith<$Res> implements $SurveyDraftMod
   factory _$SurveyDraftModelCopyWith(_SurveyDraftModel value, $Res Function(_SurveyDraftModel) _then) = __$SurveyDraftModelCopyWithImpl;
 @override @useResult
 $Res call({
- SurveyStep step, List<MealModel> meals, List<VendorModel> vendors
+ SurveyStep step, List<MealModel> meals, List<VendorModel> vendors, bool isAutomatic, int autoDelay, List<HolidayRuleModel> rules
 });
 
 
@@ -288,12 +300,15 @@ class __$SurveyDraftModelCopyWithImpl<$Res>
 
 /// Create a copy of SurveyDraftModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? step = null,Object? meals = null,Object? vendors = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? step = null,Object? meals = null,Object? vendors = null,Object? isAutomatic = null,Object? autoDelay = null,Object? rules = null,}) {
   return _then(_SurveyDraftModel(
 step: null == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
 as SurveyStep,meals: null == meals ? _self._meals : meals // ignore: cast_nullable_to_non_nullable
 as List<MealModel>,vendors: null == vendors ? _self._vendors : vendors // ignore: cast_nullable_to_non_nullable
-as List<VendorModel>,
+as List<VendorModel>,isAutomatic: null == isAutomatic ? _self.isAutomatic : isAutomatic // ignore: cast_nullable_to_non_nullable
+as bool,autoDelay: null == autoDelay ? _self.autoDelay : autoDelay // ignore: cast_nullable_to_non_nullable
+as int,rules: null == rules ? _self._rules : rules // ignore: cast_nullable_to_non_nullable
+as List<HolidayRuleModel>,
   ));
 }
 

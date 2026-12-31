@@ -1,5 +1,8 @@
 /// Text for the survey.
 abstract final class SurveyStrings {
+  static const markingTitle = 'How should meals be marked?';
+  static const markingMessage = 'You can change this for each meal later.';
+
   static const mealsTitle = 'Which meals do you take?';
   static const mealsMessage = 'Tap to add. You can rename and reorder them.';
   static const mealsRequired = 'Add at least one meal to continue';
@@ -9,10 +12,21 @@ abstract final class SurveyStrings {
       'Add a tiffin service, mess, canteen or cook, and what they provide. '
       'You can also skip this.';
 
+  static const daysOffTitle = 'Any days off?';
+  static const daysOffMessage =
+      'Add when you are away, holidays, or days such as the 2nd and 4th '
+      'Saturday. You can also skip this.';
+
+  static const reviewTitle = 'Check your plan';
+  static const reviewMessage = 'Tap a meal to change it.';
+
   static const continueLabel = 'Continue';
   static const skip = 'Skip';
   static const finish = 'Finish';
   static const back = 'Back';
+
+  static String firstMark(String meal, String date) =>
+      'The first meal to be marked is $meal on $date.';
 
   static String progress(int step, int total) => 'Question $step of $total';
 }
