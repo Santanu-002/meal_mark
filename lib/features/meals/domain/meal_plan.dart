@@ -72,6 +72,14 @@ class DayMeal extends Equatable {
     _ => false,
   };
 
+  /// How it is marked now: cleared if it is not.
+  MarkStatus get status => switch (state) {
+    DayMealState.eaten => MarkStatus.eaten,
+    DayMealState.skipped => MarkStatus.skipped,
+    _ when isPlanned => MarkStatus.planned,
+    _ => MarkStatus.cleared,
+  };
+
   /// A mark by the user.
   MealMark toMark(MarkStatus status, {int? halfPlates}) => MealMark(
     mealId: meal.id,

@@ -77,32 +77,35 @@ class MarkLocalDataSource {
       _db.transaction(action);
 
   /// Saves the [marks] that are a real change, and adds them to the history.
-  Future<void> saveMarks(Iterable<MealMark> marks, {ChangeReason? reason}) =>
-      _db.transaction(() async {
-        final savedMarks = await _savedFor(marks);
-        final written = <MealMark>[];
-        final removed = <MealMark>[];
-        for (final mark in marks) {
-          final saved = savedMarks[mark.key];
-          final isCleared = saved == null || saved.status == MarkStatus.cleared;
-          final isUnchanged = isCleared && mark.status == MarkStatus.cleared;
-          if (isUnchanged || saved == mark) continue;
+  Future<void> saveMarks(
+    Iterable<MealMark> marks, {
+    ChangeReason? reason,
+    String? note,
+  }) => _db.transaction(() async {
+    final savedMarks = await _savedFor(marks);
+    final written = <MealMark>[];
+    final removed = <MealMark>[];
+    for (final mark in marks) {
+      final saved = savedMarks[mark.key];
+      final isCleared = saved == null || saved.status == MarkStatus.cleared;
+      final isUnchanged = isCleared && mark.status == MarkStatus.cleared;
+      if (isUnchanged || saved == mark) continue;
 
-          // Unmarked before the meal, it can still be marked automatically.
-          // So can one that was only changed in advance.
-          final isOpen =
-              saved?.status == MarkStatus.planned ||
-              mark.isAhead(DateTime.now());
-          final isRemoved = mark.status == MarkStatus.cleared && isOpen;
-          (isRemoved ? removed : written).add(mark);
-        }
-        await _write(
-          written,
-          removed: removed,
-          history: [...written, ...removed],
-          reason: reason,
-        );
-      });
+      // Unmarked before the meal, it can still be marked automatically.
+      // So can one that was only changed in advance.
+      final isOpen =
+          saved?.status == MarkStatus.planned || mark.isAhead(DateTime.now());
+      final isRemoved = mark.status == MarkStatus.cleared && isOpen;
+      (isRemoved ? removed : written).add(mark);
+    }
+    await _write(
+      written,
+      removed: removed,
+      history: [...written, ...removed],
+      reason: reason,
+      note: note,
+    );
+  });
 
   /// Saves marks made by the app. Never replaces what is already marked.
   Future<void> saveAutomaticMarks(
@@ -141,12 +144,13 @@ class MarkLocalDataSource {
     required Iterable<MealMark> history,
     Iterable<MealMark> removed = const [],
     ChangeReason? reason,
+    String? note,
   }) => _db.batch((batch) {
     batch
       ..insertAllOnConflictUpdate(_db.mealMarks, marks.map(_toRow))
       ..insertAll(
         _db.markHistory,
-        history.map((mark) => _toHistoryRow(mark, reason)),
+        history.map((mark) => _toHistoryRow(mark, reason, note)),
       );
     for (final mark in removed) {
       batch.deleteWhere(
@@ -170,21 +174,25 @@ class MarkLocalDataSource {
     // A row alone would skip the empty values instead of saving them.
   ).toCompanion(false);
 
-  static MarkHistoryRow _toHistoryRow(MealMark mark, ChangeReason? reason) =>
-      MarkHistoryRow(
-        id: const Uuid().v4(),
-        mealId: mark.mealId,
-        date: mark.date,
-        changedAt: DateTime.now(),
-        status: mark.status.name,
-        vendorId: mark.vendorId,
-        halfPlates: mark.halfPlates,
-        minute: mark.minute,
-        isAutomatic: mark.isAutomatic,
-        pricePaise: mark.pricePaise,
-        isCharged: mark.isCharged,
-        reason: reason?.name,
-      );
+  static MarkHistoryRow _toHistoryRow(
+    MealMark mark,
+    ChangeReason? reason,
+    String? note,
+  ) => MarkHistoryRow(
+    id: const Uuid().v4(),
+    mealId: mark.mealId,
+    date: mark.date,
+    changedAt: DateTime.now(),
+    status: mark.status.name,
+    vendorId: mark.vendorId,
+    halfPlates: mark.halfPlates,
+    minute: mark.minute,
+    isAutomatic: mark.isAutomatic,
+    pricePaise: mark.pricePaise,
+    isCharged: mark.isCharged,
+    reason: reason?.name,
+    note: note,
+  );
 
   Future<void> saveReason(
     String changeId,

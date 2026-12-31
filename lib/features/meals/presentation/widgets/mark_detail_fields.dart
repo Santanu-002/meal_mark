@@ -8,49 +8,56 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
-import 'package:meal_mark/features/meals/domain/meal_plan.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/plate_price_field.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/plates_dropdown.dart';
 
-/// Changes a meal. Before it is eaten, this changes the plan of that date.
-class MarkDetailFields extends ConsumerWidget {
-  const MarkDetailFields(this.dayMeal, {required this.usualPrice, super.key});
+/// The details of a meal. Before it is eaten, a change to them is a plan for
+/// that date.
+class MarkDetailFields extends StatelessWidget {
+  const MarkDetailFields(
+    this.mark, {
+    required this.usualPrice,
+    required this.onChanged,
+    super.key,
+  });
 
-  final DayMeal dayMeal;
+  final MealMark mark;
 
   /// Null if there is none, and zero if the vendor gets a fixed amount.
   final int? usualPrice;
+  final ValueChanged<MealMark> onChanged;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isUpcoming = dayMeal.state == DayMealState.upcoming;
-    final mark = dayMeal.toMark(
-      isUpcoming ? MarkStatus.planned : MarkStatus.eaten,
-    );
-    final save = ref.read(markProvider.notifier).save;
+  Widget build(BuildContext context) {
+    final isEaten = this.mark.status == MarkStatus.eaten;
+    final mark = isEaten
+        ? this.mark
+        : this.mark.copyWith(status: MarkStatus.planned);
     final plates = PlatesDropdown(
-      halfPlates: dayMeal.halfPlates,
-      onChanged: (halfPlates) => save(mark.copyWith(halfPlates: halfPlates)),
+      halfPlates: mark.halfPlates,
+      onChanged: (halfPlates) =>
+          onChanged(mark.copyWith(halfPlates: halfPlates)),
     );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        if (isUpcoming)
+        if (!isEaten)
           AppTimeField(
             label: MealsStrings.time,
-            value: dayMeal.minute?.asTime,
-            onChanged: (time) => save(mark.copyWith(minute: time.minuteOfDay)),
+            value: mark.minute?.asTime,
+            onChanged: (time) =>
+                onChanged(mark.copyWith(minute: time.minuteOfDay)),
           ),
         _VendorDropdown(
-          vendorId: dayMeal.vendorId,
+          vendorId: mark.vendorId,
           // The other vendor has their own price.
           onChanged: (vendorId) =>
-              save(mark.copyWith(vendorId: vendorId, pricePaise: null)),
+              onChanged(mark.copyWith(vendorId: vendorId, pricePaise: null)),
         ),
-        if ((dayMeal.pricePaise ?? usualPrice, usualPrice) case (
+        if ((mark.pricePaise ?? usualPrice, usualPrice) case (
           final price?,
           != 0,
         ))
@@ -58,7 +65,7 @@ class MarkDetailFields extends ConsumerWidget {
             first: plates,
             second: PlatePriceField(
               paise: price,
-              onChanged: (paise) => save(
+              onChanged: (paise) => onChanged(
                 mark.copyWith(pricePaise: paise == usualPrice ? null : paise),
               ),
             ),

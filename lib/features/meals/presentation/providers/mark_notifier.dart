@@ -24,8 +24,10 @@ class MarkNotifier extends AsyncNotifier<void> with ActionRunner {
   @override
   FutureOr<void> build() {}
 
-  Future<void> save(MealMark mark) async {
-    final isSaved = await run(() => _repository.saveMarks([mark]));
+  Future<void> save(MealMark mark, {ChangeReason? reason, String? note}) async {
+    final isSaved = await run(
+      () => _repository.saveMarks([mark], reason: reason, note: note),
+    );
     // It may be due at another time now.
     if (isSaved) await ref.read(autoMarkProvider.notifier).catchUp();
   }

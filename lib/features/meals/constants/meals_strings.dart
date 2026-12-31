@@ -85,7 +85,7 @@ abstract final class MealsStrings {
   static const reasonTitle = 'Why? (optional)';
   static const reasonNote = 'Reason';
   static const reasonHint = 'Such as Fasting';
-  static const saveReason = 'Save reason';
+  static const update = 'Update';
   static const changedByYou = 'Changed by you';
   static const backToUsual = 'Back to the usual plan';
 

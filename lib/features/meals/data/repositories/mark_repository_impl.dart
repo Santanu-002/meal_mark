@@ -78,7 +78,10 @@ class MarkRepositoryImpl implements MarkRepository {
   Future<Result<Unit>> saveMarks(
     Iterable<MealMark> marks, {
     ChangeReason? reason,
-  }) => runCatchingUnit(() => _local.saveMarks(marks, reason: reason));
+    String? note,
+  }) => runCatchingUnit(
+    () => _local.saveMarks(marks, reason: reason, note: note),
+  );
 
   @override
   Future<Result<Unit>> saveReason(

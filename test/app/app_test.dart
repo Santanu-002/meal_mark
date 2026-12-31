@@ -788,10 +788,14 @@ void main() {
         '95.5',
       );
       await tapText(tester, 'Save');
+      await tapText(tester, 'Update');
+      await tapText(tester, 'Lunch');
       expect(find.textContaining('₹95.50 a plate'), findsOneWidget);
 
       await tapText(tester, 'Skipped');
       await tapText(tester, 'Still charged');
+      await tapText(tester, 'Update');
+      await tapText(tester, 'Lunch');
       expect(find.textContaining('· Still charged'), findsOneWidget);
       await tester.tapAt(const Offset(20, 20));
       await tester.pumpAndSettle();
@@ -863,8 +867,7 @@ void main() {
       // A line opens the meal, to correct it.
       await tapText(tester, 'Lunch');
       await tapText(tester, 'Skipped');
-      await tester.tapAt(const Offset(20, 20));
-      await tester.pumpAndSettle();
+      await tapText(tester, 'Update');
       expect(find.text('₹220 due'), findsOneWidget);
     });
 
@@ -987,9 +990,14 @@ void main() {
     await tapText(tester, '1 plate');
     await tester.tap(find.text('2 plates').last);
     await tester.pumpAndSettle();
+    expect(find.text('Changed in advance by you'), findsNothing);
+    await tapText(tester, 'Update');
+    await tapText(tester, 'Lunch');
     expect(find.text('Changed in advance by you'), findsOneWidget);
 
     await tapText(tester, 'As usual');
+    await tapText(tester, 'Update');
+    await tapText(tester, 'Lunch');
     expect(find.text('Back to the usual plan'), findsOneWidget);
     expect(await database.select(database.mealMarks).get(), isEmpty);
   });
@@ -1168,14 +1176,47 @@ void main() {
     await tester.tap(find.text('Lunch'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Not marked'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Ate outside'));
-    await tester.pumpAndSettle();
-
+    await tapText(tester, 'Not marked');
+    await tapText(tester, 'Ate outside');
+    await tapText(tester, 'Update');
+    await tapText(tester, 'Lunch');
     expect(find.text('Unmarked by you'), findsOneWidget);
     expect(find.text('Marked by you'), findsOneWidget);
     expect(find.textContaining('· Ate outside'), findsOneWidget);
+
+    // The reason can still change, which is no new change of the mark.
+    await tapText(tester, 'Other');
+    await tester.enterText(find.byType(TextFormField), ' Fasting ');
+    await tapText(tester, 'Update');
+    await tapText(tester, 'Lunch');
+    expect(find.text('Unmarked by you'), findsOneWidget);
+    expect(find.textContaining('· Fasting'), findsOneWidget);
+  });
+
+  testWidgets('a meal changes only with the update button', (tester) async {
+    await addMeal(Guest.id);
+    await pumpApp(tester, session: const Guest());
+    await tester.tap(find.byTooltip('Eaten'));
+    await tester.pumpAndSettle();
+    bool canUpdate() =>
+        tester
+            .widget<AppButton>(find.widgetWithText(AppButton, 'Update'))
+            .onPressed !=
+        null;
+
+    await tapText(tester, 'Lunch');
+    expect(canUpdate(), isFalse);
+    await tapText(tester, 'Skipped');
+    expect(canUpdate(), isTrue);
+    await tapText(tester, 'Eaten');
+    expect(canUpdate(), isFalse);
+
+    // Closing the sheet drops the change.
+    await tapText(tester, 'Skipped');
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    final marks = await database.select(database.mealMarks).get();
+    expect(marks.single.status, 'eaten');
   });
 
   testWidgets('a guest who signs in keeps their meals', (tester) async {

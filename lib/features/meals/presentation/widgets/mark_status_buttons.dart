@@ -10,16 +10,17 @@ import 'package:meal_mark/features/meals/presentation/providers/meals_providers.
 
 /// Picks whether a meal was eaten, skipped or neither.
 class MarkStatusButtons extends ConsumerWidget {
-  const MarkStatusButtons(this.dayMeal, {super.key});
+  const MarkStatusButtons(
+    this.dayMeal, {
+    required this.selected,
+    required this.onChanged,
+    super.key,
+  });
 
+  /// The meal as it is saved.
   final DayMeal dayMeal;
-
-  MarkStatus get _selected => switch (dayMeal.state) {
-    DayMealState.eaten => MarkStatus.eaten,
-    DayMealState.skipped => MarkStatus.skipped,
-    _ when dayMeal.isPlanned => MarkStatus.planned,
-    _ => MarkStatus.cleared,
-  };
+  final MarkStatus selected;
+  final ValueChanged<MarkStatus> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,7 +28,10 @@ class MarkStatusButtons extends ConsumerWidget {
     final isPast = dayMeal.date.isBefore(today);
     final isFuture = dayMeal.date.isAfter(today);
     final canPlan =
-        !isPast && (dayMeal.isPlanned || dayMeal.state == DayMealState.off);
+        !isPast &&
+        (dayMeal.isPlanned ||
+            dayMeal.state == DayMealState.off ||
+            selected == MarkStatus.planned);
 
     return Wrap(
       spacing: AppSpacing.sm,
@@ -42,10 +46,9 @@ class MarkStatusButtons extends ConsumerWidget {
             label: status == MarkStatus.cleared && (canPlan || isFuture)
                 ? MealsStrings.asUsual
                 : MealsStrings.statusOf(status),
-            isSelected: status == _selected,
+            isSelected: status == selected,
             onSelected: (isSelected) {
-              if (!isSelected) return;
-              ref.read(markProvider.notifier).save(dayMeal.toMark(status));
+              if (isSelected) onChanged(status);
             },
           ),
       ],

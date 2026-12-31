@@ -35,10 +35,11 @@ abstract interface class MarkRepository {
   Stream<List<MarkChange>> watchHistory(String ownerId, DateTime date);
 
   /// Saves [marks] and adds them to the history, with a [reason] if there is
-  /// one. Skips those that are unchanged.
+  /// one, and a [note] for [ChangeReason.other]. Skips those that are unchanged.
   Future<Result<Unit>> saveMarks(
     Iterable<MealMark> marks, {
     ChangeReason? reason,
+    String? note,
   });
 
   Future<Result<Unit>> saveReason(
