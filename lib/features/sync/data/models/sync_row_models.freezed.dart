@@ -607,7 +607,8 @@ as int,
 /// @nodoc
 mixin _$ChangesPageModel {
 
- List<SyncedRowModel> get rows; bool get hasMore;
+ List<SyncedRowModel> get rows; bool get hasMore;/// The latest number of the account.
+ int get revision;
 /// Create a copy of ChangesPageModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -621,20 +622,20 @@ $ChangesPageModelCopyWith<ChangesPageModel> get copyWith => _$ChangesPageModelCo
 @override
 bool operator ==(Object other) {
   final _this = this as ChangesPageModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangesPageModel&&const DeepCollectionEquality().equals(other.rows, _this.rows)&&(identical(other.hasMore, _this.hasMore) || other.hasMore == _this.hasMore));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangesPageModel&&const DeepCollectionEquality().equals(other.rows, _this.rows)&&(identical(other.hasMore, _this.hasMore) || other.hasMore == _this.hasMore)&&(identical(other.revision, _this.revision) || other.revision == _this.revision));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ChangesPageModel;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.rows),_this.hasMore);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.rows),_this.hasMore,_this.revision);
 }
 
 @override
 String toString() {
   final _this = this as ChangesPageModel;
-  return 'ChangesPageModel(rows: ${_this.rows}, hasMore: ${_this.hasMore})';
+  return 'ChangesPageModel(rows: ${_this.rows}, hasMore: ${_this.hasMore}, revision: ${_this.revision})';
 }
 
 
@@ -645,7 +646,7 @@ abstract mixin class $ChangesPageModelCopyWith<$Res>  {
   factory $ChangesPageModelCopyWith(ChangesPageModel value, $Res Function(ChangesPageModel) _then) = _$ChangesPageModelCopyWithImpl;
 @useResult
 $Res call({
- List<SyncedRowModel> rows, bool hasMore
+ List<SyncedRowModel> rows, bool hasMore, int revision
 });
 
 
@@ -662,11 +663,12 @@ class _$ChangesPageModelCopyWithImpl<$Res>
 
 /// Create a copy of ChangesPageModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? rows = null,Object? hasMore = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? rows = null,Object? hasMore = null,Object? revision = null,}) {
   return _then(ChangesPageModel(
 rows: null == rows ? _self.rows : rows // ignore: cast_nullable_to_non_nullable
 as List<SyncedRowModel>,hasMore: null == hasMore ? _self.hasMore : hasMore // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,revision: null == revision ? _self.revision : revision // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -751,10 +753,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<SyncedRowModel> rows,  bool hasMore)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<SyncedRowModel> rows,  bool hasMore,  int revision)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ChangesPageModel() when $default != null:
-return $default(_that.rows,_that.hasMore);case _:
+return $default(_that.rows,_that.hasMore,_that.revision);case _:
   return orElse();
 
 }
@@ -772,10 +774,10 @@ return $default(_that.rows,_that.hasMore);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<SyncedRowModel> rows,  bool hasMore)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<SyncedRowModel> rows,  bool hasMore,  int revision)  $default,) {final _that = this;
 switch (_that) {
 case _ChangesPageModel():
-return $default(_that.rows,_that.hasMore);case _:
+return $default(_that.rows,_that.hasMore,_that.revision);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -792,10 +794,10 @@ return $default(_that.rows,_that.hasMore);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<SyncedRowModel> rows,  bool hasMore)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<SyncedRowModel> rows,  bool hasMore,  int revision)?  $default,) {final _that = this;
 switch (_that) {
 case _ChangesPageModel() when $default != null:
-return $default(_that.rows,_that.hasMore);case _:
+return $default(_that.rows,_that.hasMore,_that.revision);case _:
   return null;
 
 }
@@ -807,7 +809,7 @@ return $default(_that.rows,_that.hasMore);case _:
 @JsonSerializable()
 
 class _ChangesPageModel implements ChangesPageModel {
-  const _ChangesPageModel({required  List<SyncedRowModel> rows, this.hasMore = false}): _rows = rows;
+  const _ChangesPageModel({required  List<SyncedRowModel> rows, this.hasMore = false, this.revision = 0}): _rows = rows;
   factory _ChangesPageModel.fromJson(Map<String, dynamic> json) => _$ChangesPageModelFromJson(json);
 
  final  List<SyncedRowModel> _rows;
@@ -818,6 +820,8 @@ class _ChangesPageModel implements ChangesPageModel {
 }
 
 @override@JsonKey() final  bool hasMore;
+/// The latest number of the account.
+@override@JsonKey() final  int revision;
 
 /// Create a copy of ChangesPageModel
 /// with the given fields replaced by the non-null parameter values.
@@ -832,18 +836,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChangesPageModel&&const DeepCollectionEquality().equals(other.rows, _rows)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChangesPageModel&&const DeepCollectionEquality().equals(other.rows, _rows)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.revision, revision) || other.revision == revision));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_rows),hasMore);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_rows),hasMore,revision);
 }
 
 @override
 String toString() {
-    return 'ChangesPageModel(rows: $rows, hasMore: $hasMore)';
+    return 'ChangesPageModel(rows: $rows, hasMore: $hasMore, revision: $revision)';
 }
 
 
@@ -854,7 +858,7 @@ abstract mixin class _$ChangesPageModelCopyWith<$Res> implements $ChangesPageMod
   factory _$ChangesPageModelCopyWith(_ChangesPageModel value, $Res Function(_ChangesPageModel) _then) = __$ChangesPageModelCopyWithImpl;
 @override @useResult
 $Res call({
- List<SyncedRowModel> rows, bool hasMore
+ List<SyncedRowModel> rows, bool hasMore, int revision
 });
 
 
@@ -871,11 +875,12 @@ class __$ChangesPageModelCopyWithImpl<$Res>
 
 /// Create a copy of ChangesPageModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? rows = null,Object? hasMore = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? rows = null,Object? hasMore = null,Object? revision = null,}) {
   return _then(_ChangesPageModel(
 rows: null == rows ? _self._rows : rows // ignore: cast_nullable_to_non_nullable
 as List<SyncedRowModel>,hasMore: null == hasMore ? _self.hasMore : hasMore // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,revision: null == revision ? _self.revision : revision // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

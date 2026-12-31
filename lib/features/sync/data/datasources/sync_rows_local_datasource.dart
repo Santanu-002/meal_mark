@@ -202,7 +202,10 @@ class SyncRowsLocalDataSource {
 
   /// Starts from nothing, for a new copy on the server.
   Future<void> restart(String ownerId) => _db.transaction(() async {
-    await _db.queueAll(ownerId);
+    await (_db.delete(
+      _db.syncRows,
+    )..where((row) => row.ownerId.equals(ownerId))).go();
+    await _db.queueUnknown(ownerId);
     await (_db.update(_db.syncAccounts)
           ..where((row) => row.ownerId.equals(ownerId)))
         .write(const SyncAccountsCompanion(revision: Value(0)));

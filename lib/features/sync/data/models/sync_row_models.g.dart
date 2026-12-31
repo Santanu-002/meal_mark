@@ -52,7 +52,12 @@ _ChangesPageModel _$ChangesPageModelFromJson(Map<String, dynamic> json) =>
           .map((e) => SyncedRowModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       hasMore: json['has_more'] as bool? ?? false,
+      revision: (json['revision'] as num?)?.toInt() ?? 0,
     );
 
 Map<String, dynamic> _$ChangesPageModelToJson(_ChangesPageModel instance) =>
-    <String, dynamic>{'rows': instance.rows, 'has_more': instance.hasMore};
+    <String, dynamic>{
+      'rows': instance.rows,
+      'has_more': instance.hasMore,
+      'revision': instance.revision,
+    };

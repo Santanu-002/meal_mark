@@ -30,6 +30,15 @@ class AppPreferences {
   Future<void> setMealSettings(String ownerId, String settings) =>
       _prefs.setString(_settingsKey(ownerId), settings);
 
+  /// Whether [ownerId]'s meals were looked for on the server.
+  bool isAccountOpened(String ownerId) =>
+      _prefs.getBool(_openedKey(ownerId)) ?? false;
+
+  Future<void> setAccountOpened(String ownerId) =>
+      _prefs.setBool(_openedKey(ownerId), true);
+
+  static String _openedKey(String ownerId) => 'account_opened_$ownerId';
+
   static String _settingsKey(String ownerId) => 'meal_settings_$ownerId';
 
   static String _draftKey(String ownerId) => 'survey_draft_$ownerId';

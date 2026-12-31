@@ -58,7 +58,7 @@ void main() {
   ];
 
   Future<Phone> newPhone({bool isOn = true}) async {
-    final phone = Phone(server);
+    final phone = await Phone.create(server);
     addTearDown(phone.database.close);
     if (isOn) await phone.sync.saveSettings(asha, isOn: true);
     return phone;

@@ -49,6 +49,7 @@ class FakeSyncServer with BaseRemoteDataSource implements SyncRemoteDataSource {
     return ChangesPageModel(
       rows: news.take(pageSize).map(_overTheWire).toList(),
       hasMore: news.length > pageSize,
+      revision: _revision,
     );
   });
 

@@ -4,17 +4,27 @@ import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/database/sync/sync_queue.dart';
 import 'package:meal_mark/core/database/sync/sync_table.dart';
 import 'package:meal_mark/core/extensions/stream_extensions.dart';
+import 'package:meal_mark/core/services/preferences/app_preferences.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_frequency.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_run.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_status.dart';
 
 /// Keeps how each account syncs on this device, and a log of it.
 class SyncAccountLocalDataSource {
-  const SyncAccountLocalDataSource(this._db);
+  const SyncAccountLocalDataSource(this._db, this._preferences);
 
   static const _logLength = 50;
 
   final AppDatabase _db;
+  final AppPreferences _preferences;
+
+  bool isOpened(String ownerId) => _preferences.isAccountOpened(ownerId);
+
+  Future<void> saveOpened(String ownerId) =>
+      _preferences.setAccountOpened(ownerId);
+
+  Future<T> transaction<T>(Future<T> Function() action) =>
+      _db.transaction(action);
 
   Stream<SyncStatus?> watchStatus(String ownerId) =>
       _status(ownerId).watchSingleOrNull().distinct();
@@ -63,7 +73,7 @@ WHERE a.owner_id = ?1 GROUP BY a.owner_id''',
         .into(_db.syncAccounts)
         .insert(settings.copyWith(ownerId: Value(ownerId)));
     // What was there before nothing was noted.
-    await _db.queueAll(ownerId);
+    await _db.queueUnknown(ownerId);
   });
 
   /// Lets no one else sync for [duration]. False if someone else already is.

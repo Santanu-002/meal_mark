@@ -12,11 +12,14 @@ class SyncRemoteDataSource with BaseRemoteDataSource {
   /// The version of the tables. The server turns down phones that are behind.
   final int formatVersion;
 
+  static final _options = Options(receiveTimeout: ApiEndpoints.wakeUpTimeout);
+
   /// Starts a copy on the server, unless there is one.
   Future<void> start({required Future<void> cancelled}) => performApiCall(
     request: () => _dio.put(
       ApiEndpoints.sync,
       data: {'format_version': formatVersion},
+      options: _options,
       cancelToken: cancelTokenFrom(cancelled),
     ),
     fromData: (_) {},
@@ -30,6 +33,7 @@ class SyncRemoteDataSource with BaseRemoteDataSource {
     request: () => _dio.get(
       ApiEndpoints.syncChanges,
       queryParameters: {'after': revision, 'format_version': formatVersion},
+      options: _options,
       cancelToken: cancelTokenFrom(cancelled),
     ),
     fromData: ChangesPageModel.fromJson,
@@ -47,6 +51,7 @@ class SyncRemoteDataSource with BaseRemoteDataSource {
         'sent_at': DateTime.now().toUtc().toIso8601String(),
         'changes': [for (final change in changes) change.toJson()],
       },
+      options: _options,
       cancelToken: cancelTokenFrom(cancelled),
     ),
     fromData: (data) => ChangesPageModel.fromJson(data).rows,

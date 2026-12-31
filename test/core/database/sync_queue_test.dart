@@ -225,18 +225,23 @@ void main() {
     });
   });
 
-  test('queues everything of one owner, as new', () async {
+  test('queues what one owner had before, and keeps what is known', () async {
     for (final (insert, _, _) in _rows.values) {
       await run(insert);
     }
     await send();
+    await run("DELETE FROM sync_rows WHERE key != 'h'");
 
-    await database.queueAll('asha');
+    await database.queueUnknown('asha');
+    await database.queueUnknown('guest');
 
     final rows = await queue();
-    expect(rows.map((row) => row.kind).toSet(), _rows.keys);
+    expect(
+      rows.map((row) => row.kind).toSet(),
+      {..._rows.keys}..remove('mark_history'),
+    );
     expect(rows.map((row) => row.key), isNot(contains('m-guest')));
-    expect(rows, hasLength(_rows.length + 2));
+    expect(rows, hasLength(_rows.length + 1));
     expect(rows.map((row) => row.revision).toSet(), {0});
     expect(rows.map((row) => row.changeNumber).toSet(), hasLength(rows.length));
   });

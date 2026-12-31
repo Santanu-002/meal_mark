@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:fpdart/fpdart.dart';
 
 import 'package:meal_mark/core/error/app_exception.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/features/meals/domain/repositories/guest_meals_repository.dart';
 import 'package:meal_mark/features/meals/domain/repositories/mark_repository.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_account_local_datasource.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_remote_datasource.dart';
@@ -22,6 +24,7 @@ class SyncRepositoryImpl implements SyncRepository {
     this._account,
     this._rows,
     this._marks,
+    this._meals,
   );
 
   static const _batchSize = 200;
@@ -33,6 +36,7 @@ class SyncRepositoryImpl implements SyncRepository {
   final SyncAccountLocalDataSource _account;
   final SyncRowsLocalDataSource _rows;
   final MarkRepository _marks;
+  final GuestMealsRepository _meals;
 
   @override
   Stream<SyncStatus?> watchStatus(String ownerId) =>
@@ -50,6 +54,90 @@ class SyncRepositoryImpl implements SyncRepository {
   }) => runCatchingUnit(
     () => _account.saveSettings(ownerId, isOn: isOn, frequency: frequency),
   );
+
+  @override
+  bool isAccountOpened(String ownerId) => _account.isOpened(ownerId);
+
+  @override
+  Future<Result<bool>> openAccount(
+    String ownerId, {
+    required Future<void> cancelled,
+    void Function(double progress)? onProgress,
+  }) => runCatching(() async {
+    var isRestored = false;
+    if (!isAccountOpened(ownerId) && (await _mealIdsOf(ownerId)).isEmpty) {
+      final rows = await _pullAll(
+        ownerId,
+        0,
+        cancelled: cancelled,
+        onProgress: onProgress,
+      );
+      isRestored = rows != null && _mealIdsIn(rows).isNotEmpty;
+      if (isRestored) await _start(ownerId, rows);
+    }
+    (await _meals.moveToEmptyAccount(ownerId)).orThrow;
+    await _account.saveOpened(ownerId);
+    return isRestored;
+  });
+
+  @override
+  Future<Result<bool>> turnOn(
+    String ownerId, {
+    required Future<void> cancelled,
+    MealsToKeep? keep,
+  }) => runCatching(() async {
+    final status = await _account.getStatus(ownerId);
+    if (status?.syncedAt != null) {
+      // It goes on where it stopped.
+      await _account.saveSettings(
+        ownerId,
+        isOn: true,
+        frequency: status!.frequency,
+      );
+      return true;
+    }
+
+    final rows = await _pullAll(ownerId, 0, cancelled: cancelled) ?? const [];
+    final own = await _mealIdsOf(ownerId);
+    // An earlier try may have sent some of its own already.
+    final others = _mealIdsIn(rows).difference(own);
+    final haveBoth = own.isNotEmpty && others.isNotEmpty;
+    if (haveBoth && keep == null) return false;
+
+    await _account.transaction(() async {
+      if (haveBoth && keep == MealsToKeep.account) {
+        (await _meals.archive(ownerId)).orThrow;
+      }
+      await _start(ownerId, rows);
+      if (haveBoth && keep == MealsToKeep.device) {
+        final ids = {for (final row in rows) row.key};
+        (await _meals.archive(ownerId, only: ids.difference(own))).orThrow;
+      }
+    });
+    return true;
+  });
+
+  /// Turns sync on with the [rows] of the account.
+  Future<void> _start(String ownerId, List<SyncedRowModel> rows) =>
+      _account.transaction(() async {
+        await _account.saveSettings(
+          ownerId,
+          isOn: true,
+          frequency: SyncFrequency.everyChange,
+        );
+        if (rows.isEmpty) return;
+        await _rows.save(ownerId, rows, revision: rows.last.revision);
+        await _account.saveSynced(ownerId);
+      });
+
+  Future<Set<String>> _mealIdsOf(String ownerId) async =>
+      (await _meals.getMealIds(ownerId)).orThrow;
+
+  /// The meals in [rows] that are not archived.
+  static Set<String> _mealIdsIn(List<SyncedRowModel> rows) => {
+    for (final row in rows)
+      if (row.kind == 'meals' && row.data?['is_archived'] == 0) row.key,
+  };
 
   @override
   Future<Result<Unit>> sync(
@@ -106,19 +194,13 @@ class SyncRepositoryImpl implements SyncRepository {
   Future<void> _pull(_Run run) async {
     final ownerId = run.ownerId;
     final revision = await _rows.getRevision(ownerId);
-    final news = <SyncedRowModel>[];
-    try {
-      var hasMore = true;
-      while (hasMore) {
-        await _checkMayContinue(run);
-        final page = await _remote.pull(
-          news.lastOrNull?.revision ?? revision,
-          cancelled: run.cancelled,
-        );
-        news.addAll(page.rows);
-        hasMore = page.hasMore;
-      }
-    } on NotFoundException {
+    final news = await _pullAll(
+      ownerId,
+      revision,
+      cancelled: run.cancelled,
+      beforeEach: () => _checkMayContinue(run),
+    );
+    if (news == null) {
       // The first sync of this account, or its copy is gone.
       await _remote.start(cancelled: run.cancelled);
       await _rows.restart(ownerId);
@@ -133,7 +215,37 @@ class SyncRepositoryImpl implements SyncRepository {
     );
     // Another phone may have had a day off that was marked here meanwhile.
     final dropped = await _marks.removeUnsentOnDaysOff(ownerId);
-    dropped.getOrElse((failure) => throw failure);
+    dropped.orThrow;
+  }
+
+  /// Everything that changed after [revision], or null if the account has no
+  /// copy on the server.
+  Future<List<SyncedRowModel>?> _pullAll(
+    String ownerId,
+    int revision, {
+    required Future<void> cancelled,
+    Future<void> Function()? beforeEach,
+    void Function(double progress)? onProgress,
+  }) async {
+    final rows = <SyncedRowModel>[];
+    try {
+      var hasMore = true;
+      while (hasMore) {
+        await beforeEach?.call();
+        final page = await _remote.pull(
+          rows.lastOrNull?.revision ?? revision,
+          cancelled: cancelled,
+        );
+        rows.addAll(page.rows);
+        hasMore = page.hasMore;
+        if (rows.isNotEmpty) {
+          onProgress?.call(min(1, rows.last.revision / page.revision));
+        }
+      }
+      return rows;
+    } on NotFoundException {
+      return null;
+    }
   }
 
   Future<void> _push(_Run run) async {

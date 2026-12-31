@@ -86,7 +86,7 @@ Future<void> _expectSameAfterChanges(
   SyncRemoteDataSource server, {
   required void Function(bool isFailing) setFailing,
 }) async {
-  final phones = [Phone(server), Phone(server)];
+  final phones = [await Phone.create(server), await Phone.create(server)];
   final changes = [
     for (final (index, phone) in phones.indexed)
       RandomChanges(phone, random, name: '$index'),

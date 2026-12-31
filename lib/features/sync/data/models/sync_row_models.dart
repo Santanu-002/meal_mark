@@ -57,6 +57,9 @@ abstract class ChangesPageModel with _$ChangesPageModel {
   const factory ChangesPageModel({
     required List<SyncedRowModel> rows,
     @Default(false) bool hasMore,
+
+    /// The latest number of the account.
+    @Default(0) int revision,
   }) = _ChangesPageModel;
 
   factory ChangesPageModel.fromJson(Json json) =>

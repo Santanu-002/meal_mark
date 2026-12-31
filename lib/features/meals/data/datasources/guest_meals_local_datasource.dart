@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/core/database/sync/sync_queue.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 
 /// Changes who owns the meals, vendors and days off on this device. Their marks and
@@ -13,8 +14,9 @@ class GuestMealsLocalDataSource {
   Stream<bool> watchHasMeals(String ownerId) =>
       _activeMeals(ownerId).watch().map((meals) => meals.isNotEmpty);
 
-  Future<bool> hasMeals(String ownerId) async =>
-      (await _activeMeals(ownerId).get()).isNotEmpty;
+  Future<Set<String>> getMealIds(String ownerId) async => {
+    for (final meal in await _activeMeals(ownerId).get()) meal.id,
+  };
 
   Future<void> move({required String from, required String to}) =>
       _db.transaction(() async {
@@ -23,6 +25,8 @@ class GuestMealsLocalDataSource {
         await (_db.update(_db.holidayRules)
               ..where((row) => row.ownerId.equals(from)))
             .write(HolidayRulesCompanion(ownerId: Value(to)));
+        // Their marks, prices and so on do not name the owner.
+        await _db.queueUnknown(to);
       });
 
   /// Archives everything [to] has first.
@@ -53,16 +57,23 @@ class GuestMealsLocalDataSource {
         .write(PaymentTermsTableCompanion(fixedFrom: Value(today)));
   }
 
-  Future<void> archive(String ownerId) => _db.transaction(() async {
-    await _updateMeals(ownerId, const MealsCompanion(isArchived: Value(true)));
-    await _updateVendors(
-      ownerId,
-      const VendorsCompanion(isArchived: Value(true)),
-    );
-    await (_db.delete(
-      _db.holidayRules,
-    )..where((row) => row.ownerId.equals(ownerId))).go();
-  });
+  /// Archives everything [ownerId] has, or [only] the rows with these IDs.
+  Future<void> archive(String ownerId, {Set<String>? only}) =>
+      _db.transaction(() async {
+        Expression<bool> isMeant(TextColumn owner, TextColumn id) =>
+            owner.equals(ownerId) &
+            (only == null ? const Constant(true) : id.isIn(only));
+
+        await (_db.update(_db.meals)
+              ..where((row) => isMeant(row.ownerId, row.id)))
+            .write(const MealsCompanion(isArchived: Value(true)));
+        await (_db.update(_db.vendors)
+              ..where((row) => isMeant(row.ownerId, row.id)))
+            .write(const VendorsCompanion(isArchived: Value(true)));
+        await (_db.delete(
+          _db.holidayRules,
+        )..where((row) => isMeant(row.ownerId, row.id))).go();
+      });
 
   SimpleSelectStatement<$MealsTable, MealRow> _activeMeals(String ownerId) =>
       _db.select(_db.meals)..where(

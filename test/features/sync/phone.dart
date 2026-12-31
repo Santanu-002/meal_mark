@@ -3,13 +3,18 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/database/sync/sync_table.dart';
 import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/core/services/preferences/app_preferences.dart';
+import 'package:meal_mark/features/meals/data/datasources/guest_meals_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/mark_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
+import 'package:meal_mark/features/meals/data/datasources/meal_settings_local_datasource.dart';
+import 'package:meal_mark/features/meals/data/repositories/guest_meals_repository_impl.dart';
 import 'package:meal_mark/features/meals/data/repositories/mark_repository_impl.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_account_local_datasource.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_remote_datasource.dart';
@@ -21,17 +26,31 @@ const asha = 'asha';
 
 /// A phone with its own database, on which Asha is signed in.
 class Phone {
-  Phone(SyncRemoteDataSource server) {
+  Phone._(SyncRemoteDataSource server, this.preferences) {
     // Each phone has its own.
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     marks = MarkRepositoryImpl(markSource, meals, holidays);
     sync = SyncRepositoryImpl(
       server,
-      SyncAccountLocalDataSource(database),
+      SyncAccountLocalDataSource(database, preferences),
       SyncRowsLocalDataSource(database),
       marks,
+      GuestMealsRepositoryImpl(
+        GuestMealsLocalDataSource(database),
+        MealSettingsLocalDataSource(preferences),
+      ),
     );
   }
+
+  static Future<Phone> create(SyncRemoteDataSource server) async {
+    SharedPreferences.setMockInitialValues({});
+    return Phone._(
+      server,
+      AppPreferences(await SharedPreferences.getInstance()),
+    );
+  }
+
+  final AppPreferences preferences;
 
   final database = AppDatabase(NativeDatabase.memory());
   late final markSource = MarkLocalDataSource(database);

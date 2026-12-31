@@ -80,18 +80,19 @@ END''');
     ].join(' AND ');
   }
 
-  /// Adds everything [ownerId] has, as if none of it had ever been sent.
-  Future<void> queueAll(String ownerId) => transaction(() async {
-    await (delete(syncRows)..where((row) => row.ownerId.equals(ownerId))).go();
+  /// Adds what [ownerId] has but was never noted, such as rows that were there
+  /// before, or came from a guest. Does nothing for someone who does not sync.
+  Future<void> queueUnknown(String ownerId) => transaction(() async {
     for (final table in syncTables) {
-      final isAutomatic = table.automaticColumn ?? '0';
       await customStatement(
         '''
-INSERT OR REPLACE INTO sync_rows (kind, key, owner_id, change_number, is_automatic, changed_at)
+INSERT INTO sync_rows (kind, key, owner_id, change_number, is_automatic, changed_at)
 SELECT '${table.kind}', ${table.keySqlFor('t')}, ?1,
   (SELECT ifnull(max(change_number), 0) FROM sync_rows) + row_number() OVER (ORDER BY t.rowid),
-  $isAutomatic, $_now
-FROM ${table.kind} t WHERE ${table.owner.sqlFor('t')} = ?1''',
+  ${table.automaticColumn ?? '0'}, $_now
+FROM ${table.kind} t
+WHERE ${table.owner.sqlFor('t')} = ?1 AND ?1 IN (SELECT owner_id FROM sync_accounts)
+ON CONFLICT DO NOTHING''',
         [ownerId],
       );
     }

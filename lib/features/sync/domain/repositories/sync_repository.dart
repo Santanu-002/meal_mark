@@ -5,6 +5,9 @@ import 'package:meal_mark/features/sync/domain/entities/sync_frequency.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_run.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_status.dart';
 
+/// Which meals to go on with, if both have some.
+enum MealsToKeep { account, device }
+
 /// Keeps an account the same on its devices and the server.
 abstract interface class SyncRepository {
   /// Null if the user was never asked.
@@ -18,6 +21,27 @@ abstract interface class SyncRepository {
     String ownerId, {
     required bool isOn,
     SyncFrequency frequency = SyncFrequency.everyChange,
+  });
+
+  /// Brings back the account's meals on a device that has none, and turns sync
+  /// on for them. Returns whether there were any, and tells how far it is, from
+  /// 0 to 1. A guest's meals move to an account that has none anywhere.
+  Future<Result<bool>> openAccount(
+    String ownerId, {
+    required Future<void> cancelled,
+    void Function(double progress)? onProgress,
+  });
+
+  /// Whether [openAccount] has nothing left to do for [ownerId].
+  bool isAccountOpened(String ownerId);
+
+  /// Turns sync on for the first time. Returns false, without doing so, if both
+  /// this device and the account have meals and [keep] does not say which to go
+  /// on with. The others are archived.
+  Future<Result<bool>> turnOn(
+    String ownerId, {
+    required Future<void> cancelled,
+    MealsToKeep? keep,
   });
 
   /// Gets what is new and sends what is waiting, unless it should not sync now

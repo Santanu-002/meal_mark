@@ -15,12 +15,21 @@ class GuestMealsRepositoryImpl implements GuestMealsRepository {
   @override
   Future<Result<Unit>> moveToEmptyAccount(String userId) =>
       runCatchingUnit(() async {
-        if (!await _local.hasMeals(Guest.id) || await _local.hasMeals(userId)) {
+        if ((await _local.getMealIds(Guest.id)).isEmpty ||
+            (await _local.getMealIds(userId)).isNotEmpty) {
           return;
         }
         await _local.move(from: Guest.id, to: userId);
         await _settings.copySettings(from: Guest.id, to: userId);
       });
+
+  @override
+  Future<Result<Set<String>>> getMealIds(String ownerId) =>
+      runCatching(() => _local.getMealIds(ownerId));
+
+  @override
+  Future<Result<Unit>> archive(String ownerId, {Set<String>? only}) =>
+      runCatchingUnit(() => _local.archive(ownerId, only: only));
 
   @override
   Stream<bool> watchHasMeals() => _local.watchHasMeals(Guest.id);
