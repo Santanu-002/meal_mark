@@ -7,6 +7,7 @@ import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/meals/domain/price_list.dart';
 import 'package:meal_mark/features/payments/domain/account.dart';
+import 'package:meal_mark/features/payments/domain/bill.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
 import 'package:meal_mark/features/payments/domain/ledger.dart';
@@ -48,7 +49,7 @@ void main() {
     useFrom: useFrom,
   );
 
-  Account account(
+  Ledger ledger(
     PaymentTerms terms, {
     List<MealMark> marks = const [],
     List<VendorEntry> entries = const [],
@@ -60,7 +61,128 @@ void main() {
     marks: marks,
     prices: PriceList(prices ?? [eightyRupees]),
     today: today ?? DateTime.utc(2027, 1, 2),
+  );
+
+  Account account(
+    PaymentTerms terms, {
+    List<MealMark> marks = const [],
+    List<VendorEntry> entries = const [],
+    List<VendorPrice>? prices,
+    DateTime? today,
+  }) => ledger(
+    terms,
+    marks: marks,
+    entries: entries,
+    prices: prices,
+    today: today,
   ).account;
+
+  group('bills', () {
+    final february2 = DateTime.utc(2027, 2, 2);
+
+    test('go on from the one before, newest first', () {
+      final [february, first, december] = ledger(
+        after,
+        marks: [eaten(january), eaten(february2)],
+        entries: [
+          entry(EntryKind.openingDue, 200, DateTime.utc(2026, 12, 31)),
+          entry(EntryKind.payment, 500, DateTime.utc(2027, 1, 5)),
+        ],
+        today: february2,
+      ).bills;
+
+      expect(december.opening, 0);
+      expect(december.closing, 20000);
+      expect(first.dates, january.wholeMonth);
+      expect(first.opening, 20000);
+      expect(first.entryTotals, {EntryKind.payment: -50000});
+      expect(first.closing, -22000);
+      expect(february.closing, -14000);
+      expect(first.isRunning(february2), isFalse);
+      expect(february.isRunning(february2), isTrue);
+    });
+
+    test('include a payment from before the meals count', () {
+      final bills = ledger(
+        inAdvance,
+        entries: [entry(EntryKind.payment, 100, DateTime.utc(2026, 11, 20))],
+      ).bills;
+      expect(bills, hasLength(3));
+      expect(bills.first.closing, -10000);
+    });
+
+    test('are months for someone without bills', () {
+      final bills = ledger(after.copyWith(cycle: BillCycle.none)).bills;
+      expect(bills.first.dates, january.wholeMonth);
+    });
+
+    test('show skipped meals, and count unknown prices', () {
+      final skipped = eaten(january).copyWith(status: MarkStatus.skipped);
+      Bill billOf(List<VendorPrice>? prices) => ledger(
+        after,
+        marks: [skipped, eaten(DateTime.utc(2027, 1, 2))],
+        prices: prices,
+      ).bills.first;
+
+      expect(billOf(null).lines.map((line) => line.paise), [0, 8000]);
+      expect(billOf(null).meals, hasLength(1));
+      expect(billOf([]).unpricedMeals, 1);
+      expect(billOf([]).closing, 0);
+    });
+
+    test('are corrected to the total of the vendor, on their last day', () {
+      final marks = [eaten(january)];
+      final entries = <VendorEntry>[];
+      Bill first() => ledger(
+        after,
+        marks: marks,
+        entries: entries,
+        today: february2,
+      ).bills[1];
+
+      for (final (total, kind, paise) in [
+        (10000, EntryKind.charge, 2000),
+        (-5000, EntryKind.discount, 15000),
+      ]) {
+        final correction = first().correctionTo(
+          total,
+          vendorId: 'sharma',
+          today: february2,
+        )!;
+        expect((correction.kind, correction.amountPaise), (kind, paise));
+        expect(correction.date, DateTime.utc(2027, 1, 31));
+        entries.add(correction);
+        expect(first().closing, total);
+      }
+      expect(
+        first().correctionTo(-5000, vendorId: 'sharma', today: february2),
+        isNull,
+      );
+    });
+  });
+
+  test('a price heard late says what it changes', () {
+    final marks = [
+      eaten(DateTime.utc(2026, 12, 31)),
+      eaten(january),
+      eaten(DateTime.utc(2027, 1, 2)).copyWith(pricePaise: 7000),
+    ];
+    PriceEffect effect(DateTime startsOn) =>
+        ledger(after, marks: marks).effectOf(
+          PriceList([
+            eightyRupees,
+            eightyRupees.copyWith(startsOn: startsOn, pricePaise: 9000),
+          ]),
+        );
+
+    expect(effect(january), (meals: 1, paise: 1000, changesEarlierBill: false));
+    expect(effect(DateTime.utc(2026, 12, 31)), (
+      meals: 2,
+      paise: 2000,
+      changesEarlierBill: true,
+    ));
+    expect(effect(DateTime.utc(2027, 1, 3)).meals, 0);
+  });
 
   test('with a fixed amount, a changed price costs nothing extra', () {
     final result = account(
@@ -209,12 +331,24 @@ void main() {
         );
       });
       final marks = List.generate(8, (_) => eaten(anyDate()));
-      final result = account(
-        random.nextBool() ? after : inAdvance,
+      final books = ledger(
+        [
+          after,
+          inAdvance,
+          after.copyWith(cycle: BillCycle.weekly),
+          after.copyWith(cycle: BillCycle.none),
+        ][round % 4],
         marks: marks,
         entries: entries,
         today: DateTime.utc(2027, 1, 31),
       );
+      final result = books.account;
+      final bills = books.bills;
+      expect(bills.first.closing, result.totalUnpaid - result.advance);
+      expect(bills.last.opening, 0);
+      for (final (index, bill) in bills.skip(1).indexed) {
+        expect(bills[index].opening, bill.closing);
+      }
 
       final paid = entries.fold(
         0,

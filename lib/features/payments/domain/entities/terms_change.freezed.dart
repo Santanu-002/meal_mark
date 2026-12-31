@@ -17,7 +17,7 @@ mixin _$TermsChange {
 
  PaymentTerms get terms;/// When it applies. Null if it only changes when bills of plates end.
  DateTime? get startsOn;/// The fixed amount of the running bill, if it was not charged yet.
- VendorEntry? get lastBill;/// These replace the prices from [startsOn] on. Null keeps those.
+ VendorEntry? get lastBill;/// All earlier prices end when these start. Null keeps them.
  List<VendorPrice>? get prices;
 /// Create a copy of TermsChange
 /// with the given fields replaced by the non-null parameter values.
@@ -247,9 +247,9 @@ class _TermsChange implements TermsChange {
 @override final  DateTime? startsOn;
 /// The fixed amount of the running bill, if it was not charged yet.
 @override final  VendorEntry? lastBill;
-/// These replace the prices from [startsOn] on. Null keeps those.
+/// All earlier prices end when these start. Null keeps them.
  final  List<VendorPrice>? _prices;
-/// These replace the prices from [startsOn] on. Null keeps those.
+/// All earlier prices end when these start. Null keeps them.
 @override List<VendorPrice>? get prices {
   final value = _prices;
   if (value == null) return null;

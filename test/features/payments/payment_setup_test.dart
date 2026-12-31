@@ -84,7 +84,7 @@ void main() {
     test('to a fixed amount starts with the next whole bill', () {
       final change = PaymentSetup.of(perPlate)
           .copyWith(charging: Charging.fixed, pricePaise: 300000)
-          .changing(perPlate, january20, pricedMealIds: ['lunch']);
+          .changing(perPlate, january20);
 
       expect(change.startsOn, february);
       expect(change.lastBill, isNull);
@@ -93,7 +93,7 @@ void main() {
         change.prices!.map(
           (price) => (price.mealId, price.startsOn, price.pricePaise),
         ),
-        [(null, february, 0), ('lunch', february, 0)],
+        [(null, february, 0)],
       );
     });
 

@@ -7,11 +7,16 @@ import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
+import 'package:meal_mark/features/meals/domain/price_list.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
+import 'package:meal_mark/features/payments/constants/menu_strings.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
+import 'package:meal_mark/features/payments/domain/ledger.dart';
+import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/menu_sheet.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/price_sheet.dart';
 
-/// What a plate from a vendor costs since when, with a button to add a price.
+/// What a plate from a vendor costs since when, and their weekly menus.
 class PriceListSection extends ConsumerWidget {
   const PriceListSection({required this.vendorId, super.key});
 
@@ -22,23 +27,64 @@ class PriceListSection extends ConsumerWidget {
     ref.showErrorsOf(priceProvider);
     final localizations = MaterialLocalizations.of(context);
     final meals = ref.watch(mealsProvider).value ?? const [];
-    final prices = [
-      for (final price
-          in ref.watch(vendorPricesProvider).value ?? const <VendorPrice>[])
-        if (price.vendorId == vendorId) price,
-    ];
+    final [
+      menuPrices,
+      prices,
+    ] = (ref.watch(vendorPricesProvider).value ?? const <VendorPrice>[])
+        .where((price) => price.vendorId == vendorId)
+        .partition((price) => price.isOnMenu);
+    final menus = menuPrices
+        .groupBy((price) => (price.mealId, price.startsOn))
+        .values
+        .toList();
     final notifier = ref.read(priceProvider.notifier);
-    void open([VendorPrice? price]) => showAppSheet(
-      context,
-      PriceSheet(
-        vendorId: vendorId,
-        price: price,
-        meals: meals,
-        today: ref.read(todayProvider),
-        onSaved: notifier.save,
-        onRemoved: (price) => notifier.remove(price.id),
-      ),
-    );
+
+    /// Opens a menu, or a price, to put another in place of [old].
+    void open({required bool isMenu, List<VendorPrice> old = const []}) {
+      void save(List<VendorPrice> added) => notifier.save(added, removed: old);
+      PriceEffect? effectOf(List<VendorPrice> added) => ref
+          .read(ledgersProvider)
+          .value?[vendorId]
+          ?.effectOf(
+            PriceList(
+              [...prices, ...menuPrices].changed(added: added, removed: old),
+            ),
+          );
+      final today = ref.read(todayProvider);
+      showAppSheet(
+        context,
+        isMenu
+            ? MenuSheet(
+                vendorId: vendorId,
+                menu: old,
+                last: menus.firstOrNull ?? const [],
+                meals: meals,
+                today: today,
+                effectOf: effectOf,
+                onSaved: save,
+                onRemoved: () => notifier.remove(old),
+              )
+            : PriceSheet(
+                vendorId: vendorId,
+                price: old.firstOrNull,
+                meals: meals,
+                today: today,
+                effectOf: effectOf,
+                onSaved: (price) => save([price]),
+                onRemoved: () => notifier.remove(old),
+              ),
+      );
+    }
+
+    String mealOf(VendorPrice price) =>
+        meals.firstOrNullWhere((meal) => meal.id == price.mealId)?.name ??
+        PaymentsStrings.allMeals;
+    String detailsOf(String start, VendorPrice price) => [
+      start,
+      PaymentsStrings.from(localizations.formatShortDate(price.startsOn)),
+      if (price.endsOn case final date?)
+        MenuStrings.until(localizations.formatShortDate(date)),
+    ].join(' · ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -46,28 +92,38 @@ class PriceListSection extends ConsumerWidget {
       children: [
         Text(PaymentsStrings.prices, style: context.textTheme.titleLarge),
         if (prices.isEmpty) const Text(PaymentsStrings.noPrices),
+        if (menus.isNotEmpty) const Text(MenuStrings.comesFirst),
         for (final price in prices)
           AppCardTile(
             key: ValueKey(price.id),
             title: MealsStrings.perPlate(price.pricePaise),
-            subtitle: Text(
-              [
-                meals
-                        .firstOrNullWhere((meal) => meal.id == price.mealId)
-                        ?.name ??
-                    PaymentsStrings.allMeals,
-                PaymentsStrings.from(
-                  localizations.formatShortDate(price.startsOn),
-                ),
-              ].join(' · '),
-            ),
-            onTap: () => open(price),
+            subtitle: Text(detailsOf(mealOf(price), price)),
+            onTap: () => open(isMenu: false, old: [price]),
           ),
         AppButton(
           label: PaymentsStrings.addPrice,
           variant: AppButtonVariant.tonal,
           icon: const Icon(Icons.add_rounded),
-          onPressed: open,
+          onPressed: () => open(isMenu: false),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(MenuStrings.title, style: context.textTheme.titleLarge),
+        if (menus.isEmpty) const Text(MenuStrings.none),
+        for (final menu in menus)
+          AppCardTile(
+            key: ValueKey(menu.first.id),
+            leading: const Icon(Icons.restaurant_menu_rounded),
+            title: mealOf(menu.first),
+            subtitle: Text(
+              detailsOf(MenuStrings.daysOf(menu.length), menu.first),
+            ),
+            onTap: () => open(isMenu: true, old: menu),
+          ),
+        AppButton(
+          label: MenuStrings.add,
+          variant: AppButtonVariant.tonal,
+          icon: const Icon(Icons.add_rounded),
+          onPressed: () => open(isMenu: true),
         ),
       ],
     );

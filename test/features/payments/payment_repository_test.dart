@@ -9,6 +9,7 @@ import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.
 import 'package:meal_mark/features/meals/data/datasources/price_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
+import 'package:meal_mark/features/meals/domain/price_list.dart';
 import 'package:meal_mark/features/payments/data/datasources/payment_local_datasource.dart';
 import 'package:meal_mark/features/payments/data/models/payment_setup_model.dart';
 import 'package:meal_mark/features/payments/data/repositories/payment_repository_impl.dart';
@@ -133,6 +134,59 @@ void main() {
       [for (final price in prices) (price.startsOn, price.pricePaise)],
       [(DateTime.utc(2026, 4), 0), (march5, 9000), (january, 8000)],
     );
+  });
+
+  test('a new way of charging ends a menu and the price of a meal', () async {
+    await save(perPlate);
+    final base = VendorPrice(
+      id: 'menu',
+      vendorId: 'sharma',
+      weekday: 1,
+      startsOn: march5,
+      pricePaise: 12000,
+      dish: 'Rajma rice',
+    );
+    await PriceLocalDataSource(database).savePrices([base]);
+    await payments.change(
+      fixed.changing(perPlate.newTerms, DateTime.utc(2026, 3, 10)),
+    );
+
+    final prices = await PriceLocalDataSource(database).watchPrices('me').first;
+    int? priceOn(DateTime date) =>
+        PriceList(prices)
+            .find(vendorId: 'sharma', mealId: 'lunch', date: date)
+            ?.pricePaise;
+    expect(priceOn(DateTime.utc(2026, 3, 30)), 12000);
+    expect(priceOn(DateTime.utc(2026, 4, 6)), 0);
+    expect(prices, contains(base.copyWith(endsOn: DateTime.utc(2026, 3, 31))));
+  });
+
+  test('a saved menu replaces the whole one it was, and no price', () async {
+    final prices = PriceLocalDataSource(database);
+    VendorPrice onDay(String id, int? weekday) => VendorPrice(
+      id: id,
+      vendorId: 'sharma',
+      weekday: weekday,
+      startsOn: march5,
+      pricePaise: 9000,
+    );
+    await prices.savePrices([onDay('usual', null)]);
+    await prices.savePrices([onDay('mon', 1), onDay('tue', 2)]);
+    await prices.savePrices([onDay('wed', 3)]);
+    expect((await prices.watchPrices('me').first).map((price) => price.id), {
+      'usual',
+      'wed',
+    });
+
+    // The same menu from another date.
+    await prices.savePrices(
+      [onDay('wed2', 3).copyWith(startsOn: january)],
+      removed: ['wed'],
+    );
+    expect((await prices.watchPrices('me').first).map((price) => price.id), {
+      'usual',
+      'wed2',
+    });
   });
 
   group('fixed amounts', () {

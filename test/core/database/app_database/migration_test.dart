@@ -93,6 +93,24 @@ void main() {
     expect(change.isCharged, isFalse);
   });
 
+  test(
+    'version 5 keeps its prices, for every day and without an end',
+    () async {
+      final database = await openFrom(5, [
+        version2Rows.first,
+        'INSERT INTO vendor_prices (id, vendor_id, starts_on, price_paise) '
+            "VALUES ('p', 'sharma', '2026-12-30', 8000)",
+      ]);
+
+      final price = await database.select(database.vendorPrices).getSingle();
+      expect(price.pricePaise, 8000);
+      expect(price.startsOn, DateTime.utc(2026, 12, 30));
+      expect(price.weekday, isNull);
+      expect(price.endsOn, isNull);
+      expect(price.dish, isNull);
+    },
+  );
+
   test('an upgrade that fails changes nothing', () async {
     final schema = await verifier.schemaAt(3);
     version2Rows.forEach(schema.rawDatabase.execute);

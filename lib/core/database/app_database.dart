@@ -40,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'meal_mark'));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -82,6 +82,12 @@ class AppDatabase extends _$AppDatabase {
       await migrator.createTable(schema.vendorPrices);
       await migrator.createTable(schema.paymentTerms);
       await migrator.createTable(schema.vendorEntries);
+    },
+    from5To6: (migrator, schema) async {
+      final Schema6(:vendorPrices) = schema;
+      await migrator.addColumn(vendorPrices, vendorPrices.weekday);
+      await migrator.addColumn(vendorPrices, vendorPrices.endsOn);
+      await migrator.addColumn(vendorPrices, vendorPrices.dish);
     },
   );
 }

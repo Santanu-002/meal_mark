@@ -5,10 +5,16 @@ import 'package:dartx/dartx.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
+import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/meals/domain/price_list.dart';
 import 'package:meal_mark/features/payments/domain/account.dart';
+import 'package:meal_mark/features/payments/domain/bill.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
+
+/// What other prices change about [meals] that are marked already: they cost
+/// [paise] more, or less if below zero.
+typedef PriceEffect = ({int meals, int paise, bool changesEarlierBill});
 
 /// Works out where the user stands with a vendor. None of it is saved, so it
 /// is right again as soon as a mark, price or payment changes.
@@ -24,10 +30,11 @@ class Ledger {
          for (final entry in entries)
            if (entry.vendorId == terms.vendorId) entry,
        ],
-       _meals = [
+       _marks = [
          for (final mark in marks)
            if (mark.vendorId == terms.vendorId &&
-               _isCounted(mark) &&
+               (mark.status == MarkStatus.eaten ||
+                   mark.status == MarkStatus.skipped) &&
                !mark.date.isBefore(terms.countFrom) &&
                !mark.date.isAfter(today))
              mark,
@@ -38,7 +45,12 @@ class Ledger {
   final DateTime today;
   final DateRange? _bill;
   final List<VendorEntry> _entries;
-  final List<MealMark> _meals;
+
+  /// The meals that were eaten or skipped.
+  final List<MealMark> _marks;
+
+  /// Those to pay for.
+  Iterable<MealMark> get _meals => _marks.where(_isCounted);
 
   Account get account {
     final bill = _bill;
@@ -62,6 +74,56 @@ class Ledger {
           ? 0
           : _sum(billed.where((charge) => !charge.date.isBefore(bill.from))),
       unpricedMeals: _meals.count((mark) => _costOf(mark) == null),
+    );
+  }
+
+  /// Every bill until today, newest first. Without bills, a month each.
+  List<Bill> get bills {
+    final lines = <BillLine>[
+      for (final entry in _entries) EntryLine(entry),
+      for (final mark in _marks)
+        MealLine(
+          mark,
+          paise: _isCounted(mark) ? _costOf(mark) : 0,
+          dish: _priceOf(mark, prices)?.dish,
+        ),
+    ].sortedBy((line) => line.date);
+    final first = lines.firstOrNull?.date ?? today;
+    final byBill = lines.groupBy((line) => _datesOf(line.date));
+
+    final bills = <Bill>[];
+    var dates = _datesOf(
+      first.isBefore(terms.countFrom) ? first : terms.countFrom,
+    );
+    while (!dates.from.isAfter(today)) {
+      bills.add(
+        Bill(
+          dates: dates,
+          opening: bills.lastOrNull?.closing ?? 0,
+          lines: byBill[dates] ?? const [],
+        ),
+      );
+      dates = _datesOf(dates.to.plusDays(1));
+    }
+    return bills.reversed.toList();
+  }
+
+  DateRange _datesOf(DateTime date) => terms.billOf(date) ?? date.wholeMonth;
+
+  /// What changes for the meals so far if [other] are the prices.
+  PriceEffect effectOf(PriceList other) {
+    final changed = [
+      for (final mark in _meals)
+        if (_costOf(mark, other) != _costOf(mark)) mark,
+    ];
+    final bill = _bill;
+    return (
+      meals: changed.length,
+      paise: changed.sumBy(
+        (mark) => (_costOf(mark, other) ?? 0) - (_costOf(mark) ?? 0),
+      ),
+      changesEarlierBill:
+          bill != null && changed.any((mark) => mark.date.isBefore(bill.from)),
     );
   }
 
@@ -105,10 +167,8 @@ class Ledger {
   }
 
   /// Null if the price is not known.
-  int? _costOf(MealMark mark) {
-    final usual = prices
-        .find(vendorId: terms.vendorId, mealId: mark.mealId, date: mark.date)
-        ?.pricePaise;
+  int? _costOf(MealMark mark, [PriceList? other]) {
+    final usual = _priceOf(mark, other ?? prices)?.pricePaise;
     // With a fixed amount, no plate costs extra.
     final price = usual == 0 ? 0 : mark.pricePaise ?? usual;
     return price == null
@@ -116,12 +176,17 @@ class Ledger {
         : (price * mark.halfPlates / Meal.onePlate).round();
   }
 
+  VendorPrice? _priceOf(MealMark mark, PriceList prices) => prices.find(
+    vendorId: terms.vendorId,
+    mealId: mark.mealId,
+    date: mark.date,
+  );
+
   Iterable<VendorEntry> _entriesOf(Set<EntryKind> kinds) =>
       _entries.where((entry) => kinds.contains(entry.kind));
 
   static bool _isCounted(MealMark mark) =>
-      mark.status == MarkStatus.eaten ||
-      mark.status == MarkStatus.skipped && mark.isCharged;
+      mark.status == MarkStatus.eaten || mark.isCharged;
 
   static int _sum(Iterable<Charge> charges) =>
       charges.sumBy((charge) => charge.paise);

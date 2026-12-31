@@ -28,43 +28,65 @@ class PriceLocalDataSource {
             ],
           );
 
-  /// Takes the place of another price for the same meals and date.
-  Future<void> savePrice(VendorPrice price) => _db.transaction(() async {
-    await (_db.delete(_db.vendorPrices)..where(
-          (row) =>
-              row.vendorId.equals(price.vendorId) &
-              row.mealId.equalsNullable(price.mealId) &
-              row.startsOn.equalsValue(price.startsOn),
-        ))
-        .go();
-    await _db
-        .into(_db.vendorPrices)
-        .insertOnConflictUpdate(
-          VendorPriceRow(
-            id: price.id,
-            vendorId: price.vendorId,
-            mealId: price.mealId,
-            startsOn: price.startsOn,
-            pricePaise: price.pricePaise,
-            // A row alone would skip the empty values instead of saving them.
-          ).toCompanion(false),
-        );
+  /// Adds [prices] in place of those with an ID in [removed], and of others
+  /// that they replace.
+  Future<void> savePrices(
+    Iterable<VendorPrice> prices, {
+    Iterable<String> removed = const [],
+  }) => _db.transaction(() async {
+    await (_db.delete(
+      _db.vendorPrices,
+    )..where((row) => row.id.isIn(removed))).go();
+    for (final price in prices) {
+      await (_db.delete(
+        _db.vendorPrices,
+      )..where((row) => _isReplaced(row, price))).go();
+    }
+    for (final price in prices) {
+      await _db.into(_db.vendorPrices).insertOnConflictUpdate(_toRow(price));
+    }
   });
 
-  /// Removes what [vendorId] charges from a date on, or all of it.
-  Future<void> removePricesOf(String vendorId, {DateTime? from}) =>
-      (_db.delete(_db.vendorPrices)..where((row) {
-            final isTheirs = row.vendorId.equals(vendorId);
-            return from == null
-                ? isTheirs
-                : isTheirs &
-                      row.startsOn.isBiggerOrEqual(Variable(from.isoDate));
-          }))
-          .go();
+  /// The same rule as [VendorPrice.replaces].
+  Expression<bool> _isReplaced($VendorPricesTable row, VendorPrice price) =>
+      row.vendorId.equals(price.vendorId) &
+      row.mealId.equalsNullable(price.mealId) &
+      row.startsOn.equalsValue(price.startsOn) &
+      row.weekday.isNotNull().equals(price.isOnMenu);
 
-  Future<void> removePrice(String priceId) => (_db.delete(
+  /// Ends everything that [vendorId] charges before [date].
+  Future<void> endPricesOf(String vendorId, DateTime date) =>
+      _db.transaction(() async {
+        final day = Variable(date.isoDate);
+        await (_db.delete(_db.vendorPrices)..where(
+              (row) =>
+                  row.vendorId.equals(vendorId) &
+                  row.startsOn.isBiggerOrEqual(day),
+            ))
+            .go();
+        await (_db.update(_db.vendorPrices)..where(
+              (row) =>
+                  row.vendorId.equals(vendorId) &
+                  (row.endsOn.isNull() | row.endsOn.isBiggerOrEqual(day)),
+            ))
+            .write(VendorPricesCompanion(endsOn: Value(date.plusDays(-1))));
+      });
+
+  Future<void> removePricesOf(String vendorId) => (_db.delete(
     _db.vendorPrices,
-  )..where((row) => row.id.equals(priceId))).go();
+  )..where((row) => row.vendorId.equals(vendorId))).go();
+
+  static VendorPricesCompanion _toRow(VendorPrice price) => VendorPriceRow(
+    id: price.id,
+    vendorId: price.vendorId,
+    mealId: price.mealId,
+    weekday: price.weekday,
+    startsOn: price.startsOn,
+    endsOn: price.endsOn,
+    pricePaise: price.pricePaise,
+    dish: price.dish,
+    // A row alone would skip the empty values instead of saving them.
+  ).toCompanion(false);
 }
 
 extension on VendorPriceRow {
@@ -72,7 +94,10 @@ extension on VendorPriceRow {
     id: id,
     vendorId: vendorId,
     mealId: mealId,
+    weekday: weekday,
     startsOn: startsOn,
+    endsOn: endsOn,
     pricePaise: pricePaise,
+    dish: dish,
   );
 }

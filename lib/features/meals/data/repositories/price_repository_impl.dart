@@ -15,10 +15,13 @@ class PriceRepositoryImpl implements PriceRepository {
       _local.watchPrices(ownerId);
 
   @override
-  Future<Result<Unit>> savePrice(VendorPrice price) =>
-      runCatchingUnit(() => _local.savePrice(price));
-
-  @override
-  Future<Result<Unit>> removePrice(String priceId) =>
-      runCatchingUnit(() => _local.removePrice(priceId));
+  Future<Result<Unit>> savePrices(
+    List<VendorPrice> prices, {
+    List<VendorPrice> removed = const [],
+  }) => runCatchingUnit(
+    () => _local.savePrices(
+      prices,
+      removed: [for (final price in removed) price.id],
+    ),
+  );
 }

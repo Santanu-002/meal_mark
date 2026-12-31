@@ -3601,6 +3601,17 @@ class $VendorPricesTable extends VendorPrices
       'REFERENCES meals (id)',
     ),
   );
+  static const VerificationMeta _weekdayMeta = const VerificationMeta(
+    'weekday',
+  );
+  @override
+  late final GeneratedColumn<int> weekday = GeneratedColumn<int>(
+    'weekday',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime, String> startsOn =
       GeneratedColumn<String>(
@@ -3610,6 +3621,24 @@ class $VendorPricesTable extends VendorPrices
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<DateTime>($VendorPricesTable.$converterstartsOn);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime?, String> endsOn =
+      GeneratedColumn<String>(
+        'ends_on',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<DateTime?>($VendorPricesTable.$converterendsOnn);
+  static const VerificationMeta _dishMeta = const VerificationMeta('dish');
+  @override
+  late final GeneratedColumn<String> dish = GeneratedColumn<String>(
+    'dish',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _pricePaiseMeta = const VerificationMeta(
     'pricePaise',
   );
@@ -3626,7 +3655,10 @@ class $VendorPricesTable extends VendorPrices
     id,
     vendorId,
     mealId,
+    weekday,
     startsOn,
+    endsOn,
+    dish,
     pricePaise,
   ];
   @override
@@ -3660,6 +3692,18 @@ class $VendorPricesTable extends VendorPrices
         mealId.isAcceptableOrUnknown(data['meal_id']!, _mealIdMeta),
       );
     }
+    if (data.containsKey('weekday')) {
+      context.handle(
+        _weekdayMeta,
+        weekday.isAcceptableOrUnknown(data['weekday']!, _weekdayMeta),
+      );
+    }
+    if (data.containsKey('dish')) {
+      context.handle(
+        _dishMeta,
+        dish.isAcceptableOrUnknown(data['dish']!, _dishMeta),
+      );
+    }
     if (data.containsKey('price_paise')) {
       context.handle(
         _pricePaiseMeta,
@@ -3689,11 +3733,25 @@ class $VendorPricesTable extends VendorPrices
         DriftSqlType.string,
         data['${effectivePrefix}meal_id'],
       ),
+      weekday: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}weekday'],
+      ),
       startsOn: $VendorPricesTable.$converterstartsOn.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
           data['${effectivePrefix}starts_on'],
         )!,
+      ),
+      endsOn: $VendorPricesTable.$converterendsOnn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}ends_on'],
+        ),
+      ),
+      dish: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dish'],
       ),
       pricePaise: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -3709,6 +3767,10 @@ class $VendorPricesTable extends VendorPrices
 
   static TypeConverter<DateTime, String> $converterstartsOn =
       const DateConverter();
+  static TypeConverter<DateTime, String> $converterendsOn =
+      const DateConverter();
+  static TypeConverter<DateTime?, String?> $converterendsOnn =
+      NullAwareTypeConverter.wrap($converterendsOn);
 }
 
 class VendorPriceRow extends DataClass implements Insertable<VendorPriceRow> {
@@ -3717,13 +3779,25 @@ class VendorPriceRow extends DataClass implements Insertable<VendorPriceRow> {
 
   /// Null for every meal without its own price.
   final String? mealId;
+
+  /// From 1 for Monday. Null for every day without its own price.
+  final int? weekday;
   final DateTime startsOn;
+
+  /// The last day it applies, if any.
+  final DateTime? endsOn;
+
+  /// What is served.
+  final String? dish;
   final int pricePaise;
   const VendorPriceRow({
     required this.id,
     required this.vendorId,
     this.mealId,
+    this.weekday,
     required this.startsOn,
+    this.endsOn,
+    this.dish,
     required this.pricePaise,
   });
   @override
@@ -3734,10 +3808,21 @@ class VendorPriceRow extends DataClass implements Insertable<VendorPriceRow> {
     if (!nullToAbsent || mealId != null) {
       map['meal_id'] = Variable<String>(mealId);
     }
+    if (!nullToAbsent || weekday != null) {
+      map['weekday'] = Variable<int>(weekday);
+    }
     {
       map['starts_on'] = Variable<String>(
         $VendorPricesTable.$converterstartsOn.toSql(startsOn),
       );
+    }
+    if (!nullToAbsent || endsOn != null) {
+      map['ends_on'] = Variable<String>(
+        $VendorPricesTable.$converterendsOnn.toSql(endsOn),
+      );
+    }
+    if (!nullToAbsent || dish != null) {
+      map['dish'] = Variable<String>(dish);
     }
     map['price_paise'] = Variable<int>(pricePaise);
     return map;
@@ -3750,7 +3835,14 @@ class VendorPriceRow extends DataClass implements Insertable<VendorPriceRow> {
       mealId: mealId == null && nullToAbsent
           ? const Value.absent()
           : Value(mealId),
+      weekday: weekday == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weekday),
       startsOn: Value(startsOn),
+      endsOn: endsOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endsOn),
+      dish: dish == null && nullToAbsent ? const Value.absent() : Value(dish),
       pricePaise: Value(pricePaise),
     );
   }
@@ -3764,7 +3856,10 @@ class VendorPriceRow extends DataClass implements Insertable<VendorPriceRow> {
       id: serializer.fromJson<String>(json['id']),
       vendorId: serializer.fromJson<String>(json['vendorId']),
       mealId: serializer.fromJson<String?>(json['mealId']),
+      weekday: serializer.fromJson<int?>(json['weekday']),
       startsOn: serializer.fromJson<DateTime>(json['startsOn']),
+      endsOn: serializer.fromJson<DateTime?>(json['endsOn']),
+      dish: serializer.fromJson<String?>(json['dish']),
       pricePaise: serializer.fromJson<int>(json['pricePaise']),
     );
   }
@@ -3775,7 +3870,10 @@ class VendorPriceRow extends DataClass implements Insertable<VendorPriceRow> {
       'id': serializer.toJson<String>(id),
       'vendorId': serializer.toJson<String>(vendorId),
       'mealId': serializer.toJson<String?>(mealId),
+      'weekday': serializer.toJson<int?>(weekday),
       'startsOn': serializer.toJson<DateTime>(startsOn),
+      'endsOn': serializer.toJson<DateTime?>(endsOn),
+      'dish': serializer.toJson<String?>(dish),
       'pricePaise': serializer.toJson<int>(pricePaise),
     };
   }
@@ -3784,13 +3882,19 @@ class VendorPriceRow extends DataClass implements Insertable<VendorPriceRow> {
     String? id,
     String? vendorId,
     Value<String?> mealId = const Value.absent(),
+    Value<int?> weekday = const Value.absent(),
     DateTime? startsOn,
+    Value<DateTime?> endsOn = const Value.absent(),
+    Value<String?> dish = const Value.absent(),
     int? pricePaise,
   }) => VendorPriceRow(
     id: id ?? this.id,
     vendorId: vendorId ?? this.vendorId,
     mealId: mealId.present ? mealId.value : this.mealId,
+    weekday: weekday.present ? weekday.value : this.weekday,
     startsOn: startsOn ?? this.startsOn,
+    endsOn: endsOn.present ? endsOn.value : this.endsOn,
+    dish: dish.present ? dish.value : this.dish,
     pricePaise: pricePaise ?? this.pricePaise,
   );
   VendorPriceRow copyWithCompanion(VendorPricesCompanion data) {
@@ -3798,7 +3902,10 @@ class VendorPriceRow extends DataClass implements Insertable<VendorPriceRow> {
       id: data.id.present ? data.id.value : this.id,
       vendorId: data.vendorId.present ? data.vendorId.value : this.vendorId,
       mealId: data.mealId.present ? data.mealId.value : this.mealId,
+      weekday: data.weekday.present ? data.weekday.value : this.weekday,
       startsOn: data.startsOn.present ? data.startsOn.value : this.startsOn,
+      endsOn: data.endsOn.present ? data.endsOn.value : this.endsOn,
+      dish: data.dish.present ? data.dish.value : this.dish,
       pricePaise: data.pricePaise.present
           ? data.pricePaise.value
           : this.pricePaise,
@@ -3811,14 +3918,26 @@ class VendorPriceRow extends DataClass implements Insertable<VendorPriceRow> {
           ..write('id: $id, ')
           ..write('vendorId: $vendorId, ')
           ..write('mealId: $mealId, ')
+          ..write('weekday: $weekday, ')
           ..write('startsOn: $startsOn, ')
+          ..write('endsOn: $endsOn, ')
+          ..write('dish: $dish, ')
           ..write('pricePaise: $pricePaise')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, vendorId, mealId, startsOn, pricePaise);
+  int get hashCode => Object.hash(
+    id,
+    vendorId,
+    mealId,
+    weekday,
+    startsOn,
+    endsOn,
+    dish,
+    pricePaise,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3826,7 +3945,10 @@ class VendorPriceRow extends DataClass implements Insertable<VendorPriceRow> {
           other.id == this.id &&
           other.vendorId == this.vendorId &&
           other.mealId == this.mealId &&
+          other.weekday == this.weekday &&
           other.startsOn == this.startsOn &&
+          other.endsOn == this.endsOn &&
+          other.dish == this.dish &&
           other.pricePaise == this.pricePaise);
 }
 
@@ -3834,14 +3956,20 @@ class VendorPricesCompanion extends UpdateCompanion<VendorPriceRow> {
   final Value<String> id;
   final Value<String> vendorId;
   final Value<String?> mealId;
+  final Value<int?> weekday;
   final Value<DateTime> startsOn;
+  final Value<DateTime?> endsOn;
+  final Value<String?> dish;
   final Value<int> pricePaise;
   final Value<int> rowid;
   const VendorPricesCompanion({
     this.id = const Value.absent(),
     this.vendorId = const Value.absent(),
     this.mealId = const Value.absent(),
+    this.weekday = const Value.absent(),
     this.startsOn = const Value.absent(),
+    this.endsOn = const Value.absent(),
+    this.dish = const Value.absent(),
     this.pricePaise = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3849,7 +3977,10 @@ class VendorPricesCompanion extends UpdateCompanion<VendorPriceRow> {
     required String id,
     required String vendorId,
     this.mealId = const Value.absent(),
+    this.weekday = const Value.absent(),
     required DateTime startsOn,
+    this.endsOn = const Value.absent(),
+    this.dish = const Value.absent(),
     required int pricePaise,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3860,7 +3991,10 @@ class VendorPricesCompanion extends UpdateCompanion<VendorPriceRow> {
     Expression<String>? id,
     Expression<String>? vendorId,
     Expression<String>? mealId,
+    Expression<int>? weekday,
     Expression<String>? startsOn,
+    Expression<String>? endsOn,
+    Expression<String>? dish,
     Expression<int>? pricePaise,
     Expression<int>? rowid,
   }) {
@@ -3868,7 +4002,10 @@ class VendorPricesCompanion extends UpdateCompanion<VendorPriceRow> {
       if (id != null) 'id': id,
       if (vendorId != null) 'vendor_id': vendorId,
       if (mealId != null) 'meal_id': mealId,
+      if (weekday != null) 'weekday': weekday,
       if (startsOn != null) 'starts_on': startsOn,
+      if (endsOn != null) 'ends_on': endsOn,
+      if (dish != null) 'dish': dish,
       if (pricePaise != null) 'price_paise': pricePaise,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3878,7 +4015,10 @@ class VendorPricesCompanion extends UpdateCompanion<VendorPriceRow> {
     Value<String>? id,
     Value<String>? vendorId,
     Value<String?>? mealId,
+    Value<int?>? weekday,
     Value<DateTime>? startsOn,
+    Value<DateTime?>? endsOn,
+    Value<String?>? dish,
     Value<int>? pricePaise,
     Value<int>? rowid,
   }) {
@@ -3886,7 +4026,10 @@ class VendorPricesCompanion extends UpdateCompanion<VendorPriceRow> {
       id: id ?? this.id,
       vendorId: vendorId ?? this.vendorId,
       mealId: mealId ?? this.mealId,
+      weekday: weekday ?? this.weekday,
       startsOn: startsOn ?? this.startsOn,
+      endsOn: endsOn ?? this.endsOn,
+      dish: dish ?? this.dish,
       pricePaise: pricePaise ?? this.pricePaise,
       rowid: rowid ?? this.rowid,
     );
@@ -3904,10 +4047,21 @@ class VendorPricesCompanion extends UpdateCompanion<VendorPriceRow> {
     if (mealId.present) {
       map['meal_id'] = Variable<String>(mealId.value);
     }
+    if (weekday.present) {
+      map['weekday'] = Variable<int>(weekday.value);
+    }
     if (startsOn.present) {
       map['starts_on'] = Variable<String>(
         $VendorPricesTable.$converterstartsOn.toSql(startsOn.value),
       );
+    }
+    if (endsOn.present) {
+      map['ends_on'] = Variable<String>(
+        $VendorPricesTable.$converterendsOnn.toSql(endsOn.value),
+      );
+    }
+    if (dish.present) {
+      map['dish'] = Variable<String>(dish.value);
     }
     if (pricePaise.present) {
       map['price_paise'] = Variable<int>(pricePaise.value);
@@ -3924,7 +4078,10 @@ class VendorPricesCompanion extends UpdateCompanion<VendorPriceRow> {
           ..write('id: $id, ')
           ..write('vendorId: $vendorId, ')
           ..write('mealId: $mealId, ')
+          ..write('weekday: $weekday, ')
           ..write('startsOn: $startsOn, ')
+          ..write('endsOn: $endsOn, ')
+          ..write('dish: $dish, ')
           ..write('pricePaise: $pricePaise, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -8751,7 +8908,10 @@ typedef $$VendorPricesTableCreateCompanionBuilder =
       required String id,
       required String vendorId,
       Value<String?> mealId,
+      Value<int?> weekday,
       required DateTime startsOn,
+      Value<DateTime?> endsOn,
+      Value<String?> dish,
       required int pricePaise,
       Value<int> rowid,
     });
@@ -8760,7 +8920,10 @@ typedef $$VendorPricesTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> vendorId,
       Value<String?> mealId,
+      Value<int?> weekday,
       Value<DateTime> startsOn,
+      Value<DateTime?> endsOn,
+      Value<String?> dish,
       Value<int> pricePaise,
       Value<int> rowid,
     });
@@ -8818,11 +8981,27 @@ class $$VendorPricesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get weekday => $composableBuilder(
+    column: $table.weekday,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnWithTypeConverterFilters<DateTime, DateTime, String> get startsOn =>
       $composableBuilder(
         column: $table.startsOn,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnWithTypeConverterFilters<DateTime?, DateTime, String> get endsOn =>
+      $composableBuilder(
+        column: $table.endsOn,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get dish => $composableBuilder(
+    column: $table.dish,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get pricePaise => $composableBuilder(
     column: $table.pricePaise,
@@ -8890,8 +9069,23 @@ class $$VendorPricesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get weekday => $composableBuilder(
+    column: $table.weekday,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get startsOn => $composableBuilder(
     column: $table.startsOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endsOn => $composableBuilder(
+    column: $table.endsOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dish => $composableBuilder(
+    column: $table.dish,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8959,8 +9153,17 @@ class $$VendorPricesTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<int> get weekday =>
+      $composableBuilder(column: $table.weekday, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<DateTime, String> get startsOn =>
       $composableBuilder(column: $table.startsOn, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime?, String> get endsOn =>
+      $composableBuilder(column: $table.endsOn, builder: (column) => column);
+
+  GeneratedColumn<String> get dish =>
+      $composableBuilder(column: $table.dish, builder: (column) => column);
 
   GeneratedColumn<int> get pricePaise => $composableBuilder(
     column: $table.pricePaise,
@@ -9045,14 +9248,20 @@ class $$VendorPricesTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> vendorId = const Value.absent(),
                 Value<String?> mealId = const Value.absent(),
+                Value<int?> weekday = const Value.absent(),
                 Value<DateTime> startsOn = const Value.absent(),
+                Value<DateTime?> endsOn = const Value.absent(),
+                Value<String?> dish = const Value.absent(),
                 Value<int> pricePaise = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VendorPricesCompanion(
                 id: id,
                 vendorId: vendorId,
                 mealId: mealId,
+                weekday: weekday,
                 startsOn: startsOn,
+                endsOn: endsOn,
+                dish: dish,
                 pricePaise: pricePaise,
                 rowid: rowid,
               ),
@@ -9061,14 +9270,20 @@ class $$VendorPricesTableTableManager
                 required String id,
                 required String vendorId,
                 Value<String?> mealId = const Value.absent(),
+                Value<int?> weekday = const Value.absent(),
                 required DateTime startsOn,
+                Value<DateTime?> endsOn = const Value.absent(),
+                Value<String?> dish = const Value.absent(),
                 required int pricePaise,
                 Value<int> rowid = const Value.absent(),
               }) => VendorPricesCompanion.insert(
                 id: id,
                 vendorId: vendorId,
                 mealId: mealId,
+                weekday: weekday,
                 startsOn: startsOn,
+                endsOn: endsOn,
+                dish: dish,
                 pricePaise: pricePaise,
                 rowid: rowid,
               ),

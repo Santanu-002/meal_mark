@@ -133,12 +133,8 @@ abstract class PaymentSetup with _$PaymentSetup {
 
   /// Changes [terms] to these answers. The running bill of a fixed amount stays
   /// as it was, and a new fixed amount starts with a whole bill, so that no
-  /// date is charged twice. The meals in [pricedMealIds] had their own price.
-  TermsChange changing(
-    PaymentTerms terms,
-    DateTime today, {
-    Iterable<String> pricedMealIds = const [],
-  }) {
+  /// date is charged twice.
+  TermsChange changing(PaymentTerms terms, DateTime today) {
     final changed = _on(terms);
     final isUnaffected = !isFixed && terms.charging != Charging.fixed;
     if (changed == terms || isUnaffected) return TermsChange(terms: changed);
@@ -150,9 +146,7 @@ abstract class PaymentSetup with _$PaymentSetup {
       terms: changed.copyWith(fixedFrom: startsOn),
       startsOn: startsOn,
       lastBill: running == null ? null : terms.fixedEntryOf(running),
-      prices: charging == terms.charging
-          ? null
-          : pricesFrom(startsOn, mealIds: pricedMealIds),
+      prices: charging == terms.charging ? null : pricesFrom(startsOn),
     );
   }
 
@@ -165,21 +159,15 @@ abstract class PaymentSetup with _$PaymentSetup {
     cycleDays: cycleDays,
   );
 
-  /// The price of a plate from [date] on, also for the meals in [mealIds],
-  /// which had their own. With a fixed amount, plates are free.
-  List<VendorPrice> pricesFrom(
-    DateTime date, {
-    Iterable<String> mealIds = const [],
-  }) => [
+  /// The price of a plate from [date] on. With a fixed amount, plates are free.
+  List<VendorPrice> pricesFrom(DateTime date) => [
     if (isFixed ? 0 : pricePaise case final platePaise?)
-      for (final mealId in {null, ...mealIds})
-        VendorPrice(
-          id: const Uuid().v4(),
-          vendorId: vendorId,
-          mealId: mealId,
-          startsOn: date,
-          pricePaise: platePaise,
-        ),
+      VendorPrice(
+        id: const Uuid().v4(),
+        vendorId: vendorId,
+        startsOn: date,
+        pricePaise: platePaise,
+      ),
   ];
 
   /// What was paid or owed before.

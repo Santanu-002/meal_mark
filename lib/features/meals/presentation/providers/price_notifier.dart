@@ -15,9 +15,15 @@ class PriceNotifier extends AsyncNotifier<void> with ActionRunner {
   @override
   FutureOr<void> build() {}
 
-  Future<bool> save(VendorPrice price) =>
-      run(() => ref.read(priceRepositoryProvider).savePrice(price));
+  /// Adds [prices], such as a menu, in place of [removed].
+  Future<bool> save(
+    List<VendorPrice> prices, {
+    List<VendorPrice> removed = const [],
+  }) => run(
+    () =>
+        ref.read(priceRepositoryProvider).savePrices(prices, removed: removed),
+  );
 
-  Future<bool> remove(String priceId) =>
-      run(() => ref.read(priceRepositoryProvider).removePrice(priceId));
+  Future<bool> remove(List<VendorPrice> prices) =>
+      save(const [], removed: prices);
 }

@@ -19,7 +19,8 @@ abstract final class PaymentsStrings {
   static const justMeals = 'Just track meals';
 
   static const charging = 'How do they charge?';
-  static const platePriceHelp = 'Leave empty if you don’t know it yet';
+  static const platePriceHelp =
+      'Leave empty if you don’t know it yet, or if it changes by day';
   static const billAmount = 'Amount of each bill';
 
   static const cycle = 'How often do you settle up?';

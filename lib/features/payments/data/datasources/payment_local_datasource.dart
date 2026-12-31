@@ -50,9 +50,7 @@ class PaymentLocalDataSource {
     for (final terms in terms) {
       await _saveTerms(terms);
     }
-    for (final price in prices) {
-      await PriceLocalDataSource(_db).savePrice(price);
-    }
+    await PriceLocalDataSource(_db).savePrices(prices);
     for (final entry in entries) {
       await _db.into(_db.vendorEntries).insertOnConflictUpdate(_toRow(entry));
     }
@@ -61,8 +59,7 @@ class PaymentLocalDataSource {
   Future<void> change(TermsChange change) => _db.transaction(() async {
     final TermsChange(:terms, :prices, :startsOn) = change;
     if (prices != null) {
-      await PriceLocalDataSource(_db)
-          .removePricesOf(terms.vendorId, from: startsOn);
+      await PriceLocalDataSource(_db).endPricesOf(terms.vendorId, startsOn!);
     }
     await save(
       terms: [terms],

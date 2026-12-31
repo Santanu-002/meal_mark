@@ -18,7 +18,7 @@ abstract class TermsChange with _$TermsChange {
     /// The fixed amount of the running bill, if it was not charged yet.
     VendorEntry? lastBill,
 
-    /// These replace the prices from [startsOn] on. Null keeps those.
+    /// All earlier prices end when these start. Null keeps them.
     List<VendorPrice>? prices,
   }) = _TermsChange;
 }

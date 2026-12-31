@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:meal_mark/core/common/mixins/action_runner.dart';
-import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
@@ -35,22 +34,9 @@ class PaymentNotifier extends AsyncNotifier<void> with ActionRunner {
 
   /// Earlier meals keep their prices.
   Future<bool> change(PaymentTerms terms, PaymentSetup setup) {
-    final prices = ref.read(vendorPricesProvider).value ?? const [];
-    final change = setup.changing(
-      terms,
-      ref.read(todayProvider),
-      pricedMealIds: _mealsOf(terms, prices),
-    );
+    final change = setup.changing(terms, ref.read(todayProvider));
     return run(() => _repository.change(change));
   }
-
-  static Iterable<String> _mealsOf(
-    PaymentTerms terms,
-    List<VendorPrice> prices,
-  ) => [
-    for (final price in prices)
-      if (price.vendorId == terms.vendorId) ?price.mealId,
-  ];
 
   Future<bool> stop(String vendorId) =>
       run(() => _repository.removeTerms(vendorId));

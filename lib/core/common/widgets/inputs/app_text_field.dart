@@ -11,6 +11,7 @@ class AppTextField extends StatelessWidget {
   const AppTextField({
     this.label,
     this.controller,
+    this.initialValue,
     this.hint,
     this.helper,
     this.errorText,
@@ -35,6 +36,9 @@ class AppTextField extends StatelessWidget {
   /// Stays above the field.
   final String? label;
   final TextEditingController? controller;
+
+  /// For a field without a [controller].
+  final String? initialValue;
   final String? hint;
   final String? helper;
 
@@ -74,6 +78,7 @@ class AppTextField extends StatelessWidget {
     final label = this.label;
     final field = TextFormField(
       controller: controller,
+      initialValue: initialValue,
       enabled: isEnabled,
       autofocus: autofocus,
       maxLength: maxLength,
