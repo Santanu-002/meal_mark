@@ -213,7 +213,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   `context.showSnackBar(message, type: ...)`.
 - While data loads, `AsyncView` shimmers as a `ListSkeleton`. Pass `loading:` where the content has another
   shape, built from `AppSkeleton`. Use `AppSkeleton.partial` to show what is known, such as dates, and wrap only
-  what is not in `Skeleton.replace` with a `Bone`. A shimmer never has colors of its own.
+  what is not in `Skeleton.replace` with a `Bone`. A shimmer never has colors of its own. One line of text that
+  loads by itself is a `LoadingText`, never an empty text or a guess.
 - The settings show one `SettingsBanner` at a time, which `settingsBannerProvider` picks. For another offer, add a
   value there. `BannerClosing` decides when a closed one comes back.
 - Finish startup work in `AppBootstrap` behind the native splash, not on a loading screen. What home needs goes
