@@ -5,6 +5,7 @@ abstract final class AppStrings {
   static const notificationChannel = 'Meal updates';
   static const tryAgain = 'Try again';
   static const cancel = 'Cancel';
+  static const close = 'Close';
   static const select = 'Select';
   static const clear = 'Clear';
   static const save = 'Save';
