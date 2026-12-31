@@ -32,6 +32,7 @@ import 'package:meal_mark/features/profile/domain/repositories/profile_repositor
 import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 import 'package:meal_mark/features/survey/data/models/survey_draft_model.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/menu_sheet.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
@@ -790,6 +791,76 @@ void main() {
       await tester.tapAt(const Offset(20, 20));
       await tester.pumpAndSettle();
       expect(find.text('₹200 due · ₹95.50 on this bill'), findsOneWidget);
+    });
+
+    testWidgets('follow a weekly menu, and say what a late price changes', (
+      tester,
+    ) async {
+      await addPaidLunch(tester);
+      await goHome(tester);
+      await tester.tap(find.byTooltip('Eaten'));
+      await tester.pumpAndSettle();
+      await tapText(tester, '₹200 due · ₹80 on this bill');
+
+      Future<void> startToday() async {
+        await tester.tap(
+          find.byIcon(Icons.calendar_month_rounded).hitTestable().first,
+        );
+        await tester.pumpAndSettle();
+        await tapText(tester, 'OK');
+      }
+
+      await tapText(tester, 'Add a menu');
+      await startToday();
+      await tapText(tester, 'Save');
+      expect(find.text('Enter the price of at least one day'), findsOneWidget);
+      final day = DateTime.now().weekday - 1;
+      final fields = find.descendant(
+        of: find.byType(MenuSheet),
+        matching: find.byType(TextFormField),
+      );
+      await tester.ensureVisible(fields.at(day * 2));
+      await tester.enterText(fields.at(day * 2), 'Rajma rice');
+      await tester.enterText(fields.at(day * 2 + 1), '100');
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('This changes 1 meal you already had: ₹20 more'),
+        findsOneWidget,
+      );
+      await tapText(tester, 'Save');
+      expect(find.textContaining('1 day · From'), findsOneWidget);
+      await goHome(tester);
+      expect(find.text('₹200 due · ₹100 on this bill'), findsOneWidget);
+      expect(find.textContaining('Rajma rice'), findsOneWidget);
+    });
+
+    testWidgets('have bills that can match the total of the provider', (
+      tester,
+    ) async {
+      await addPaidLunch(tester);
+      await goHome(tester);
+      await tester.tap(find.byTooltip('Eaten'));
+      await tester.pumpAndSettle();
+      await tapText(tester, '₹200 due · ₹80 on this bill');
+      await tapText(tester, 'Bills');
+      await tapText(tester, '1 meal · ₹280 due');
+      expect(find.text('So far'), findsOneWidget);
+      expect(find.text('Old dues'), findsWidgets);
+
+      await tapText(tester, 'Their total is different');
+      await tester.enterText(field('Amount'), '300');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('A charge of ₹20 will be'), findsOneWidget);
+      await tapText(tester, 'Save');
+      expect(find.text('₹300 due'), findsOneWidget);
+      expect(find.textContaining('To match their total'), findsOneWidget);
+
+      // A line opens the meal, to correct it.
+      await tapText(tester, 'Lunch');
+      await tapText(tester, 'Skipped');
+      await tester.tapAt(const Offset(20, 20));
+      await tester.pumpAndSettle();
+      expect(find.text('₹220 due'), findsOneWidget);
     });
 
     testWidgets('can be changed, and stopped', (tester) async {

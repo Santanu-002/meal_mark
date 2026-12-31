@@ -14,7 +14,9 @@ import 'package:meal_mark/features/meals/presentation/screens/vendor_screen.dart
 import 'package:meal_mark/features/meals/presentation/screens/vendors_screen.dart';
 import 'package:meal_mark/features/onboarding/presentation/screens/registration_screen.dart';
 import 'package:meal_mark/features/onboarding/presentation/screens/welcome_screen.dart';
+import 'package:meal_mark/features/payments/presentation/screens/bill_screen.dart';
 import 'package:meal_mark/features/payments/presentation/screens/vendor_account_screen.dart';
+import 'package:meal_mark/features/payments/presentation/screens/vendor_bills_screen.dart';
 import 'package:meal_mark/features/payments/presentation/screens/vendor_payment_screen.dart';
 import 'package:meal_mark/features/survey/presentation/screens/survey_payment_screen.dart';
 import 'package:meal_mark/features/survey/presentation/screens/survey_screen.dart';
@@ -29,9 +31,7 @@ final appRoutes = [
   GoRoute(
     path: AppRoute.day.path,
     name: AppRoute.day.name,
-    builder: (_, state) => DayScreen(
-      date: parseIsoDate(state.pathParameters[AppRoute.dateParameter]!),
-    ),
+    builder: (_, state) => DayScreen(date: _dateOf(state)),
   ),
   GoRoute(
     path: AppRoute.settings.path,
@@ -67,7 +67,27 @@ final appRoutes = [
       onEdit: (vendor) => _openVendor(context, AppRoute.vendor, vendor),
       onEditTerms: (vendor) =>
           _openVendor(context, AppRoute.vendorPayment, vendor),
+      onOpenBills: (vendor) =>
+          _openVendor(context, AppRoute.vendorBills, vendor),
     ),
+  ),
+  GoRoute(
+    path: AppRoute.vendorBills.path,
+    name: AppRoute.vendorBills.name,
+    builder: (context, state) => VendorBillsScreen(
+      vendorId: _vendorIdOf(state),
+      onOpen: (bill) => context.pushNamed(
+        AppRoute.bill.name,
+        pathParameters: {AppRoute.dateParameter: bill.dates.from.isoDate},
+        queryParameters: state.uri.queryParameters,
+      ),
+    ),
+  ),
+  GoRoute(
+    path: AppRoute.bill.path,
+    name: AppRoute.bill.name,
+    builder: (_, state) =>
+        BillScreen(vendorId: _vendorIdOf(state), date: _dateOf(state)),
   ),
   GoRoute(
     path: AppRoute.vendorPayment.path,
@@ -118,6 +138,9 @@ final appRoutes = [
 
 String? _vendorIdOf(GoRouterState state) =>
     state.uri.queryParameters[AppRoute.idParameter];
+
+DateTime _dateOf(GoRouterState state) =>
+    parseIsoDate(state.pathParameters[AppRoute.dateParameter]!);
 
 void _openVendor(BuildContext context, AppRoute route, Vendor? vendor) =>
     context.pushNamed(

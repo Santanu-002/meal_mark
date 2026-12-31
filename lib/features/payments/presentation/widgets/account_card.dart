@@ -6,6 +6,8 @@ import 'package:meal_mark/core/extensions/money_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/account.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/amount_row.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/date_range.dart';
 
 /// What is due to a vendor, and what was paid ahead.
 class AccountCard extends StatelessWidget {
@@ -40,15 +42,16 @@ class AccountCard extends StatelessWidget {
               style: context.textTheme.headlineMedium,
             ),
           if (bill != null)
-            _AmountRow(
+            AmountRow(
               label: PaymentsStrings.thisBill,
-              detail:
-                  '${localizations.formatShortMonthDay(bill.from)} – '
-                  '${localizations.formatShortMonthDay(bill.to)}',
-              paise: account.billTotal,
+              detail: localizations.formatRange(bill),
+              amount: account.billTotal.asRupees,
             ),
           if (advance > 0)
-            _AmountRow(label: PaymentsStrings.paidAhead, paise: advance),
+            AmountRow(
+              label: PaymentsStrings.paidAhead,
+              amount: advance.asRupees,
+            ),
           if (unpricedMeals > 0)
             Text(
               PaymentsStrings.unpriced(unpricedMeals),
@@ -58,23 +61,4 @@ class AccountCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _AmountRow extends StatelessWidget {
-  const _AmountRow({required this.label, required this.paise, this.detail});
-
-  final String label;
-  final String? detail;
-  final int paise;
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Row(
-      spacing: AppSpacing.sm,
-      children: [
-        Expanded(child: Text([label, ?detail].join('\n'))),
-        Text(paise.asRupees, style: context.textTheme.titleMedium),
-      ],
-    ),
-  );
 }

@@ -8,6 +8,8 @@ enum AppRoute {
   vendor('/settings/provider'),
   vendorAccount('/settings/provider/account'),
   vendorPayment('/settings/provider/payment'),
+  vendorBills('/settings/provider/bills'),
+  bill('/settings/provider/bills/:$dateParameter'),
   daysOff('/settings/days-off'),
   calendarSettings('/settings/calendar'),
   welcome('/welcome'),
