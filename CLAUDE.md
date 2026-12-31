@@ -25,7 +25,7 @@ lib/
     common/            AppHaptic, mixins/, and reusable widgets in widgets/<category>/
     config/            Env: build-time settings
     constants/         AppStrings, AppAssets
-    database/          drift AppDatabase, with one file per table in tables/, and converters/
+    database/          drift AppDatabase, with one file per table in tables/, converters/, and the queue in sync/
     di/                providers for services
     error/             AppException, AppFailure, Result
     extensions/        shortcuts for BuildContext, dates, times, money, forms and async values
@@ -50,7 +50,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   `x_local_datasource.dart`. They throw `AppException`. API calls go through `performApiCall` in
   `BaseRemoteDataSource`, with paths from `ApiEndpoints`.
 - **Repositories** wrap calls that can fail in `runCatching`, which returns
-  `Result<T>` (fpdart's `Either<AppFailure, T>`). Use `runCatchingUnit` if they return nothing.
+  `Result<T>` (fpdart's `Either<AppFailure, T>`). Use `runCatchingUnit` if they return nothing. Inside a
+  `runCatching`, or in a provider that loads, `orThrow` gives the value of another result.
 - **Providers:** `x_di_providers.dart` builds the feature's data sources and repository.
   Notifiers hold state. Widgets import the `x_providers.dart` barrel. Notifiers that only run actions
   use the `ActionRunner` mixin.
@@ -63,8 +64,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   signed-out, unregistered and signed-in users may see.
 - **Names:** show `displayName` from `profileProvider`, never the Google name, which only fills in the form
   (`suggestedNameProvider`). Guests have a profile too, only on the device.
-- **Features** depend one way: any may use `auth`, `payments` uses `meals`, `home` and `survey` use both,
-  and `home`, `onboarding` and `survey` use `profile`. Never the reverse.
+- **Features** depend one way: any may use `auth`, `payments` and `sync` use `meals`, `home` and `survey` use all
+  of these, and `home`, `onboarding` and `survey` use `profile`. Never the reverse.
 - **Domain** imports no Flutter, service or data code.
 - **Models** (`data/models/`) handle JSON and convert with `toEntity` and `fromEntity`. Entities have
   no JSON code.
@@ -118,7 +119,28 @@ Service → data source → repository → provider → screen. Each layer uses 
 - `PaymentSetup.changing` alone changes how a vendor is paid. A new way of charging starts where the running
   bill ends, so that no date is charged twice. All earlier prices and menus end then.
 
+## Sync
+
+- Save on the device and nothing else. Triggers note every changed row of `syncTables` in `sync_rows`, in the same
+  transaction, and that wakes `SyncWorker`. Never call the sync after a change, or wait for it.
+- `sync_rows` holds which rows changed, not each change. `SyncRepository.sync` gets what is new, then sends the
+  queue. Both may be repeated or stopped at any time.
+- The server gives every accepted change the account's next `revision`, and decides conflicts by row
+  (`sync_conflicts.py` in the backend). The phone saves whatever it answers.
+- Mark a row as `isAutomatic` if the app made it: what the user did always wins over that.
+- `shouldSync` alone decides whether to sync now, from what is saved at that moment. `nextJobAt` says when Android has
+  to do it without the app (`BackgroundService`, `backgroundEntry`). If the app is still in memory, the job lets
+  the app do it.
+- `accountOpenerProvider` brings the meals back after signing in, before the survey can start. If both the phone
+  and the account have meals, the user chooses, and the others are archived.
+- Rows made on two phones for the same thing need the same ID, such as a fixed amount. Make it from what it is
+  about (uuid v5).
+
 ## Changing saved data
+
+- Change the backend first: its tables have the same columns, and it refuses those it does not know. Give a new
+  column a default there, and deploy that before the app.
+- Add a new table to `syncTables`, after the ones it refers to, or to the phone-only list in `sync_queue_test.dart`.
 
 - After changing a drift table, raise `schemaVersion`, run `dart run drift_dev make-migrations`, and add a
   step to `AppDatabase`. Never edit an earlier step or a file in `drift_schemas/`.
@@ -194,6 +216,8 @@ Service → data source → repository → provider → screen. Each layer uses 
 
 - Use `flutter_test` and `mocktail`. Mock services to test data sources, data sources to test
   repositories, and repositories to test screens. For drift, use an in-memory database instead of a mock.
+- Test whole flows with `TestApp` in `test/app/`: the real app on its own database, with a `FakeSyncServer`.
+- `two_phones_test.dart` also runs against the real backend, as its README says. Do that after changing either side.
 
 ## Git
 
