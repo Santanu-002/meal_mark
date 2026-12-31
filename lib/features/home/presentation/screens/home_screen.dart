@@ -76,8 +76,14 @@ class HomeScreen extends ConsumerWidget {
                 _ => context.pushNamed(AppRoute.vendors.name),
               },
             ),
-          Text(MealsStrings.today, style: context.textTheme.headlineMedium),
-          if (ref.watch(activeVendorsProvider).length > 1) const VendorFilter(),
+          Row(
+            spacing: AppSpacing.md,
+            children: [
+              Text(MealsStrings.today, style: context.textTheme.headlineMedium),
+              if (ref.watch(activeVendorsProvider).length > 1)
+                const Expanded(child: VendorFilter()),
+            ],
+          ),
           if (hasNoMeals)
             AppButton(
               label: MealsStrings.addMeal,

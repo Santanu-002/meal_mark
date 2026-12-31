@@ -1003,6 +1003,34 @@ void main() {
     expect(find.byType(CalendarDay), findsNWidgets(7));
   });
 
+  testWidgets('providers to filter by stay in one row next to today', (
+    tester,
+  ) async {
+    const names = ['Sharma Tiffin', 'Verma Mess', 'Office canteen', 'Gupta'];
+    for (final name in names) {
+      await MealLocalDataSource(database).saveVendor(
+        Guest.id,
+        Vendor(id: name, name: name, color: VendorColor.orange),
+      );
+    }
+    await addMeal(Guest.id, vendorId: names.first);
+    await pumpApp(tester, session: const Guest());
+
+    final today = tester.getCenter(find.text('Today')).dy;
+    for (final name in ['All', ...names]) {
+      final chip = find.widgetWithText(ChoiceChip, name);
+      expect(tester.getCenter(chip).dy, moreOrLessEquals(today, epsilon: 1));
+    }
+
+    expect(find.text('Lunch'), findsOneWidget);
+    final last = find.widgetWithText(ChoiceChip, names.last);
+    await tester.ensureVisible(last);
+    await tester.pumpAndSettle();
+    await tester.tap(last);
+    await tester.pumpAndSettle();
+    expect(find.text('Lunch'), findsNothing);
+  });
+
   testWidgets('the page stays in place when the calendar changes', (
     tester,
   ) async {

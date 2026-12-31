@@ -6,7 +6,8 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 
-/// Shows all meals on home, or only those from one vendor.
+/// Shows all meals on home, or only those from one vendor. One row, which
+/// scrolls sideways.
 class VendorFilter extends ConsumerWidget {
   const VendorFilter({super.key});
 
@@ -16,22 +17,25 @@ class VendorFilter extends ConsumerWidget {
     final selected = ref.watch(vendorFilterProvider);
     final filter = ref.read(vendorFilterProvider.notifier);
 
-    return Wrap(
-      spacing: AppSpacing.sm,
-      children: [
-        AppChoiceChip(
-          label: MealsStrings.allProviders,
-          isSelected: selected == null,
-          onSelected: (_) => filter.show(null),
-        ),
-        for (final vendor in vendors)
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        spacing: AppSpacing.sm,
+        children: [
           AppChoiceChip(
-            label: vendor.name,
-            isSelected: vendor.id == selected,
-            onSelected: (isSelected) =>
-                filter.show(isSelected ? vendor.id : null),
+            label: MealsStrings.allProviders,
+            isSelected: selected == null,
+            onSelected: (_) => filter.show(null),
           ),
-      ],
+          for (final vendor in vendors)
+            AppChoiceChip(
+              label: vendor.name,
+              isSelected: vendor.id == selected,
+              onSelected: (isSelected) =>
+                  filter.show(isSelected ? vendor.id : null),
+            ),
+        ],
+      ),
     );
   }
 }
