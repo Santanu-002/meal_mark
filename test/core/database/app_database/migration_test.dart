@@ -1,0 +1,98 @@
+import 'package:drift/drift.dart' hide isNull;
+import 'package:drift_dev/api/migrations_native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:meal_mark/core/database/app_database.dart';
+
+import 'generated/schema.dart';
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  final verifier = SchemaVerifier(GeneratedHelper());
+
+  /// Opens a database saved by [version] of the app, with [rows] in it.
+  Future<AppDatabase> openFrom(int version, List<String> rows) async {
+    final schema = await verifier.schemaAt(version);
+    rows.forEach(schema.rawDatabase.execute);
+    final database = AppDatabase(schema.newConnection());
+    addTearDown(database.close);
+    return database;
+  }
+
+  const versions = GeneratedHelper.versions;
+  for (final from in versions) {
+    for (final to in versions.where((version) => version > from)) {
+      test('version $from becomes exactly version $to', () async {
+        final database = await openFrom(from, []);
+        await verifier.migrateAndValidate(database, to);
+      });
+    }
+  }
+
+  test('the latest version has its structure saved', () async {
+    final database = await openFrom(versions.last, []);
+    expect(database.schemaVersion, versions.last);
+    await verifier.migrateAndValidate(database, versions.last);
+  });
+
+  test('version 1 keeps its profiles', () async {
+    final database = await openFrom(1, [
+      'INSERT INTO profiles (id, display_name, is_name_unsent) '
+          "VALUES ('1', 'Asha', 1)",
+    ]);
+
+    final profile = await database.select(database.profiles).getSingle();
+    expect(profile.displayName, 'Asha');
+    expect(profile.isNameUnsent, isTrue);
+  });
+
+  const version2Rows = [
+    "INSERT INTO vendors VALUES ('sharma', '1', 'Sharma', 'teal', 'store', 0)",
+    'INSERT INTO meals (id, owner_id, name, icon, position, half_plates, '
+        'starts_on, is_blank_not_taken) '
+        "VALUES ('lunch', '1', 'Lunch', 'lunch', 0, 2, '2026-12-30', 1)",
+    'INSERT INTO meal_days (meal_id, weekday, vendor_id, is_off) '
+        "VALUES ('lunch', 1, 'sharma', 0)",
+    'INSERT INTO meal_marks (meal_id, date, status, vendor_id, half_plates) '
+        "VALUES ('lunch', '2026-12-30', 'eaten', 'sharma', 3)",
+    'INSERT INTO mark_history '
+        '(id, meal_id, date, changed_at, status, vendor_id, half_plates) '
+        "VALUES ('h', 'lunch', '2026-12-30', 0, 'eaten', 'sharma', 3)",
+  ];
+
+  test('version 2 keeps its meals and marks, all marked by hand', () async {
+    final database = await openFrom(2, version2Rows);
+
+    final day = await database.select(database.mealDays).getSingle();
+    expect(day.vendorId, 'sharma');
+    expect(day.minute, isNull);
+    final meal = await database.select(database.meals).getSingle();
+    expect(meal.autoFrom, isNull);
+    expect(meal.autoDelay, 30);
+    final mark = await database.select(database.mealMarks).getSingle();
+    expect(mark.halfPlates, 3);
+    expect(mark.isAutomatic, isFalse);
+    final change = await database.select(database.markHistory).getSingle();
+    expect(change.isAutomatic, isFalse);
+    final broken = database.customSelect('PRAGMA foreign_key_check');
+    expect(await broken.get(), isEmpty);
+  });
+
+  test('an upgrade that fails changes nothing', () async {
+    final schema = await verifier.schemaAt(3);
+    version2Rows.forEach(schema.rawDatabase.execute);
+    // Makes one of the last changes fail.
+    schema.rawDatabase.execute(
+      'ALTER TABLE mark_history ADD COLUMN is_automatic INTEGER',
+    );
+    final database = AppDatabase(schema.newConnection());
+    addTearDown(database.close);
+
+    await expectLater(database.select(database.meals).get(), throwsException);
+    final columns = schema.rawDatabase
+        .select('PRAGMA table_info(meals)')
+        .map((column) => column['name']);
+    expect(columns, isNot(contains('auto_from')));
+    expect(schema.rawDatabase.select('SELECT * FROM meals'), hasLength(1));
+  });
+}

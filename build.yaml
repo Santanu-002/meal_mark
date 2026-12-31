@@ -5,3 +5,10 @@ targets:
         options:
           # The API uses snake_case names.
           field_rename: snake
+      drift_dev:
+        options:
+          # For `dart run drift_dev make-migrations`.
+          databases:
+            app_database: lib/core/database/app_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/core/database/

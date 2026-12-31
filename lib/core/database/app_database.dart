@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import 'package:meal_mark/core/database/app_database.steps.dart';
 import 'package:meal_mark/core/database/converters/date_converter.dart';
 import 'package:meal_mark/core/database/tables/holiday_rules.dart';
 import 'package:meal_mark/core/database/tables/mark_history.dart';
@@ -14,7 +15,9 @@ part 'app_database.g.dart';
 
 /// The database on this device. Local data sources query it.
 ///
-/// After changing a table, raise [schemaVersion] and add a migration.
+/// After changing a table, raise [schemaVersion], run
+/// `dart run drift_dev make-migrations` and add a step to [_upgrade]. Never
+/// change an earlier step: phones are still on those versions.
 @DriftDatabase(
   tables: [
     Profiles,
@@ -35,28 +38,34 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (migrator, from, to) async {
-      if (from < 2) {
-        await migrator.createTable(vendors);
-        await migrator.createTable(meals);
-        await migrator.createTable(mealDays);
-        await migrator.createTable(mealMarks);
-        await migrator.createTable(markHistory);
-        await migrator.createTable(holidayRules);
-        await migrator.createIndex(markHistoryMealDate);
-        return;
-      }
-      if (from < 3) await migrator.addColumn(mealDays, mealDays.minute);
-      if (from < 4) {
-        await migrator.addColumn(meals, meals.autoFrom);
-        await migrator.addColumn(meals, meals.autoDelay);
-        await migrator.addColumn(mealMarks, mealMarks.minute);
-        await migrator.addColumn(mealMarks, mealMarks.isAutomatic);
-        await migrator.addColumn(markHistory, markHistory.minute);
-        await migrator.addColumn(markHistory, markHistory.isAutomatic);
-        await migrator.createTable(holidayRules);
-      }
-    },
+    // All or nothing, so that closing the app halfway leaves the old version.
+    onUpgrade: (migrator, from, to) =>
+        transaction(() => _upgrade(migrator, from, to)),
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+  );
+
+  static final OnUpgrade _upgrade = stepByStep(
+    from1To2: (migrator, schema) async {
+      // The first builds of version 1 also had a `google_name`.
+      await migrator.alterTable(TableMigration(schema.profiles));
+      await migrator.createTable(schema.vendors);
+      await migrator.createTable(schema.meals);
+      await migrator.createTable(schema.mealDays);
+      await migrator.createTable(schema.mealMarks);
+      await migrator.createTable(schema.markHistory);
+      await migrator.createIndex(schema.markHistoryMealDate);
+    },
+    from2To3: (migrator, schema) =>
+        migrator.addColumn(schema.mealDays, schema.mealDays.minute),
+    from3To4: (migrator, schema) async {
+      final Schema4(:meals, :mealMarks, :markHistory) = schema;
+      await migrator.addColumn(meals, meals.autoFrom);
+      await migrator.addColumn(meals, meals.autoDelay);
+      await migrator.addColumn(mealMarks, mealMarks.minute);
+      await migrator.addColumn(mealMarks, mealMarks.isAutomatic);
+      await migrator.addColumn(markHistory, markHistory.minute);
+      await migrator.addColumn(markHistory, markHistory.isAutomatic);
+      await migrator.createTable(schema.holidayRules);
+    },
   );
 }
