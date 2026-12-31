@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dartx/dartx.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,6 +22,15 @@ final missesNotificationsProvider = Provider.autoDispose<bool>((ref) {
       .any((meal) => meal.isAutomatic && meal.notifiesWhenMarked);
   return wantsThem &&
       !(ref.watch(notificationPermissionProvider).value ?? true);
+});
+
+/// Whether meals are marked automatically, and the user hears of none.
+final offersNotificationsProvider = Provider.autoDispose<bool>((ref) {
+  final automatic = ref
+      .watch(activeMealsProvider)
+      .where((meal) => meal.isAutomatic);
+  return ref.watch(missesNotificationsProvider) ||
+      automatic.isNotEmpty && automatic.none((meal) => meal.notifiesWhenMarked);
 });
 
 class NotificationPermissionNotifier extends AsyncNotifier<bool> {

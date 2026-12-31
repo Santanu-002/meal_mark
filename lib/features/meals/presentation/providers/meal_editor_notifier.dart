@@ -60,6 +60,16 @@ class MealEditorNotifier extends AsyncNotifier<void>
         .save(settings.copyWith(hasChosenMarking: true));
   }
 
+  /// Tells the user of every automatic mark. Meals marked by hand stay as they
+  /// are.
+  Future<void> notifyOfAll() => saveSetup(
+    meals: [
+      for (final meal in ref.read(activeMealsProvider))
+        if (meal.isAutomatic) meal.copyWith(notifiesWhenMarked: true),
+    ],
+    vendors: const [],
+  );
+
   Future<void> saveMeal(Meal meal) =>
       changePlan(() => _repository.saveMeal(_ownerId, meal));
 
