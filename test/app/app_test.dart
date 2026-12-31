@@ -57,6 +57,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
+      await tester.tapText('Sync and backup');
       await tester.tap(find.text('Sign in'));
       await tester.pumpAndSettle();
       expect(find.text('Continue with Google'), findsOneWidget);
