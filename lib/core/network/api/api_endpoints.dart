@@ -5,4 +5,6 @@ abstract final class ApiEndpoints {
   static const baseUrl = Env.apiBaseUrl;
 
   static const me = '/api/v1/me';
+  static const sync = '/api/v1/sync';
+  static const syncChanges = '$sync/changes';
 }

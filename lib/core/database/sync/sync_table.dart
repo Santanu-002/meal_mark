@@ -58,6 +58,10 @@ class SyncTable {
   String keySqlFor(String row) =>
       keyColumns.map((column) => '$row.$column').join(" || '$_separator' || ");
 
+  /// Finds a row by the parts of its key.
+  String get keyCondition =>
+      keyColumns.map((column) => '$column = ?').join(' AND ');
+
   static List<String> splitKey(String key) => key.split(_separator);
 
   static const _separator = '|';

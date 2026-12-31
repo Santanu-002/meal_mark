@@ -1,0 +1,75 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:fpdart/fpdart.dart';
+
+import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/core/database/sync/sync_table.dart';
+import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
+import 'package:meal_mark/features/meals/data/datasources/mark_local_datasource.dart';
+import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
+import 'package:meal_mark/features/meals/data/repositories/mark_repository_impl.dart';
+import 'package:meal_mark/features/sync/data/datasources/sync_account_local_datasource.dart';
+import 'package:meal_mark/features/sync/data/datasources/sync_remote_datasource.dart';
+import 'package:meal_mark/features/sync/data/datasources/sync_rows_local_datasource.dart';
+import 'package:meal_mark/features/sync/data/repositories/sync_repository_impl.dart';
+import 'package:meal_mark/features/sync/domain/entities/sync_run.dart';
+
+const asha = 'asha';
+
+/// A phone with its own database, on which Asha is signed in.
+class Phone {
+  Phone(SyncRemoteDataSource server) {
+    // Each phone has its own.
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    marks = MarkRepositoryImpl(markSource, meals, holidays);
+    sync = SyncRepositoryImpl(
+      server,
+      SyncAccountLocalDataSource(database),
+      SyncRowsLocalDataSource(database),
+      marks,
+    );
+  }
+
+  final database = AppDatabase(NativeDatabase.memory());
+  late final markSource = MarkLocalDataSource(database);
+  late final meals = MealLocalDataSource(database);
+  late final holidays = HolidayLocalDataSource(database);
+  late final MarkRepositoryImpl marks;
+  late final SyncRepositoryImpl sync;
+
+  Future<Result<Unit>> syncNow({
+    SyncCause cause = SyncCause.byHand,
+    int attempt = 1,
+    Future<void>? cancelled,
+  }) => sync.sync(
+    asha,
+    cause,
+    askedAt: DateTime.now(),
+    attempt: attempt,
+    cancelled: cancelled ?? Completer<void>().future,
+  );
+
+  Future<void> run(String sql, [List<Object?> arguments = const []]) =>
+      database.customStatement(sql, arguments);
+
+  Future<int> waiting() async =>
+      (await sync.watchStatus(asha).first)?.waiting ?? 0;
+
+  /// Every synced row, to compare phones.
+  Future<Map<String, List<String>>> contents() async => {
+    for (final table in database.syncTables)
+      table.kind: [
+        for (final row
+            in await database
+                .customSelect(
+                  'SELECT * FROM ${table.kind} '
+                  'ORDER BY ${table.keyColumns.join(', ')}',
+                )
+                .get())
+          '${row.data}',
+      ],
+  };
+}

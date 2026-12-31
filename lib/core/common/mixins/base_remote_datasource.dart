@@ -46,8 +46,23 @@ mixin BaseRemoteDataSource {
     };
     return switch (response.statusCode) {
       401 => UnauthorizedException(message),
-      400 || 422 => ValidationException(message),
+      400 || 422 => ValidationException(message, fields: _fieldsOf(response)),
+      404 => NotFoundException(message),
+      426 => UpgradeRequiredException(message),
       _ => ServerException(message),
     };
   }
+
+  static Map<String, String> _fieldsOf(Response<dynamic> response) =>
+      switch (response.data) {
+        {'error': {'details': final List<dynamic> details}} => {
+          for (final detail in details)
+            if (detail case {
+              'field': final String field,
+              'message': final String message,
+            })
+              field: message,
+        },
+        _ => const {},
+      };
 }

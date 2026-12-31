@@ -13,6 +13,8 @@ sealed class AppFailure extends Equatable {
     NetworkException(:final message) => NetworkFailure(message),
     UnauthorizedException(:final message) => UnauthorizedFailure(message),
     ValidationException(:final message) => ValidationFailure(message),
+    UpgradeRequiredException(:final message) => UpgradeRequiredFailure(message),
+    NotFoundException(:final message) ||
     ServerException(:final message) => ServerFailure(message),
     _ => const UnknownFailure(),
   };
@@ -35,6 +37,11 @@ final class UnauthorizedFailure extends AppFailure {
 
 final class ValidationFailure extends AppFailure {
   const ValidationFailure(super.message);
+}
+
+/// The server no longer supports this version of the app.
+final class UpgradeRequiredFailure extends AppFailure {
+  const UpgradeRequiredFailure(super.message);
 }
 
 final class ServerFailure extends AppFailure {

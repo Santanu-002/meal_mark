@@ -21,7 +21,19 @@ final class UnauthorizedException extends AppException {
 }
 
 final class ValidationException extends AppException {
-  const ValidationException(super.message);
+  const ValidationException(super.message, {this.fields = const {}});
+
+  /// What is wrong with each field of the request, by its path.
+  final Map<String, String> fields;
+}
+
+final class NotFoundException extends AppException {
+  const NotFoundException(super.message);
+}
+
+/// The server no longer supports this version of the app.
+final class UpgradeRequiredException extends AppException {
+  const UpgradeRequiredException(super.message);
 }
 
 final class ServerException extends AppException {
