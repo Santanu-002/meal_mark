@@ -35,13 +35,8 @@ class MarkingSettingsScreen extends ConsumerWidget {
                 children: [
                   if (ref.watch(missesNotificationsProvider))
                     const SidePadding(child: NotificationsOffCard()),
-                  SidePadding(
-                    child: Text(
-                      Marking.differs(meals)
-                          ? MarkingStrings.differsHelp
-                          : MarkingStrings.settingsHelp,
-                    ),
-                  ),
+                  if (Marking.differs(meals))
+                    const SidePadding(child: Text(MarkingStrings.differsHelp)),
                   MarkingChoice(
                     marking: Marking.usualOf(meals),
                     isUndecided:

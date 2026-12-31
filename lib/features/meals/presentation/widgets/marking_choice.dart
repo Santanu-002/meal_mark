@@ -27,6 +27,7 @@ class MarkingChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: AppSpacing.lg,
     children: [
       SidePadding(
         child: AppOptionGroup(
@@ -42,7 +43,6 @@ class MarkingChoice extends StatelessWidget {
         ),
       ),
       if (marking.isAutomatic && !isUndecided) ...[
-        const SizedBox(height: AppSpacing.lg),
         SidePadding(
           child: AutoDelayDropdown(
             minutes: marking.autoDelay,
@@ -50,7 +50,6 @@ class MarkingChoice extends StatelessWidget {
                 onChanged(marking.copyWith(autoDelay: minutes)),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
         NotifyField(
           value: marking.notifies,
           onChanged: (notifies) =>

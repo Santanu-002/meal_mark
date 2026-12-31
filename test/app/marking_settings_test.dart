@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/auto_delay_dropdown.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/notify_field.dart';
 
 import 'test_app.dart';
 
@@ -35,6 +38,32 @@ void main() {
   Future<List<MealRow>> savedMeals() => (app.database.select(
     app.database.meals,
   )..orderBy([(row) => OrderingTerm(expression: row.position)])).get();
+
+  /// The gap above the dropdown, and the one below it.
+  (double, double) gapsIn(WidgetTester tester, Type above) {
+    final dropdown = tester.getRect(find.byType(AutoDelayDropdown));
+    return (
+      dropdown.top - tester.getRect(find.byType(above).first).bottom,
+      tester.getRect(find.byType(NotifyField)).top - dropdown.bottom,
+    );
+  }
+
+  testWidgets('the switch is as far from the dropdown as other fields', (
+    tester,
+  ) async {
+    await app.addMeal(Guest.id, autoFrom: DateTime.now());
+    await app.pump(tester, session: const Guest());
+    await openSettings(tester, 'Marking & notifications');
+    expect(gapsIn(tester, AppOptionGroup<bool>), (
+      AppSpacing.lg,
+      AppSpacing.lg,
+    ));
+
+    await goBack(tester);
+    await tester.tapText('Meals');
+    await tester.tapText('Lunch');
+    expect(gapsIn(tester, AppSwitchField), (AppSpacing.md, AppSpacing.md));
+  });
 
   group('the marking settings', () {
     testWidgets('mark every meal by hand', (tester) async {

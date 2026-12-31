@@ -24,9 +24,6 @@ abstract final class MarkingStrings {
   static const markedAutomatically = 'Marked automatically';
 
   static const settings = 'Marking & notifications';
-  static const settingsHelp =
-      'This is for all your meals, and for those you add later. To change only '
-      'one, open it in Meals.';
   static const differs = 'Different for each meal';
   static const differsHelp =
       'Not all meals are marked the same way. What you choose here changes all '
