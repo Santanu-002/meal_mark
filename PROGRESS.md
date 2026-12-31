@@ -89,8 +89,9 @@ It works offline and as a guest. With a Google account, the data is also kept on
 |---|---|
 | Used the app on another phone | A progress line, then the home page. No survey |
 | Someone new | The normal survey |
-| A guest with meals, and a new account | Their meals move to the account. Sync is offered on home |
+| A guest with meals, and a new account | Their meals move to the account. Sync is offered in a sheet on home, and in the settings |
 | A guest with meals, and an account that has meals too | A question about which to keep. The other side is deleted, with its name and picture |
+| Someone who turns sync on later, and an account that has meals too | The same question |
 
 ## Main decisions
 

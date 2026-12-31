@@ -140,6 +140,7 @@ Service → data source → repository → provider → screen. Each layer uses 
   the app do it.
 - `accountOpenerProvider` brings the meals back after signing in, before the survey can start. If both the phone
   and the account have meals, the user chooses, and everything on the other side is deleted, on the server too.
+  `SyncRepository.turnOn` asks and does the same for someone who turns sync on later.
 - Meals and vendors that were deleted are sent last. A row whose meal or vendor another phone deleted is deleted too
   (`SyncRowsLocalDataSource`), as neither the phone nor the server can keep it.
 - Changes by a guest are not noted. `queueAgain` queues everything once it belongs to an account.
@@ -218,14 +219,19 @@ Service → data source → repository → provider → screen. Each layer uses 
   features use goes in `core/common/widgets/`. Do not write private widgets, or methods that return widgets.
 - Use `spacing:` on `Row` and `Column` when gaps are equal.
 - Build long lists with `ListView.builder` or `ListView.separated`, with stable keys.
-- Show loaded data with `AsyncView`, and failed actions with `ref.showErrorsOf`. Show other messages with
+- Show loaded data with `AsyncView`, and failed actions with `ref.showErrorsOf`. A sheet covers that snack bar,
+  so wrap a button that runs its action in a sheet in `ErrorBelow`. Show other messages with
   `context.showSnackBar(message, type: ...)`.
 - While data loads, `AsyncView` shimmers as a `ListSkeleton`. Pass `loading:` where the content has another
   shape, built from `AppSkeleton`. Use `AppSkeleton.partial` to show what is known, such as dates, and wrap only
   what is not in `Skeleton.replace` with a `Bone`. A shimmer never has colors of its own. One line of text that
   loads by itself is a `LoadingText`, never an empty text or a guess.
-- The settings show one `SettingsBanner` at a time, which `settingsBannerProvider` picks. For another offer, add a
-  value there. `BannerClosing` decides when a closed one comes back.
+- Every banner is an `AppMessageCard` with one solid button and an X in the corner. Home and the settings show theirs
+  in a `BannerCarousel`, one at a time in the same place, which slides on by itself and always forward.
+- `settingsBannerProvider` picks each `SettingsBanner`. For another offer in the settings, add a value there.
+- `HomeNotices` picks those on home. Closing an offer there declines it for good. What is still open is a
+  `HomeNotice`, such as a question or the sync offer, which opens as a sheet by itself (`SyncOfferOpener`).
+- `BannerClosing` alone decides when a closed `SettingsBanner` or `HomeNotice` comes back.
 - Finish startup work in `AppBootstrap` behind the native splash, not on a loading screen. What home needs goes
   in `homeReadyProvider`.
 - Watch a provider in the smallest widget that shows it, with `select` for a part of it. Use a `StatefulWidget`
