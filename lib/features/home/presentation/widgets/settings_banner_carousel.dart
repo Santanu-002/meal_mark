@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show kMinFlingVelocity;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/extensions/context_extensions.dart';
@@ -8,8 +9,9 @@ import 'package:meal_mark/features/home/domain/entities/settings_banner.dart';
 import 'package:meal_mark/features/home/presentation/widgets/banner_page_dots.dart';
 import 'package:meal_mark/features/home/presentation/widgets/settings_banner_card.dart';
 
-/// Shows the eligible settings banners, swiping between them automatically
-/// every few seconds when there is more than one.
+/// Shows the eligible settings banners. If there is more than one, it slides on
+/// to the next every few seconds. The first one follows the last, so that it
+/// never runs back.
 class SettingsBannerCarousel extends StatefulWidget {
   const SettingsBannerCarousel(this.banners, {super.key});
 
@@ -19,82 +21,92 @@ class SettingsBannerCarousel extends StatefulWidget {
   State<SettingsBannerCarousel> createState() => _SettingsBannerCarouselState();
 }
 
-class _SettingsBannerCarouselState extends State<SettingsBannerCarousel> {
+class _SettingsBannerCarouselState extends State<SettingsBannerCarousel>
+    with SingleTickerProviderStateMixin {
   static const _autoAdvance = Duration(seconds: 5);
   static const _slideDuration = Duration(milliseconds: 350);
 
-  final _controller = ScrollController();
+  /// Counts on past the last banner, which is where the first one comes again.
+  late final _page = AnimationController.unbounded(vsync: this);
   Timer? _timer;
-  var _current = 0;
-  var _pageWidth = 0.0;
+
+  int get _count => widget.banners.length;
+
+  int get _current => _page.value.round() % _count;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _syncTimer();
+    _restartTimer();
   }
 
   @override
   void didUpdateWidget(SettingsBannerCarousel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_current >= widget.banners.length) {
-      _current = widget.banners.length - 1;
-      if (_controller.hasClients && _pageWidth > 0) {
-        _controller.jumpTo(_current * _pageWidth);
-      }
+    final old = oldWidget.banners;
+    if (old.length != _count) {
+      // Stays at the same one, or shows the next if that was closed.
+      final oldIndex = _page.value.round() % old.length;
+      final index = widget.banners.indexOf(old[oldIndex]);
+      _page.value = (index < 0 ? oldIndex % _count : index).toDouble();
     }
-    _syncTimer();
+    _restartTimer();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    _controller.dispose();
+    _page.dispose();
     super.dispose();
   }
 
-  void _syncTimer() {
+  void _restartTimer() {
     _timer?.cancel();
-    if (widget.banners.length <= 1 || context.hasNoAnimations) return;
-    _timer = Timer.periodic(_autoAdvance, (_) {
-      if (!_controller.hasClients ||
-          _pageWidth <= 0 ||
-          widget.banners.length <= 1) {
-        return;
-      }
-      final next = (_current + 1) % widget.banners.length;
-      _animateTo(next);
-    });
-  }
-
-  void _animateTo(int index) {
-    if (!_controller.hasClients || _pageWidth <= 0) return;
-    _controller.animateTo(
-      index * _pageWidth,
-      duration: _slideDuration,
-      curve: Curves.easeInOut,
+    if (_count <= 1 || context.hasNoAnimations) return;
+    _timer = Timer.periodic(
+      _autoAdvance,
+      (_) => _slideTo(_page.value.round() + 1),
     );
   }
 
-  bool _onScrollNotification(ScrollNotification notification) {
-    if (_pageWidth <= 0) return false;
-    final page = (_controller.offset / _pageWidth).round().clamp(
-      0,
-      widget.banners.length - 1,
-    );
-    if (page != _current) {
-      setState(() => _current = page);
-      _syncTimer();
-    } else if (notification is ScrollEndNotification) {
-      _syncTimer();
+  void _slideTo(int page) {
+    if (context.hasNoAnimations) {
+      _page.value = page.toDouble();
+    } else {
+      _page.animateTo(
+        page.toDouble(),
+        duration: _slideDuration,
+        curve: Curves.easeInOut,
+      );
     }
-    return false;
   }
 
-  void _selectPage(int index) {
-    if (index == _current) return;
-    _animateTo(index);
-    _syncTimer();
+  void _select(int index) {
+    _slideTo((_page.value + _distanceTo(index)).round());
+    _restartTimer();
+  }
+
+  /// How many pages the banner at [index] is to the right, or to the left if
+  /// that is closer.
+  double _distanceTo(int index) {
+    final distance = (index - _page.value) % _count;
+    return distance > _count / 2 ? distance - _count : distance;
+  }
+
+  void _startDrag(DragStartDetails _) {
+    _timer?.cancel();
+    _page.stop();
+  }
+
+  void _drag(DragUpdateDetails details) =>
+      _page.value -= details.primaryDelta! / context.size!.width;
+
+  void _endDrag(DragEndDetails details) {
+    final velocity = details.primaryVelocity!;
+    final isFling = velocity.abs() > kMinFlingVelocity;
+    // A fling goes on to the next page, even if it was short.
+    _slideTo((_page.value - (isFling ? velocity.sign / 2 : 0)).round());
+    _restartTimer();
   }
 
   @override
@@ -102,41 +114,46 @@ class _SettingsBannerCarouselState extends State<SettingsBannerCarousel> {
     final banners = widget.banners;
     if (banners.length == 1) return SettingsBannerCard(banners.first);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.xs,
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            _pageWidth = constraints.maxWidth;
-            return NotificationListener<ScrollNotification>(
-              onNotification: _onScrollNotification,
-              child: SingleChildScrollView(
-                controller: _controller,
-                scrollDirection: Axis.horizontal,
-                physics: const PageScrollPhysics(),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final banner in banners)
-                        SizedBox(
-                          width: constraints.maxWidth,
-                          child: SettingsBannerCard(banner),
+    return AnimatedBuilder(
+      animation: _page,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xs,
+        children: [
+          GestureDetector(
+            onHorizontalDragStart: _startDrag,
+            onHorizontalDragUpdate: _drag,
+            onHorizontalDragEnd: _endDrag,
+            child: ClipRect(
+              // All as high as the highest.
+              child: IntrinsicHeight(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    for (final (index, banner) in banners.indexed)
+                      FractionalTranslation(
+                        key: ValueKey(banner),
+                        translation: Offset(_distanceTo(index), 0),
+                        child: ExcludeFocus(
+                          excluding: index != _current,
+                          child: ExcludeSemantics(
+                            excluding: index != _current,
+                            child: SettingsBannerCard(banner),
+                          ),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
               ),
-            );
-          },
-        ),
-        BannerPageDots(
-          count: banners.length,
-          current: _current,
-          onSelect: _selectPage,
-        ),
-      ],
+            ),
+          ),
+          BannerPageDots(
+            count: banners.length,
+            current: _current,
+            onSelect: _select,
+          ),
+        ],
+      ),
     );
   }
 }
