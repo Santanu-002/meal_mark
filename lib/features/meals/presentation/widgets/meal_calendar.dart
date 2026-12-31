@@ -44,6 +44,8 @@ class _MealCalendarState extends ConsumerState<MealCalendar> {
     },
   );
 
+  void _showToday() => setState(() => _date = ref.read(todayProvider));
+
   /// Follows today into a new month or week, unless another one shows.
   void _followToday(DateTime? previous, DateTime today) {
     if (previous != null && _rangeOf(previous) == _rangeOf(_date)) {
@@ -54,6 +56,7 @@ class _MealCalendarState extends ConsumerState<MealCalendar> {
   @override
   Widget build(BuildContext context) {
     ref.listen(todayProvider, _followToday);
+    final today = ref.watch(todayProvider);
     final settings = ref.watch(mealSettingsProvider);
     final localizations = MaterialLocalizations.of(context);
     final range = _rangeOf(_date);
@@ -63,64 +66,65 @@ class _MealCalendarState extends ConsumerState<MealCalendar> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
       children: [
-        // The buttons go below the title when both do not fit.
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
+        Row(
           children: [
-            Text(
-              isMonth
-                  ? localizations.formatMonthYear(_date)
-                  : '${localizations.formatShortMonthDay(range.from)} – '
-                        '${localizations.formatShortMonthDay(range.to)}',
-              style: context.textTheme.titleLarge,
+            // Shrinks to fit, so that the buttons stay under the finger.
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  isMonth
+                      ? localizations.formatMonthYear(_date)
+                      : '${localizations.formatShortMonthDay(range.from)} – '
+                            '${localizations.formatShortMonthDay(range.to)}',
+                  style: context.textTheme.titleLarge,
+                ),
+              ),
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppIconButton(
-                  label: isMonth
-                      ? MealsStrings.showWeek
-                      : MealsStrings.showMonth,
-                  icon: isMonth
-                      ? Icons.calendar_view_week_rounded
-                      : Icons.calendar_view_month_rounded,
-                  onPressed: () => ref
-                      .read(mealSettingsProvider.notifier)
-                      .save(
-                        settings.copyWith(
-                          view: isMonth
-                              ? CalendarView.week
-                              : CalendarView.month,
-                        ),
-                      ),
-                ),
-                AppIconButton(
-                  label: isMonth
-                      ? MealsStrings.previousMonth
-                      : MealsStrings.previousWeek,
-                  icon: Icons.chevron_left_rounded,
-                  onPressed: () => _move(-1),
-                ),
-                AppIconButton(
-                  label: isMonth
-                      ? MealsStrings.nextMonth
-                      : MealsStrings.nextWeek,
-                  icon: Icons.chevron_right_rounded,
-                  onPressed: () => _move(1),
-                ),
-              ],
+            if (range != _rangeOf(today))
+              AppIconButton(
+                label: MealsStrings.backToToday,
+                icon: Icons.today_rounded,
+                onPressed: _showToday,
+              ),
+            AppIconButton(
+              label: isMonth ? MealsStrings.showWeek : MealsStrings.showMonth,
+              icon: isMonth
+                  ? Icons.calendar_view_week_rounded
+                  : Icons.calendar_view_month_rounded,
+              onPressed: () => ref
+                  .read(mealSettingsProvider.notifier)
+                  .save(
+                    settings.copyWith(
+                      view: isMonth ? CalendarView.week : CalendarView.month,
+                    ),
+                  ),
+            ),
+            AppIconButton(
+              label: isMonth
+                  ? MealsStrings.previousMonth
+                  : MealsStrings.previousWeek,
+              icon: Icons.chevron_left_rounded,
+              onPressed: () => _move(-1),
+            ),
+            AppIconButton(
+              label: isMonth ? MealsStrings.nextMonth : MealsStrings.nextWeek,
+              icon: Icons.chevron_right_rounded,
+              onPressed: () => _move(1),
             ),
           ],
         ),
-        MealPlanView(
-          range: range,
-          builder: (plan) => CalendarGrid(
+        KeepHeight(
+          child: MealPlanView(
             range: range,
-            plan: plan,
-            view: settings.view,
-            vendorId: widget.vendorId,
-            onDayTap: widget.onDayTap,
+            builder: (plan) => CalendarGrid(
+              range: range,
+              plan: plan,
+              view: settings.view,
+              vendorId: widget.vendorId,
+              onDayTap: widget.onDayTap,
+            ),
           ),
         ),
       ],

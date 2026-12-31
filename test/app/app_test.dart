@@ -1003,6 +1003,48 @@ void main() {
     expect(find.byType(CalendarDay), findsNWidgets(7));
   });
 
+  testWidgets('the page stays in place when the calendar changes', (
+    tester,
+  ) async {
+    await addMeal(Guest.id);
+    await pumpApp(tester, session: const Guest());
+    tester.view.physicalSize = const Size(390, 500);
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -2000),
+    );
+    await tester.pumpAndSettle();
+
+    final next = find.byIcon(Icons.chevron_right_rounded);
+    final position = tester.getTopLeft(next);
+    await tester.tap(find.byTooltip('Show a week'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(next), position);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(next), position);
+  });
+
+  testWidgets('the calendar goes back to today', (tester) async {
+    await addMeal(Guest.id);
+    await pumpApp(tester, session: const Guest());
+    final today = find.byWidgetPredicate(
+      (widget) => widget is CalendarDay && widget.isToday,
+    );
+    await tester.ensureVisible(find.byTooltip('Next month'));
+    expect(find.byTooltip('Back to today'), findsNothing);
+
+    await tester.tap(find.byTooltip('Next month'));
+    await tester.pumpAndSettle();
+    expect(today, findsNothing);
+
+    await tester.tap(find.byTooltip('Back to today'));
+    await tester.pumpAndSettle();
+    expect(today, findsOneWidget);
+    expect(find.byTooltip('Back to today'), findsNothing);
+  });
+
   testWidgets('a provider is added and removed on its own page', (
     tester,
   ) async {

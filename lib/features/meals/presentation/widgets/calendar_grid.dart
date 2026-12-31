@@ -53,7 +53,10 @@ class CalendarGrid extends ConsumerWidget {
                     localizations.narrowWeekdays[(firstWeekday + day) %
                         DateTime.daysPerWeek],
                     textAlign: TextAlign.center,
-                    style: context.textTheme.labelMedium,
+                    style: context.textTheme.labelMedium?.copyWith(
+                      color: context.colors.brandText,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
             ],

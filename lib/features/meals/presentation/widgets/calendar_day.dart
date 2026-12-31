@@ -71,7 +71,12 @@ class CalendarDay extends StatelessWidget {
       child: Material(
         type: isToday ? MaterialType.canvas : MaterialType.transparency,
         color: isToday ? context.colors.brandTint : null,
-        borderRadius: AppRadius.md,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.md,
+          side: isToday
+              ? BorderSide(color: context.colors.brandText, width: 1.5)
+              : BorderSide.none,
+        ),
         child: InkWell(
           borderRadius: AppRadius.md,
           onTap: onTap,
@@ -81,7 +86,7 @@ class CalendarDay extends StatelessWidget {
             child: Column(
               spacing: AppSpacing.xs,
               children: [
-                Text('${date.day}'),
+                Text('${date.day}', style: context.textTheme.titleMedium),
                 if (hasIcons)
                   for (final item in _shown)
                     MarkIcon(
