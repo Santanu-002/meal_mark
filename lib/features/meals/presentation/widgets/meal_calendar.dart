@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_settings.dart';
@@ -80,15 +81,19 @@ class _MealCalendarState extends ConsumerState<MealCalendar> {
         const SizedBox(height: AppSpacing.sm),
         const WeekdayLetters(),
         const SizedBox(height: AppSpacing.xs),
-        MealPlanView(
-          range: range,
-          hidesOnlyMarks: true,
-          builder: (plan) => CalendarGrid(
+        // Some months have more weeks, and some weeks have no meals yet.
+        KeepHeight(
+          layout: view,
+          child: MealPlanView(
             range: range,
-            plan: plan,
-            view: view,
-            vendorId: widget.vendorId,
-            onDayTap: widget.onDayTap,
+            hidesOnlyMarks: true,
+            builder: (plan) => CalendarGrid(
+              range: range,
+              plan: plan,
+              view: view,
+              vendorId: widget.vendorId,
+              onDayTap: widget.onDayTap,
+            ),
           ),
         ),
       ],
