@@ -80,11 +80,9 @@ void main() {
   });
 
   test('the app shows what the job got before the app synced', () async {
-    final names = <String>[];
-    final screen = app.meals
+    final shown = app.meals
         .watchMeals(asha)
-        .listen((meals) => names.addAll(meals.map((meal) => meal.name)));
-    addTearDown(screen.cancel);
+        .firstWhere((meals) => meals.isNotEmpty);
     await app.meals.watchMeals(asha).first;
     // So the app has nothing to do itself when the user returns to it.
     await job.sync.saveSettings(
@@ -96,10 +94,9 @@ void main() {
     await job.syncNow(cause: SyncCause.background);
     server.requests.clear();
     await app.syncNow(cause: SyncCause.opened);
-    await pumpEventQueue();
 
+    expect((await shown).map((meal) => meal.name), ['Dinner']);
     expect(server.requests, isEmpty);
-    expect(names, ['Dinner']);
   });
 
   test('saving never fails because the other saves too', () async {
