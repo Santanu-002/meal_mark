@@ -186,6 +186,7 @@ void main() {
         ),
       );
       await other.syncNow();
+      app.closeSyncOffers();
     });
 
     Future<Set<String>> meals() async => {
@@ -213,8 +214,7 @@ void main() {
 
     testWidgets('stay as they are if they do not choose', (tester) async {
       await turnOn(tester);
-      await tester.tapAt(const Offset(200, 20));
-      await tester.pumpAndSettle();
+      await tester.closeSheet();
 
       expect(find.text(question), findsNothing);
       expect(await meals(), {'Lunch'});
@@ -243,9 +243,9 @@ void main() {
     });
 
     testWidgets('are asked about after an earlier no, too', (tester) async {
+      app.offerSync();
       await app.pump(tester, session: const SignedIn('1'));
-      await tester.tap(find.byTooltip('Close'));
-      await tester.pumpAndSettle();
+      await tester.closeSheet();
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
       await tester.tapText('Sync and backup');

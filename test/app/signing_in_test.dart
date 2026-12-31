@@ -216,6 +216,7 @@ void main() {
     });
 
     testWidgets('keeps what they did as a guest', (tester) async {
+      app.offerSync();
       await app.addMeal(Guest.id);
       await app.pump(tester, session: const SignedIn('1'));
 
@@ -226,16 +227,17 @@ void main() {
       expect(server.rows, isNull);
 
       await tester.tapText('Turn on sync');
-      expect(find.text('Which meals do you want to use?'), findsNothing);
+      expect(find.text('Which meals do you want to keep?'), findsNothing);
       expect(find.text('Keep your meals in your account?'), findsNothing);
       expect(mealsOnServer(), {'Lunch': true});
     });
 
     testWidgets('is not asked again after saying no', (tester) async {
+      app.offerSync();
       await app.addMeal('1');
       await app.pump(tester, session: const SignedIn('1'));
-      await tester.tap(find.byTooltip('Close'));
-      await tester.pumpAndSettle();
+      expect(find.text('Keep your meals in your account?'), findsOneWidget);
+      await tester.closeSheet();
 
       expect(find.text('Keep your meals in your account?'), findsNothing);
       await tester.pump(const Duration(minutes: 1));

@@ -58,7 +58,7 @@ const ravi = Profile(id: Guest.id, displayName: 'Ravi');
 class TestApp {
   TestApp({FakeSyncServer? server}) : server = server ?? FakeSyncServer() {
     registerFallbackValue(Future<void>.value());
-    SharedPreferences.setMockInitialValues({});
+    closeSyncOffers();
     PackageInfo.setMockInitialValues(
       appName: 'Meal Mark',
       packageName: 'com.mealmark.app',
@@ -105,6 +105,19 @@ class TestApp {
       closeStreamsSynchronously: true,
     ),
   );
+
+  /// As if the user had just closed the sheet on home, which covers it, and the
+  /// banner in the settings. Forgets all other preferences.
+  void closeSyncOffers() => SharedPreferences.setMockInitialValues({
+    for (final name in ['sync_offer', 'sync']) ...{
+      'banner_closed_at_$name': DateTime.now().millisecondsSinceEpoch,
+      // Later than any launch in a test.
+      'banner_closed_in_$name': 1000,
+    },
+  });
+
+  /// As on a new phone, where nothing was closed. Call it before [pump].
+  void offerSync() => SharedPreferences.setMockInitialValues({});
 
   void syncReturns(Result<Profile> result) =>
       when(() => profiles.sync('1', cancelled: any(named: 'cancelled')))
@@ -205,6 +218,12 @@ extension TapText on WidgetTester {
     await ensureVisible(find.text(text).last);
     await pump();
     await tap(find.text(text).last);
+    await pumpAndSettle();
+  }
+
+  /// Taps outside of it.
+  Future<void> closeSheet() async {
+    await tapAt(const Offset(200, 20));
     await pumpAndSettle();
   }
 

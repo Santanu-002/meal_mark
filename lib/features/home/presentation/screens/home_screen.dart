@@ -9,6 +9,7 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/home/constants/home_strings.dart';
 import 'package:meal_mark/features/home/presentation/widgets/home_notices.dart';
 import 'package:meal_mark/features/home/presentation/widgets/overview_section.dart';
+import 'package:meal_mark/features/home/presentation/widgets/sync_offer_opener.dart';
 import 'package:meal_mark/features/home/presentation/widgets/today_section.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
@@ -53,7 +54,10 @@ class HomeScreen extends ConsumerWidget {
             // The notices add their own gap, because often there are none.
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [HomeNotices(), TodaySection()],
+              children: [
+                SyncOfferOpener(child: HomeNotices()),
+                TodaySection(),
+              ],
             ),
             OverviewSection(),
           ],

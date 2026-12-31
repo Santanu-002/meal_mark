@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/app/router/routes/app_route.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
-import 'package:meal_mark/features/home/presentation/providers/sync_offer_open_notifier.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/current_holiday_card.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/gap_card.dart';
@@ -12,8 +11,6 @@ import 'package:meal_mark/features/meals/presentation/widgets/marking_offer_card
 import 'package:meal_mark/features/meals/presentation/widgets/notifications_off_card.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/payments_offer_card.dart';
-import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
-import 'package:meal_mark/features/sync/presentation/widgets/sync_offer_card.dart';
 
 /// Questions and offers for the user, if there are any, each with a gap below.
 class HomeNotices extends ConsumerWidget {
@@ -36,9 +33,6 @@ class HomeNotices extends ConsumerWidget {
               .read(mealSettingsProvider.notifier)
               .save(settings.copyWith(hasDeclinedNotifications: true)),
         )
-      else if (ref.watch(offersSyncProvider) &&
-          ref.watch(syncOfferOpenProvider))
-        SyncOfferCard(onClose: ref.read(syncOfferOpenProvider.notifier).close)
       else if (ref.watch(offersMarkingProvider))
         const MarkingOfferCard()
       else if (ref.watch(offersPaymentsProvider))

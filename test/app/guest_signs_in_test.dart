@@ -101,6 +101,7 @@ void main() {
       ),
     );
     await other.syncNow();
+    app.closeSyncOffers();
   }
 
   String nameOf(Uint8List? picture) =>
