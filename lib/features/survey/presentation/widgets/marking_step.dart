@@ -31,22 +31,17 @@ class MarkingStep extends ConsumerWidget {
           isSelected: isAutomatic,
           onSelected: () => survey.setAutomatic(isAutomatic: true),
         ),
-        if (isAutomatic)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-            child: AutoDelayDropdown(
-              minutes: autoDelay,
-              onChanged: survey.setAutoDelay,
-            ),
-          )
-        else
-          const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.sm),
         AppOptionTile(
           title: MarkingStrings.byHand,
           message: MarkingStrings.byHandHelp,
           isSelected: !isAutomatic,
           onSelected: () => survey.setAutomatic(isAutomatic: false),
         ),
+        if (isAutomatic) ...[
+          const SizedBox(height: AppSpacing.lg),
+          AutoDelayDropdown(minutes: autoDelay, onChanged: survey.setAutoDelay),
+        ],
       ],
     );
   }
