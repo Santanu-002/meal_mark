@@ -39,7 +39,7 @@ class AppDateField extends StatelessWidget {
     label: label,
     value: value,
     hint: AppStrings.select,
-    icon: Icons.calendar_today_rounded,
+    icon: Icons.calendar_month_rounded,
     format: MaterialLocalizations.of(context).formatShortDate,
     pick: () async {
       final date = await showDatePicker(

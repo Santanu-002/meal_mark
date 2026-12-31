@@ -463,12 +463,12 @@ void main() {
       // Without an end, there is no other date to pick.
       await tapText(tester, 'I don’t know when it ends');
       expect(find.text('Choose a date'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.calendar_today_rounded).last);
+      await tester.tap(find.byIcon(Icons.calendar_month_rounded).last);
       await tester.pumpAndSettle();
       expect(find.byType(DatePickerDialog), findsNothing);
       await tapText(tester, 'I don’t know when it ends');
       // Only today.
-      final dates = find.byIcon(Icons.calendar_today_rounded);
+      final dates = find.byIcon(Icons.calendar_month_rounded);
       for (final date in [dates.first, dates.last]) {
         await tester.tap(date);
         await tester.pumpAndSettle();
@@ -553,7 +553,7 @@ void main() {
       await tapText(tester, 'Add days off');
 
       // From yesterday, by typing the date.
-      await tester.tap(find.byIcon(Icons.calendar_today_rounded).first);
+      await tester.tap(find.byIcon(Icons.calendar_month_rounded).first);
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Switch to input'));
       await tester.pumpAndSettle();
