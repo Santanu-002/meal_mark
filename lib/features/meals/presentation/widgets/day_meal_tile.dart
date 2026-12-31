@@ -28,9 +28,18 @@ class DayMealTile extends ConsumerWidget {
     final history = ref
         .watch(markHistoryProvider((mealId: meal.id, date: date)))
         .value;
+    final dish = switch (dayMeal.vendorId) {
+      final vendorId? when state != DayMealState.skipped =>
+        ref
+            .watch(priceListProvider)
+            .find(vendorId: vendorId, mealId: meal.id, date: date)
+            ?.dish,
+      _ => null,
+    };
     final details = [
       ?dayMeal.minute?.asTime.format(context),
       ?vendor?.name,
+      ?dish,
       if (state != DayMealState.skipped && halfPlates != Meal.onePlate)
         MealsStrings.platesOf(halfPlates),
     ];
