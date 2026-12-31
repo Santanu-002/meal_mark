@@ -150,6 +150,59 @@ class SyncRowsLocalDataSource {
     return changed.length;
   });
 
+  /// Has the server delete the [rows] that are not from this device, with the
+  /// next sync. They never get here.
+  Future<void> replace(
+    String ownerId,
+    List<SyncedRowModel> rows, {
+    required int revision,
+  }) => _db.transaction(() async {
+    // Everything this device has was noted when sync was turned on.
+    final known = await _knownOf(ownerId, rows);
+    final [own, others] = rows.partition(
+      (row) => known.containsKey(row.syncKey),
+    );
+    await save(ownerId, own, revision: revision);
+
+    final last = _db.syncRows.changeNumber.max();
+    final query = _db.selectOnly(_db.syncRows)..addColumns([last]);
+    final lastNumber = await query.map((row) => row.read(last)).getSingle();
+    final changedAt = DateTime.now().millisecondsSinceEpoch;
+    final deleted = others.where(
+      (row) => row.data != null && _tables.containsKey(row.kind),
+    );
+    await _db.batch(
+      (batch) => batch.insertAllOnConflictUpdate(_db.syncRows, [
+        for (final (index, row) in deleted.indexed)
+          SyncRow(
+            kind: row.kind,
+            key: row.key,
+            ownerId: ownerId,
+            revision: row.revision,
+            changeNumber: (lastNumber ?? 0) + index + 1,
+            isAutomatic: false,
+            changedAt: changedAt,
+          ).toCompanion(false),
+      ]),
+    );
+  });
+
+  /// Drops the notes about rows that are not among the [rows] of the server. If
+  /// they were deleted here, it does not have to know.
+  Future<void> forgetUnknown(String ownerId, List<SyncedRowModel> rows) async {
+    final onServer = {for (final row in rows) row.syncKey};
+    final noted = await (_db.select(
+      _db.syncRows,
+    )..where((row) => row.ownerId.equals(ownerId))).get();
+    await _db.batch((batch) {
+      for (final row in noted) {
+        if (!onServer.contains((row.kind, row.key))) {
+          batch.delete(_db.syncRows, row);
+        }
+      }
+    });
+  }
+
   /// Deletes what belongs to a meal or vendor that is gone, here and on the
   /// server. One phone may have marked a meal while another deleted it.
   Future<void> _deleteOrphans(String ownerId) async {

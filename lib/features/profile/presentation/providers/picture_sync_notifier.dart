@@ -45,6 +45,17 @@ class PictureSyncNotifier extends AsyncNotifier<void> {
     await ref.read(pictureRepositoryProvider).copyToGuest(ownerId);
   }
 
+  /// Settles which picture stays if the account has another one: that here if it
+  /// [replaces] it. Syncs from now on wait for this.
+  Future<void> resolve({required bool replaces}) =>
+      _last = _last.then((_) async {
+        final session = ref.read(sessionProvider);
+        if (session is! SignedIn) return;
+        await ref
+            .read(pictureRepositoryProvider)
+            .resolve(session.userId, replaces: replaces);
+      });
+
   /// One at a time. What fails is tried again the next time.
   Future<void> sync() => _last = _last.then((_) async {
     await future;

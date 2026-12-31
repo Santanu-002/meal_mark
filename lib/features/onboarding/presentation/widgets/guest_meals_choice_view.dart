@@ -6,7 +6,9 @@ import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
+import 'package:meal_mark/features/meals/domain/entities/meals_to_keep.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/meals_to_keep_field.dart';
 import 'package:meal_mark/features/onboarding/constants/onboarding_strings.dart';
 import 'package:meal_mark/features/onboarding/presentation/widgets/onboarding_question.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
@@ -24,35 +26,26 @@ class GuestMealsChoiceView extends ConsumerStatefulWidget {
 class _GuestMealsChoiceViewState extends ConsumerState<GuestMealsChoiceView> {
   final _form = GlobalKey<FormState>();
 
-  /// Null until the user chooses. Neither is suggested, as the other is lost.
-  bool? _usesBackup;
+  MealsToKeep? _keep;
 
-  Future<void> _useBackup() async {
+  Future<void> _submit() async {
+    final isValid = _form.validate();
+    final keep = _keep;
+    if (!isValid || keep == null) return;
+
     final meals = ref.read(guestMealsProvider.notifier);
     final profile = ref.read(profileSyncProvider.notifier);
     final picture = ref.read(pictureSyncProvider.notifier);
-    final isConfirmed = await showConfirmDialog(
-      context,
-      title: MealsStrings.keepAccountMealsTitle,
-      message: MealsStrings.keepAccountMealsMessage,
-      confirmLabel: MealsStrings.replace,
-    );
-    if (!isConfirmed) return;
-    // Only for an account that has none.
-    await profile.moveFromGuest(replaces: false);
-    await picture.moveFromGuest(replaces: false);
-    await meals.keepAccountMeals();
-  }
-
-  Future<void> _replaceBackup() async {
-    final meals = ref.read(guestMealsProvider.notifier);
-    final isConfirmed = await showConfirmDialog(
-      context,
-      title: MealsStrings.useGuestMealsTitle,
-      message: MealsStrings.useGuestMealsMessage,
-      confirmLabel: MealsStrings.replace,
-    );
-    if (isConfirmed) await meals.useGuestMeals();
+    if (!await confirmMealsToKeep(context, keep)) return;
+    switch (keep) {
+      case MealsToKeep.account:
+        // Only for an account that has none.
+        await profile.moveFromGuest(replaces: false);
+        await picture.moveFromGuest(replaces: false);
+        await meals.keepAccountMeals();
+      case MealsToKeep.device:
+        await meals.useGuestMeals();
+    }
   }
 
   @override
@@ -72,25 +65,16 @@ class _GuestMealsChoiceViewState extends ConsumerState<GuestMealsChoiceView> {
           spacing: AppSpacing.xl,
           children: [
             const OnboardingQuestion(
-              title: MealsStrings.guestMealsTitle,
-              message: MealsStrings.guestMealsMessage,
+              title: MealsStrings.keepTitle,
+              message: MealsStrings.keepMessage,
             ),
             IgnorePointer(
               ignoring: isLoading || isSwitching,
               child: Form(
                 key: _form,
-                child: AppOptionGroup(
-                  value: _usesBackup,
-                  options: const [true, false],
-                  titleOf: (usesBackup) => usesBackup
-                      ? MealsStrings.keepAccountMeals
-                      : MealsStrings.useGuestMeals,
-                  messageOf: (usesBackup) => usesBackup
-                      ? MealsStrings.keepAccountMealsHelp
-                      : MealsStrings.useGuestMealsHelp,
-                  requiredMessage: MealsStrings.guestMealsRequired,
-                  onChanged: (usesBackup) =>
-                      setState(() => _usesBackup = usesBackup),
+                child: MealsToKeepField(
+                  value: _keep,
+                  onChanged: (keep) => setState(() => _keep = keep),
                 ),
               ),
             ),
@@ -105,12 +89,7 @@ class _GuestMealsChoiceViewState extends ConsumerState<GuestMealsChoiceView> {
           AppButton(
             label: OnboardingStrings.continueLabel,
             isLoading: isLoading,
-            onPressed: isSwitching
-                ? null
-                : () {
-                    if (!_form.validate()) return;
-                    (_usesBackup ?? false) ? _useBackup() : _replaceBackup();
-                  },
+            onPressed: isSwitching ? null : _submit,
           ),
           AppButton(
             label: MealsStrings.useDifferentAccount,

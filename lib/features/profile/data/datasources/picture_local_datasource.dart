@@ -83,6 +83,18 @@ class PictureLocalDataSource {
     }
   });
 
+  /// Marks the picture of [ownerId] as one to send, also if it was removed, or
+  /// as one that only stays if the account has none.
+  Future<void> resolve(String ownerId, {required bool replaces}) =>
+      _db.transaction(() async {
+        final own = await getPicture(ownerId);
+        if (own == null) return;
+        if (replaces) return _save(ownerId, own.bytes, isUnsent: true);
+        // Without the version, as the account may have that one still.
+        await _remove(ownerId);
+        if (own.bytes != null) await _save(ownerId, own.bytes, isUnsent: false);
+      });
+
   /// Copies an account's picture to guest on this device before sign-out so the
   /// user keeps seeing it locally.
   Future<void> copyToGuest(String ownerId) => _db.transaction(() async {

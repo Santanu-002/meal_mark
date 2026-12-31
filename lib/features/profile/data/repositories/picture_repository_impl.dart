@@ -48,6 +48,10 @@ class PictureRepositoryImpl implements PictureRepository {
       _local.moveGuestPicture(ownerId, replaces: replaces);
 
   @override
+  Future<void> resolve(String ownerId, {required bool replaces}) =>
+      _local.resolve(ownerId, replaces: replaces);
+
+  @override
   Future<void> copyToGuest(String ownerId) => _local.copyToGuest(ownerId);
 
   @override

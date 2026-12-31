@@ -27,6 +27,10 @@ abstract interface class PictureRepository {
   /// the account has one already, that stays unless the guest's [replaces] it.
   Future<void> moveGuestPicture(String ownerId, {required bool replaces});
 
+  /// Lets the next [sync] replace the account's picture with that on this device,
+  /// or else the other way round. If only one has a picture, that stays.
+  Future<void> resolve(String ownerId, {required bool replaces});
+
   /// Copies an account's picture to guest on this device before sign-out.
   Future<void> copyToGuest(String ownerId);
 

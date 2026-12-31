@@ -50,24 +50,6 @@ class GuestMealsLocalDataSource {
     }
   });
 
-  /// Archives everything [ownerId] has, or [only] the rows with these IDs.
-  Future<void> archive(String ownerId, {Set<String>? only}) =>
-      _db.transaction(() async {
-        Expression<bool> isMeant(TextColumn owner, TextColumn id) =>
-            owner.equals(ownerId) &
-            (only == null ? const Constant(true) : id.isIn(only));
-
-        await (_db.update(_db.meals)
-              ..where((row) => isMeant(row.ownerId, row.id)))
-            .write(const MealsCompanion(isArchived: Value(true)));
-        await (_db.update(_db.vendors)
-              ..where((row) => isMeant(row.ownerId, row.id)))
-            .write(const VendorsCompanion(isArchived: Value(true)));
-        await (_db.delete(
-          _db.holidayRules,
-        )..where((row) => isMeant(row.ownerId, row.id))).go();
-      });
-
   SimpleSelectStatement<$MealsTable, MealRow> _activeMeals(String ownerId) =>
       _db.select(_db.meals)..where(
         (row) => row.ownerId.equals(ownerId) & row.isArchived.equals(false),

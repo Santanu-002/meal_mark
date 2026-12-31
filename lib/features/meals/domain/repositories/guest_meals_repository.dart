@@ -2,8 +2,8 @@ import 'package:fpdart/fpdart.dart';
 
 import 'package:meal_mark/core/error/result.dart';
 
-/// Moves what a guest saved on this device to an account, and deletes or puts
-/// away meals the user does not want to go on with.
+/// Moves what a guest saved on this device to an account, and deletes what the
+/// user does not want to go on with.
 abstract interface class GuestMealsRepository {
   /// Moves the guest's meals, unless the account already has some.
   Future<Result<Unit>> moveToEmptyAccount(String userId);
@@ -14,9 +14,9 @@ abstract interface class GuestMealsRepository {
   /// The IDs of the meals [ownerId] has now.
   Future<Result<Set<String>>> getMealIds(String ownerId);
 
-  /// Archives the meals and vendors of [ownerId], or [only] those with these
-  /// IDs.
-  Future<Result<Unit>> archive(String ownerId, {Set<String>? only});
+  /// Deletes everything [ownerId] has on this device, with its marks, history and
+  /// payments.
+  Future<Result<Unit>> delete(String ownerId);
 
   /// Whether the guest still has meals, because the account had some too.
   Stream<bool> watchHasMeals();

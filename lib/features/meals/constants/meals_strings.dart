@@ -3,6 +3,7 @@ import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_settings.dart';
+import 'package:meal_mark/features/meals/domain/entities/meals_to_keep.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/meal_plan.dart';
 
@@ -89,25 +90,37 @@ abstract final class MealsStrings {
   static const changedByYou = 'Changed by you';
   static const backToUsual = 'Back to the usual plan';
 
-  static const guestMealsTitle = 'Which meals do you want to keep?';
-  static const guestMealsMessage =
+  static const keepTitle = 'Which meals do you want to keep?';
+  static const keepMessage =
       'Your account already has a backup. The meals you do not choose are '
       'removed.';
-  static const guestMealsRequired = 'Choose one to continue';
-  static const keepAccountMeals = 'The ones in my account';
-  static const keepAccountMealsHelp = 'They replace everything on this phone.';
-  static const keepAccountMealsTitle = 'Replace what is on this phone?';
-  static const keepAccountMealsMessage =
-      'The meals, marked days and payments on this phone will be removed. Your '
-      'backup takes their place.';
-  static const useGuestMeals = 'The ones on this phone';
-  static const useGuestMealsHelp = 'They replace everything in your backup.';
-  static const useGuestMealsTitle = 'Replace your backup?';
-  static const useGuestMealsMessage =
-      'The meals, marked days and payments in it will be removed, also from '
-      'your other phones. What is on this phone takes their place.';
+  static const keepRequired = 'Choose one to continue';
   static const replace = 'Replace';
   static const useDifferentAccount = 'Use a different account';
+
+  static String keepOf(MealsToKeep keep) => switch (keep) {
+    MealsToKeep.account => 'The ones in my account',
+    MealsToKeep.device => 'The ones on this phone',
+  };
+
+  static String keepHelpOf(MealsToKeep keep) => switch (keep) {
+    MealsToKeep.account => 'They replace everything on this phone.',
+    MealsToKeep.device => 'They replace everything in your backup.',
+  };
+
+  static String replaceTitleOf(MealsToKeep keep) => switch (keep) {
+    MealsToKeep.account => 'Replace what is on this phone?',
+    MealsToKeep.device => 'Replace your backup?',
+  };
+
+  static String replaceMessageOf(MealsToKeep keep) => switch (keep) {
+    MealsToKeep.account =>
+      'The meals, marked days and payments on this phone will be removed. Your '
+          'backup takes their place.',
+    MealsToKeep.device =>
+      'The meals, marked days and payments in it will be removed, also from '
+          'your other phones. What is on this phone takes their place.',
+  };
 
   static String takenDays(String provider, String days) =>
       '$days: from $provider. Tap a day to change it.';

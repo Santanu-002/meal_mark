@@ -17,6 +17,7 @@ import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.
 import 'package:meal_mark/features/meals/data/datasources/meal_settings_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/repositories/guest_meals_repository_impl.dart';
 import 'package:meal_mark/features/meals/data/repositories/mark_repository_impl.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_account_local_datasource.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_remote_datasource.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_rows_local_datasource.dart';
@@ -24,6 +25,15 @@ import 'package:meal_mark/features/sync/data/repositories/sync_repository_impl.d
 import 'package:meal_mark/features/sync/domain/entities/sync_run.dart';
 
 const asha = 'asha';
+
+/// A mark of a meal from [Phone.addMeal].
+MealMark markOf(String mealId, int day) => MealMark(
+  mealId: mealId,
+  date: DateTime.utc(2027).add(Duration(days: day)),
+  status: MarkStatus.eaten,
+  halfPlates: 2,
+  vendorId: '$mealId vendor',
+);
 
 /// A phone with its own database, on which Asha is signed in.
 class Phone {
@@ -86,6 +96,35 @@ class Phone {
 
   Future<void> run(String sql, [List<Object?> arguments = const []]) =>
       database.customStatement(sql, arguments);
+
+  /// Adds a meal with a vendor and a payment, and [days] marked since the first
+  /// of January.
+  Future<void> addMeal(
+    String name, {
+    required String owner,
+    int days = 1,
+  }) async {
+    await run(
+      'INSERT INTO vendors (id, owner_id, name, color, icon) '
+      "VALUES ('$name vendor', '$owner', 'Sharma', 'red', 'home')",
+    );
+    await run(
+      'INSERT INTO meals (id, owner_id, name, icon, position, half_plates, '
+      'starts_on, is_blank_not_taken) '
+      "VALUES ('$name', '$owner', '$name', 'lunch', 0, 2, '2027-01-01', 0)",
+    );
+    await run(
+      'INSERT INTO meal_days (meal_id, weekday, vendor_id, minute, is_off) '
+      "VALUES ('$name', 1, '$name vendor', 60, 0)",
+    );
+    await run(
+      'INSERT INTO vendor_entries (id, vendor_id, kind, amount_paise, date) '
+      "VALUES ('$name paid', '$name vendor', 'payment', 100, '2027-01-01')",
+    );
+    for (var day = 0; day < days; day++) {
+      await marks.saveMarks([markOf(name, day)]);
+    }
+  }
 
   Future<int> waiting() async =>
       (await sync.watchStatus(asha).first)?.waiting ?? 0;

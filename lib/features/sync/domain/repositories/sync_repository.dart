@@ -1,13 +1,11 @@
 import 'package:fpdart/fpdart.dart';
 
 import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/features/meals/domain/entities/meals_to_keep.dart';
 import 'package:meal_mark/features/sync/domain/entities/account_opening.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_frequency.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_run.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_status.dart';
-
-/// Which meals to go on with, if both have some.
-enum MealsToKeep { account, device }
 
 /// Keeps an account the same on its devices and the server.
 abstract interface class SyncRepository {
@@ -39,7 +37,7 @@ abstract interface class SyncRepository {
 
   /// Turns sync on for the first time. Returns false, without doing so, if both
   /// this device and the account have meals and [keep] does not say which to go
-  /// on with. The others are archived.
+  /// on with. Everything on the other side is deleted.
   Future<Result<bool>> turnOn(
     String ownerId, {
     required Future<void> cancelled,

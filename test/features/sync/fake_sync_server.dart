@@ -22,6 +22,12 @@ class FakeSyncServer with BaseRemoteDataSource implements SyncRemoteDataSource {
   final refused = <String>{};
   final requests = <String>[];
 
+  /// The rows of a table that were not deleted.
+  Set<String> keysOf(String kind) => {
+    for (final row in rows!.values)
+      if (row.kind == kind && row.data != null) row.key,
+  };
+
   @override
   int get formatVersion => 9;
 

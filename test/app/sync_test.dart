@@ -193,28 +193,21 @@ void main() {
         if (!meal.isArchived) meal.name,
     };
 
-    for (final (choice, name) in [
-      ('The ones in my account', 'Dinner'),
-      ('The ones on this phone', 'Lunch'),
-    ]) {
+    const question = 'Which meals do you want to keep?';
+
+    for (final (choice, name) in [(inAccount, 'Dinner'), (onPhone, 'Lunch')]) {
       testWidgets('become $name if they choose so', (tester) async {
         await turnOn(tester);
-        expect(find.text('Which meals do you want to use?'), findsOneWidget);
-        await tester.tapText(choice);
+        expect(find.text(question), findsOneWidget);
+        await tester.keepMeals(choice);
         await tester.pump(const Duration(seconds: 5));
         await tester.pumpAndSettle();
 
-        expect(await meals(), {name});
+        expect(find.text(question), findsNothing);
         expect(find.text('Everything is synced'), findsOneWidget);
-        final onServer = {
-          for (final row in server.rows!.values)
-            if (row.kind == 'meals')
-              row.data!['name']: row.data!['is_archived'],
-        };
-        expect(onServer, {
-          'Lunch': name == 'Lunch' ? 0 : 1,
-          'Dinner': name == 'Dinner' ? 0 : 1,
-        });
+        // The other one is gone on both sides.
+        expect(await meals(), {name});
+        expect(server.keysOf('meals'), {name.toLowerCase()});
       });
     }
 
@@ -223,8 +216,30 @@ void main() {
       await tester.tapAt(const Offset(200, 20));
       await tester.pumpAndSettle();
 
+      expect(find.text(question), findsNothing);
       expect(await meals(), {'Lunch'});
+      expect(server.keysOf('meals'), {'dinner'});
       expect(find.text('Sync now'), findsNothing);
+    });
+
+    testWidgets('need a choice, and a yes to deleting the others', (
+      tester,
+    ) async {
+      await turnOn(tester);
+      await tester.tapText('Continue');
+      expect(find.text('Choose one to continue'), findsOneWidget);
+
+      await tester.tapText(inAccount);
+      await tester.tapText('Continue');
+      expect(find.text('Replace what is on this phone?'), findsOneWidget);
+      await tester.tapText('Cancel');
+      expect(find.text(question), findsOneWidget);
+      expect(await meals(), {'Lunch'});
+
+      await tester.tapText(onPhone);
+      await tester.tapText('Continue');
+      expect(find.text('Replace your backup?'), findsOneWidget);
+      expect(server.keysOf('meals'), {'dinner'});
     });
 
     testWidgets('are asked about after an earlier no, too', (tester) async {
@@ -236,7 +251,7 @@ void main() {
       await tester.tapText('Sync and backup');
       await tester.tapText('Sync with my account');
 
-      expect(find.text('Which meals do you want to use?'), findsOneWidget);
+      expect(find.text(question), findsOneWidget);
     });
   });
 

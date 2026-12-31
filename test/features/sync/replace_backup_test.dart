@@ -15,43 +15,10 @@ void main() {
   late Phone other;
   late Phone phone;
 
-  /// A meal from a vendor, with [days] marked since the first of January.
-  Future<void> addMeal(
-    Phone phone,
-    String name, {
-    required String owner,
-    int days = 1,
-  }) async {
-    await phone.run(
-      'INSERT INTO vendors (id, owner_id, name, color, icon) '
-      "VALUES ('$name vendor', '$owner', 'Sharma', 'red', 'home')",
-    );
-    await phone.run(
-      'INSERT INTO meals (id, owner_id, name, icon, position, half_plates, '
-      'starts_on, is_blank_not_taken) '
-      "VALUES ('$name', '$owner', '$name', 'lunch', 0, 2, '2027-01-01', 0)",
-    );
-    await phone.run(
-      'INSERT INTO meal_days (meal_id, weekday, vendor_id, minute, is_off) '
-      "VALUES ('$name', 1, '$name vendor', 60, 0)",
-    );
-    await phone.run(
-      'INSERT INTO vendor_entries (id, vendor_id, kind, amount_paise, date) '
-      "VALUES ('$name paid', '$name vendor', 'payment', 100, '2027-01-01')",
-    );
-    for (var day = 0; day < days; day++) {
-      await phone.marks.saveMarks([markOf(name, day)]);
-    }
-  }
-
   Future<void> sync(Phone phone) async =>
       expect(await phone.syncNow(), right<AppFailure, Unit>(unit));
 
-  /// The rows on the server that were not deleted.
-  Set<String> onServer(String kind) => {
-    for (final row in server.rows!.values)
-      if (row.kind == kind && row.data != null) row.key,
-  };
+  Set<String> onServer(String kind) => server.keysOf(kind);
 
   setUp(() async {
     server = FakeSyncServer();
@@ -61,11 +28,11 @@ void main() {
     addTearDown(phone.database.close);
     await other.sync.saveSettings(asha, isOn: true);
     // More than fit in one request.
-    await addMeal(other, 'dinner', owner: asha, days: 150);
+    await other.addMeal('dinner', owner: asha, days: 150);
     await sync(other);
     await phone.sync.saveSettings(asha, isOn: true);
     await sync(phone);
-    await addMeal(phone, 'lunch', owner: Guest.id, days: 3);
+    await phone.addMeal('lunch', owner: Guest.id, days: 3);
   });
 
   test('the old backup is deleted, and this one takes its place', () async {
@@ -141,11 +108,3 @@ void main() {
     expect(onServer('meals'), {'dinner'});
   });
 }
-
-MealMark markOf(String mealId, int day) => MealMark(
-  mealId: mealId,
-  date: DateTime.utc(2027).add(Duration(days: day)),
-  status: MarkStatus.eaten,
-  halfPlates: 2,
-  vendorId: '$mealId vendor',
-);

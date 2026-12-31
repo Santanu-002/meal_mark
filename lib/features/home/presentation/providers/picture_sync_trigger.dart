@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:meal_mark/features/meals/domain/entities/meals_to_keep.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_frequency.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_status.dart';
@@ -16,6 +17,11 @@ final pictureSyncTriggerProvider = Provider<void>((ref) {
     ..listen(pictureSyncProvider, (_, _) {})
     // Has it ready before the settings open.
     ..listen(pictureProvider, (_, _) {})
+    ..listen(mealsToKeepProvider, (_, keep) {
+      if (keep == null) return;
+      final pictures = ref.read(pictureSyncProvider.notifier);
+      unawaited(pictures.resolve(replaces: keep == MealsToKeep.device));
+    })
     ..listen(_lastSyncProvider, (_, lastSync) {
       if (lastSync != null) sync();
     })

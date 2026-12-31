@@ -313,4 +313,64 @@ void main() {
       expect(await shown(), forest);
     });
   });
+
+  group('when sync is turned on with a picture on both sides,', () {
+    // Not chosen in this account, and so only sent if that has none.
+    Future<void> haveOneHere() async {
+      await choose(beach, as: Guest.id);
+      await phone.moveGuestPicture('1', replaces: false);
+    }
+
+    test('that of the phone replaces the one of the account', () async {
+      server.put('1', forest);
+      await haveOneHere();
+
+      await phone.resolve('1', replaces: true);
+      await sync();
+
+      expect(await shown(), beach);
+      expect(server.pictures['1']!.bytes, beach);
+    });
+
+    test('that of the account replaces one that waits here', () async {
+      server.put('1', forest);
+      await choose(beach);
+
+      await phone.resolve('1', replaces: false);
+      await sync();
+
+      expect(await shown(), forest);
+      expect(server.pictures['1']!.bytes, forest);
+    });
+
+    test('one that was removed here goes, or comes back', () async {
+      server.put('1', forest);
+      await sync();
+      await phone.remove('1');
+
+      await phone.resolve('1', replaces: false);
+      await sync();
+      expect(await shown(), forest);
+
+      await phone.remove('1');
+      await phone.resolve('1', replaces: true);
+      await sync();
+      expect(await shown(), isNull);
+      expect(server.pictures, isEmpty);
+    });
+
+    test('the only one stays, whatever the user keeps', () async {
+      await choose(beach);
+      await phone.resolve('1', replaces: false);
+      await sync();
+      expect(await shown(), beach);
+      expect(server.pictures['1']!.bytes, beach);
+
+      final other = newPhone();
+      await other.resolve('1', replaces: true);
+      await sync(other);
+      expect(await shown(on: other), beach);
+      expect(server.pictures['1']!.bytes, beach);
+    });
+  });
 }

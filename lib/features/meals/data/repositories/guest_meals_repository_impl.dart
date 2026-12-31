@@ -35,8 +35,8 @@ class GuestMealsRepositoryImpl implements GuestMealsRepository {
       runCatching(() => _local.getMealIds(ownerId));
 
   @override
-  Future<Result<Unit>> archive(String ownerId, {Set<String>? only}) =>
-      runCatchingUnit(() => _local.archive(ownerId, only: only));
+  Future<Result<Unit>> delete(String ownerId) =>
+      runCatchingUnit(() => _local.delete(ownerId));
 
   @override
   Stream<bool> watchHasMeals() => _local.watchHasMeals(Guest.id);
@@ -49,6 +49,5 @@ class GuestMealsRepositoryImpl implements GuestMealsRepository {
       });
 
   @override
-  Future<Result<Unit>> dismiss() =>
-      runCatchingUnit(() => _local.delete(Guest.id));
+  Future<Result<Unit>> dismiss() => delete(Guest.id);
 }

@@ -6,6 +6,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:meal_mark/core/error/app_exception.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/features/meals/domain/entities/meals_to_keep.dart';
 import 'package:meal_mark/features/meals/domain/repositories/guest_meals_repository.dart';
 import 'package:meal_mark/features/meals/domain/repositories/mark_repository.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_account_local_datasource.dart';
@@ -119,29 +120,36 @@ class SyncRepositoryImpl implements SyncRepository {
 
     await _account.transaction(() async {
       if (haveBoth && keep == MealsToKeep.account) {
-        (await _meals.archive(ownerId)).orThrow;
+        (await _meals.delete(ownerId)).orThrow;
+        await _rows.forgetUnknown(ownerId, rows);
       }
-      await _start(ownerId, rows);
-      if (haveBoth && keep == MealsToKeep.device) {
-        final ids = {for (final row in rows) row.key};
-        (await _meals.archive(ownerId, only: ids.difference(own))).orThrow;
-      }
+      await _start(
+        ownerId,
+        rows,
+        isReplaced: haveBoth && keep == MealsToKeep.device,
+      );
     });
     return true;
   });
 
-  /// Turns sync on with the [rows] of the account.
-  Future<void> _start(String ownerId, List<SyncedRowModel> rows) =>
-      _account.transaction(() async {
-        await _account.saveSettings(
-          ownerId,
-          isOn: true,
-          frequency: SyncFrequency.everyChange,
-        );
-        if (rows.isEmpty) return;
-        await _rows.save(ownerId, rows, revision: rows.last.revision);
-        await _account.saveSynced(ownerId);
-      });
+  /// Turns sync on with the [rows] of the account, or in place of them.
+  Future<void> _start(
+    String ownerId,
+    List<SyncedRowModel> rows, {
+    bool isReplaced = false,
+  }) => _account.transaction(() async {
+    await _account.saveSettings(
+      ownerId,
+      isOn: true,
+      frequency: SyncFrequency.everyChange,
+    );
+    if (rows.isEmpty) return;
+    final revision = rows.last.revision;
+    await (isReplaced
+        ? _rows.replace(ownerId, rows, revision: revision)
+        : _rows.save(ownerId, rows, revision: revision));
+    await _account.saveSynced(ownerId);
+  });
 
   Future<Set<String>> _mealIdsOf(String ownerId) async =>
       (await _meals.getMealIds(ownerId)).orThrow;

@@ -36,14 +36,7 @@ abstract final class SyncStrings {
   static const offerMessage =
       'If you lose or change this phone, sign in and they are back.';
   static const turnOn = 'Turn on sync';
-  static const notNow = 'Not now';
-
-  static const chooseTitle = 'Which meals do you want to use?';
-  static const chooseMessage =
-      'Your account already has meals from another phone. The ones you do not '
-      'choose are put away, and past days keep them.';
-  static const useAccount = 'The ones in my account';
-  static const useDevice = 'The ones on this phone';
+  static const continueLabel = 'Continue';
 
   static String waiting(int count) =>
       count == 1 ? '1 change is waiting' : '$count changes are waiting';
