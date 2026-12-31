@@ -6,6 +6,7 @@ import 'package:fpdart/fpdart.dart';
 
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
+import 'package:meal_mark/features/sync/domain/entities/sync_frequency.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_run.dart';
 
 import 'fake_sync_server.dart';
@@ -76,6 +77,29 @@ void main() {
     expect(await bothMeals, {'Dinner', 'Lunch'});
     expect(await app.waiting(), 0);
     expect(server.rows, hasLength(16));
+  });
+
+  test('the app shows what the job got before the app synced', () async {
+    final names = <String>[];
+    final screen = app.meals
+        .watchMeals(asha)
+        .listen((meals) => names.addAll(meals.map((meal) => meal.name)));
+    addTearDown(screen.cancel);
+    await app.meals.watchMeals(asha).first;
+    // So the app has nothing to do itself when the user returns to it.
+    await job.sync.saveSettings(
+      asha,
+      isOn: true,
+      frequency: SyncFrequency.daily,
+    );
+
+    await job.syncNow(cause: SyncCause.background);
+    server.requests.clear();
+    await app.syncNow(cause: SyncCause.opened);
+    await pumpEventQueue();
+
+    expect(server.requests, isEmpty);
+    expect(names, ['Dinner']);
   });
 
   test('saving never fails because the other saves too', () async {

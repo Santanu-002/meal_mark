@@ -151,10 +151,12 @@ class SyncRepositoryImpl implements SyncRepository {
     required Future<void> cancelled,
   }) => runCatchingUnit(() async {
     final status = await _account.getStatus(ownerId);
-    if (!shouldSync(status, cause, DateTime.now())) return;
+    final isDue = shouldSync(status, cause, DateTime.now());
     final run = _Run(ownerId, cancelled);
-    await _waitForTurn(run);
-    if (run.isCancelled) return;
+    if (isDue) await _waitForTurn(run);
+    // The phone's job may have saved something since the last sync.
+    _account.reload();
+    if (!isDue || run.isCancelled) return;
 
     final id = await _account.startRun(
       ownerId,
@@ -191,12 +193,9 @@ class SyncRepositoryImpl implements SyncRepository {
   /// The app may have been opened while the phone's job is syncing, which has its
   /// own connection to the database.
   Future<void> _waitForTurn(_Run run) async {
-    var hasWaited = false;
     while (!run.isCancelled && !await _account.reserve(run.ownerId, _turn)) {
-      hasWaited = true;
       await Future<void>.delayed(_turnCheck);
     }
-    if (hasWaited) _account.reload();
   }
 
   /// Opening the app often finds nothing new, which is not worth a line.
