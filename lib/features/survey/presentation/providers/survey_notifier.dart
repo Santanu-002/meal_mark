@@ -1,11 +1,13 @@
 import 'package:dartx/dartx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
+import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 import 'package:meal_mark/features/survey/presentation/providers/survey_di_providers.dart';
 
@@ -26,7 +28,16 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
     listenSelf((previous, next) {
       if (previous != null) repository.saveDraft(ownerId, next).ignore();
     });
-    return repository.getDraft(ownerId) ?? const SurveyDraft();
+    final draft = repository.getDraft(ownerId);
+    // Only read, so that saving the name does not start again.
+    final isRegistered = ref.read(profileProvider).value?.isRegistered ?? false;
+    final isNewGuest = draft == null && ownerId == Guest.id;
+    return isRegistered && !isNewGuest
+        ? draft ?? const SurveyDraft()
+        : (draft ?? const SurveyDraft()).copyWith(
+            step: SurveyStep.name,
+            asksName: true,
+          );
   }
 
   void goTo(SurveyStep step) => state = state.copyWith(step: step);
@@ -34,6 +45,12 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
   /// Goes to the next question that applies, or back with -1.
   void move(int count) =>
       goTo(state.steps[state.steps.indexOf(state.step) + count]);
+
+  /// Saves the name straight away, as it does not need the other answers.
+  Future<void> saveName(String name) async {
+    await ref.read(profileSyncProvider.notifier).saveName(name);
+    if (ref.mounted) move(1);
+  }
 
   void setAutomatic({required bool isAutomatic}) {
     state = state.copyWith(isAutomatic: isAutomatic);

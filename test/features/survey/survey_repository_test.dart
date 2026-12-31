@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -6,6 +8,7 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/survey/data/datasources/survey_local_datasource.dart';
 import 'package:meal_mark/features/survey/data/repositories/survey_repository_impl.dart';
+import 'package:meal_mark/features/survey/data/models/survey_draft_model.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 
 void main() {
@@ -42,6 +45,19 @@ void main() {
 
     await repository.removeDraft('1');
     expect(repository.getDraft('1'), isNull);
+  });
+
+  test('asks how to mark if an earlier version did not', () async {
+    final json = SurveyDraftModel.fromEntity(draft).toJson()
+      ..remove('is_automatic');
+    final repository = await build({'survey_draft_1': jsonEncode(json)});
+
+    final resumed = repository.getDraft('1')!;
+    expect(resumed.step, SurveyStep.marking);
+    expect(resumed.meals.map((meal) => meal.id), [
+      for (final meal in draft.meals) meal.id,
+    ]);
+    expect(resumed.vendors, draft.vendors);
   });
 
   test('starts again when a draft cannot be read', () async {

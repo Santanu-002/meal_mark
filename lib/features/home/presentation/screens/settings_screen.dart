@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,9 @@ import 'package:meal_mark/features/auth/presentation/widgets/account_button.dart
 import 'package:meal_mark/features/home/constants/home_strings.dart';
 import 'package:meal_mark/features/meals/constants/days_off_strings.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
+import 'package:meal_mark/features/profile/constants/profile_strings.dart';
+import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
+import 'package:meal_mark/features/profile/presentation/widgets/name_sheet.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -20,6 +24,7 @@ class SettingsScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
       children: [
+        _NameTile(),
         _SettingsTile(
           icon: Icons.restaurant_rounded,
           label: MealsStrings.meals,
@@ -45,6 +50,22 @@ class SettingsScreen extends StatelessWidget {
       ],
     ),
   );
+}
+
+class _NameTile extends ConsumerWidget {
+  const _NameTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final name = ref.watch(profileProvider).value?.displayName;
+
+    return AppCardTile(
+      leading: const Icon(Icons.person_rounded),
+      title: ProfileStrings.nameLabel,
+      subtitle: name == null ? null : Text(name),
+      onTap: () => showAppSheet(context, const NameSheet()),
+    );
+  }
 }
 
 class _SettingsTile extends StatelessWidget {

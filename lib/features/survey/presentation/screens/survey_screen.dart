@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_status.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
@@ -12,23 +13,33 @@ import 'package:meal_mark/features/survey/presentation/providers/survey_provider
 import 'package:meal_mark/features/survey/presentation/widgets/days_off_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/marking_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/meals_step.dart';
+import 'package:meal_mark/features/survey/presentation/widgets/name_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/review_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/vendors_step.dart';
 
 /// Sets up the user's meals, one question at a time.
-class SurveyScreen extends ConsumerWidget {
+class SurveyScreen extends ConsumerStatefulWidget {
   const SurveyScreen({required this.onOpenVendor, super.key});
 
   /// Null adds one.
   final ValueChanged<Vendor?> onOpenVendor;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SurveyScreen> createState() => _SurveyScreenState();
+}
+
+class _SurveyScreenState extends ConsumerState<SurveyScreen> {
+  final _nameForm = GlobalKey<FormState>();
+
+  @override
+  Widget build(BuildContext context) {
     ref.showErrorsOf(mealEditorProvider);
     final step = ref.watch(surveyProvider.select((draft) => draft.step));
     final survey = ref.read(surveyProvider.notifier);
     void goBack() => survey.move(-1);
-    final isFirst = step.index == 0;
+    final isFirst = ref.watch(
+      surveyProvider.select((draft) => draft.isFirstStep),
+    );
 
     return PopScope(
       canPop: isFirst,
@@ -46,9 +57,12 @@ class SurveyScreen extends ConsumerWidget {
                 key: ValueKey(step),
                 delay: Duration.zero,
                 child: switch (step) {
+                  SurveyStep.name => NameStep(formKey: _nameForm),
                   SurveyStep.marking => const MarkingStep(),
                   SurveyStep.meals => const MealsStep(),
-                  SurveyStep.vendors => VendorsStep(onOpenVendor: onOpenVendor),
+                  SurveyStep.vendors => VendorsStep(
+                    onOpenVendor: widget.onOpenVendor,
+                  ),
                   SurveyStep.daysOff => const DaysOffStep(),
                   SurveyStep.review => const ReviewStep(),
                 },
@@ -62,7 +76,7 @@ class SurveyScreen extends ConsumerWidget {
                       variant: AppButtonVariant.tonal,
                       onPressed: goBack,
                     ),
-              primary: const _NextButton(),
+              primary: _NextButton(nameForm: _nameForm),
             ),
           ],
         ),
@@ -89,7 +103,9 @@ class _Progress extends ConsumerWidget {
 }
 
 class _NextButton extends ConsumerWidget {
-  const _NextButton();
+  const _NextButton({required this.nameForm});
+
+  final GlobalKey<FormState> nameForm;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -102,6 +118,7 @@ class _NextButton extends ConsumerWidget {
     };
 
     void next() {
+      if (draft.step == SurveyStep.name) return nameForm.submit();
       final needsMeals =
           draft.step == SurveyStep.meals || draft.step == SurveyStep.review;
       if (needsMeals && draft.meals.isEmpty) {

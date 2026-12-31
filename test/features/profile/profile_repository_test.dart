@@ -9,6 +9,7 @@ import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/error/app_exception.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/profile/data/datasources/profile_local_datasource.dart';
 import 'package:meal_mark/features/profile/data/datasources/profile_remote_datasource.dart';
 import 'package:meal_mark/features/profile/data/repositories/profile_repository_impl.dart';
@@ -48,6 +49,20 @@ void main() {
 
     expect(await stored('1'), asha);
     expect(await stored('another user'), isNull);
+  });
+
+  test('keeps the name of a guest until an account has one', () async {
+    await repository.saveName(Guest.id, 'Ravi');
+    expect((await stored(Guest.id))?.displayName, 'Ravi');
+
+    when(() => remote.getProfile(cancelled: any(named: 'cancelled')))
+        .thenAnswer((_) async => const Profile(id: '1'));
+    await sync();
+    expect((await stored(Guest.id))?.displayName, 'Ravi');
+
+    await repository.saveName('1', 'Ravi');
+    expect(await stored(Guest.id), isNull);
+    expect((await stored('1'))?.displayName, 'Ravi');
   });
 
   test('tells listeners about changes', () async {

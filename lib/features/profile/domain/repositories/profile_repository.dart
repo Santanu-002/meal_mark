@@ -6,10 +6,11 @@ import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 /// Offline first: reads and writes use this device, and [sync] uses the API.
 abstract interface class ProfileRepository {
   /// Emits the profile on this device now and on every change. Null until the
-  /// first [sync].
+  /// first [sync], and for a guest until they give a name.
   Stream<Profile?> watch(String userId);
 
-  /// Saves on this device. The next [sync] sends it.
+  /// Saves on this device. The next [sync] sends it, except for a guest. Once
+  /// an account has a name, the guest's is forgotten.
   Future<void> saveName(String userId, String name);
 
   /// Sends an unsent name, then saves the latest profile on this device.

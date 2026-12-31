@@ -35,11 +35,13 @@ class MockProfileRepository extends Mock implements ProfileRepository {}
 void main() {
   const newUser = Profile(id: '1');
   const asha = Profile(id: '1', displayName: 'Asha');
+  const ravi = Profile(id: Guest.id, displayName: 'Ravi');
   late MockAuthRepository auth;
   late MockProfileRepository profiles;
 
   /// The profile on the device.
   late BehaviorSubject<Profile?> stored;
+  late BehaviorSubject<Profile?> storedGuest;
   late AppDatabase database;
 
   setUpAll(() => registerFallbackValue(Future<void>.value()));
@@ -49,6 +51,8 @@ void main() {
     profiles = MockProfileRepository();
     stored = BehaviorSubject();
     addTearDown(stored.close);
+    storedGuest = BehaviorSubject.seeded(ravi);
+    addTearDown(storedGuest.close);
     SharedPreferences.setMockInitialValues({});
     database = AppDatabase(
       DatabaseConnection(
@@ -57,6 +61,18 @@ void main() {
       ),
     );
     addTearDown(database.close);
+    // Cancelling the subject itself never finishes under the fake clock.
+    when(() => profiles.watch(Guest.id)).thenAnswer(
+      (_) => Stream.multi((controller) {
+        final subscription = storedGuest.listen(controller.add);
+        controller.onCancel = () => unawaited(subscription.cancel());
+      }),
+    );
+    when(() => profiles.saveName(Guest.id, any())).thenAnswer(
+      (call) async => storedGuest.add(
+        ravi.copyWith(displayName: call.positionalArguments[1] as String),
+      ),
+    );
     when(() => profiles.watch('1')).thenAnswer((_) => stored.stream);
     when(() => auth.signOut()).thenAnswer((_) async => right(unit));
   });
@@ -124,6 +140,7 @@ void main() {
 
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.ensureVisible(find.text(text).last);
+    await tester.pump();
     await tester.tap(find.text(text).last);
     await tester.pumpAndSettle();
   }
@@ -152,7 +169,7 @@ void main() {
 
       await tester.tap(find.text('Skip for now'));
       await tester.pumpAndSettle();
-      expect(find.text('Hello!'), findsOneWidget);
+      expect(find.text('Hello, Ravi!'), findsOneWidget);
       verify(() => auth.setGuest(isGuest: true)).called(1);
 
       await tester.tap(find.byTooltip('Settings'));
@@ -167,7 +184,7 @@ void main() {
       await addMeal(Guest.id);
       await pumpApp(tester, session: const Guest());
 
-      expect(find.text('Hello!'), findsOneWidget);
+      expect(find.text('Hello, Ravi!'), findsOneWidget);
     });
   });
 
@@ -175,6 +192,7 @@ void main() {
     setUp(() {
       stored.add(null);
       syncReturns(right(newUser));
+      storedGuest.add(null);
     });
 
     testWidgets('suggests the Google name and works offline', (tester) async {
@@ -191,6 +209,33 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('How should meals be marked?'), findsOneWidget);
+
+      await tapText(tester, 'Back');
+      expect(find.widgetWithText(TextFormField, 'Asha Roy'), findsOneWidget);
+    });
+
+    testWidgets('suggests the name given as a guest', (tester) async {
+      storedGuest.add(ravi);
+      await pumpApp(
+        tester,
+        session: const SignedIn('1', googleName: 'Asha Roy'),
+      );
+
+      expect(find.widgetWithText(TextFormField, 'Ravi'), findsOneWidget);
+    });
+
+    testWidgets('asks only for a name if meals are set up', (tester) async {
+      await addMeal('1');
+      storedGuest.add(ravi);
+      when(() => profiles.saveName('1', 'Ravi')).thenAnswer((_) async {
+        syncReturns(right(asha));
+        stored.add(asha);
+      });
+      await pumpApp(tester, session: const SignedIn('1'));
+
+      expect(find.text('Sign out'), findsNothing);
+      await tapText(tester, 'Continue');
+      expect(find.text('Hello, Asha!'), findsOneWidget);
     });
 
     testWidgets('rejects a name the API counts as too long', (tester) async {
@@ -315,9 +360,48 @@ void main() {
     });
   });
 
+  group('a guest', () {
+    testWidgets('has to give a name in the survey', (tester) async {
+      storedGuest.add(null);
+      await pumpApp(tester, session: const Guest());
+      expect(find.text('What should we call you?'), findsOneWidget);
+
+      await tapText(tester, 'Continue');
+      expect(find.text('Enter a name to continue'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextFormField), ' Meera ');
+      await tapText(tester, 'Continue');
+      expect(find.text('How should meals be marked?'), findsOneWidget);
+      verify(() => profiles.saveName(Guest.id, 'Meera')).called(1);
+    });
+
+    testWidgets('from before names were asked gives only that', (tester) async {
+      await addMeal(Guest.id);
+      storedGuest.add(null);
+      await pumpApp(tester, session: const Guest());
+
+      await tester.enterText(find.byType(TextFormField), 'Meera');
+      await tapText(tester, 'Continue');
+      expect(find.text('Hello, Meera!'), findsOneWidget);
+    });
+
+    testWidgets('can change their name in the settings', (tester) async {
+      await addMeal(Guest.id);
+      await pumpApp(tester, session: const Guest());
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Ravi');
+
+      await tester.enterText(find.byType(TextFormField), 'Ravi K');
+      await tapText(tester, 'Save');
+      expect(find.text('Ravi K'), findsOneWidget);
+    });
+  });
+
   group('the survey', () {
     testWidgets('sets up meals and providers, then marks one', (tester) async {
       await pumpApp(tester, session: const Guest());
+      await tapText(tester, 'Continue');
       await tester.tap(find.text('By hand'));
       await tapText(tester, 'Continue');
 
@@ -339,7 +423,7 @@ void main() {
       await tester.tap(find.text('Finish'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Hello!'), findsOneWidget);
+      expect(find.text('Hello, Ravi!'), findsOneWidget);
       expect(find.text('1:00 PM · Sharma Tiffin'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Eaten'));
@@ -349,6 +433,7 @@ void main() {
 
     testWidgets('continues where it stopped', (tester) async {
       await pumpApp(tester, session: const Guest());
+      await tapText(tester, 'Continue');
       await tapText(tester, 'Continue');
       await tester.tap(find.text('Dinner'));
       await tester.pumpAndSettle();
@@ -366,6 +451,7 @@ void main() {
 
     testWidgets('plans automatic marking, with days off', (tester) async {
       await pumpApp(tester, session: const Guest());
+      await tapText(tester, 'Continue');
       await tapText(tester, 'Continue');
       await tapText(tester, 'Lunch');
       await tapText(tester, 'Continue');

@@ -18,7 +18,8 @@ abstract class SurveyDraftModel with _$SurveyDraftModel {
     required List<MealModel> meals,
     required List<VendorModel> vendors,
     // Drafts of earlier versions have none of these.
-    @Default(true) bool isAutomatic,
+    bool? isAutomatic,
+    @Default(false) bool asksName,
     @Default(Meal.usualAutoDelay) int autoDelay,
     @Default([]) List<HolidayRuleModel> rules,
   }) = _SurveyDraftModel;
@@ -30,6 +31,7 @@ abstract class SurveyDraftModel with _$SurveyDraftModel {
     step: draft.step,
     meals: draft.meals.map(MealModel.fromEntity).toList(),
     vendors: draft.vendors.map(VendorModel.fromEntity).toList(),
+    asksName: draft.asksName,
     isAutomatic: draft.isAutomatic,
     autoDelay: draft.autoDelay,
     rules: draft.rules.map(HolidayRuleModel.fromEntity).toList(),
@@ -38,10 +40,17 @@ abstract class SurveyDraftModel with _$SurveyDraftModel {
   const SurveyDraftModel._();
 
   SurveyDraft toEntity() => SurveyDraft(
-    step: step,
-    meals: meals.map((meal) => meal.toEntity()).toList(),
+    // Someone who was past this question before it was added still gets it.
+    step: isAutomatic == null ? SurveyStep.marking : step,
+    meals: [
+      for (final meal in meals)
+        isAutomatic == null
+            ? meal.toEntity().withUsualTimes()
+            : meal.toEntity(),
+    ],
     vendors: vendors.map((vendor) => vendor.toEntity()).toList(),
-    isAutomatic: isAutomatic,
+    asksName: asksName,
+    isAutomatic: isAutomatic ?? true,
     autoDelay: autoDelay,
     rules: rules.map((rule) => rule.toEntity()).toList(),
   );

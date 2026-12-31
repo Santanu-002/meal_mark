@@ -29,7 +29,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     ..listen(sessionProvider, (_, _) => router.refresh())
     ..listen(
       profileProvider.select(
-        (profile) => (profile.isLoading, profile.value?.isRegistered),
+        (profile) => (
+          profile.isLoading,
+          profile.value == null,
+          profile.value?.isRegistered,
+        ),
       ),
       (_, _) => router.refresh(),
     )
@@ -60,17 +64,20 @@ String? _redirect(
 
   // Wait for what is on this device, which takes a moment to read.
   if (profile.isLoading) return null;
-  final isRegistered = profile.value?.isRegistered ?? false;
-  if (session is SignedIn && !isRegistered) {
+  if (session is SignedIn && profile.value == null) {
     return _unlessAt(location, AppRoute.registration);
   }
 
-  // Removed meals count, so removing the last one does not start the survey.
+  // Removed meals count, so removing the last one does not start the survey,
+  // which also asks for a name.
   if (meals.isLoading) return null;
   final isSetUp = meals.value?.isNotEmpty ?? true;
   if (!isSetUp) {
     return _surveyPaths.contains(location) ? null : AppRoute.survey.path;
   }
+
+  final isRegistered = profile.value?.isRegistered ?? false;
+  if (!isRegistered) return _unlessAt(location, AppRoute.registration);
 
   return _setupPaths.contains(location) ? AppRoute.home.path : null;
 }

@@ -30,8 +30,9 @@ class ProfileSyncNotifier extends AsyncNotifier<void> {
     result.getOrElse((failure) => throw failure);
   }
 
-  Future<void> saveName(String userId, String name) async {
-    await ref.read(profileRepositoryProvider).saveName(userId, name);
+  Future<void> saveName(String name) async {
+    final ownerId = ref.read(ownerIdProvider)!;
+    await ref.read(profileRepositoryProvider).saveName(ownerId, name);
     ref.invalidateSelf();
   }
 }

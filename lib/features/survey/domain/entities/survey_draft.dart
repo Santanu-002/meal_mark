@@ -8,6 +8,7 @@ part 'survey_draft.freezed.dart';
 
 /// The survey's questions, in order.
 enum SurveyStep {
+  name,
   marking,
   meals,
   vendors,
@@ -22,6 +23,9 @@ enum SurveyStep {
 abstract class SurveyDraft with _$SurveyDraft {
   const factory SurveyDraft({
     @Default(SurveyStep.marking) SurveyStep step,
+
+    /// Not for an account that has a name already.
+    @Default(false) bool asksName,
     @Default(true) bool isAutomatic,
     @Default(Meal.usualAutoDelay) int autoDelay,
     @Default([]) List<Meal> meals,
@@ -32,9 +36,15 @@ abstract class SurveyDraft with _$SurveyDraft {
   const SurveyDraft._();
 
   /// The questions that apply to the answers so far.
-  List<SurveyStep> get steps => isAutomatic
-      ? SurveyStep.values
-      : const [SurveyStep.marking, SurveyStep.meals, SurveyStep.vendors];
+  List<SurveyStep> get steps => [
+    if (asksName) SurveyStep.name,
+    SurveyStep.marking,
+    SurveyStep.meals,
+    SurveyStep.vendors,
+    if (isAutomatic) ...[SurveyStep.daysOff, SurveyStep.review],
+  ];
+
+  bool get isFirstStep => step == steps.first;
 
   bool get isLastStep => step == steps.last;
 }

@@ -15,7 +15,8 @@ _SurveyDraftModel _$SurveyDraftModelFromJson(Map<String, dynamic> json) =>
       vendors: (json['vendors'] as List<dynamic>)
           .map((e) => VendorModel.fromJson(e as Map<String, dynamic>))
           .toList(),
-      isAutomatic: json['is_automatic'] as bool? ?? true,
+      isAutomatic: json['is_automatic'] as bool?,
+      asksName: json['asks_name'] as bool? ?? false,
       autoDelay: (json['auto_delay'] as num?)?.toInt() ?? Meal.usualAutoDelay,
       rules:
           (json['rules'] as List<dynamic>?)
@@ -30,11 +31,13 @@ Map<String, dynamic> _$SurveyDraftModelToJson(_SurveyDraftModel instance) =>
       'meals': instance.meals,
       'vendors': instance.vendors,
       'is_automatic': instance.isAutomatic,
+      'asks_name': instance.asksName,
       'auto_delay': instance.autoDelay,
       'rules': instance.rules,
     };
 
 const _$SurveyStepEnumMap = {
+  SurveyStep.name: 'name',
   SurveyStep.marking: 'marking',
   SurveyStep.meals: 'meals',
   SurveyStep.vendors: 'vendors',

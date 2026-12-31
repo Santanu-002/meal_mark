@@ -18,13 +18,18 @@ class ProfileLocalDataSource {
     return row != null && row.isNameUnsent ? row.displayName : null;
   }
 
-  Future<void> saveUnsentName(String userId, String name) =>
-      (_db.update(_db.profiles)..where((row) => row.id.equals(userId))).write(
-        ProfilesCompanion(
+  Future<void> saveUnsentName(String userId, String name) => _db
+      .into(_db.profiles)
+      .insertOnConflictUpdate(
+        ProfilesCompanion.insert(
+          id: userId,
           displayName: Value(name),
           isNameUnsent: const Value(true),
         ),
       );
+
+  Future<void> removeProfile(String userId) =>
+      (_db.delete(_db.profiles)..where((row) => row.id.equals(userId))).go();
 
   /// Saves the API's [profile], unless the user has chosen another name since
   /// [sentName] was sent.

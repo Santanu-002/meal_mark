@@ -1,0 +1,10 @@
+/// Text for the profile feature.
+abstract final class ProfileStrings {
+  static const nameTitle = 'What should we call you?';
+  static const nameMessage = 'This is the name you’ll see in Meal Mark.';
+  static const nameLabel = 'Your name';
+  static const nameHint = 'Enter your name';
+  static const nameRequired = 'Enter a name to continue';
+  static const nameTooLong = 'Enter a shorter name';
+  static const save = 'Save';
+}
