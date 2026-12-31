@@ -45,7 +45,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-final _surveyPaths = {AppRoute.survey.path, AppRoute.surveyVendor.path};
+final _surveyPaths = {
+  AppRoute.survey.path,
+  AppRoute.surveyVendor.path,
+  AppRoute.surveyPayment.path,
+};
 
 final _setupPaths = {
   AppRoute.welcome.path,

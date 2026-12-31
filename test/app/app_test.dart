@@ -21,6 +21,7 @@ import 'package:meal_mark/features/auth/domain/repositories/auth_repository.dart
 import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers.dart';
 import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
+import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/calendar_day.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
@@ -89,6 +90,7 @@ void main() {
     String ownerId, {
     String id = 'lunch',
     DateTime? autoFrom,
+    String? vendorId,
   }) => MealLocalDataSource(database).saveMeal(
     ownerId,
     Meal(
@@ -97,7 +99,7 @@ void main() {
       icon: MealIcon.lunch,
       startsOn: DateTime.utc(2026),
       autoFrom: autoFrom,
-    ),
+    ).withVendor(vendorId),
   );
 
   Future<void> pumpApp(
@@ -419,6 +421,9 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       await tapText(tester, 'Continue');
+      await tapText(tester, 'Just track meals');
+      expect(find.text('Not set up yet'), findsNothing);
+      await tapText(tester, 'Continue');
 
       expect(find.text('30 minutes after its time'), findsWidgets);
       await tapText(tester, 'By hand');
@@ -427,6 +432,7 @@ void main() {
 
       expect(find.text('Hello, Ravi!'), findsOneWidget);
       expect(find.text('1:00 PM · Sharma Tiffin'), findsOneWidget);
+      expect(find.text('Track what you pay?'), findsNothing);
 
       await tester.tap(find.byTooltip('Eaten'));
       await tester.pumpAndSettle();
@@ -490,6 +496,202 @@ void main() {
       final meal = await database.select(database.meals).getSingle();
       expect(meal.autoFrom, isNotNull);
       expect(meal.autoDelay, 60);
+    });
+  });
+
+  group('payments', () {
+    Finder field(String label) => find.descendant(
+      of: find.ancestor(
+        of: find.text(label),
+        matching: find.byType(LabeledField),
+      ),
+      matching: find.byType(TextFormField),
+    );
+
+    Future<void> addVendor() => MealLocalDataSource(database).saveVendor(
+      Guest.id,
+      const Vendor(id: 'sharma', name: 'Sharma', color: VendorColor.orange),
+    );
+
+    /// A lunch from a vendor that costs ₹80.
+    Future<void> addPaidLunch(WidgetTester tester) async {
+      await addVendor();
+      await addMeal(Guest.id, vendorId: 'sharma');
+      await pumpApp(tester, session: const Guest());
+      await tapText(tester, 'I’ll mark them myself');
+      await tapText(tester, 'Set up payments');
+      await tapText(tester, 'Sharma');
+      await tapText(tester, 'Set up payments');
+      await tester.enterText(field('Price of a plate'), '80');
+      await tapText(tester, 'Save');
+      expect(find.text('Choose an answer'), findsOneWidget);
+      await tapText(tester, 'No, and I have old dues');
+      await tester.enterText(field('How much do you owe today?'), '200');
+      await tapText(tester, 'Save');
+      expect(find.text('Due now'), findsOneWidget);
+    }
+
+    Future<void> goHome(WidgetTester tester) async {
+      while (find.byTooltip('Settings').evaluate().isEmpty) {
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
+    }
+
+    testWidgets('are set up in the survey, one card each', (tester) async {
+      await pumpApp(tester, session: const Guest());
+      await tapText(tester, 'Continue');
+      await tapText(tester, 'Lunch');
+      await tapText(tester, 'Continue');
+      for (final name in ['Sharma', 'Verma']) {
+        await tapText(tester, 'Add a provider');
+        await tester.enterText(find.byType(TextFormField), name);
+        await tapText(tester, 'Save');
+      }
+      await tapText(tester, 'Continue');
+      expect(find.text('Not set up yet'), findsNWidgets(2));
+      expect(find.text('Skip'), findsOneWidget);
+
+      await tapText(tester, 'Sharma');
+      await tapText(tester, 'Per plate');
+      await tapText(tester, 'Fixed amount');
+      await tapText(tester, 'Not yet, I’ll pay in advance');
+      await tapText(tester, 'Save');
+      expect(find.text('Enter an amount'), findsOneWidget);
+      await tester.enterText(field('Amount of each bill'), '2500');
+      await tapText(tester, 'Save');
+      expect(find.text('₹2,500 for each bill · Monthly'), findsOneWidget);
+
+      await tapText(tester, 'Verma');
+      await tapText(tester, 'Same as Sharma');
+      expect(find.widgetWithText(TextFormField, '2500'), findsOneWidget);
+      await tapText(tester, 'Yes, I paid in advance');
+      await tester.enterText(field('How much did you pay?'), '3000');
+      await tapText(tester, 'Save');
+      expect(find.text('Choose a date'), findsNWidgets(2));
+      for (final label in ['Paid on', 'Use from']) {
+        await tapText(tester, label);
+        await tester.tap(
+          find.descendant(
+            of: find.ancestor(
+              of: find.text(label),
+              matching: find.byType(LabeledField),
+            ),
+            matching: find.byIcon(Icons.calendar_month_rounded),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tapText(tester, 'OK');
+      }
+      await tapText(tester, 'Save');
+      await tapText(tester, 'Continue');
+      await tapText(tester, 'By hand');
+      await tapText(tester, 'Finish');
+
+      expect(find.text('₹2,500 due'), findsOneWidget);
+      expect(find.text('₹500 paid ahead'), findsOneWidget);
+    });
+
+    testWidgets('are offered once to those who set up before', (tester) async {
+      await addMeal(Guest.id);
+      await addVendor();
+      await pumpApp(tester, session: const Guest());
+      expect(find.text('Track what you pay?'), findsNothing);
+      await tapText(tester, 'I’ll mark them myself');
+      await tapText(tester, 'Just track meals');
+      expect(find.text('Track what you pay?'), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(tester, session: const Guest());
+      expect(find.text('Track what you pay?'), findsNothing);
+    });
+
+    testWidgets('follow what is eaten and paid', (tester) async {
+      await addPaidLunch(tester);
+      await goHome(tester);
+      expect(find.text('₹200 due'), findsOneWidget);
+      await tester.tap(find.byTooltip('Eaten'));
+      await tester.pumpAndSettle();
+      expect(find.text('₹200 due · ₹80 so far'), findsOneWidget);
+
+      await tapText(tester, '₹200 due · ₹80 so far');
+      await tapText(tester, 'Add a payment');
+      await tapText(tester, 'Save');
+      expect(find.text('Enter an amount'), findsOneWidget);
+      await tester.enterText(field('Amount'), '300');
+      await tapText(tester, 'Save');
+      expect(find.text('Nothing due'), findsOneWidget);
+      expect(find.text('Paid ahead'), findsOneWidget);
+      expect(find.text('₹20'), findsOneWidget);
+
+      await tapText(tester, 'Payment');
+      await tapText(tester, 'Remove');
+      await tapText(tester, 'Remove');
+      expect(find.text('Due now'), findsOneWidget);
+    });
+
+    testWidgets('clear an old due before later meals', (tester) async {
+      await addPaidLunch(tester);
+      await tapText(tester, 'Add a payment');
+      await tester.enterText(field('Amount'), '3000');
+      await tapText(tester, 'For meals from a certain date');
+      await tester.tap(find.byIcon(Icons.calendar_month_rounded).last);
+      await tester.pumpAndSettle();
+      // The first of next month.
+      await tester.tap(find.byTooltip('Next month'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('1').hitTestable());
+      await tester.pumpAndSettle();
+      await tapText(tester, 'OK');
+      expect(find.text('Clear the ₹200 due first'), findsOneWidget);
+      await tapText(tester, 'Save');
+
+      expect(find.text('Nothing due'), findsOneWidget);
+      expect(find.text('₹2,800'), findsWidgets);
+    });
+
+    testWidgets('count another price, and a skipped meal', (tester) async {
+      await addPaidLunch(tester);
+      await goHome(tester);
+      await tester.tap(find.byTooltip('Eaten'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Lunch');
+      await tester.tap(find.byIcon(Icons.edit_rounded));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextFormField),
+        ),
+        '95.5',
+      );
+      await tapText(tester, 'Save');
+      expect(find.textContaining('₹95.50 a plate'), findsOneWidget);
+
+      await tapText(tester, 'Skipped');
+      await tapText(tester, 'Still charged');
+      expect(find.textContaining('· Still charged'), findsOneWidget);
+      await tester.tapAt(const Offset(20, 20));
+      await tester.pumpAndSettle();
+      expect(find.text('₹200 due · ₹95.50 so far'), findsOneWidget);
+    });
+
+    testWidgets('can be changed, and stopped', (tester) async {
+      await addPaidLunch(tester);
+      await tapText(tester, 'How you pay');
+      expect(find.text('Have you already paid Sharma?'), findsNothing);
+      expect(find.text('Price of a plate'), findsNothing);
+      await tapText(tester, 'Per plate');
+      await tapText(tester, 'Fixed amount');
+      await tester.enterText(field('Amount of each bill'), '2500');
+      await tapText(tester, 'Save');
+      expect(find.text('₹2,500 for each bill · Monthly'), findsOneWidget);
+      expect(find.text('Prices'), findsNothing);
+
+      await tapText(tester, 'How you pay');
+      await tapText(tester, 'Remove');
+      await tapText(tester, 'Remove');
+      expect(find.text('Track what you pay?'), findsOneWidget);
     });
   });
 
@@ -623,10 +825,14 @@ void main() {
 
     await tester.tap(find.text('Sharma Tiffin'));
     await tester.pumpAndSettle();
-    expect(find.text('Edit provider'), findsOneWidget);
+    await tester.tap(find.byTooltip('Edit provider'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Remove'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove').last);
+    await tester.pumpAndSettle();
+    expect(find.text('You removed this provider.'), findsOneWidget);
+    await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Sharma Tiffin'), findsNothing);
     expect(find.text('Add a provider'), findsOneWidget);

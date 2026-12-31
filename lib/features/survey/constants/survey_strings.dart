@@ -12,6 +12,14 @@ abstract final class SurveyStrings {
       'Add a tiffin service, mess, canteen or cook, and what they provide. '
       'You can also skip this.';
 
+  static const paymentsTitle = 'Track payments too?';
+  static const paymentsMessage =
+      'You can set up or change this for each provider later.';
+  static const trackPayments = 'Yes, track payments';
+  static const trackPaymentsHelp =
+      'See what you owe, and how much of your advance is left.';
+  static const justMealsHelp = 'No prices or payments.';
+
   static const daysOffTitle = 'Any days off?';
   static const daysOffMessage =
       'Add when you are away, holidays, or days such as the 2nd and 4th '

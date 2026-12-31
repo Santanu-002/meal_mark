@@ -56,6 +56,15 @@ void main() {
     expect(resumed, draft.copyWith(step: SurveyStep.marking));
   });
 
+  test('asks a draft from before the question about payments', () async {
+    final json = SurveyDraftModel.fromEntity(
+      draft.copyWith(step: SurveyStep.daysOff),
+    ).toJson()..remove('tracks_payments');
+    final repository = await build({'survey_draft_1': jsonEncode(json)});
+
+    expect(repository.getDraft('1')!.step, SurveyStep.payments);
+  });
+
   test('starts again when a draft cannot be read', () async {
     final repository = await build({'survey_draft_1': '{"step": "gone"}'});
 

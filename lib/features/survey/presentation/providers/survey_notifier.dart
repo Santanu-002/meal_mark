@@ -7,6 +7,8 @@ import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
+import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
+import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 import 'package:meal_mark/features/survey/presentation/providers/survey_di_providers.dart';
@@ -59,6 +61,19 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
 
   void setAutoDelay(int minutes) => state = state.copyWith(autoDelay: minutes);
 
+  void setTracksPayments({required bool tracksPayments}) =>
+      state = state.copyWith(tracksPayments: tracksPayments);
+
+  void savePayment(PaymentSetup setup) => state = state.copyWith(
+    payments: _upsert(state.payments, setup, (setup) => setup.vendorId),
+  );
+
+  void removePayment(String vendorId) => state = state.copyWith(
+    payments: state.payments
+        .whereNot((setup) => setup.vendorId == vendorId)
+        .toList(),
+  );
+
   void saveRule(HolidayRule rule) => state = state.copyWith(
     rules: _upsert(state.rules, rule, (rule) => rule.id),
   );
@@ -97,6 +112,7 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
 
   void removeVendor(String vendorId) {
     _removeRules((rule) => rule.vendorId == vendorId);
+    removePayment(vendorId);
     state = state.copyWith(
       vendors: [
         for (final vendor in state.vendors)
@@ -114,6 +130,8 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
     final now = DateTime.now();
     final settings = ref.read(mealSettingsProvider);
     final settingsNotifier = ref.read(mealSettingsProvider.notifier);
+    final paymentNotifier = ref.read(paymentProvider.notifier);
+    final SurveyDraft(:tracksPayments, :payments, :vendors) = state;
     final isSaved = await ref
         .read(mealEditorProvider.notifier)
         .saveSetup(
@@ -128,8 +146,18 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
           rules: state.isAutomatic ? state.rules : const [],
         );
     if (!isSaved) return;
+    final hasPayments = tracksPayments && payments.isNotEmpty;
+    // If they cannot be saved, home offers to set them up again.
+    final arePaymentsSaved =
+        hasPayments && await paymentNotifier.start(payments);
     await repository.removeDraft(ownerId);
-    await settingsNotifier.save(settings.copyWith(hasChosenMarking: true));
+    await settingsNotifier.save(
+      settings.copyWith(
+        hasChosenMarking: true,
+        hasChosenPayments:
+            arePaymentsSaved || vendors.isNotEmpty && !tracksPayments,
+      ),
+    );
   }
 
   static List<T> _upsert<T>(

@@ -6,18 +6,22 @@ enum AppRoute {
   meals('/settings/meals'),
   vendors('/settings/providers'),
   vendor('/settings/provider'),
+  vendorAccount('/settings/provider/account'),
+  vendorPayment('/settings/provider/payment'),
   daysOff('/settings/days-off'),
   calendarSettings('/settings/calendar'),
   welcome('/welcome'),
   registration('/registration'),
   survey('/survey'),
-  surveyVendor('/survey/provider');
+  surveyVendor('/survey/provider'),
+  surveyPayment('/survey/payment');
 
   const AppRoute(this.path);
 
   static const dateParameter = 'date';
 
-  /// In the query of a vendor to edit. Without it, one is added.
+  /// The ID of a vendor, in the query. A page that edits vendors adds one
+  /// without it.
   static const idParameter = 'id';
 
   final String path;

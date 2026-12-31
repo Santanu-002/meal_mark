@@ -19,6 +19,9 @@ import 'package:meal_mark/features/meals/presentation/widgets/gap_card.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/marking_offer_card.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_calendar.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/vendor_filter.dart';
+import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/balance_list.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/payments_offer_card.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 
 /// Today's meals, ready to mark, and the month so far.
@@ -63,7 +66,12 @@ class HomeScreen extends ConsumerWidget {
           if (ref.watch(unconfirmedMarksProvider).value case final marks?
               when marks.isNotEmpty)
             GapCard(marks),
-          if (ref.watch(offersMarkingProvider)) const MarkingOfferCard(),
+          if (ref.watch(offersMarkingProvider))
+            const MarkingOfferCard()
+          else if (ref.watch(offersPaymentsProvider))
+            PaymentsOfferCard(
+              onSetUp: () => context.pushNamed(AppRoute.vendors.name),
+            ),
           Text(MealsStrings.today, style: context.textTheme.headlineMedium),
           if (ref.watch(activeVendorsProvider).length > 1) const VendorFilter(),
           if (hasNoMeals)
@@ -74,6 +82,13 @@ class HomeScreen extends ConsumerWidget {
             )
           else
             DayMeals(date: ref.watch(todayProvider), vendorId: vendorId),
+          BalanceList(
+            vendorId: vendorId,
+            onOpen: (vendor) => context.pushNamed(
+              AppRoute.vendorAccount.name,
+              queryParameters: {AppRoute.idParameter: vendor.id},
+            ),
+          ),
           const SizedBox(height: AppSpacing.sm),
           MealCalendar(
             vendorId: vendorId,

@@ -14,14 +14,22 @@ import 'package:meal_mark/features/survey/presentation/widgets/days_off_step.dar
 import 'package:meal_mark/features/survey/presentation/widgets/marking_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/meals_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/name_step.dart';
+import 'package:meal_mark/features/survey/presentation/widgets/payments_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/vendors_step.dart';
 
 /// Sets up the user's meals, one question at a time.
 class SurveyScreen extends ConsumerStatefulWidget {
-  const SurveyScreen({required this.onOpenVendor, super.key});
+  const SurveyScreen({
+    required this.onOpenVendor,
+    required this.onOpenPayment,
+    super.key,
+  });
 
   /// Null adds one.
   final ValueChanged<Vendor?> onOpenVendor;
+
+  /// Asks how a vendor is paid.
+  final ValueChanged<Vendor> onOpenPayment;
 
   @override
   ConsumerState<SurveyScreen> createState() => _SurveyScreenState();
@@ -61,6 +69,9 @@ class _SurveyScreenState extends ConsumerState<SurveyScreen> {
                   SurveyStep.meals => const MealsStep(),
                   SurveyStep.vendors => VendorsStep(
                     onOpenVendor: widget.onOpenVendor,
+                  ),
+                  SurveyStep.payments => PaymentsStep(
+                    onOpenPayment: widget.onOpenPayment,
                   ),
                   SurveyStep.daysOff => const DaysOffStep(),
                 },
@@ -111,6 +122,7 @@ class _NextButton extends ConsumerWidget {
     final survey = ref.read(surveyProvider.notifier);
     final isSkipped = switch (draft.step) {
       SurveyStep.vendors => draft.vendors.isEmpty,
+      SurveyStep.payments => draft.tracksPayments && draft.payments.isEmpty,
       SurveyStep.daysOff => draft.rules.isEmpty,
       _ => false,
     };

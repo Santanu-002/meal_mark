@@ -56,13 +56,13 @@ Service → data source → repository → provider → screen. Each layer uses 
   use the `ActionRunner` mixin.
 - **Storage:** app data goes in drift, and simple flags and unfinished drafts in `AppPreferences`. Repositories return
   drift streams, so screens update when a sync writes to the database.
-- **Navigation:** add screens to `AppRoute` and `appRoutes`. `meals` cannot import `app/`, so its
-  screens get callbacks such as `onOpen` from there. Only the redirect in `app_router.dart` decides what
+- **Navigation:** add screens to `AppRoute` and `appRoutes`. `meals`, `payments` and
+  `survey` cannot import `app/`, so their screens get callbacks such as `onOpen` from there. Only the redirect in `app_router.dart` decides what
   signed-out, unregistered and signed-in users may see.
 - **Names:** show `displayName` from `profileProvider`, never the Google name, which only fills in the form
   (`suggestedNameProvider`). Guests have a profile too, only on the device.
-- **Features** depend one way: any may use `auth`, `home` and `survey` use `meals`, and `home`,
-  `onboarding` and `survey` use `profile`. Never the reverse.
+- **Features** depend one way: any may use `auth`, `payments` uses `meals`, `home` and `survey` use both,
+  and `home`, `onboarding` and `survey` use `profile`. Never the reverse.
 - **Domain** imports no Flutter, service or data code.
 - **Models** (`data/models/`) handle JSON and convert with `toEntity` and `fromEntity`. Entities have
   no JSON code.
@@ -87,6 +87,18 @@ Service → data source → repository → provider → screen. Each layer uses 
 - Rows belong to `UserSession.ownerId`: a user ID, or the guest's.
 - Plates are counted in halves. Calendar dates are midnight UTC, from `DateTime.dateOnly`.
 
+## Payments
+
+- Money is whole paise. Show it with `asRupees`, and ask for it with `AppMoneyField`.
+- `Ledger` alone works out what is due, paid ahead and on the current bill. None of that is saved. Due and
+  advance stay apart, because an advance may be for later meals only (`VendorEntry.useFrom`).
+- `PaymentTerms` say how a vendor is paid. A vendor without them is not paid through the app.
+  `PaymentSetup` holds the answers of the form, for the survey and the provider page.
+- A plate's price comes from the mark, then `PriceList`: the meal's own price, then the vendor's, each from
+  its start date. A price that is not known is never zero: those meals are counted apart.
+- With a fixed amount, plates cost zero and each bill adds one `fixed` entry, whose ID comes from the vendor
+  and the bill's start, so it is never added twice.
+
 ## Changing saved data
 
 - After changing a drift table, raise `schemaVersion`, run `dart run drift_dev make-migrations`, and add a
@@ -109,8 +121,8 @@ Service → data source → repository → provider → screen. Each layer uses 
 ## UI
 
 - Build screens from `AppScaffold` and `AppButton`, bottom sheets from `AppSheet`, and inputs from
-  `AppTextField`, `AppDropdown`, `AppDateField`, `AppTimeField`, `AppSwitchField`, `AppOptionTile` and
-  `OptionPicker`.
+  `AppTextField`, `AppDropdown`, `AppDateField`, `AppTimeField`, `AppSwitchField`, `AppMoneyField`,
+  `AppOptionGroup` and `OptionPicker`.
   Style them, and any other Material widget, in `AppTheme` rather than where they are used.
 - Pages and sheets add their own padding, inside what scrolls, so that content never stops short of the
   app bar. A list in an `AppScaffold` with `hasPadding: false` uses `AppScaffold.padding` itself. In an

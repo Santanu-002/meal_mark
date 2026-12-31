@@ -49,6 +49,15 @@ void main() {
         ),
         'meals do not depend on the features built on them': (
           files: (path) => path.contains('/features/meals/'),
+          bans: [
+            '/features/payments/',
+            '/features/survey/',
+            '/features/home/',
+            '/app/',
+          ],
+        ),
+        'payments do not depend on the features built on them': (
+          files: (path) => path.contains('/features/payments/'),
           bans: ['/features/survey/', '/features/home/', '/app/'],
         ),
         'auth depends on no other feature': (
@@ -57,6 +66,7 @@ void main() {
             '/features/home/',
             '/features/meals/',
             '/features/onboarding/',
+            '/features/payments/',
             '/features/profile/',
             '/features/survey/',
           ],

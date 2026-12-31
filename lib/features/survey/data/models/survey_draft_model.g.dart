@@ -27,6 +27,14 @@ _SurveyDraftModel _$SurveyDraftModelFromJson(Map<String, dynamic> json) =>
               ?.map((e) => HolidayRuleModel.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      tracksPayments: json['tracks_payments'] as bool?,
+      payments:
+          (json['payments'] as List<dynamic>?)
+              ?.map(
+                (e) => PaymentSetupModel.fromJson(e as Map<String, dynamic>),
+              )
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$SurveyDraftModelToJson(_SurveyDraftModel instance) =>
@@ -38,12 +46,15 @@ Map<String, dynamic> _$SurveyDraftModelToJson(_SurveyDraftModel instance) =>
       'is_automatic': instance.isAutomatic,
       'auto_delay': instance.autoDelay,
       'rules': instance.rules,
+      'tracks_payments': instance.tracksPayments,
+      'payments': instance.payments,
     };
 
 const _$SurveyStepEnumMap = {
   SurveyStep.name: 'name',
   SurveyStep.meals: 'meals',
   SurveyStep.vendors: 'vendors',
+  SurveyStep.payments: 'payments',
   SurveyStep.marking: 'marking',
   SurveyStep.daysOff: 'daysOff',
 };

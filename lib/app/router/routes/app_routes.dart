@@ -14,6 +14,9 @@ import 'package:meal_mark/features/meals/presentation/screens/vendor_screen.dart
 import 'package:meal_mark/features/meals/presentation/screens/vendors_screen.dart';
 import 'package:meal_mark/features/onboarding/presentation/screens/registration_screen.dart';
 import 'package:meal_mark/features/onboarding/presentation/screens/welcome_screen.dart';
+import 'package:meal_mark/features/payments/presentation/screens/vendor_account_screen.dart';
+import 'package:meal_mark/features/payments/presentation/screens/vendor_payment_screen.dart';
+import 'package:meal_mark/features/survey/presentation/screens/survey_payment_screen.dart';
 import 'package:meal_mark/features/survey/presentation/screens/survey_screen.dart';
 import 'package:meal_mark/features/survey/presentation/screens/survey_vendor_screen.dart';
 
@@ -44,14 +47,32 @@ final appRoutes = [
     path: AppRoute.vendors.path,
     name: AppRoute.vendors.name,
     builder: (context, _) => VendorsScreen(
-      onOpen: (vendor) => _openVendor(context, AppRoute.vendor, vendor),
+      onOpen: (vendor) => _openVendor(
+        context,
+        vendor == null ? AppRoute.vendor : AppRoute.vendorAccount,
+        vendor,
+      ),
     ),
   ),
   GoRoute(
     path: AppRoute.vendor.path,
     name: AppRoute.vendor.name,
-    builder: (_, state) =>
-        VendorScreen(vendorId: state.uri.queryParameters[AppRoute.idParameter]),
+    builder: (_, state) => VendorScreen(vendorId: _vendorIdOf(state)),
+  ),
+  GoRoute(
+    path: AppRoute.vendorAccount.path,
+    name: AppRoute.vendorAccount.name,
+    builder: (context, state) => VendorAccountScreen(
+      vendorId: _vendorIdOf(state),
+      onEdit: (vendor) => _openVendor(context, AppRoute.vendor, vendor),
+      onEditTerms: (vendor) =>
+          _openVendor(context, AppRoute.vendorPayment, vendor),
+    ),
+  ),
+  GoRoute(
+    path: AppRoute.vendorPayment.path,
+    name: AppRoute.vendorPayment.name,
+    builder: (_, state) => VendorPaymentScreen(vendorId: _vendorIdOf(state)),
   ),
   GoRoute(
     path: AppRoute.daysOff.path,
@@ -79,16 +100,24 @@ final appRoutes = [
     builder: (context, _) => SurveyScreen(
       onOpenVendor: (vendor) =>
           _openVendor(context, AppRoute.surveyVendor, vendor),
+      onOpenPayment: (vendor) =>
+          _openVendor(context, AppRoute.surveyPayment, vendor),
     ),
   ),
   GoRoute(
     path: AppRoute.surveyVendor.path,
     name: AppRoute.surveyVendor.name,
-    builder: (_, state) => SurveyVendorScreen(
-      vendorId: state.uri.queryParameters[AppRoute.idParameter],
-    ),
+    builder: (_, state) => SurveyVendorScreen(vendorId: _vendorIdOf(state)),
+  ),
+  GoRoute(
+    path: AppRoute.surveyPayment.path,
+    name: AppRoute.surveyPayment.name,
+    builder: (_, state) => SurveyPaymentScreen(vendorId: _vendorIdOf(state)),
   ),
 ];
+
+String? _vendorIdOf(GoRouterState state) =>
+    state.uri.queryParameters[AppRoute.idParameter];
 
 void _openVendor(BuildContext context, AppRoute route, Vendor? vendor) =>
     context.pushNamed(

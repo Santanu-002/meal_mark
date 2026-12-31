@@ -25,18 +25,16 @@ class MarkingStep extends ConsumerWidget {
           title: SurveyStrings.markingTitle,
           message: SurveyStrings.markingMessage,
         ),
-        AppOptionTile(
-          title: MarkingStrings.automatic,
-          message: MarkingStrings.automaticHelp,
-          isSelected: isAutomatic,
-          onSelected: () => survey.setAutomatic(isAutomatic: true),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        AppOptionTile(
-          title: MarkingStrings.byHand,
-          message: MarkingStrings.byHandHelp,
-          isSelected: !isAutomatic,
-          onSelected: () => survey.setAutomatic(isAutomatic: false),
+        AppOptionGroup(
+          value: isAutomatic,
+          options: const [true, false],
+          titleOf: (isAutomatic) =>
+              isAutomatic ? MarkingStrings.automatic : MarkingStrings.byHand,
+          messageOf: (isAutomatic) => isAutomatic
+              ? MarkingStrings.automaticHelp
+              : MarkingStrings.byHandHelp,
+          onChanged: (isAutomatic) =>
+              survey.setAutomatic(isAutomatic: isAutomatic),
         ),
         if (isAutomatic) ...[
           const SizedBox(height: AppSpacing.lg),
