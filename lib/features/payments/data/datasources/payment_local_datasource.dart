@@ -1,0 +1,181 @@
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:meal_mark/core/database/app_database.dart';
+import 'package:meal_mark/core/extensions/date_extensions.dart';
+import 'package:meal_mark/features/meals/data/datasources/price_local_datasource.dart';
+import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
+import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
+import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
+
+/// Keeps payments on this device.
+class PaymentLocalDataSource {
+  const PaymentLocalDataSource(this._db);
+
+  final AppDatabase _db;
+
+  Stream<List<PaymentTerms>> watchTerms(String ownerId) =>
+      _termsWhere(_db.vendors.ownerId.equals(ownerId)).watch().map(_toTerms);
+
+  Stream<List<VendorEntry>> watchEntries(String ownerId) =>
+      (_db.select(_db.vendorEntries).join([
+              innerJoin(
+                _db.vendors,
+                _db.vendors.id.equalsExp(_db.vendorEntries.vendorId),
+                useColumns: false,
+              ),
+            ])
+            ..where(_db.vendors.ownerId.equals(ownerId))
+            ..orderBy([
+              OrderingTerm.desc(_db.vendorEntries.date),
+              OrderingTerm.desc(_db.vendorEntries.rowId),
+            ]))
+          .watch()
+          .map(
+            (rows) => [
+              for (final row in rows)
+                row.readTable(_db.vendorEntries)._toEntity(),
+            ],
+          );
+
+  Future<void> save({
+    required List<PaymentTerms> terms,
+    required List<VendorPrice> prices,
+    required List<VendorEntry> entries,
+  }) => _db.transaction(() async {
+    for (final terms in terms) {
+      await _saveTerms(terms);
+    }
+    for (final price in prices) {
+      await PriceLocalDataSource(_db).savePrice(price);
+    }
+    for (final entry in entries) {
+      await _db.into(_db.vendorEntries).insertOnConflictUpdate(_toRow(entry));
+    }
+  });
+
+  Future<void> removeEntry(String entryId) => (_db.delete(
+    _db.vendorEntries,
+  )..where((row) => row.id.equals(entryId))).go();
+
+  Future<void> removeTerms(String vendorId) => _db.transaction(() async {
+    await (_db.delete(
+      _db.vendorEntries,
+    )..where((row) => row.vendorId.equals(vendorId))).go();
+    await (_db.delete(
+      _db.vendorPrices,
+    )..where((row) => row.vendorId.equals(vendorId))).go();
+    await (_db.delete(
+      _db.paymentTermsTable,
+    )..where((row) => row.vendorId.equals(vendorId))).go();
+  });
+
+  /// Vendors that were removed are no longer charged.
+  Future<void> chargeFixed(String ownerId, DateTime today) => _db.transaction(
+    () async {
+      final rows = await _termsWhere(
+        _db.vendors.ownerId.equals(ownerId) &
+            _db.vendors.isArchived.equals(false),
+      ).get();
+      for (final terms in _toTerms(rows)) {
+        final bills = terms.billsToCharge(today);
+        if (bills.isEmpty) continue;
+
+        for (final bill in bills) {
+          await _db
+              .into(_db.vendorEntries)
+              .insertOnConflictUpdate(_toRow(_fixedEntry(terms, bill)));
+        }
+        await _saveTerms(terms.copyWith(fixedFrom: bills.last.to.plusDays(1)));
+      }
+    },
+  );
+
+  /// The same bill always gets the same ID, so that syncing cannot repeat it.
+  static VendorEntry _fixedEntry(PaymentTerms terms, DateRange bill) =>
+      VendorEntry(
+        id: const Uuid().v5(
+          Namespace.url.value,
+          '${terms.vendorId}/${bill.from.isoDate}',
+        ),
+        vendorId: terms.vendorId,
+        kind: EntryKind.fixed,
+        amountPaise: terms.fixedPaise!,
+        date: terms.chargeDateOf(bill),
+      );
+
+  JoinedSelectStatement _termsWhere(Expression<bool> condition) =>
+      _db.select(_db.paymentTermsTable).join([
+        innerJoin(
+          _db.vendors,
+          _db.vendors.id.equalsExp(_db.paymentTermsTable.vendorId),
+          useColumns: false,
+        ),
+      ])..where(condition);
+
+  List<PaymentTerms> _toTerms(List<TypedResult> rows) => [
+    for (final row in rows) row.readTable(_db.paymentTermsTable)._toEntity(),
+  ];
+
+  /// A form that was open for long must not charge a bill again.
+  Future<void> _saveTerms(PaymentTerms terms) async {
+    final saved = await (_db.select(
+      _db.paymentTermsTable,
+    )..where((row) => row.vendorId.equals(terms.vendorId))).getSingleOrNull();
+    final fixedFrom = saved != null && saved.fixedFrom.isAfter(terms.fixedFrom)
+        ? saved.fixedFrom
+        : terms.fixedFrom;
+    await _db
+        .into(_db.paymentTermsTable)
+        .insertOnConflictUpdate(
+          PaymentTermsRow(
+            vendorId: terms.vendorId,
+            charging: terms.charging.name,
+            fixedPaise: terms.fixedPaise,
+            paysInAdvance: terms.paysInAdvance,
+            cycle: terms.cycle.name,
+            billFrom: terms.billFrom,
+            cycleDays: terms.cycleDays,
+            countFrom: terms.countFrom,
+            fixedFrom: fixedFrom,
+            // A row alone would skip the empty values instead of saving them.
+          ).toCompanion(false),
+        );
+  }
+
+  static VendorEntriesCompanion _toRow(VendorEntry entry) => VendorEntryRow(
+    id: entry.id,
+    vendorId: entry.vendorId,
+    kind: entry.kind.name,
+    amountPaise: entry.amountPaise,
+    date: entry.date,
+    useFrom: entry.useFrom,
+    note: entry.note,
+  ).toCompanion(false);
+}
+
+extension on PaymentTermsRow {
+  PaymentTerms _toEntity() => PaymentTerms(
+    vendorId: vendorId,
+    charging: Charging.values.byName(charging),
+    fixedPaise: fixedPaise,
+    paysInAdvance: paysInAdvance,
+    cycle: BillCycle.values.byName(cycle),
+    billFrom: billFrom,
+    cycleDays: cycleDays,
+    countFrom: countFrom,
+    fixedFrom: fixedFrom,
+  );
+}
+
+extension on VendorEntryRow {
+  VendorEntry _toEntity() => VendorEntry(
+    id: id,
+    vendorId: vendorId,
+    kind: EntryKind.values.byName(kind),
+    amountPaise: amountPaise,
+    date: date,
+    useFrom: useFrom,
+    note: note,
+  );
+}
