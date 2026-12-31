@@ -41,7 +41,6 @@ abstract final class MarkingStrings {
   static const offerMessage =
       'They count as eaten after their time, from now on. You only change the '
       'days that were different.';
-  static const keepByHand = 'I’ll mark them myself';
 
   static const gapTitle = 'Did you eat as usual?';
   static const ateAsUsual = 'Yes, as usual';

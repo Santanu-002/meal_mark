@@ -8,6 +8,7 @@ import 'package:meal_mark/core/services/preferences/app_preferences.dart';
 import 'package:meal_mark/features/home/data/datasources/settings_local_datasource.dart';
 import 'package:meal_mark/features/home/data/repositories/settings_repository_impl.dart';
 import 'package:meal_mark/features/home/domain/entities/banner_closing.dart';
+import 'package:meal_mark/features/home/domain/entities/home_notice.dart';
 import 'package:meal_mark/features/home/domain/entities/settings_banner.dart';
 
 void main() {
@@ -52,5 +53,15 @@ void main() {
     final repository = await open();
     expect(repository.closingOf(SettingsBanner.signIn), closing);
     expect(repository.closingOf(SettingsBanner.notifications), isNull);
+  });
+
+  test('keeps the notices on home apart from the banners', () async {
+    final closing = BannerClosing(at: DateTime(2026, 12, 31, 22), launch: 5);
+    await (await open()).saveNoticeClosing(HomeNotice.syncOffer, closing);
+
+    final repository = await open();
+    expect(repository.closingOfNotice(HomeNotice.syncOffer), closing);
+    expect(repository.closingOfNotice(HomeNotice.gap), isNull);
+    expect(repository.closingOf(SettingsBanner.sync), isNull);
   });
 }

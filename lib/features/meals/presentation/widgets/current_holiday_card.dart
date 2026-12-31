@@ -9,9 +9,10 @@ import 'package:meal_mark/features/meals/presentation/providers/meals_providers.
 
 /// Says that every meal is off today, and ends it.
 class CurrentHolidayCard extends ConsumerWidget {
-  const CurrentHolidayCard(this.rule, {super.key});
+  const CurrentHolidayCard(this.rule, {required this.onClose, super.key});
 
   final HolidayRule rule;
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,10 +26,10 @@ class CurrentHolidayCard extends ConsumerWidget {
         ),
         _ => DaysOffStrings.currentOpen,
       },
+      onClose: onClose,
       actions: [
         AppButton(
           label: DaysOffStrings.back,
-          variant: AppButtonVariant.tonal,
           isLoading: ref.watch(holidayProvider).isLoading,
           onPressed: () => ref.read(holidayProvider.notifier).end(rule),
         ),

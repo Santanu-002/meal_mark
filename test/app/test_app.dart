@@ -227,6 +227,12 @@ extension TapText on WidgetTester {
     await pumpAndSettle();
   }
 
+  /// The first one that shows.
+  Future<void> closeBanner() async {
+    await tap(find.byTooltip('Close').first);
+    await pumpAndSettle();
+  }
+
   /// Keeps one side, when both the account and the phone have meals.
   Future<void> keepMeals(String option) async {
     await tapText(option);

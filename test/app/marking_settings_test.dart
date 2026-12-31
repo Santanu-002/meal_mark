@@ -183,7 +183,7 @@ void main() {
     ) async {
       await app.addMeal(Guest.id, autoFrom: DateTime.now(), notifies: true);
       await app.pump(tester, session: const Guest());
-      await tester.tapText('Not now');
+      await tester.closeBanner();
       expect(find.text(blocked), findsNothing);
 
       await tester.pumpWidget(const SizedBox());
@@ -191,7 +191,7 @@ void main() {
       expect(find.text(blocked), findsNothing);
       await openSettings(tester, 'Marking & notifications');
       expect(find.text(blocked), findsOneWidget);
-      expect(find.text('Not now'), findsNothing);
+      expect(find.byTooltip('Close'), findsNothing);
     });
 
     testWidgets('nobody is bothered whose meals do not notify', (tester) async {

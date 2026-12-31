@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
-import 'package:meal_mark/features/home/presentation/providers/sync_offer_open_notifier.dart';
+import 'package:meal_mark/features/home/domain/entities/home_notice.dart';
+import 'package:meal_mark/features/home/presentation/providers/open_notices_notifier.dart';
 import 'package:meal_mark/features/sync/presentation/widgets/sync_offer_sheet.dart';
 
 /// Opens the sync offer over [child] now and then, as long as sync is not on. It
@@ -24,7 +25,7 @@ class _SyncOfferOpenerState extends ConsumerState<SyncOfferOpener> {
   @override
   void initState() {
     super.initState();
-    ref.listenManual(syncOfferOpenProvider, (_, _) => _openSoon());
+    ref.listenManual(opensSyncOfferProvider, (_, _) => _openSoon());
   }
 
   @override
@@ -39,9 +40,11 @@ class _SyncOfferOpenerState extends ConsumerState<SyncOfferOpener> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _open());
 
   void _open() {
-    if (!mounted || !_isOnTop || !ref.read(syncOfferOpenProvider)) return;
+    if (!mounted || !_isOnTop || !ref.read(opensSyncOfferProvider)) return;
     // Counts from when it opens, as there are many ways to close a sheet.
-    unawaited(ref.read(syncOfferOpenProvider.notifier).close());
+    unawaited(
+      ref.read(openNoticesProvider.notifier).close(HomeNotice.syncOffer),
+    );
     unawaited(showAppSheet<void>(context, const SyncOfferSheet()));
   }
 

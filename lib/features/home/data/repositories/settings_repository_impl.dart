@@ -1,6 +1,7 @@
 import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/features/home/data/datasources/settings_local_datasource.dart';
 import 'package:meal_mark/features/home/domain/entities/banner_closing.dart';
+import 'package:meal_mark/features/home/domain/entities/home_notice.dart';
 import 'package:meal_mark/features/home/domain/entities/settings_banner.dart';
 import 'package:meal_mark/features/home/domain/repositories/settings_repository.dart';
 
@@ -26,9 +27,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
       _local.saveClosing(banner, closing);
 
   @override
-  BannerClosing? get syncOfferClosing => _local.syncOfferClosing;
+  BannerClosing? closingOfNotice(HomeNotice notice) =>
+      _local.closingOfNotice(notice);
 
   @override
-  Future<void> closeSyncOffer(BannerClosing closing) =>
-      _local.closeSyncOffer(closing);
+  Future<void> saveNoticeClosing(HomeNotice notice, BannerClosing closing) =>
+      _local.saveNoticeClosing(notice, closing);
 }

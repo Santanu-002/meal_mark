@@ -8,27 +8,21 @@ import 'package:meal_mark/features/meals/presentation/widgets/notification_permi
 /// Tells the user that the phone blocks the notifications they asked for, such
 /// as on a new phone.
 class NotificationsOffCard extends ConsumerWidget {
-  const NotificationsOffCard({this.onDeclined, super.key});
+  const NotificationsOffCard({this.onClose, super.key});
 
-  /// Null if it cannot be put away.
-  final VoidCallback? onDeclined;
+  /// Null if it cannot be closed.
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => AppMessageCard(
     title: MarkingStrings.offTitle,
     message: MarkingStrings.offMessage,
+    onClose: onClose,
     actions: [
       AppButton(
         label: MarkingStrings.turnOn,
-        variant: AppButtonVariant.tonal,
         onPressed: () => requestNotifications(context, ref),
       ),
-      if (onDeclined case final onDeclined?)
-        AppButton(
-          label: MarkingStrings.notNow,
-          variant: AppButtonVariant.text,
-          onPressed: onDeclined,
-        ),
     ],
   );
 }

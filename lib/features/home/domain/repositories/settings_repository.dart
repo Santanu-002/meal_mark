@@ -1,5 +1,6 @@
 import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/features/home/domain/entities/banner_closing.dart';
+import 'package:meal_mark/features/home/domain/entities/home_notice.dart';
 import 'package:meal_mark/features/home/domain/entities/settings_banner.dart';
 
 /// What the settings page shows of the app, and remembers on this device.
@@ -17,8 +18,8 @@ abstract interface class SettingsRepository {
 
   Future<void> saveClosing(SettingsBanner banner, BannerClosing closing);
 
-  /// The last time the user closed the sync offer on home, if ever.
-  BannerClosing? get syncOfferClosing;
+  /// The last time the user closed [notice], if ever.
+  BannerClosing? closingOfNotice(HomeNotice notice);
 
-  Future<void> closeSyncOffer(BannerClosing closing);
+  Future<void> saveNoticeClosing(HomeNotice notice, BannerClosing closing);
 }

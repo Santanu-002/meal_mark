@@ -576,7 +576,7 @@ void main() {
       await addVendor();
       await app.addMeal(Guest.id, vendorId: 'sharma');
       await app.pump(tester, session: const Guest());
-      await tester.tapText('I’ll mark them myself');
+      await tester.closeBanner();
       await tester.tapText('Set up payments');
       await tester.enterText(field('Price of a plate'), '80');
       await tester.tapText('Save');
@@ -767,8 +767,10 @@ void main() {
       await addVendor();
       await app.pump(tester, session: const Guest());
       expect(find.text('Track what you pay?'), findsNothing);
-      await tester.tapText('I’ll mark them myself');
-      await tester.tapText('Just track meals');
+      // The one about marking first.
+      await tester.closeBanner();
+      expect(find.text('Track what you pay?'), findsOneWidget);
+      await tester.closeBanner();
       expect(find.text('Track what you pay?'), findsNothing);
 
       await tester.pumpWidget(const SizedBox());
@@ -964,7 +966,7 @@ void main() {
     testWidgets('is offered only once', (tester) async {
       await app.addMeal(Guest.id);
       await app.pump(tester, session: const Guest());
-      await tester.tapText('I’ll mark them myself');
+      await tester.closeBanner();
 
       await tester.pumpWidget(const SizedBox());
       await app.pump(tester, session: const Guest());

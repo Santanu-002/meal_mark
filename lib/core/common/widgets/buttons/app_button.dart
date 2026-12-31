@@ -7,7 +7,7 @@ import 'package:meal_mark/core/theme/app_theme.dart';
 
 /// How much a button stands out, from most to least.
 enum AppButtonVariant {
-  /// Solid. The main action, at most one per screen.
+  /// Solid. The main action, at most one per screen or banner.
   primary,
 
   /// Raised, for actions on top of colored or busy backgrounds.

@@ -2,6 +2,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:meal_mark/core/services/preferences/app_preferences.dart';
 import 'package:meal_mark/features/home/domain/entities/banner_closing.dart';
+import 'package:meal_mark/features/home/domain/entities/home_notice.dart';
 import 'package:meal_mark/features/home/domain/entities/settings_banner.dart';
 
 /// Reads the version of the app, and keeps which banners were closed.
@@ -10,8 +11,6 @@ class SettingsLocalDataSource {
 
   final AppPreferences _preferences;
   final Future<PackageInfo> Function() _loadPackageInfo;
-
-  static const _syncOfferKey = 'sync_offer';
 
   Future<String> getVersion() async => (await _loadPackageInfo()).version;
 
@@ -24,10 +23,10 @@ class SettingsLocalDataSource {
   Future<void> saveClosing(SettingsBanner banner, BannerClosing closing) =>
       _saveClosing(banner.name, closing);
 
-  BannerClosing? get syncOfferClosing => _closingOf(_syncOfferKey);
+  BannerClosing? closingOfNotice(HomeNotice notice) => _closingOf(notice.key);
 
-  Future<void> closeSyncOffer(BannerClosing closing) =>
-      _saveClosing(_syncOfferKey, closing);
+  Future<void> saveNoticeClosing(HomeNotice notice, BannerClosing closing) =>
+      _saveClosing(notice.key, closing);
 
   BannerClosing? _closingOf(String key) =>
       switch (_preferences.bannerClosing(key)) {

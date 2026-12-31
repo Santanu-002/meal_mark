@@ -11,10 +11,11 @@ import 'package:meal_mark/features/meals/presentation/widgets/gap_sheet.dart';
 
 /// After a long time without the app, asks whether its meals were eaten.
 class GapCard extends ConsumerWidget {
-  const GapCard(this.marks, {super.key});
+  const GapCard(this.marks, {required this.onClose, super.key});
 
   /// Not empty, oldest first.
   final List<MealMark> marks;
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,10 +30,10 @@ class GapCard extends ConsumerWidget {
         localizations.formatShortMonthDay(marks.first.date),
         localizations.formatShortMonthDay(marks.last.date),
       ),
+      onClose: onClose,
       actions: [
         AppButton(
           label: MarkingStrings.ateAsUsual,
-          variant: AppButtonVariant.tonal,
           isLoading: isLoading,
           onPressed: () => notifier.confirm(
             marks,
