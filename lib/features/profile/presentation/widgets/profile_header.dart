@@ -31,10 +31,24 @@ class ProfileHeader extends ConsumerWidget {
             // As wide as the button, so that the name is in the middle.
             const SizedBox(width: AppSizes.minTouchTarget),
             Flexible(
-              child: LoadingText(
-                loaded.isFirstLoad ? null : profile?.displayName ?? '',
-                textAlign: TextAlign.center,
-                style: context.textTheme.titleLarge,
+              // Beside the button together, or its height would separate them.
+              child: Column(
+                spacing: AppSpacing.xxs,
+                children: [
+                  LoadingText(
+                    loaded.isFirstLoad ? null : profile?.displayName ?? '',
+                    textAlign: TextAlign.center,
+                    style: context.textTheme.titleLarge,
+                  ),
+                  if (profile?.email case final email?)
+                    Text(
+                      email,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: context.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
               ),
             ),
             AppIconButton(
@@ -44,12 +58,6 @@ class ProfileHeader extends ConsumerWidget {
             ),
           ],
         ),
-        if (profile?.email case final email?)
-          Text(
-            email,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: context.colorScheme.onSurfaceVariant),
-          ),
       ],
     );
   }

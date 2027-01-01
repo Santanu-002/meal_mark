@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/error/app_exception.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 
@@ -69,6 +70,12 @@ void main() {
 
       expect(find.text('asha@example.com'), findsOneWidget);
       expect(find.text('A'), findsOneWidget);
+      // The button beside the name does not push them apart.
+      expect(
+        tester.getTopLeft(find.text('asha@example.com')).dy -
+            tester.getBottomLeft(find.text('asha')).dy,
+        AppSpacing.xxs,
+      );
     });
 
     testWidgets('has the camera button on the edge of the picture', (
