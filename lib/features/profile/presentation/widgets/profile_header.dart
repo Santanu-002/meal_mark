@@ -20,27 +20,34 @@ class ProfileHeader extends ConsumerWidget {
     final loaded = ref.watch(profileProvider);
     final profile = loaded.value;
 
-    return Column(
-      children: [
-        const EditableProfileAvatar(),
-        const SizedBox(height: AppSpacing.sm),
-        LoadingText(
-          loaded.isFirstLoad ? null : profile?.displayName ?? '',
-          textAlign: TextAlign.center,
-          style: context.textTheme.titleLarge,
+    return Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppSizes.profileMaxWidth),
+        child: Column(
+          children: [
+            const EditableProfileAvatar(),
+            const SizedBox(height: AppSpacing.sm),
+            LoadingText(
+              loaded.isFirstLoad ? null : profile?.displayName ?? '',
+              textAlign: TextAlign.center,
+              style: context.textTheme.titleLarge,
+            ),
+            if (profile?.email case final email?)
+              Text(
+                email,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: context.colorScheme.onSurfaceVariant),
+              ),
+            AppButton(
+              label: ProfileStrings.edit,
+              variant: AppButtonVariant.plain,
+              onPressed: () => showAppSheet(context, const NameSheet()),
+            ),
+          ],
         ),
-        if (profile?.email case final email?)
-          Text(
-            email,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: context.colorScheme.onSurfaceVariant),
-          ),
-        AppButton(
-          label: ProfileStrings.edit,
-          variant: AppButtonVariant.plain,
-          onPressed: () => showAppSheet(context, const NameSheet()),
-        ),
-      ],
+      ),
     );
   }
 }
