@@ -235,6 +235,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   shape, built from `AppSkeleton`. Use `AppSkeleton.partial` to show what is known, such as dates, and wrap only
   what is not in `Skeleton.replace` with a `Bone`. A shimmer never has colors of its own. One line of text that
   loads by itself is a `LoadingText`, never an empty text or a guess.
+- Pages that the user swipes through, such as the months of the calendar, are `SwipePages`. `PageSwiper` alone follows the
+  finger, also in the `BannerCarousel`. Give buttons that do the same, as not everyone can swipe.
 - Every banner is an `AppMessageCard` with one solid button and an X in the corner. Home and the settings show theirs
   in a `BannerCarousel`, one at a time in the same place, which slides on by itself and always forward.
 - `settingsBannerProvider` picks each `SettingsBanner`. For another offer in the settings, add a value there.

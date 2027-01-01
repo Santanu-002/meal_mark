@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/gestures.dart' show kMinFlingVelocity;
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/home/presentation/widgets/banner_page_dots.dart';
@@ -24,7 +24,6 @@ class BannerCarousel extends StatefulWidget {
 class _BannerCarouselState extends State<BannerCarousel>
     with SingleTickerProviderStateMixin {
   static const _autoAdvance = Duration(seconds: 5);
-  static const _slideDuration = Duration(milliseconds: 350);
 
   /// Counts on past the last banner, which is where the first one comes again.
   late final _page = AnimationController.unbounded(vsync: this);
@@ -70,48 +69,23 @@ class _BannerCarouselState extends State<BannerCarousel>
     if (_count <= 1 || context.hasNoAnimations) return;
     _timer = Timer.periodic(
       _autoAdvance,
-      (_) => _slideTo(_page.value.round() + 1),
+      (_) => _page.slideTo(_page.value.round() + 1, context),
     );
   }
 
   void _slideTo(int page) {
-    if (context.hasNoAnimations) {
-      _page.value = page.toDouble();
-    } else {
-      _page.animateTo(
-        page.toDouble(),
-        duration: _slideDuration,
-        curve: Curves.easeInOut,
-      );
-    }
-  }
-
-  void _select(int index) {
-    _slideTo((_page.value + _distanceTo(index)).round());
+    _page.slideTo(page, context);
     _restartTimer();
   }
+
+  void _select(int index) =>
+      _slideTo((_page.value + _distanceTo(index)).round());
 
   /// How many pages the banner at [index] is to the right, or to the left if
   /// that is closer.
   double _distanceTo(int index) {
     final distance = (index - _page.value) % _count;
     return distance > _count / 2 ? distance - _count : distance;
-  }
-
-  void _startDrag(DragStartDetails _) {
-    _timer?.cancel();
-    _page.stop();
-  }
-
-  void _drag(DragUpdateDetails details) =>
-      _page.value -= details.primaryDelta! / context.size!.width;
-
-  void _endDrag(DragEndDetails details) {
-    final velocity = details.primaryVelocity!;
-    final isFling = velocity.abs() > kMinFlingVelocity;
-    // A fling goes on to the next page, even if it was short.
-    _slideTo((_page.value - (isFling ? velocity.sign / 2 : 0)).round());
-    _restartTimer();
   }
 
   @override
@@ -125,10 +99,10 @@ class _BannerCarouselState extends State<BannerCarousel>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.xs,
         children: [
-          GestureDetector(
-            onHorizontalDragStart: _startDrag,
-            onHorizontalDragUpdate: _drag,
-            onHorizontalDragEnd: _endDrag,
+          PageSwiper(
+            position: _page,
+            onStarted: () => _timer?.cancel(),
+            onSwiped: _slideTo,
             child: ClipRect(
               // All as high as the highest, so that the page below stays still.
               child: IntrinsicHeight(

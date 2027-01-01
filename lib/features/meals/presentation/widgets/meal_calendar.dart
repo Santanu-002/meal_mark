@@ -12,7 +12,8 @@ import 'package:meal_mark/features/meals/presentation/widgets/calendar_header.da
 import 'package:meal_mark/features/meals/presentation/widgets/meal_plan_view.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/weekday_letters.dart';
 
-/// A month or a week of marks. It opens on the current one.
+/// A month or a week of marks. It opens on the current one, and the user swipes
+/// to the others.
 class MealCalendar extends ConsumerStatefulWidget {
   const MealCalendar({required this.onDayTap, this.vendorId, super.key});
 
@@ -25,9 +26,13 @@ class MealCalendar extends ConsumerStatefulWidget {
   ConsumerState<MealCalendar> createState() => _MealCalendarState();
 }
 
-class _MealCalendarState extends ConsumerState<MealCalendar> {
-  /// Any date of the month or week that shows.
+class _MealCalendarState extends ConsumerState<MealCalendar>
+    with SingleTickerProviderStateMixin {
+  /// Any date of the month or week that shows, or is sliding into view.
   late var _date = ref.read(todayProvider);
+
+  /// How many months or weeks the calendar still is from [_date].
+  late final _position = AnimationController.unbounded(vsync: this);
 
   CalendarView get _view => ref.read(mealSettingsProvider).view;
 
@@ -38,12 +43,30 @@ class _MealCalendarState extends ConsumerState<MealCalendar> {
     ),
   };
 
-  void _show(DateTime date) => setState(() => _date = date);
-
-  void _move(int count) => _show(switch (_view) {
+  /// In the month or week [count] after the one of [_date].
+  DateTime _dateAfter(int count) => switch (_view) {
+    _ when count == 0 => _date,
     CalendarView.month => _date.monthAfter(count),
     CalendarView.week => _date.plusDays(DateTime.daysPerWeek * count),
-  });
+  };
+
+  void _show(DateTime date) {
+    setState(() => _date = date);
+    _position.value = 0;
+  }
+
+  void _move(int count) {
+    setState(() => _date = _dateAfter(count));
+    _position
+      ..value -= count
+      ..slideTo(0, context);
+  }
+
+  @override
+  void dispose() {
+    _position.dispose();
+    super.dispose();
+  }
 
   void _changeView(CalendarView view) {
     final settings = ref.read(mealSettingsProvider);
@@ -88,16 +111,24 @@ class _MealCalendarState extends ConsumerState<MealCalendar> {
             // Some months have more weeks, and some weeks have no meals yet.
             KeepHeight(
               layout: view,
-              child: MealPlanView(
-                range: range,
-                hidesOnlyMarks: true,
-                builder: (plan) => CalendarGrid(
-                  range: range,
-                  plan: plan,
-                  view: view,
-                  vendorId: widget.vendorId,
-                  onDayTap: widget.onDayTap,
-                ),
+              child: SwipePages(
+                position: _position,
+                onSwiped: _move,
+                builder: (count) {
+                  final range = _rangeOf(_dateAfter(count));
+                  return MealPlanView(
+                    key: ValueKey(range),
+                    range: range,
+                    hidesOnlyMarks: true,
+                    builder: (plan) => CalendarGrid(
+                      range: range,
+                      plan: plan,
+                      view: view,
+                      vendorId: widget.vendorId,
+                      onDayTap: widget.onDayTap,
+                    ),
+                  );
+                },
               ),
             ),
           ],

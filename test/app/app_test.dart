@@ -1198,6 +1198,9 @@ void main() {
       await tester.tap(find.byTooltip(button));
       await tester.pump();
       expect(find.byType(AppSkeleton), findsNothing, reason: button);
+      // Halfway, with both in view.
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(AppSkeleton), findsNothing, reason: button);
       await tester.pumpAndSettle();
     }
   });

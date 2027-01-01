@@ -40,6 +40,8 @@ export 'package:meal_mark/core/common/widgets/layout/app_tile.dart';
 export 'package:meal_mark/core/common/widgets/layout/app_tile_group.dart';
 export 'package:meal_mark/core/common/widgets/layout/fade_slide_in.dart';
 export 'package:meal_mark/core/common/widgets/layout/keep_height.dart';
+export 'package:meal_mark/core/common/widgets/layout/page_swiper.dart';
 export 'package:meal_mark/core/common/widgets/layout/round_icon.dart';
 export 'package:meal_mark/core/common/widgets/layout/side_by_side.dart';
 export 'package:meal_mark/core/common/widgets/layout/side_padding.dart';
+export 'package:meal_mark/core/common/widgets/layout/swipe_pages.dart';
