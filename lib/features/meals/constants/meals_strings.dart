@@ -37,8 +37,11 @@ abstract final class MealsStrings {
       'Your meals will no longer come from them. Days you already marked and '
       'payments are kept.';
 
+  static const look = 'Icon and color';
+  static const changeLook = 'Change the icon and color';
   static const icon = 'Icon';
   static const color = 'Color';
+  static const automaticColor = 'Automatic';
   static const usualPlates = 'Usual plates';
   static const plates = 'Plates';
   static const usuallyFrom = 'Usually from';

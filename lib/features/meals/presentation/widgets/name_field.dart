@@ -12,6 +12,7 @@ class NameField extends StatelessWidget {
     required this.hint,
     required this.maxLength,
     required this.takenNames,
+    required this.prefix,
     super.key,
   });
 
@@ -20,6 +21,9 @@ class NameField extends StatelessWidget {
   final String hint;
   final int maxLength;
   final Iterable<String> takenNames;
+
+  /// A `LookButton`.
+  final Widget prefix;
 
   String? _validate(String? value) {
     final name = value.orEmpty().trim().toLowerCase();
@@ -33,6 +37,7 @@ class NameField extends StatelessWidget {
   Widget build(BuildContext context) => AppTextField(
     label: label,
     hint: hint,
+    prefix: prefix,
     controller: controller,
     maxLength: maxLength,
     textInputAction: TextInputAction.done,

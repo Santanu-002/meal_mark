@@ -10,6 +10,8 @@ import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/entities/week_times.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/look_button.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/look_sheet.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/name_field.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/vendor_meals_field.dart';
@@ -72,6 +74,23 @@ class _VendorFormState extends State<VendorForm> {
     super.dispose();
   }
 
+  Future<void> _chooseLook() async {
+    final look = await showAppSheet<Look<VendorIcon>>(
+      context,
+      LookSheet(
+        look: (icon: _vendor.icon, color: _vendor.color),
+        icons: VendorIcon.values,
+        dataOf: (icon) => icon.data,
+        labelOf: MealsStrings.vendorIconOf,
+        colors: LabelColor.values,
+      ),
+    );
+    if (look == null || !mounted) return;
+    setState(
+      () => _vendor = _vendor.copyWith(icon: look.icon, color: look.color!),
+    );
+  }
+
   bool _save() {
     if (!_form.validate()) return false;
     widget.onSaved(_vendor.copyWith(name: _name.text.trim()), [
@@ -110,25 +129,11 @@ class _VendorFormState extends State<VendorForm> {
               hint: MealsStrings.providerNameHint,
               maxLength: Vendor.maxNameLength,
               takenNames: widget.others.map((vendor) => vendor.name),
-            ),
-            OptionPicker(
-              label: MealsStrings.color,
-              selected: _vendor.color,
-              options: LabelColor.values,
-              labelOf: MealsStrings.colorOf,
-              builder: (color) => RoundIcon(null, color: color.of(context)),
-              onSelected: (color) =>
-                  setState(() => _vendor = _vendor.copyWith(color: color)),
-            ),
-            OptionPicker(
-              label: MealsStrings.icon,
-              selected: _vendor.icon,
-              options: VendorIcon.values,
-              labelOf: MealsStrings.vendorIconOf,
-              builder: (icon) =>
-                  RoundIcon(icon.data, color: _vendor.color.of(context)),
-              onSelected: (icon) =>
-                  setState(() => _vendor = _vendor.copyWith(icon: icon)),
+              prefix: LookButton(
+                icon: _vendor.icon.data,
+                color: _vendor.color.of(context),
+                onPressed: _chooseLook,
+              ),
             ),
             if (widget.meals.isNotEmpty)
               VendorMealsField(

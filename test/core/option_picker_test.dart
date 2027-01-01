@@ -12,7 +12,6 @@ void main() {
       MaterialApp(
         home: Material(
           child: OptionPicker(
-            label: 'Number',
             selected: 1,
             options: const [1, 2],
             labelOf: (option) => 'Number $option',

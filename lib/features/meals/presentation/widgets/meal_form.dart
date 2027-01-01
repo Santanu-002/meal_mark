@@ -7,9 +7,12 @@ import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/marking.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/look_button.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/look_sheet.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/marking_fields.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_schedule_field.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_visuals.dart';
@@ -69,6 +72,26 @@ class _MealFormState extends State<MealForm> {
 
   void _change(Meal meal) => setState(() => _meal = meal);
 
+  Future<void> _chooseLook() async {
+    final look = await showAppSheet<Look<MealIcon>>(
+      context,
+      LookSheet(
+        look: (icon: _meal.icon, color: _meal.color),
+        icons: MealIcon.values,
+        dataOf: (icon) => icon.data,
+        labelOf: MealsStrings.mealIconOf,
+        colors: const [null, ...LabelColor.values],
+      ),
+    );
+    if (look == null || !mounted) return;
+    final (:icon, :color) = look;
+    // The times of a saved meal are what the user chose.
+    final meal = _original == null
+        ? _meal.withIcon(icon)
+        : _meal.copyWith(icon: icon);
+    _change(meal.copyWith(color: color));
+  }
+
   bool _save() {
     if (!_form.validate()) return false;
     widget.onSaved(_meal.copyWith(name: _name.text.trim()));
@@ -107,18 +130,10 @@ class _MealFormState extends State<MealForm> {
                     hint: MealsStrings.mealNameHint,
                     maxLength: Meal.maxNameLength,
                     takenNames: widget.others.map((meal) => meal.name),
-                  ),
-                  OptionPicker(
-                    label: MealsStrings.icon,
-                    selected: _meal.icon,
-                    options: MealIcon.values,
-                    labelOf: MealsStrings.mealIconOf,
-                    builder: (icon) => RoundIcon(icon.data),
-                    onSelected: (icon) => _change(
-                      // The times of a saved meal are what the user chose.
-                      meal == null
-                          ? _meal.withIcon(icon)
-                          : _meal.copyWith(icon: icon),
+                    prefix: LookButton(
+                      icon: _meal.icon.data,
+                      color: _meal.color?.of(context),
+                      onPressed: _chooseLook,
                     ),
                   ),
                   if (vendors != null && vendors.isNotEmpty)

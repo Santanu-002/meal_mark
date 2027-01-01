@@ -174,12 +174,10 @@ void main() {
       await openSettings(tester, 'Meals');
       await tester.tapText('Add a meal');
       await tester.enterText(find.byType(TextFormField), 'Late dinner');
-      await tester.tap(
-        find.byWidgetPredicate(
-          (widget) => widget is AppChoiceButton && widget.label == 'Dinner',
-        ),
-      );
+      await tester.tap(find.byTooltip('Change the icon and color'));
       await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Dinner'));
+      await tester.tapText('Save');
       return (await savedMeals()).last;
     }
 

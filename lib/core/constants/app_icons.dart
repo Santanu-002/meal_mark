@@ -59,6 +59,9 @@ abstract final class AppIcons {
   static const syncWaiting = Icons.cloud_upload_rounded;
   static const download = Icons.cloud_download_rounded;
 
+  /// The app chooses.
+  static const automatic = Icons.auto_awesome_rounded;
+
   // Kinds of meals
   static const breakfast = Icons.egg_alt_rounded;
   static const lunch = Icons.lunch_dining_rounded;

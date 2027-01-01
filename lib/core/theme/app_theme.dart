@@ -117,6 +117,12 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.vertical(top: AppRadius.lg.topLeft),
         ),
       ),
+      tabBarTheme: TabBarThemeData(
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: colors.line,
+        labelStyle: AppTextTheme.textTheme.labelLarge,
+        unselectedLabelStyle: AppTextTheme.textTheme.labelLarge,
+      ),
       dialogTheme: AppPickerThemes.dialog(colors),
       menuTheme: MenuThemeData(style: AppPickerThemes.menu(colors)),
       dropdownMenuTheme: AppPickerThemes.dropdown(colors, fields),

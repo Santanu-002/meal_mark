@@ -6,25 +6,31 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// An icon on [color], or on a neutral one if there is none.
 class RoundIcon extends StatelessWidget {
-  const RoundIcon(this.icon, {this.color, super.key});
+  const RoundIcon(
+    this.icon, {
+    this.color,
+    this.size = AppSizes.avatar,
+    super.key,
+  });
 
   final IconData? icon;
   final Color? color;
+  final double size;
 
   @override
   Widget build(BuildContext context) => Skeleton.replace(
     // One plain shape, without its own color.
-    replacement: const Bone.circle(size: AppSizes.avatar),
+    replacement: Bone.circle(size: size),
     child: Container(
-      width: AppSizes.avatar,
-      height: AppSizes.avatar,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: color ?? context.colorScheme.secondaryContainer,
       ),
       child: Icon(
         icon,
-        size: AppSizes.icon,
+        size: size / 2,
         color: color == null
             ? context.colorScheme.onSecondaryContainer
             : context.colors.onVendor,
