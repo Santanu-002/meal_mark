@@ -93,7 +93,7 @@ void main() {
     await tester.tapText('Report a problem');
 
     const project = 'https://github.com/Santanu-002/meal_mark';
-    expect(app.openedLinks, [project, '$project/issues/new']);
+    expect(app.openedLinks, [project, '$project/issues']);
   });
 
   group('a guest', () {

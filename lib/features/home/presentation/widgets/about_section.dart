@@ -29,7 +29,7 @@ class AboutSection extends ConsumerWidget {
           leading: const Icon(AppIcons.report),
           title: HomeStrings.reportProblem,
           trailing: const TileChevron(outside: true),
-          onTap: () => links.open(ProjectLink.newIssue),
+          onTap: () => links.open(ProjectLink.issues),
         ),
       ],
     );

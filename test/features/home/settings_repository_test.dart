@@ -62,7 +62,7 @@ void main() {
       (_) => throw PlatformException(code: 'ACTIVITY_NOT_FOUND'),
     ]) {
       final repository = await open(openLink: openLink);
-      final result = await repository.openLink(ProjectLink.newIssue);
+      final result = await repository.openLink(ProjectLink.issues);
       expect(result.getLeft().toNullable()?.message, message);
     }
   });
