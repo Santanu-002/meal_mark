@@ -1,7 +1,6 @@
 import 'package:meal_mark/core/extensions/money_extensions.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
-import 'package:meal_mark/features/payments/domain/account.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
@@ -183,13 +182,5 @@ abstract final class PaymentsStrings {
 
   static String dueOf(int paise) => '${paise.asRupees} due';
   static String aheadOf(int paise) => '${paise.asRupees} paid ahead';
-
-  /// Such as `₹280 due · ₹2,920 paid ahead`.
-  static String balanceOf(Account account) => [
-    if (account.due > 0) dueOf(account.due),
-    if (account.dueLater > 0) '${account.dueLater.asRupees} on this bill',
-    if (account.advance > 0) aheadOf(account.advance),
-    if (account.unpricedMeals > 0) withoutPrice(account.unpricedMeals),
-    if (account.isSettled) nothingDue,
-  ].join(' · ');
+  static String onThisBill(int paise) => '${paise.asRupees} on this bill';
 }

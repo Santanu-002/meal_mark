@@ -14,14 +14,14 @@ class VendorTile extends StatelessWidget {
   });
 
   final Vendor vendor;
-  final String? subtitle;
+  final Widget? subtitle;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => AppCardTile(
     leading: RoundIcon(vendor.icon.data, color: vendor.color.of(context)),
     title: vendor.name,
-    subtitle: subtitle == null ? null : Text(subtitle!),
+    subtitle: subtitle,
     onTap: onTap,
   );
 }

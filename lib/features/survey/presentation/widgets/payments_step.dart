@@ -64,9 +64,11 @@ class PaymentsStep extends ConsumerWidget {
                       VendorTile(
                         vendor,
                         key: ValueKey(vendor.id),
-                        subtitle: _summaryOf(
-                          draft.payments.firstOrNullWhere(
-                            (setup) => setup.vendorId == vendor.id,
+                        subtitle: Text(
+                          _summaryOf(
+                            draft.payments.firstOrNullWhere(
+                              (setup) => setup.vendorId == vendor.id,
+                            ),
                           ),
                         ),
                         onTap: () => onOpenPayment(vendor),

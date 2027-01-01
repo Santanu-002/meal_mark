@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/money_extensions.dart';
+import 'package:meal_mark/core/theme/app_status.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/account.dart';
@@ -33,7 +34,12 @@ class AccountCard extends StatelessWidget {
                 spacing: AppSpacing.sm,
                 children: [
                   const Text(PaymentsStrings.due),
-                  Text(due.asRupees, style: context.textTheme.displaySmall),
+                  Text(
+                    due.asRupees,
+                    style: context.textTheme.displaySmall?.copyWith(
+                      color: context.colors.errorMessage.text,
+                    ),
+                  ),
                 ],
               ),
             )
@@ -52,6 +58,7 @@ class AccountCard extends StatelessWidget {
             AmountRow(
               label: PaymentsStrings.paidAhead,
               amount: advance.asRupees,
+              status: AppStatus.success,
             ),
           if (unpricedMeals > 0) UnpricedText(unpricedMeals),
         ],
