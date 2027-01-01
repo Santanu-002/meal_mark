@@ -82,7 +82,10 @@ dart run flutter_launcher_icons
 dart run flutter_native_splash:create
 ```
 
-## Credits
+## License
 
-The font is [Figtree](https://github.com/erikdkennedy/figtree), under the
-[SIL Open Font License](assets/google_fonts/OFL.txt).
+Meal Mark is open source under the [MIT License](LICENSE). Two parts are not covered by it:
+
+- The font is [Figtree](https://github.com/erikdkennedy/figtree), under the
+  [SIL Open Font License](assets/google_fonts/OFL.txt).
+- The Google logo on the sign-in button belongs to Google.
