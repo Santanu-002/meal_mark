@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/days_off_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
@@ -53,7 +54,7 @@ class HolidayList extends StatelessWidget {
         AppButton(
           label: DaysOffStrings.add,
           variant: AppButtonVariant.tonal,
-          icon: const Icon(Icons.add_rounded),
+          icon: const Icon(AppIcons.add),
           onPressed: open,
         ),
       ],

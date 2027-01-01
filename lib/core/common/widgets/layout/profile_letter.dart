@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 
 /// The first letter of [name], or a person if there is no name, in a circle of
@@ -17,7 +18,7 @@ class ProfileLetter extends StatelessWidget {
 
     return Center(
       child: letter == null
-          ? Icon(Icons.person_rounded, size: size / 2, color: color)
+          ? Icon(AppIcons.person, size: size / 2, color: color)
           : ExcludeSemantics(
               child: Text(
                 letter,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/sync/constants/sync_strings.dart';
@@ -25,7 +26,7 @@ class AccountLoadingProgress extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.md,
         children: [
-          const RoundIcon(Icons.cloud_download_rounded),
+          const RoundIcon(AppIcons.download),
           Text(
             title,
             style: context.textTheme.titleLarge,

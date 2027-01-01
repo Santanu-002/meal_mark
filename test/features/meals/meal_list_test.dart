@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/theme/app_theme.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_list.dart';
@@ -39,7 +40,7 @@ void main() {
   ) async {
     await pumpList(tester);
     final drag = await tester.startGesture(
-      tester.getCenter(find.byIcon(Icons.drag_handle_rounded).first),
+      tester.getCenter(find.byIcon(AppIcons.drag).first),
     );
     await tester.pump(const Duration(milliseconds: 100));
     await drag.moveBy(const Offset(0, 60));

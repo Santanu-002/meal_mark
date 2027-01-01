@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/theme/app_theme.dart';
 
 void main() {
@@ -37,7 +38,7 @@ void main() {
   ) async {
     await pump(tester, const AsyncLoading());
 
-    expect(find.byIcon(Icons.circle), findsNothing);
+    expect(find.byIcon(AppIcons.dot), findsNothing);
     expect(find.bySubtype<Bone>(), findsNWidgets(3));
   });
 

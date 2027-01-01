@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/theme/app_theme.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/different_time_row.dart';
 
@@ -30,8 +31,8 @@ void main() {
     expect(tester.getSize(day), tester.getSize(time));
 
     for (final (button, label, icon) in [
-      (day, 'Mon', Icons.expand_more_rounded),
-      (time, '12:30 PM', Icons.schedule_rounded),
+      (day, 'Mon', AppIcons.expand),
+      (time, '12:30 PM', AppIcons.time),
     ]) {
       final box = tester.getRect(button);
       final start = tester.getRect(find.text(label)).left - box.left;

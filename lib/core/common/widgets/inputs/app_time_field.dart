@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/inputs/app_picker_field.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
 
 /// Picks a time of day, shown in the phone's 12 or 24 hour format.
@@ -23,7 +24,7 @@ class AppTimeField extends StatelessWidget {
     label: label,
     value: value,
     hint: AppStrings.select,
-    icon: Icons.schedule_rounded,
+    icon: AppIcons.time,
     format: (time) => time.format(context),
     pick: () =>
         showTimePicker(context: context, initialTime: value ?? TimeOfDay.now()),

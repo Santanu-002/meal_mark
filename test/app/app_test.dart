@@ -8,6 +8,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
@@ -396,12 +397,12 @@ void main() {
       // Without an end, there is no other date to pick.
       await tester.tapText('I don’t know when it ends');
       expect(find.text('Choose a date'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.calendar_month_rounded).last);
+      await tester.tap(find.byIcon(AppIcons.calendar).last);
       await tester.pumpAndSettle();
       expect(find.byType(DatePickerDialog), findsNothing);
       await tester.tapText('I don’t know when it ends');
       // Only today.
-      final dates = find.byIcon(Icons.calendar_month_rounded);
+      final dates = find.byIcon(AppIcons.calendar);
       for (final date in [dates.first, dates.last]) {
         await tester.tap(date);
         await tester.pumpAndSettle();
@@ -634,7 +635,7 @@ void main() {
               of: find.text(label),
               matching: find.byType(LabeledField),
             ),
-            matching: find.byIcon(Icons.calendar_month_rounded),
+            matching: find.byIcon(AppIcons.calendar),
           ),
         );
         await tester.pumpAndSettle();
@@ -682,7 +683,7 @@ void main() {
       await tester.tapText('Yes, I paid in advance');
       await tester.enterText(field('How much did you pay?'), '3000');
       await tester.pumpAndSettle();
-      final dates = find.byIcon(Icons.calendar_month_rounded);
+      final dates = find.byIcon(AppIcons.calendar);
       await tester.ensureVisible(dates.last);
       await tester.pumpAndSettle();
       await pickDate(dates.at(1), from);
@@ -808,7 +809,7 @@ void main() {
       await tester.tapText('Add a payment');
       await tester.enterText(field('Amount'), '3000');
       await tester.tapText('For meals from a certain date');
-      await tester.tap(find.byIcon(Icons.calendar_month_rounded).last);
+      await tester.tap(find.byIcon(AppIcons.calendar).last);
       await tester.pumpAndSettle();
       // The first of next month.
       await tester.tap(find.byTooltip('Next month'));
@@ -829,7 +830,7 @@ void main() {
       await tester.tap(find.byTooltip('Eaten'));
       await tester.pumpAndSettle();
       await tester.tapText('Lunch');
-      await tester.tap(find.byIcon(Icons.edit_rounded));
+      await tester.tap(find.byIcon(AppIcons.edit));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.descendant(
@@ -863,9 +864,7 @@ void main() {
       await tester.tapText('₹200 due · ₹80 on this bill');
 
       Future<void> startToday() async {
-        await tester.tap(
-          find.byIcon(Icons.calendar_month_rounded).hitTestable().first,
-        );
+        await tester.tap(find.byIcon(AppIcons.calendar).hitTestable().first);
         await tester.pumpAndSettle();
         await tester.tapText('OK');
       }
@@ -1044,7 +1043,7 @@ void main() {
       await tester.tapText('Add days off');
 
       // From yesterday, by typing the date.
-      await tester.tap(find.byIcon(Icons.calendar_month_rounded).first);
+      await tester.tap(find.byIcon(AppIcons.calendar).first);
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Switch to input'));
       await tester.pumpAndSettle();
@@ -1144,7 +1143,7 @@ void main() {
     await app.pump(tester, session: const Guest());
 
     expect(
-      tester.getRect(find.byIcon(Icons.settings_rounded)).right,
+      tester.getRect(find.byIcon(AppIcons.settings)).right,
       tester.getRect(find.byType(AppCard).first).right,
     );
   });
@@ -1174,7 +1173,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final next = find.byIcon(Icons.chevron_right_rounded);
+    final next = find.byIcon(AppIcons.next);
     final position = tester.getTopLeft(next);
     await tester.tap(find.byTooltip('Show a week'));
     await tester.pumpAndSettle();

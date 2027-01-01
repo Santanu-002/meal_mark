@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/extensions/time_extensions.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 
@@ -20,7 +21,7 @@ class TimeButton extends StatelessWidget {
   /// Looks like a field, with the icon at the far end, rather than a link.
   final bool isField;
 
-  static const _icon = Icon(Icons.schedule_rounded);
+  static const _icon = Icon(AppIcons.time);
 
   Future<void> _pick(BuildContext context) async {
     final time = await showTimePicker(

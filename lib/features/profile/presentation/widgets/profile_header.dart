@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/extensions/async_extensions.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
@@ -38,7 +39,7 @@ class ProfileHeader extends ConsumerWidget {
             ),
             AppIconButton(
               label: ProfileStrings.changeName,
-              icon: Icons.edit_rounded,
+              icon: AppIcons.edit,
               onPressed: () => showAppSheet(context, const NameSheet()),
             ),
           ],

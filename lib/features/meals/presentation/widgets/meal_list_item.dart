@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/extensions/time_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
@@ -39,10 +40,7 @@ class MealListItem extends StatelessWidget {
           index: index,
           child: const SizedBox.square(
             dimension: AppSizes.minTouchTarget,
-            child: Icon(
-              Icons.drag_handle_rounded,
-              semanticLabel: MealsStrings.reorder,
-            ),
+            child: Icon(AppIcons.drag, semanticLabel: MealsStrings.reorder),
           ),
         ),
         onTap: () => onTap(meal),

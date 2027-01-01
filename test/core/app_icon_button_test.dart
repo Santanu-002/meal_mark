@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
 void main() {
@@ -16,7 +17,7 @@ void main() {
             child: Center(
               child: AppIconButton(
                 label: 'Skip',
-                icon: Icons.remove_rounded,
+                icon: AppIcons.skipped,
                 variant: variant,
                 onPressed: onPressed,
               ),
@@ -42,7 +43,7 @@ void main() {
         home: Center(
           child: AppIconButton(
             label: 'Change',
-            icon: Icons.photo_camera_rounded,
+            icon: AppIcons.camera,
             variant: AppIconButtonVariant.badge,
             onPressed: () {},
           ),

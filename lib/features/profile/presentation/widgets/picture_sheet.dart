@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
@@ -44,18 +45,18 @@ class PictureSheet extends ConsumerWidget {
           spacing: AppSpacing.sm,
           children: [
             AppCardTile(
-              leading: const Icon(Icons.photo_library_rounded),
+              leading: const Icon(AppIcons.gallery),
               title: ProfileStrings.gallery,
               onTap: () => choose(PictureSource.gallery),
             ),
             AppCardTile(
-              leading: const Icon(Icons.photo_camera_rounded),
+              leading: const Icon(AppIcons.camera),
               title: ProfileStrings.camera,
               onTap: () => choose(PictureSource.camera),
             ),
             if (hasPicture)
               AppCardTile(
-                leading: const Icon(Icons.delete_rounded),
+                leading: const Icon(AppIcons.delete),
                 title: ProfileStrings.removePicture,
                 onTap: () => _remove(context, ref),
               ),

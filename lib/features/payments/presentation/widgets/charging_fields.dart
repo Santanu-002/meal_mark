@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
@@ -60,7 +61,7 @@ class _ChargingFieldsState extends State<ChargingFields> {
             children: [
               for (final MapEntry(key: name, value: other) in others.entries)
                 AppActionChip(
-                  icon: Icons.copy_rounded,
+                  icon: AppIcons.copy,
                   label: PaymentsStrings.sameAs(name),
                   onPressed: () => _changeWithAmount(setup.like(other)),
                 ),

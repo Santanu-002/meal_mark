@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/sync/constants/sync_strings.dart';
@@ -30,10 +31,10 @@ class SyncStatusCard extends ConsumerWidget {
             children: [
               RoundIcon(
                 isSynced
-                    ? Icons.cloud_done_rounded
+                    ? AppIcons.synced
                     : refused > 0
-                    ? Icons.sync_problem_rounded
-                    : Icons.cloud_upload_rounded,
+                    ? AppIcons.syncFailed
+                    : AppIcons.syncWaiting,
               ),
               Expanded(
                 child: Column(

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/auth/constants/auth_strings.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
@@ -24,7 +25,7 @@ class AccountTile extends ConsumerWidget {
     final auth = ref.read(authProvider.notifier);
 
     return AppTile(
-      leading: Icon(isGuest ? Icons.login_rounded : Icons.logout_rounded),
+      leading: Icon(isGuest ? AppIcons.signIn : AppIcons.signOut),
       title: isGuest ? AuthStrings.signIn : AuthStrings.signOut,
       trailing: isLoading
           ? const Padding(

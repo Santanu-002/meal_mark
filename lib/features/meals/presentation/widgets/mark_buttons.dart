@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/meal_plan.dart';
@@ -24,14 +25,14 @@ class MarkButtons extends ConsumerWidget {
       children: [
         AppIconButton(
           label: MealsStrings.skip,
-          icon: Icons.remove_rounded,
+          icon: AppIcons.skipped,
           onPressed: () => save(MarkStatus.skipped),
         ),
         if (!isFuture)
           AppIconButton(
             variant: AppIconButtonVariant.tonal,
             label: MealsStrings.eaten,
-            icon: Icons.check_rounded,
+            icon: AppIcons.eaten,
             haptic: AppHaptic.success,
             onPressed: () => save(MarkStatus.eaten),
           ),

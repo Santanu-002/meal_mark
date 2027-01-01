@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/app_haptic.dart';
 import 'package:meal_mark/core/common/widgets/inputs/labeled_field.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Picks one of a few [options] from a menu below the field. It looks like
@@ -39,15 +40,15 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
       expandedInsets: EdgeInsets.zero,
       selectOnly: true,
       menuHeight: AppSizes.menuMaxHeight,
-      trailingIcon: const Icon(Icons.expand_more_rounded),
-      selectedTrailingIcon: const Icon(Icons.expand_less_rounded),
+      trailingIcon: const Icon(AppIcons.expand),
+      selectedTrailingIcon: const Icon(AppIcons.collapse),
       dropdownMenuEntries: [
         for (final option in widget.options)
           DropdownMenuEntry(
             value: option,
             label: widget.labelOf(option),
             trailingIcon: option == widget.value
-                ? const Icon(Icons.check_rounded, size: AppSizes.icon)
+                ? const Icon(AppIcons.check, size: AppSizes.icon)
                 : null,
           ),
       ],

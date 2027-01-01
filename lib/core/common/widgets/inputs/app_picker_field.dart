@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/common/app_haptic.dart';
 import 'package:meal_mark/core/common/widgets/buttons/app_icon_button.dart';
 import 'package:meal_mark/core/common/widgets/inputs/labeled_field.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
@@ -76,7 +77,7 @@ class AppPickerField<T extends Object> extends StatelessWidget {
                   ? Icon(icon)
                   : AppIconButton(
                       label: AppStrings.clear,
-                      icon: Icons.close_rounded,
+                      icon: AppIcons.close,
                       onPressed: onCleared,
                     ),
             ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/theme/app_colors.dart';
 import 'package:meal_mark/core/theme/app_picker_themes.dart';
 import 'package:meal_mark/core/theme/app_text_theme.dart';
@@ -72,7 +73,7 @@ abstract final class AppTheme {
       ),
       actionIconTheme: ActionIconThemeData(
         backButtonIconBuilder: (_) =>
-            const Icon(Icons.arrow_back_ios_new_rounded, size: AppSizes.icon),
+            const Icon(AppIcons.back, size: AppSizes.icon),
       ),
       // Tonal buttons use the filled button theme too.
       filledButtonTheme: const FilledButtonThemeData(style: _button),

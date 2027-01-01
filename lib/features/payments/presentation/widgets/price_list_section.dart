@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
@@ -89,7 +90,7 @@ class PriceListSection extends ConsumerWidget {
             AppButton(
               label: PaymentsStrings.addPrice,
               variant: AppButtonVariant.tonal,
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(AppIcons.add),
               onPressed: open,
             ),
           ],
@@ -103,7 +104,7 @@ class PriceListSection extends ConsumerWidget {
             for (final menu in menus)
               AppCardTile(
                 key: ValueKey(menu.first.id),
-                leading: const Icon(Icons.restaurant_menu_rounded),
+                leading: const Icon(AppIcons.menu),
                 title: mealOf(menu.first),
                 subtitle: Text(
                   detailsOf(PaymentsStrings.daysOf(menu.length), menu.first),
@@ -113,7 +114,7 @@ class PriceListSection extends ConsumerWidget {
             AppButton(
               label: MenuStrings.add,
               variant: AppButtonVariant.tonal,
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(AppIcons.add),
               onPressed: () => onOpenMenu(null),
             ),
           ],

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/time_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
@@ -80,7 +81,7 @@ class WeekdayTile extends StatelessWidget {
                   ),
                   if (takenBy case final vendor?)
                     Icon(
-                      Icons.circle,
+                      AppIcons.dot,
                       size: AppSizes.markDot,
                       color: vendor.color.of(context),
                     )

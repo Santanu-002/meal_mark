@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/inputs/app_picker_field.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
@@ -48,7 +49,7 @@ class AppDateField extends StatelessWidget {
     label: label,
     value: value,
     hint: AppStrings.select,
-    icon: Icons.calendar_month_rounded,
+    icon: AppIcons.calendar,
     format: context.localizations.formatShortDate,
     pick: () async {
       final date = await showDatePicker(

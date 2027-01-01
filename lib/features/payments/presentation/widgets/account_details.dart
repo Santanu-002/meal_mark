@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/payments/constants/bills_strings.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
@@ -73,13 +74,13 @@ class AccountDetails extends ConsumerWidget {
           spacing: AppSpacing.sm,
           children: [
             AppCardTile(
-              leading: const Icon(Icons.receipt_long_rounded),
+              leading: const Icon(AppIcons.bill),
               title: BillsStrings.bills,
               subtitle: const Text(BillsStrings.billsHelp),
               onTap: onOpenBills,
             ),
             AppCardTile(
-              leading: const Icon(Icons.payments_rounded),
+              leading: const Icon(AppIcons.payment),
               title: PaymentsStrings.howYouPay,
               subtitle: Text(
                 PaymentsStrings.summaryOf(

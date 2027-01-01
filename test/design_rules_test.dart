@@ -50,4 +50,21 @@ void main() {
       ], isEmpty);
     });
   }
+
+  test('icons and asset paths are only in their constants', () {
+    final others = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .map((file) => (file.path.replaceAll(r'\', '/'), file))
+        .where((source) => !source.$1.contains('/core/constants/'));
+    final banned = RegExp(
+      r'''\b(Cupertino)?Icons\.|\bIconData\(|['"]assets/''',
+    );
+
+    expect([
+      for (final (path, file) in others)
+        for (final match in banned.allMatches(file.readAsStringSync()))
+          '$path: ${match[0]}',
+    ], isEmpty);
+  });
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/app/router/routes/app_route.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/auth/presentation/widgets/account_tile.dart';
 import 'package:meal_mark/features/home/constants/home_strings.dart';
@@ -46,17 +47,17 @@ class SettingsScreen extends ConsumerWidget {
             title: HomeStrings.yourMeals,
             tiles: [
               SettingsTile(
-                icon: Icons.restaurant_rounded,
+                icon: AppIcons.meals,
                 label: MealsStrings.meals,
                 route: AppRoute.meals,
               ),
               SettingsTile(
-                icon: Icons.storefront_rounded,
+                icon: AppIcons.vendors,
                 label: MealsStrings.providers,
                 route: AppRoute.vendors,
               ),
               SettingsTile(
-                icon: Icons.event_busy_rounded,
+                icon: AppIcons.daysOff,
                 label: DaysOffStrings.daysOff,
                 route: AppRoute.daysOff,
               ),
@@ -66,13 +67,13 @@ class SettingsScreen extends ConsumerWidget {
             title: HomeStrings.preferences,
             tiles: [
               SettingsTile(
-                icon: Icons.task_alt_rounded,
+                icon: AppIcons.marking,
                 label: MarkingStrings.settings,
                 route: AppRoute.marking,
                 subtitle: MarkingText(),
               ),
               SettingsTile(
-                icon: Icons.calendar_month_rounded,
+                icon: AppIcons.calendar,
                 label: MealsStrings.calendar,
                 route: AppRoute.calendarSettings,
               ),
@@ -82,7 +83,7 @@ class SettingsScreen extends ConsumerWidget {
             title: HomeStrings.account,
             tiles: [
               const SettingsTile(
-                icon: Icons.cloud_sync_rounded,
+                icon: AppIcons.sync,
                 label: SyncStrings.title,
                 route: AppRoute.sync,
                 subtitle: SyncStatusText(),

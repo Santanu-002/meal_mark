@@ -24,7 +24,7 @@ lib/
   core/                shared by every feature
     common/            AppHaptic, mixins/, and reusable widgets in widgets/<category>/
     config/            Env: build-time settings
-    constants/         AppStrings, AppAssets
+    constants/         AppStrings, AppAssets, AppIcons
     database/          drift AppDatabase: only its connection, tables/, converters/, migrations, and the triggers in sync/
     di/                providers for services
     error/             AppException, AppFailure, Result
@@ -223,7 +223,7 @@ Service → data source → repository → provider → screen. Each layer uses 
 - All text is Figtree, from `AppTextTheme`. It is bundled for offline use, so a new weight needs its
   file in `assets/google_fonts/`.
 - Keep text in the feature's strings file, or in `AppStrings` if shared. Keep image paths in
-  `AppAssets`.
+  `AppAssets`, and icons in `AppIcons`, named by what they mean. Never use `Icons` or an asset path elsewhere.
 - Every widget is a public class in a file of its own, in the feature's `widgets` folder. One that several
   features use goes in `core/common/widgets/`. Do not write private widgets, or methods that return widgets.
 - Use `spacing:` on `Row` and `Column` when gaps are equal.

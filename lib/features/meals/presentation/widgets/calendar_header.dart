@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
@@ -51,14 +52,12 @@ class CalendarHeader extends StatelessWidget {
         if (onBackToToday != null)
           AppIconButton(
             label: MealsStrings.backToToday,
-            icon: Icons.today_rounded,
+            icon: AppIcons.today,
             onPressed: onBackToToday,
           ),
         AppIconButton(
           label: isMonth ? MealsStrings.showWeek : MealsStrings.showMonth,
-          icon: isMonth
-              ? Icons.calendar_view_week_rounded
-              : Icons.calendar_view_month_rounded,
+          icon: isMonth ? AppIcons.weekView : AppIcons.monthView,
           onPressed: () =>
               onViewChanged(isMonth ? CalendarView.week : CalendarView.month),
         ),
@@ -66,12 +65,12 @@ class CalendarHeader extends StatelessWidget {
           label: isMonth
               ? MealsStrings.previousMonth
               : MealsStrings.previousWeek,
-          icon: Icons.chevron_left_rounded,
+          icon: AppIcons.previous,
           onPressed: () => onMoved(-1),
         ),
         AppIconButton(
           label: isMonth ? MealsStrings.nextMonth : MealsStrings.nextWeek,
-          icon: Icons.chevron_right_rounded,
+          icon: AppIcons.next,
           onPressed: () => onMoved(1),
         ),
       ],

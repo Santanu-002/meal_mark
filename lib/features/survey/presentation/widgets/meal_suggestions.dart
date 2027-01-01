@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
@@ -38,7 +39,7 @@ class MealSuggestions extends ConsumerWidget {
           if (MealsStrings.mealIconOf(icon) case final name
               when !taken.contains(name.toLowerCase()))
             AppActionChip(
-              icon: Icons.add_rounded,
+              icon: AppIcons.add,
               label: name,
               onPressed: () => ref
                   .read(surveyProvider.notifier)
@@ -52,7 +53,7 @@ class MealSuggestions extends ConsumerWidget {
                   ),
             ),
         AppActionChip(
-          icon: Icons.add_rounded,
+          icon: AppIcons.add,
           label: MealsStrings.addMeal,
           onPressed: onOtherTap,
         ),

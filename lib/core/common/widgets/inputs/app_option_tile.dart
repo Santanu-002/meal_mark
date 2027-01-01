@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/app_haptic.dart';
 import 'package:meal_mark/core/common/widgets/layout/app_card.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 
 /// One of a few large answers to a question, with an explanation.
@@ -28,9 +29,7 @@ class AppOptionTile extends StatelessWidget {
         padding: EdgeInsets.zero,
         child: ListTile(
           leading: Icon(
-            isSelected
-                ? Icons.radio_button_checked_rounded
-                : Icons.radio_button_off_rounded,
+            isSelected ? AppIcons.selected : AppIcons.unselected,
             color: isSelected ? context.colorScheme.primary : null,
           ),
           title: Text(title),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
@@ -47,7 +48,7 @@ class VendorAccountScreen extends ConsumerWidget {
         if (!vendor.isArchived)
           AppIconButton(
             label: MealsStrings.editProvider,
-            icon: Icons.edit_rounded,
+            icon: AppIcons.edit,
             onPressed: () => onEdit(vendor),
           ),
       ],
