@@ -26,7 +26,7 @@ It works offline and as a guest. With a Google account, the data is also kept on
 
 **Meals**
 - Any meals, each with its own provider, time and plates, also different by weekday
-- Month and week calendar, filtered by provider
+- Month and week calendar that you swipe through, filtered by provider
 - Mark a meal as eaten or skipped, change plates, price or provider, and give an optional reason
 - Every change is kept in that day's history
 
