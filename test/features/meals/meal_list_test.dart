@@ -5,12 +5,16 @@ import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/theme/app_theme.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_list.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/meal_list_item.dart';
 
 void main() {
   List<Meal>? reordered;
   Meal? tapped;
 
-  Future<void> pumpList(WidgetTester tester) async {
+  Future<void> pumpList(
+    WidgetTester tester, [
+    List<MealIcon> icons = const [MealIcon.lunch, MealIcon.dinner],
+  ]) async {
     reordered = null;
     tapped = null;
     await tester.pumpWidget(
@@ -19,7 +23,7 @@ void main() {
         home: Scaffold(
           body: MealList(
             meals: [
-              for (final icon in [MealIcon.lunch, MealIcon.dinner])
+              for (final icon in icons)
                 Meal(
                   id: icon.name,
                   name: icon.name,
@@ -82,5 +86,35 @@ void main() {
 
     expect(reordered?.map((meal) => meal.id), ['dinner', 'lunch']);
     expect(tapped, isNull);
+  });
+
+  testWidgets('a dropped meal stays there while the order is saved', (
+    tester,
+  ) async {
+    List<String> order() => [
+      for (final item in tester.widgetList<MealListItem>(
+        find.byType(MealListItem),
+      ))
+        item.meal.id,
+    ];
+
+    // Nothing gives the list its new order, as if saving takes long.
+    await pumpList(tester);
+    final drag = await tester.startGesture(
+      tester.getCenter(find.byIcon(AppIcons.drag).first),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await drag.moveBy(const Offset(0, 60));
+    await tester.pump(const Duration(milliseconds: 300));
+    await drag.moveBy(const Offset(0, 60));
+    await tester.pump(const Duration(milliseconds: 300));
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(reordered, isNotNull);
+    expect(order(), ['dinner', 'lunch']);
+
+    // What the list is given later counts again.
+    await pumpList(tester, [MealIcon.lunch]);
+    expect(order(), ['lunch']);
   });
 }
