@@ -513,16 +513,33 @@ void main() {
       );
     });
 
-    testWidgets('asks nothing more for one meal, or by hand', (tester) async {
-      await openStep(tester, ['Lunch']);
-      expect(alike, findsNothing);
-      await tester.tapText('Back');
-      await tester.tapText('Back');
-      await tester.tapText('Dinner');
-      await tester.tapText('Continue');
-      await tester.tapText('Skip');
-      expect(alike, findsOneWidget);
+    testWidgets('starts each meal with what was chosen for all', (
+      tester,
+    ) async {
+      await openStep(tester, ['Lunch', 'Dinner']);
+      expect(
+        tester.getTopLeft(alike).dy,
+        lessThan(tester.getTopLeft(find.text('Automatically')).dy),
+      );
       await tester.tapText('By hand');
+      await tester.tapText('Same for all meals');
+      expect(find.text('Automatically'), findsNothing);
+      expect(tileWith('By hand'), findsNWidgets(2));
+
+      await tester.tapText('Lunch');
+      await tester.tapText('Automatically');
+      await tester.tapText('Save');
+      await tester.tapText('Continue');
+      await tester.tapText('Not now');
+      await tester.tapText('Finish');
+      final {'Lunch': lunch, 'Dinner': dinner} = await savedMeals();
+      expect(lunch.autoFrom, isNotNull);
+      expect(dinner.autoFrom, isNull);
+    });
+
+    testWidgets('has no switch for a single meal', (tester) async {
+      await openStep(tester, ['Lunch']);
+      expect(find.text('Automatically'), findsOneWidget);
       expect(alike, findsNothing);
     });
   });

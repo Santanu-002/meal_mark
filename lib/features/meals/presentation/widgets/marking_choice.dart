@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
+import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/marking.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/auto_marking_fields.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/marking_mode_field.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/auto_delay_dropdown.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/notify_field.dart';
 
 /// Chooses how all meals are marked, or one of them. It reaches the edges, and
 /// adds its own padding at the sides.
@@ -29,14 +30,32 @@ class MarkingChoice extends StatelessWidget {
     spacing: AppSpacing.lg,
     children: [
       SidePadding(
-        child: MarkingModeField(
-          isAutomatic: isUndecided ? null : marking.isAutomatic,
+        child: AppOptionGroup(
+          value: isUndecided ? null : marking.isAutomatic,
+          options: const [true, false],
+          titleOf: (isAutomatic) =>
+              isAutomatic ? MarkingStrings.automatic : MarkingStrings.byHand,
+          messageOf: (isAutomatic) => isAutomatic
+              ? MarkingStrings.automaticHelp
+              : MarkingStrings.byHandHelp,
           onChanged: (isAutomatic) =>
               onChanged(marking.copyWith(isAutomatic: isAutomatic)),
         ),
       ),
-      if (marking.isAutomatic && !isUndecided)
-        AutoMarkingFields(marking: marking, onChanged: onChanged),
+      if (marking.isAutomatic && !isUndecided) ...[
+        SidePadding(
+          child: AutoDelayDropdown(
+            minutes: marking.autoDelay,
+            onChanged: (minutes) =>
+                onChanged(marking.copyWith(autoDelay: minutes)),
+          ),
+        ),
+        NotifyField(
+          value: marking.notifies,
+          onChanged: (notifies) =>
+              onChanged(marking.copyWith(notifies: notifies)),
+        ),
+      ],
     ],
   );
 }

@@ -74,9 +74,8 @@ abstract class SurveyDraft with _$SurveyDraft {
     notifies: notifiesWhenMarked,
   );
 
-  bool get asksMarksAlike => isAutomatic && meals.length > 1;
-
-  bool get marksSeparately => asksMarksAlike && !marksAlike;
+  /// A single meal needs no choice of its own.
+  bool get marksSeparately => !marksAlike && meals.length > 1;
 
   Marking markingOf(Meal meal) =>
       marksSeparately ? markings[meal.id] ?? marking : marking;
