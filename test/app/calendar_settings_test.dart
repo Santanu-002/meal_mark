@@ -87,4 +87,26 @@ void main() {
       'Dinner': palette[LabelColor.pink.index],
     });
   });
+
+  testWidgets('the view is the same as on home, and the example shows it', (
+    tester,
+  ) async {
+    await app.addMeal(Guest.id);
+    await app.pump(tester, session: const Guest());
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tapText('Calendar');
+    expect(find.byType(CalendarDay), findsAtLeast(28));
+
+    await tester.tapText('Month');
+    await tester.tapText('Week');
+    expect(find.byType(CalendarDay), findsNWidgets(DateTime.daysPerWeek));
+
+    for (var page = 0; page < 2; page++) {
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+    expect(find.byTooltip('Show a month'), findsOneWidget);
+    expect(find.byType(CalendarDay), findsNWidgets(DateTime.daysPerWeek));
+  });
 }

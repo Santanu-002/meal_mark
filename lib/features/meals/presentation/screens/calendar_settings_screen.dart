@@ -15,6 +15,7 @@ class CalendarSettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(mealSettingsProvider);
+    final save = ref.read(mealSettingsProvider.notifier).save;
 
     return AppScaffold(
       title: MealsStrings.calendar,
@@ -23,14 +24,20 @@ class CalendarSettingsScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.lg,
         children: [
+          // The same as the button on the calendar itself.
+          AppDropdown(
+            label: MealsStrings.calendarView,
+            value: settings.view,
+            options: CalendarView.values,
+            labelOf: MealsStrings.viewOf,
+            onChanged: (view) => save(settings.copyWith(view: view)),
+          ),
           AppDropdown(
             label: MealsStrings.calendarColors,
             value: settings.colors,
             options: CalendarColors.values,
             labelOf: MealsStrings.colorsOf,
-            onChanged: (colors) => ref
-                .read(mealSettingsProvider.notifier)
-                .save(settings.copyWith(colors: colors)),
+            onChanged: (colors) => save(settings.copyWith(colors: colors)),
           ),
           const CalendarExample(),
         ],

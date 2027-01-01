@@ -68,6 +68,7 @@ abstract final class MealsStrings {
   static const showMonth = 'Show a month';
   static const allProviders = 'All';
   static const calendar = 'Calendar';
+  static const calendarView = 'Calendar view';
   static const calendarColors = 'Colors show';
   static const example = 'Example';
   static const eaten = 'Eaten';
@@ -147,6 +148,11 @@ abstract final class MealsStrings {
     DayMealState.unmarked ||
     DayMealState.notTaken ||
     DayMealState.notStarted => notMarked,
+  };
+
+  static String viewOf(CalendarView view) => switch (view) {
+    CalendarView.month => 'Month',
+    CalendarView.week => 'Week',
   };
 
   static String colorsOf(CalendarColors colors) => switch (colors) {
