@@ -9,6 +9,7 @@ final settingsLocalDataSourceProvider = Provider<SettingsLocalDataSource>(
   (ref) => SettingsLocalDataSource(
     ref.watch(appPreferencesProvider),
     ref.watch(packageInfoLoaderProvider),
+    ref.watch(linkOpenerProvider),
   ),
 );
 

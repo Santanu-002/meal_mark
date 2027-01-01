@@ -53,7 +53,7 @@ void main() {
       meal.notifiesWhenMarked,
   ];
 
-  testWidgets('the settings are in groups, with the version at the end', (
+  testWidgets('the settings are in groups, with the copyright at the end', (
     tester,
   ) async {
     await app.addMeal('1');
@@ -70,7 +70,11 @@ void main() {
       'Account',
       'Sync and backup',
       'Sign out',
+      'About',
+      'Star on GitHub',
+      'Report a problem',
       'Version 1.2.3',
+      '© 2027 Santanu Pramanik',
     ];
     final tops = [
       for (final label in labels) tester.getTopLeft(find.text(label)).dy,
@@ -80,6 +84,16 @@ void main() {
       tester.getCenter(find.text('Version 1.2.3')).dx,
       moreOrLessEquals(tester.view.physicalSize.width / 2),
     );
+  });
+
+  testWidgets('opens the project on GitHub', (tester) async {
+    await app.addMeal(Guest.id);
+    await launch(tester);
+    await tester.tapText('Star on GitHub');
+    await tester.tapText('Report a problem');
+
+    const project = 'https://github.com/Santanu-002/meal_mark';
+    expect(app.openedLinks, [project, '$project/issues/new']);
   });
 
   group('a guest', () {
@@ -144,13 +158,18 @@ void main() {
         findsNothing,
       );
 
-      // Tapping the other control while busy does not start a second sign-in.
+      // Tapping the other control while busy only opens its sheet, and does not
+      // start a second sign-in.
+      await tester.ensureVisible(find.text('Sign in'));
+      await tester.pump();
       await tester.tap(find.text('Sign in'));
       await tester.pump();
       verify(() => app.auth.signInWithGoogle()).called(1);
 
       signIn.complete(left(const ServerFailure('No luck')));
       await tester.pumpAndSettle();
+      expect(find.byType(SignInSheet), findsOneWidget);
+      await tester.closeSheet();
 
       // Tapping the list row opens the sign-in sheet; its button spins without
       // spinning the banner button behind it or re-showing the banner's error.

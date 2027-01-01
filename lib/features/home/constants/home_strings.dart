@@ -6,6 +6,11 @@ abstract final class HomeStrings {
   static const yourMeals = 'Your meals';
   static const preferences = 'Preferences';
   static const account = 'Account';
+  static const about = 'About';
+  static const starOnGitHub = 'Star on GitHub';
+  static const reportProblem = 'Report a problem';
+  static const linkFailed = 'Could not open the page. Please try again.';
+  static const copyright = '© 2027 Santanu Pramanik';
 
   static const turnOnNotifications = 'Turn on notifications';
 

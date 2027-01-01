@@ -25,6 +25,8 @@ void main() {
   setUp(() => app = TestApp());
 
   Future<void> tapButton(WidgetTester tester, String label) async {
+    await tester.ensureVisible(find.byTooltip(label));
+    await tester.pump();
     await tester.tap(find.byTooltip(label));
     await tester.pumpAndSettle();
   }

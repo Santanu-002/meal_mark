@@ -14,6 +14,8 @@ abstract final class AppIcons {
   static const gallery = Icons.photo_library_rounded;
   static const signIn = Icons.login_rounded;
   static const signOut = Icons.logout_rounded;
+  static const star = Icons.star_rounded;
+  static const report = Icons.flag_rounded;
 
   // Moving around
   static const back = Icons.arrow_back_ios_new_rounded;
@@ -21,6 +23,7 @@ abstract final class AppIcons {
   static const next = Icons.chevron_right_rounded;
   static const expand = Icons.expand_more_rounded;
   static const collapse = Icons.expand_less_rounded;
+  static const opensOutside = Icons.open_in_new_rounded;
 
   // Inputs
   static const selected = Icons.radio_button_checked_rounded;

@@ -201,6 +201,7 @@ Service → data source → repository → provider → screen. Each layer uses 
   `AppMessageCard`. With `onClose`, the user can close it.
 - Shared widgets and snack bars already play an `AppHaptic`. Pass `haptic:` to a button that means more
   than a tap, and wrap the callback of any other tappable widget in `AppHaptic.tap.on(...)`.
+- A tile that opens something outside the app ends in `TileChevron(outside: true)`. Web pages are a `ProjectLink`.
 - Show a state with `AppStatusBadge`, and any other small detail with `AppTag`.
 - Open them with `showAppSheet` and `showAppDialog`. A dialog is one short question. Anything longer is a sheet.
   A form longer than the screen, such as a weekly menu, is a page of its own, with its buttons in the `footer`.

@@ -46,3 +46,4 @@ export 'package:meal_mark/core/common/widgets/layout/round_icon.dart';
 export 'package:meal_mark/core/common/widgets/layout/side_by_side.dart';
 export 'package:meal_mark/core/common/widgets/layout/side_padding.dart';
 export 'package:meal_mark/core/common/widgets/layout/swipe_pages.dart';
+export 'package:meal_mark/core/common/widgets/layout/tile_chevron.dart';

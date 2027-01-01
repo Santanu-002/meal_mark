@@ -96,6 +96,9 @@ class TestApp {
   final auth = MockAuthRepository();
   final profiles = MockProfileRepository();
 
+  /// The web pages that were opened.
+  final openedLinks = <String>[];
+
   /// The profile on the device.
   final stored = BehaviorSubject<Profile?>();
   final storedGuest = BehaviorSubject<Profile?>.seeded(ravi);
@@ -168,6 +171,10 @@ class TestApp {
         backgroundServiceProvider.overrideWithValue(background),
         notificationServiceProvider.overrideWithValue(phone),
         syncRemoteDataSourceProvider.overrideWithValue(server),
+        linkOpenerProvider.overrideWithValue((link) async {
+          openedLinks.add('$link');
+          return true;
+        }),
         sharedPreferencesProvider.overrideWithValue(
           await SharedPreferences.getInstance(),
         ),

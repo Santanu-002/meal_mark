@@ -191,6 +191,8 @@ void main() {
     // Sync is on, and only the other one is left.
     await tester.tapText('Turn on sync');
     expect(cardOf(SettingsBanner.sync), findsNothing);
+    await tester.ensureVisible(cardOf(notifications));
+    await tester.pump();
     expect(cardOf(notifications).hitTestable(), findsOneWidget);
   });
 }

@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
@@ -28,6 +29,12 @@ final appPreferencesProvider = Provider<AppPreferences>(
 /// Reads what the phone knows of the app, such as its version.
 final packageInfoLoaderProvider = Provider<Future<PackageInfo> Function()>(
   (ref) => PackageInfo.fromPlatform,
+);
+
+/// Opens a web page outside the app. Returns whether that worked.
+final linkOpenerProvider = Provider<Future<bool> Function(Uri link)>(
+  (ref) =>
+      (link) => launchUrl(link, mode: LaunchMode.externalApplication),
 );
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {

@@ -8,9 +8,10 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/auth/presentation/widgets/account_tile.dart';
 import 'package:meal_mark/features/home/constants/home_strings.dart';
 import 'package:meal_mark/features/home/presentation/providers/settings_banner_notifier.dart';
-import 'package:meal_mark/features/home/presentation/widgets/app_version_text.dart';
+import 'package:meal_mark/features/home/presentation/widgets/about_section.dart';
 import 'package:meal_mark/features/home/presentation/widgets/banner_carousel.dart';
 import 'package:meal_mark/features/home/presentation/widgets/settings_banner_card.dart';
+import 'package:meal_mark/features/home/presentation/widgets/settings_footer.dart';
 import 'package:meal_mark/features/home/presentation/widgets/settings_tile.dart';
 import 'package:meal_mark/features/meals/constants/days_off_strings.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
@@ -100,7 +101,8 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ],
           ),
-          const AppVersionText(),
+          const AboutSection(),
+          const SettingsFooter(),
         ],
       ),
     );
