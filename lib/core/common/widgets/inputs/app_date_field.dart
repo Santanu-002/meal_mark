@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/inputs/app_picker_field.dart';
+import 'package:meal_mark/core/common/widgets/inputs/pick_date.dart';
 import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
-import 'package:meal_mark/core/extensions/date_extensions.dart';
 
 /// Picks a calendar date between [firstDate] and [lastDate].
 class AppDateField extends StatelessWidget {
@@ -37,13 +37,6 @@ class AppDateField extends StatelessWidget {
   static String? required(DateTime? date) =>
       date == null ? AppStrings.dateRequired : null;
 
-  /// Opens on the value, or on today if that can be picked.
-  DateTime get _initialDate {
-    final date = value ?? DateTime.now().dateOnly;
-    if (date.isBefore(firstDate)) return firstDate;
-    return date.isAfter(lastDate) ? lastDate : date;
-  }
-
   @override
   Widget build(BuildContext context) => AppPickerField(
     label: label,
@@ -51,15 +44,12 @@ class AppDateField extends StatelessWidget {
     hint: AppStrings.select,
     icon: AppIcons.calendar,
     format: context.localizations.formatShortDate,
-    pick: () async {
-      final date = await showDatePicker(
-        context: context,
-        initialDate: _initialDate,
-        firstDate: firstDate,
-        lastDate: lastDate,
-      );
-      return date?.dateOnly;
-    },
+    pick: () => pickDate(
+      context,
+      value: value,
+      firstDate: firstDate,
+      lastDate: lastDate,
+    ),
     onChanged: onChanged,
     onCleared: onCleared,
     validator: validator,

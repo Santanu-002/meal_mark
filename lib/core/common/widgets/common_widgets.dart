@@ -27,6 +27,7 @@ export 'package:meal_mark/core/common/widgets/inputs/app_text_field.dart';
 export 'package:meal_mark/core/common/widgets/inputs/app_time_field.dart';
 export 'package:meal_mark/core/common/widgets/inputs/labeled_field.dart';
 export 'package:meal_mark/core/common/widgets/inputs/option_picker.dart';
+export 'package:meal_mark/core/common/widgets/inputs/pick_date.dart';
 export 'package:meal_mark/core/common/widgets/labels/app_status_badge.dart';
 export 'package:meal_mark/core/common/widgets/labels/app_tag.dart';
 export 'package:meal_mark/core/common/widgets/layout/app_card.dart';
