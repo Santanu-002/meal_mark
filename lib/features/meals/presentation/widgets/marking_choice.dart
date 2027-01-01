@@ -20,8 +20,7 @@ class MarkingChoice extends StatelessWidget {
   final Marking marking;
   final ValueChanged<Marking> onChanged;
 
-  /// Whether some meals are automatic and others are not, so that neither is
-  /// chosen.
+  /// Whether the meals are not marked alike, so that nothing is chosen yet.
   final bool isUndecided;
 
   @override

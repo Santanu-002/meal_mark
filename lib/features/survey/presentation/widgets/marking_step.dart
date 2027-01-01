@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
+import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/marking_choice.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/meal_marking_list.dart';
 import 'package:meal_mark/features/survey/constants/survey_strings.dart';
 import 'package:meal_mark/features/survey/presentation/providers/survey_providers.dart';
-import 'package:meal_mark/features/survey/presentation/widgets/meal_marking_list.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/survey_question.dart';
 
 /// Asks whether meals are marked automatically or by hand: all of them alike,
@@ -33,14 +34,20 @@ class MarkingStep extends ConsumerWidget {
           children: [
             if (draft.meals.length > 1)
               AppSwitchField(
-                label: SurveyStrings.marksAlike,
-                help: SurveyStrings.marksAlikeHelp,
+                label: MarkingStrings.marksAlike,
+                help: MarkingStrings.marksAlikeHelp,
                 value: draft.marksAlike,
                 onChanged: (marksAlike) =>
                     survey.setMarksAlike(marksAlike: marksAlike),
               ),
             if (draft.marksSeparately)
-              const SidePadding(child: MealMarkingList())
+              SidePadding(
+                child: MealMarkingList(
+                  meals: draft.meals,
+                  markingOf: draft.markingOf,
+                  onChanged: survey.setMarkingOf,
+                ),
+              )
             else
               MarkingChoice(
                 marking: draft.marking,

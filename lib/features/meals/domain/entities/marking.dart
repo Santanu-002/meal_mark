@@ -5,8 +5,8 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 
 part 'marking.freezed.dart';
 
-/// How meals are marked. Each [Meal] has its own, and the settings change it for
-/// all of them.
+/// How meals are marked. Each [Meal] has its own, and the settings can change it
+/// for all of them.
 @freezed
 abstract class Marking with _$Marking {
   const factory Marking({
@@ -23,6 +23,12 @@ abstract class Marking with _$Marking {
 
   /// By hand, there is nothing to tell.
   bool get tells => isAutomatic && notifies;
+
+  factory Marking.of(Meal meal) => Marking(
+    isAutomatic: meal.isAutomatic,
+    autoDelay: meal.autoDelay,
+    notifies: meal.notifiesWhenMarked,
+  );
 
   /// What most [meals] do, and so what a new one starts with.
   factory Marking.usualOf(Iterable<Meal> meals) {

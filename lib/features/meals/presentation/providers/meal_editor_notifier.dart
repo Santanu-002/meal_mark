@@ -42,13 +42,17 @@ class MealEditorNotifier extends AsyncNotifier<void>
   );
 
   /// Marks all meals the same way from now on.
-  Future<void> markAll(Marking marking) async {
+  Future<void> markAll(Marking marking) =>
+      _setMarking(ref.read(activeMealsProvider), marking);
+
+  /// Marks [meal] this way from now on.
+  Future<void> setMarkingOf(Meal meal, Marking marking) =>
+      _setMarking([meal], marking);
+
+  Future<void> _setMarking(List<Meal> meals, Marking marking) async {
     final now = DateTime.now();
     final isSaved = await saveSetup(
-      meals: [
-        for (final meal in ref.read(activeMealsProvider))
-          marking.applyTo(meal, now),
-      ],
+      meals: [for (final meal in meals) marking.applyTo(meal, now)],
       vendors: const [],
     );
     if (!isSaved || !ref.mounted) return;

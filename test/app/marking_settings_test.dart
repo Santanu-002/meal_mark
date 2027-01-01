@@ -16,10 +16,13 @@ void main() {
 
   const blocked = 'Notifications are off on this phone';
   const differs = 'Not all meals are marked the same way.';
+  const alike = 'Same for all meals';
 
   setUp(() => app = TestApp());
 
   Finder switchOf(String label) => find.widgetWithText(AppSwitchField, label);
+
+  Finder tileWith(String marking) => find.widgetWithText(AppCardTile, marking);
 
   Future<void> addDinner({DateTime? autoFrom}) =>
       app.addMeal(Guest.id, id: 'dinner', name: 'Dinner', autoFrom: autoFrom);
@@ -94,7 +97,13 @@ void main() {
       expect(find.text('Different for each meal'), findsOneWidget);
 
       await tester.tapText('Marking & notifications');
+      expect(find.text('Automatically'), findsNothing);
+      await tester.tapText(alike);
+      // Nothing changes before the user chooses.
       expect(find.textContaining(differs), findsOneWidget);
+      expect(find.text('Mark it'), findsNothing);
+      expect((await savedMeals()).last.autoFrom, isNull);
+
       await tester.tapText('Automatically');
       expect(find.textContaining(differs), findsNothing);
       await tester.tapText('30 minutes after its time');
@@ -110,6 +119,56 @@ void main() {
       expect(app.phone.scheduled, isNotEmpty);
       await goBack(tester);
       expect(find.text('Automatically'), findsOneWidget);
+    });
+
+    testWidgets('mark one meal differently', (tester) async {
+      await app.addMeal(Guest.id);
+      await addDinner();
+      await app.pump(tester, session: const Guest());
+      await openSettings(tester, 'Marking & notifications');
+      expect(tester.widget<AppSwitchField>(switchOf(alike)).value, isTrue);
+      await tester.tapText(alike);
+      expect(tileWith('By hand'), findsNWidgets(2));
+
+      await tester.tapText('Dinner');
+      await tester.tapText('Automatically');
+      await tester.tapText('30 minutes after its time');
+      await tester.tapText('1 hour after its time');
+      await tester.tapText('Save');
+      expect(tileWith('1 hour after its time'), findsOneWidget);
+      expect(tileWith('By hand'), findsOneWidget);
+      final [lunch, dinner] = await savedMeals();
+      expect(lunch.autoFrom, isNull);
+      expect(dinner.autoFrom, isNotNull);
+      expect(dinner.autoDelay, 60);
+
+      await goBack(tester);
+      expect(find.text('Different for each meal'), findsOneWidget);
+    });
+
+    testWidgets('keep the list while the meals become alike', (tester) async {
+      await app.addMeal(Guest.id);
+      await addDinner(autoFrom: DateTime.now());
+      await app.pump(tester, session: const Guest());
+      await openSettings(tester, 'Marking & notifications');
+      await tester.tapText('Dinner');
+      await tester.tapText('By hand');
+      await tester.tapText('Save');
+      expect(tileWith('By hand'), findsNWidgets(2));
+      expect(tester.widget<AppSwitchField>(switchOf(alike)).value, isFalse);
+
+      // They have just chosen, so home does not ask.
+      await goBack(tester);
+      await goBack(tester);
+      expect(find.text('Mark meals automatically?'), findsNothing);
+    });
+
+    testWidgets('have no switch for a single meal', (tester) async {
+      await app.addMeal(Guest.id);
+      await app.pump(tester, session: const Guest());
+      await openSettings(tester, 'Marking & notifications');
+      expect(find.text('Automatically'), findsOneWidget);
+      expect(find.text(alike), findsNothing);
     });
   });
 

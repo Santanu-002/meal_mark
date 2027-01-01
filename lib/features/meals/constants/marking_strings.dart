@@ -9,6 +9,9 @@ abstract final class MarkingStrings {
   static const byHand = 'By hand';
   static const byHandHelp = 'You mark each meal yourself.';
 
+  static const marksAlike = 'Same for all meals';
+  static const marksAlikeHelp = 'Turn off to set up each meal on its own.';
+
   static const markAutomatically = 'Mark automatically';
   static const markAutomaticallyHelp =
       'Counts as eaten after its time. Without a time, at the end of the day.';
@@ -29,7 +32,7 @@ abstract final class MarkingStrings {
   static const differs = 'Different for each meal';
   static const differsHelp =
       'Not all meals are marked the same way. What you choose here changes all '
-      'of them. To change only one, open it in Meals.';
+      'of them.';
   static const noMeals = 'Add a meal first.';
 
   static const offTitle = 'Notifications are off on this phone';
