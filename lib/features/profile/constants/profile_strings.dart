@@ -8,6 +8,7 @@ abstract final class ProfileStrings {
   static const nameTooLong = 'Enter a shorter name';
   static const save = 'Save';
 
+  static const edit = 'Edit';
   static const changeName = 'Change your name';
   static const changePicture = 'Change your picture';
   static const pictureTitle = 'Your picture';

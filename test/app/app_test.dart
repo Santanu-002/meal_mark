@@ -275,8 +275,7 @@ void main() {
       await app.pump(tester, session: const Guest());
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Change your name'));
-      await tester.pumpAndSettle();
+      await tester.tapText('Edit');
 
       await tester.enterText(find.byType(TextFormField), 'Ravi K');
       await tester.tapText('Save');

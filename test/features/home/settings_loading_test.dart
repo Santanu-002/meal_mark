@@ -76,7 +76,7 @@ void main() {
     expect(find.byType(AppSkeleton), findsNWidgets(2));
     expect(find.byType(AppProfileAvatar), findsNothing);
     // Both can already be changed.
-    expect(find.byTooltip('Change your name'), findsOneWidget);
+    expect(find.text('Edit'), findsOneWidget);
     expect(find.byTooltip('Change your picture'), findsOneWidget);
     final height = tester.getSize(find.byWidget(header)).height;
 

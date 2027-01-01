@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
-import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/extensions/async_extensions.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
@@ -22,41 +21,24 @@ class ProfileHeader extends ConsumerWidget {
     final profile = loaded.value;
 
     return Column(
-      spacing: AppSpacing.xs,
       children: [
         const EditableProfileAvatar(),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // As wide as the button, so that the name is in the middle.
-            const SizedBox(width: AppSizes.minTouchTarget),
-            Flexible(
-              // Beside the button together, or its height would separate them.
-              child: Column(
-                spacing: AppSpacing.xxs,
-                children: [
-                  LoadingText(
-                    loaded.isFirstLoad ? null : profile?.displayName ?? '',
-                    textAlign: TextAlign.center,
-                    style: context.textTheme.titleLarge,
-                  ),
-                  if (profile?.email case final email?)
-                    Text(
-                      email,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: context.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            AppIconButton(
-              label: ProfileStrings.changeName,
-              icon: AppIcons.edit,
-              onPressed: () => showAppSheet(context, const NameSheet()),
-            ),
-          ],
+        const SizedBox(height: AppSpacing.sm),
+        LoadingText(
+          loaded.isFirstLoad ? null : profile?.displayName ?? '',
+          textAlign: TextAlign.center,
+          style: context.textTheme.titleLarge,
+        ),
+        if (profile?.email case final email?)
+          Text(
+            email,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: context.colorScheme.onSurfaceVariant),
+          ),
+        AppButton(
+          label: ProfileStrings.edit,
+          variant: AppButtonVariant.plain,
+          onPressed: () => showAppSheet(context, const NameSheet()),
         ),
       ],
     );
