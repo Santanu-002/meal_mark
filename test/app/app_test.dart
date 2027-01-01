@@ -1151,6 +1151,8 @@ void main() {
       final marks = await app.database.select(app.database.mealMarks).get();
       expect(marks.where((mark) => mark.status == 'skipped'), hasLength(1));
       expect(marks.where((mark) => mark.status == 'eaten'), hasLength(9));
+      // The user said so, so no other phone may change it by itself.
+      expect(marks.where((mark) => mark.isAutomatic), isEmpty);
     });
 
     testWidgets('can be corrected after being away', (tester) async {

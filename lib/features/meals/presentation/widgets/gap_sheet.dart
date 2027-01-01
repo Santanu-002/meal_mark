@@ -25,11 +25,10 @@ class _GapSheetState extends ConsumerState<GapSheet> {
   late final _eatenOn = _days.keys.toSet();
 
   Future<void> _save() async {
-    final navigator = context.navigator;
     final isSaved = await ref
         .read(markProvider.notifier)
         .confirm(widget.marks, eatenOn: _eatenOn);
-    if (isSaved) navigator.pop();
+    if (isSaved && mounted) context.navigator.pop();
   }
 
   @override

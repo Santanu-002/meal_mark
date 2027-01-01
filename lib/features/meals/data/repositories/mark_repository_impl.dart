@@ -52,7 +52,10 @@ class MarkRepositoryImpl implements MarkRepository {
     // Together, so that nothing changes in between.
     () => _local.transaction(() async {
       final meals = await _meals.getMeals(ownerId);
-      final from = meals.map((meal) => meal.autoFrom).nonNulls.min();
+      final from = [
+        for (final meal in meals)
+          if (!meal.isArchived) ?meal.autoFrom,
+      ].min();
       final result = AutoMarker(
         meals: meals,
         marks: from == null

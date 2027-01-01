@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dartx/dartx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:meal_mark/core/common/mixins/action_runner.dart';
@@ -37,17 +36,17 @@ class MarkNotifier extends AsyncNotifier<void> with ActionRunner {
   Future<bool> confirm(
     List<MealMark> marks, {
     required Set<DateTime> eatenOn,
-  }) async {
-    final [eaten, skipped] = marks.partition(
-      (mark) => eatenOn.contains(mark.date),
-    );
-    final isSaved = await run(
-      () => _repository.saveMarks([
-        for (final mark in eaten) mark.copyWith(status: MarkStatus.eaten),
-      ]),
-    );
-    return isSaved && (skipped.isEmpty || await skip(skipped));
-  }
+  }) => run(
+    () => _repository.saveMarks([
+      for (final mark in marks)
+        mark.copyWith(
+          status: eatenOn.contains(mark.date)
+              ? MarkStatus.eaten
+              : MarkStatus.skipped,
+          isAutomatic: false,
+        ),
+    ]),
+  );
 
   Future<bool> skip(List<MealMark> marks, {ChangeReason? reason}) => run(
     () => _repository.saveMarks([

@@ -46,7 +46,7 @@ class DayMealTile extends ConsumerWidget {
     ];
     final labels = [
       if (state != DayMealState.upcoming) MealStateLabel(state),
-      if (dayMeal.isAutomatic) const AppTag(MealsStrings.automatic),
+      if (dayMeal.isMarkedByApp) const AppTag(MealsStrings.automatic),
       if (dayMeal.isPlanned) const AppTag(MealsStrings.planned),
       if (isEdited) const AppTag(MealsStrings.edited),
     ];
