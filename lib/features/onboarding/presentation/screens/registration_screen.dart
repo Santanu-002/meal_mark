@@ -29,12 +29,11 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final opened = ref.watch(accountOpenerProvider);
+    final opened = ref.watch(accountOpenerProvider).unwrapPrevious();
     final hasConflict = ref.watch(hasGuestMealsProvider).value ?? false;
     final isAuthBusy = ref.watch(authProvider).isLoading;
     final isLoading =
         ref.watch(needsProfileProvider) ||
-        opened.isLoading ||
         !opened.hasValue ||
         hasConflict ||
         isAuthBusy;

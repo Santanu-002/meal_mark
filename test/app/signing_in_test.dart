@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:rxdart/rxdart.dart';
 
 import 'package:meal_mark/core/error/app_exception.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
@@ -98,6 +99,27 @@ void main() {
 
       server.before = null;
       await tester.tapText('Try again');
+      expect(find.text('Dinner'), findsOneWidget);
+    });
+
+    testWidgets('can try again if signing in on the welcome page cannot get '
+        'them', (tester) async {
+      final session = BehaviorSubject<UserSession>.seeded(const SignedOut());
+      when(() => app.auth.signInWithGoogle()).thenAnswer((_) async {
+        session.add(const SignedIn('1'));
+        return right(unit);
+      });
+      server.before = (_) async => throw const NetworkException();
+      await app.pump(tester, changes: session.stream);
+
+      await tester.tapText('Continue with Google');
+      expect(find.text(const NetworkFailure().message), findsOneWidget);
+      // The survey would start over, as if they had no meals.
+      expect(find.text('Which meals do you take?'), findsNothing);
+
+      server.before = null;
+      await tester.tapText('Try again');
+      expect(home, findsOneWidget);
       expect(find.text('Dinner'), findsOneWidget);
     });
 

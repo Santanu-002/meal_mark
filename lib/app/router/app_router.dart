@@ -24,7 +24,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       final session = ref.read(sessionProvider);
       final profile = ref.read(profileProvider);
       final meals = ref.read(mealsProvider);
-      final opened = ref.read(accountOpenerProvider);
+      final opened = ref.read(accountOpenerProvider).unwrapPrevious();
       final hasGuestMeals = ref.read(hasGuestMealsProvider).value ?? false;
       final isAuthBusy = ref.read(authProvider).isLoading;
 
@@ -78,7 +78,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     )
     ..listen(
       accountOpenerProvider.select(
-        (opened) => !opened.isLoading && opened.hasValue,
+        (opened) => opened.unwrapPrevious().hasValue,
       ),
       (_, _) => router.refresh(),
     )
@@ -130,10 +130,9 @@ String? _redirect(
     return _unlessAt(location, AppRoute.registration);
   }
 
-  // Wait while accountOpener runs for the current account; Riverpod keeps the
-  // previous Guest's AsyncData value while rebuilding to SignedIn.
-  final isAccountReady = !opened.isLoading && opened.hasValue;
-  if (session is SignedIn && !isAccountReady) {
+  // Wait until the account is open, and stay if that fails, to try again. What
+  // Riverpod keeps from before signing in does not count.
+  if (session is SignedIn && !opened.hasValue) {
     return _unlessAt(location, AppRoute.registration);
   }
   if (session is SignedIn && hasGuestMeals) {
