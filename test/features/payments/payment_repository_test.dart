@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/meals/domain/price_list.dart';
@@ -50,7 +51,7 @@ void main() {
     meals = database.mealSource;
     await meals.saveVendor(
       'me',
-      const Vendor(id: 'sharma', name: 'Sharma', color: VendorColor.orange),
+      const Vendor(id: 'sharma', name: 'Sharma', color: LabelColor.orange),
     );
   });
 

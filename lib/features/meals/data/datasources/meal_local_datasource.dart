@@ -6,6 +6,7 @@ import 'package:meal_mark/core/services/database/meal_db_service.dart';
 import 'package:meal_mark/core/services/database/vendor_db_service.dart';
 import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
@@ -48,6 +49,7 @@ class MealLocalDataSource {
             ownerId: ownerId,
             name: meal.name,
             icon: meal.icon.name,
+            color: meal.color?.name,
             position: saved?.position ?? await _nextPosition(ownerId),
             halfPlates: meal.halfPlates,
             startsOn: meal.startsOn,
@@ -153,6 +155,7 @@ extension on MealRow {
     id: id,
     name: name,
     icon: MealIcon.values.byName(icon),
+    color: color == null ? null : LabelColor.values.byName(color!),
     startsOn: startsOn,
     halfPlates: halfPlates,
     isBlankNotTaken: isBlankNotTaken,
@@ -168,7 +171,7 @@ extension on VendorRow {
   Vendor _toEntity() => Vendor(
     id: id,
     name: name,
-    color: VendorColor.values.byName(color),
+    color: LabelColor.values.byName(color),
     icon: VendorIcon.values.byName(icon),
     isArchived: isArchived,
   );

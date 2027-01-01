@@ -4,12 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:meal_mark/core/services/preferences/app_preferences.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/marking.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/survey/data/datasources/survey_local_datasource.dart';
-import 'package:meal_mark/features/survey/data/repositories/survey_repository_impl.dart';
 import 'package:meal_mark/features/survey/data/models/survey_draft_model.dart';
+import 'package:meal_mark/features/survey/data/repositories/survey_repository_impl.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 
 void main() {
@@ -25,7 +26,7 @@ void main() {
       ).withVendor('sharma'),
     ],
     vendors: const [
-      Vendor(id: 'sharma', name: 'Sharma', color: VendorColor.teal),
+      Vendor(id: 'sharma', name: 'Sharma', color: LabelColor.teal),
     ],
   );
 
@@ -77,6 +78,22 @@ void main() {
 
     expect(repository.getDraft('1')!.notifiesWhenMarked, isTrue);
     expect(repository.getDraft('2')!.notifiesWhenMarked, isFalse);
+  });
+
+  test('keeps the color of a meal, which older drafts do not have', () async {
+    final meal = draft.meals.first.copyWith(color: LabelColor.pink);
+    final json = SurveyDraftModel.fromEntity(draft.copyWith(meals: [meal]))
+        .toJson();
+    final saved = jsonEncode(json);
+    final older = jsonDecode(saved) as Map<String, Object?>;
+    ((older['meals']! as List).single as Map).remove('color');
+    final repository = await build({
+      'survey_draft_1': saved,
+      'survey_draft_2': jsonEncode(older),
+    });
+
+    expect(repository.getDraft('1')!.meals.single.color, LabelColor.pink);
+    expect(repository.getDraft('2')!.meals.single.color, isNull);
   });
 
   test('syncs by a draft from before that question', () async {

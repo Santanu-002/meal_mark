@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Vendor {
 
- String get id; String get name; VendorColor get color; VendorIcon get icon; bool get isArchived;
+ String get id; String get name; LabelColor get color; VendorIcon get icon; bool get isArchived;
 /// Create a copy of Vendor
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $VendorCopyWith<$Res>  {
   factory $VendorCopyWith(Vendor value, $Res Function(Vendor) _then) = _$VendorCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, VendorColor color, VendorIcon icon, bool isArchived
+ String id, String name, LabelColor color, VendorIcon icon, bool isArchived
 });
 
 
@@ -73,7 +73,7 @@ class _$VendorCopyWithImpl<$Res>
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
-as VendorColor,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+as LabelColor,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as VendorIcon,isArchived: null == isArchived ? _self.isArchived : isArchived // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
@@ -160,7 +160,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  VendorColor color,  VendorIcon icon,  bool isArchived)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  LabelColor color,  VendorIcon icon,  bool isArchived)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Vendor() when $default != null:
 return $default(_that.id,_that.name,_that.color,_that.icon,_that.isArchived);case _:
@@ -181,7 +181,7 @@ return $default(_that.id,_that.name,_that.color,_that.icon,_that.isArchived);cas
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  VendorColor color,  VendorIcon icon,  bool isArchived)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  LabelColor color,  VendorIcon icon,  bool isArchived)  $default,) {final _that = this;
 switch (_that) {
 case _Vendor():
 return $default(_that.id,_that.name,_that.color,_that.icon,_that.isArchived);case _:
@@ -201,7 +201,7 @@ return $default(_that.id,_that.name,_that.color,_that.icon,_that.isArchived);cas
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  VendorColor color,  VendorIcon icon,  bool isArchived)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  LabelColor color,  VendorIcon icon,  bool isArchived)?  $default,) {final _that = this;
 switch (_that) {
 case _Vendor() when $default != null:
 return $default(_that.id,_that.name,_that.color,_that.icon,_that.isArchived);case _:
@@ -221,7 +221,7 @@ class _Vendor implements Vendor {
 
 @override final  String id;
 @override final  String name;
-@override final  VendorColor color;
+@override final  LabelColor color;
 @override@JsonKey() final  VendorIcon icon;
 @override@JsonKey() final  bool isArchived;
 
@@ -257,7 +257,7 @@ abstract mixin class _$VendorCopyWith<$Res> implements $VendorCopyWith<$Res> {
   factory _$VendorCopyWith(_Vendor value, $Res Function(_Vendor) _then) = __$VendorCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, VendorColor color, VendorIcon icon, bool isArchived
+ String id, String name, LabelColor color, VendorIcon icon, bool isArchived
 });
 
 
@@ -279,7 +279,7 @@ class __$VendorCopyWithImpl<$Res>
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
-as VendorColor,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+as LabelColor,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as VendorIcon,isArchived: null == isArchived ? _self.isArchived : isArchived // ignore: cast_nullable_to_non_nullable
 as bool,
   ));

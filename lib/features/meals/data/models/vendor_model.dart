@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'package:meal_mark/core/network/model/api_response.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 
 part 'vendor_model.freezed.dart';
@@ -12,7 +13,7 @@ abstract class VendorModel with _$VendorModel {
   const factory VendorModel({
     required String id,
     required String name,
-    required VendorColor color,
+    required LabelColor color,
     required VendorIcon icon,
   }) = _VendorModel;
 

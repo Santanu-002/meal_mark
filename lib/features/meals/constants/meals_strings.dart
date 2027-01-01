@@ -1,4 +1,5 @@
 import 'package:meal_mark/core/extensions/money_extensions.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
@@ -193,14 +194,14 @@ abstract final class MealsStrings {
     VendorIcon.delivery => 'Delivery',
   };
 
-  static String colorOf(VendorColor color) => switch (color) {
-    VendorColor.orange => 'Orange',
-    VendorColor.green => 'Green',
-    VendorColor.blue => 'Blue',
-    VendorColor.purple => 'Purple',
-    VendorColor.pink => 'Pink',
-    VendorColor.teal => 'Teal',
-    VendorColor.amber => 'Amber',
-    VendorColor.brown => 'Brown',
+  static String colorOf(LabelColor color) => switch (color) {
+    LabelColor.orange => 'Orange',
+    LabelColor.green => 'Green',
+    LabelColor.blue => 'Blue',
+    LabelColor.purple => 'Purple',
+    LabelColor.pink => 'Pink',
+    LabelColor.teal => 'Teal',
+    LabelColor.amber => 'Amber',
+    LabelColor.brown => 'Brown',
   };
 }

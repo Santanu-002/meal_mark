@@ -1186,6 +1186,15 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, MealRow> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<String> color = GeneratedColumn<String>(
+    'color',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isArchivedMeta = const VerificationMeta(
     'isArchived',
   );
@@ -1214,6 +1223,7 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, MealRow> {
     autoFrom,
     autoDelay,
     notifiesWhenMarked,
+    color,
     isArchived,
   ];
   @override
@@ -1305,6 +1315,12 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, MealRow> {
         ),
       );
     }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    }
     if (data.containsKey('is_archived')) {
       context.handle(
         _isArchivedMeta,
@@ -1366,6 +1382,10 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, MealRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}notifies_when_marked'],
       )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color'],
+      ),
       isArchived: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_archived'],
@@ -1403,6 +1423,9 @@ class MealRow extends DataClass implements Insertable<MealRow> {
   /// Tells the user once it is marked automatically.
   final bool notifiesWhenMarked;
 
+  /// Null if the app chooses it.
+  final String? color;
+
   /// Kept for past marks, and hidden everywhere else.
   final bool isArchived;
   const MealRow({
@@ -1417,6 +1440,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     this.autoFrom,
     required this.autoDelay,
     required this.notifiesWhenMarked,
+    this.color,
     required this.isArchived,
   });
   @override
@@ -1439,6 +1463,9 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     }
     map['auto_delay'] = Variable<int>(autoDelay);
     map['notifies_when_marked'] = Variable<bool>(notifiesWhenMarked);
+    if (!nullToAbsent || color != null) {
+      map['color'] = Variable<String>(color);
+    }
     map['is_archived'] = Variable<bool>(isArchived);
     return map;
   }
@@ -1458,6 +1485,9 @@ class MealRow extends DataClass implements Insertable<MealRow> {
           : Value(autoFrom),
       autoDelay: Value(autoDelay),
       notifiesWhenMarked: Value(notifiesWhenMarked),
+      color: color == null && nullToAbsent
+          ? const Value.absent()
+          : Value(color),
       isArchived: Value(isArchived),
     );
   }
@@ -1479,6 +1509,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       autoFrom: serializer.fromJson<DateTime?>(json['autoFrom']),
       autoDelay: serializer.fromJson<int>(json['autoDelay']),
       notifiesWhenMarked: serializer.fromJson<bool>(json['notifiesWhenMarked']),
+      color: serializer.fromJson<String?>(json['color']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
     );
   }
@@ -1497,6 +1528,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       'autoFrom': serializer.toJson<DateTime?>(autoFrom),
       'autoDelay': serializer.toJson<int>(autoDelay),
       'notifiesWhenMarked': serializer.toJson<bool>(notifiesWhenMarked),
+      'color': serializer.toJson<String?>(color),
       'isArchived': serializer.toJson<bool>(isArchived),
     };
   }
@@ -1513,6 +1545,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     Value<DateTime?> autoFrom = const Value.absent(),
     int? autoDelay,
     bool? notifiesWhenMarked,
+    Value<String?> color = const Value.absent(),
     bool? isArchived,
   }) => MealRow(
     id: id ?? this.id,
@@ -1526,6 +1559,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     autoFrom: autoFrom.present ? autoFrom.value : this.autoFrom,
     autoDelay: autoDelay ?? this.autoDelay,
     notifiesWhenMarked: notifiesWhenMarked ?? this.notifiesWhenMarked,
+    color: color.present ? color.value : this.color,
     isArchived: isArchived ?? this.isArchived,
   );
   MealRow copyWithCompanion(MealsCompanion data) {
@@ -1547,6 +1581,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       notifiesWhenMarked: data.notifiesWhenMarked.present
           ? data.notifiesWhenMarked.value
           : this.notifiesWhenMarked,
+      color: data.color.present ? data.color.value : this.color,
       isArchived: data.isArchived.present
           ? data.isArchived.value
           : this.isArchived,
@@ -1567,6 +1602,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
           ..write('autoFrom: $autoFrom, ')
           ..write('autoDelay: $autoDelay, ')
           ..write('notifiesWhenMarked: $notifiesWhenMarked, ')
+          ..write('color: $color, ')
           ..write('isArchived: $isArchived')
           ..write(')'))
         .toString();
@@ -1585,6 +1621,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     autoFrom,
     autoDelay,
     notifiesWhenMarked,
+    color,
     isArchived,
   );
   @override
@@ -1602,6 +1639,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
           other.autoFrom == this.autoFrom &&
           other.autoDelay == this.autoDelay &&
           other.notifiesWhenMarked == this.notifiesWhenMarked &&
+          other.color == this.color &&
           other.isArchived == this.isArchived);
 }
 
@@ -1617,6 +1655,7 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
   final Value<DateTime?> autoFrom;
   final Value<int> autoDelay;
   final Value<bool> notifiesWhenMarked;
+  final Value<String?> color;
   final Value<bool> isArchived;
   final Value<int> rowid;
   const MealsCompanion({
@@ -1631,6 +1670,7 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
     this.autoFrom = const Value.absent(),
     this.autoDelay = const Value.absent(),
     this.notifiesWhenMarked = const Value.absent(),
+    this.color = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1646,6 +1686,7 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
     this.autoFrom = const Value.absent(),
     this.autoDelay = const Value.absent(),
     this.notifiesWhenMarked = const Value.absent(),
+    this.color = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -1668,6 +1709,7 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
     Expression<DateTime>? autoFrom,
     Expression<int>? autoDelay,
     Expression<bool>? notifiesWhenMarked,
+    Expression<String>? color,
     Expression<bool>? isArchived,
     Expression<int>? rowid,
   }) {
@@ -1684,6 +1726,7 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
       if (autoDelay != null) 'auto_delay': autoDelay,
       if (notifiesWhenMarked != null)
         'notifies_when_marked': notifiesWhenMarked,
+      if (color != null) 'color': color,
       if (isArchived != null) 'is_archived': isArchived,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1701,6 +1744,7 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
     Value<DateTime?>? autoFrom,
     Value<int>? autoDelay,
     Value<bool>? notifiesWhenMarked,
+    Value<String?>? color,
     Value<bool>? isArchived,
     Value<int>? rowid,
   }) {
@@ -1716,6 +1760,7 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
       autoFrom: autoFrom ?? this.autoFrom,
       autoDelay: autoDelay ?? this.autoDelay,
       notifiesWhenMarked: notifiesWhenMarked ?? this.notifiesWhenMarked,
+      color: color ?? this.color,
       isArchived: isArchived ?? this.isArchived,
       rowid: rowid ?? this.rowid,
     );
@@ -1759,6 +1804,9 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
     if (notifiesWhenMarked.present) {
       map['notifies_when_marked'] = Variable<bool>(notifiesWhenMarked.value);
     }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
     if (isArchived.present) {
       map['is_archived'] = Variable<bool>(isArchived.value);
     }
@@ -1782,6 +1830,7 @@ class MealsCompanion extends UpdateCompanion<MealRow> {
           ..write('autoFrom: $autoFrom, ')
           ..write('autoDelay: $autoDelay, ')
           ..write('notifiesWhenMarked: $notifiesWhenMarked, ')
+          ..write('color: $color, ')
           ..write('isArchived: $isArchived, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -8934,6 +8983,7 @@ typedef $$MealsTableCreateCompanionBuilder = MealsCompanion Function({
   Value<DateTime?> autoFrom,
   Value<int> autoDelay,
   Value<bool> notifiesWhenMarked,
+  Value<String?> color,
   Value<bool> isArchived,
   Value<int> rowid,
 });
@@ -8949,6 +8999,7 @@ typedef $$MealsTableUpdateCompanionBuilder = MealsCompanion Function({
   Value<DateTime?> autoFrom,
   Value<int> autoDelay,
   Value<bool> notifiesWhenMarked,
+  Value<String?> color,
   Value<bool> isArchived,
   Value<int> rowid,
 });
@@ -9109,6 +9160,11 @@ class $$MealsTableFilterComposer extends Composer<_$AppDatabase, $MealsTable> {
 
   ColumnFilters<bool> get notifiesWhenMarked => $composableBuilder(
     column: $table.notifiesWhenMarked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get color => $composableBuilder(
+    column: $table.color,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9307,6 +9363,11 @@ class $$MealsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isArchived => $composableBuilder(
     column: $table.isArchived,
     builder: (column) => ColumnOrderings(column),
@@ -9360,6 +9421,9 @@ class $$MealsTableAnnotationComposer
     column: $table.notifiesWhenMarked,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
 
   GeneratedColumn<bool> get isArchived => $composableBuilder(
     column: $table.isArchived,
@@ -9537,6 +9601,7 @@ class $$MealsTableTableManager
                 Value<DateTime?> autoFrom = const Value.absent(),
                 Value<int> autoDelay = const Value.absent(),
                 Value<bool> notifiesWhenMarked = const Value.absent(),
+                Value<String?> color = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealsCompanion(
@@ -9551,6 +9616,7 @@ class $$MealsTableTableManager
                 autoFrom: autoFrom,
                 autoDelay: autoDelay,
                 notifiesWhenMarked: notifiesWhenMarked,
+                color: color,
                 isArchived: isArchived,
                 rowid: rowid,
               ),
@@ -9567,6 +9633,7 @@ class $$MealsTableTableManager
                 Value<DateTime?> autoFrom = const Value.absent(),
                 Value<int> autoDelay = const Value.absent(),
                 Value<bool> notifiesWhenMarked = const Value.absent(),
+                Value<String?> color = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealsCompanion.insert(
@@ -9581,6 +9648,7 @@ class $$MealsTableTableManager
                 autoFrom: autoFrom,
                 autoDelay: autoDelay,
                 notifiesWhenMarked: notifiesWhenMarked,
+                color: color,
                 isArchived: isArchived,
                 rowid: rowid,
               ),

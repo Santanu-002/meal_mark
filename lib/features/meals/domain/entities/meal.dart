@@ -1,6 +1,7 @@
 import 'package:dartx/dartx.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/week_times.dart';
 
 part 'meal.freezed.dart';
@@ -41,6 +42,9 @@ abstract class Meal with _$Meal {
 
     /// The first day it counts from.
     required DateTime startsOn,
+
+    /// Null if the app chooses it.
+    LabelColor? color,
 
     /// Plates are counted in halves, so that one and a half stays exact.
     @Default(Meal.onePlate) int halfPlates,

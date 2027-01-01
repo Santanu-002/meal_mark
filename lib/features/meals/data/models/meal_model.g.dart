@@ -16,6 +16,7 @@ _MealModel _$MealModelFromJson(Map<String, dynamic> json) => _MealModel(
   days: (json['days'] as List<dynamic>)
       .map((e) => MealDayModel.fromJson(e as Map<String, dynamic>))
       .toList(),
+  color: $enumDecodeNullable(_$LabelColorEnumMap, json['color']),
 );
 
 Map<String, dynamic> _$MealModelToJson(_MealModel instance) =>
@@ -27,6 +28,7 @@ Map<String, dynamic> _$MealModelToJson(_MealModel instance) =>
       'half_plates': instance.halfPlates,
       'is_blank_not_taken': instance.isBlankNotTaken,
       'days': instance.days,
+      'color': _$LabelColorEnumMap[instance.color],
     };
 
 const _$MealIconEnumMap = {
@@ -36,6 +38,17 @@ const _$MealIconEnumMap = {
   MealIcon.dinner: 'dinner',
   MealIcon.drink: 'drink',
   MealIcon.fruit: 'fruit',
+};
+
+const _$LabelColorEnumMap = {
+  LabelColor.orange: 'orange',
+  LabelColor.green: 'green',
+  LabelColor.blue: 'blue',
+  LabelColor.purple: 'purple',
+  LabelColor.pink: 'pink',
+  LabelColor.teal: 'teal',
+  LabelColor.amber: 'amber',
+  LabelColor.brown: 'brown',
 };
 
 _MealDayModel _$MealDayModelFromJson(Map<String, dynamic> json) =>

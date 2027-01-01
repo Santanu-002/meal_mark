@@ -1,8 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'vendor.freezed.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 
-enum VendorColor { orange, green, blue, purple, pink, teal, amber, brown }
+part 'vendor.freezed.dart';
 
 enum VendorIcon { tiffin, restaurant, home, canteen, cafe, delivery }
 
@@ -13,7 +13,7 @@ abstract class Vendor with _$Vendor {
   const factory Vendor({
     required String id,
     required String name,
-    required VendorColor color,
+    required LabelColor color,
     @Default(VendorIcon.tiffin) VendorIcon icon,
     @Default(false) bool isArchived,
   }) = _Vendor;

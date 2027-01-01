@@ -9,7 +9,7 @@ part of 'vendor_model.dart';
 _VendorModel _$VendorModelFromJson(Map<String, dynamic> json) => _VendorModel(
   id: json['id'] as String,
   name: json['name'] as String,
-  color: $enumDecode(_$VendorColorEnumMap, json['color']),
+  color: $enumDecode(_$LabelColorEnumMap, json['color']),
   icon: $enumDecode(_$VendorIconEnumMap, json['icon']),
 );
 
@@ -17,19 +17,19 @@ Map<String, dynamic> _$VendorModelToJson(_VendorModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
-      'color': _$VendorColorEnumMap[instance.color]!,
+      'color': _$LabelColorEnumMap[instance.color]!,
       'icon': _$VendorIconEnumMap[instance.icon]!,
     };
 
-const _$VendorColorEnumMap = {
-  VendorColor.orange: 'orange',
-  VendorColor.green: 'green',
-  VendorColor.blue: 'blue',
-  VendorColor.purple: 'purple',
-  VendorColor.pink: 'pink',
-  VendorColor.teal: 'teal',
-  VendorColor.amber: 'amber',
-  VendorColor.brown: 'brown',
+const _$LabelColorEnumMap = {
+  LabelColor.orange: 'orange',
+  LabelColor.green: 'green',
+  LabelColor.blue: 'blue',
+  LabelColor.purple: 'purple',
+  LabelColor.pink: 'pink',
+  LabelColor.teal: 'teal',
+  LabelColor.amber: 'amber',
+  LabelColor.brown: 'brown',
 };
 
 const _$VendorIconEnumMap = {

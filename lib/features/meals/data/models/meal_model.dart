@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'package:meal_mark/core/network/model/api_response.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 
 part 'meal_model.freezed.dart';
@@ -17,6 +18,7 @@ abstract class MealModel with _$MealModel {
     required int halfPlates,
     required bool isBlankNotTaken,
     required List<MealDayModel> days,
+    LabelColor? color,
   }) = _MealModel;
 
   factory MealModel.fromJson(Json json) => _$MealModelFromJson(json);
@@ -25,6 +27,7 @@ abstract class MealModel with _$MealModel {
     id: meal.id,
     name: meal.name,
     icon: meal.icon,
+    color: meal.color,
     startsOn: meal.startsOn,
     halfPlates: meal.halfPlates,
     isBlankNotTaken: meal.isBlankNotTaken,
@@ -44,6 +47,7 @@ abstract class MealModel with _$MealModel {
     id: id,
     name: name,
     icon: icon,
+    color: color,
     startsOn: startsOn,
     halfPlates: halfPlates,
     isBlankNotTaken: isBlankNotTaken,

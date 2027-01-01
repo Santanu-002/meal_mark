@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MealModel {
 
- String get id; String get name; MealIcon get icon; DateTime get startsOn; int get halfPlates; bool get isBlankNotTaken; List<MealDayModel> get days;
+ String get id; String get name; MealIcon get icon; DateTime get startsOn; int get halfPlates; bool get isBlankNotTaken; List<MealDayModel> get days; LabelColor? get color;
 /// Create a copy of MealModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $MealModelCopyWith<MealModel> get copyWith => _$MealModelCopyWithImpl<MealModel>
 @override
 bool operator ==(Object other) {
   final _this = this as MealModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MealModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.startsOn, _this.startsOn) || other.startsOn == _this.startsOn)&&(identical(other.halfPlates, _this.halfPlates) || other.halfPlates == _this.halfPlates)&&(identical(other.isBlankNotTaken, _this.isBlankNotTaken) || other.isBlankNotTaken == _this.isBlankNotTaken)&&const DeepCollectionEquality().equals(other.days, _this.days));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MealModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.startsOn, _this.startsOn) || other.startsOn == _this.startsOn)&&(identical(other.halfPlates, _this.halfPlates) || other.halfPlates == _this.halfPlates)&&(identical(other.isBlankNotTaken, _this.isBlankNotTaken) || other.isBlankNotTaken == _this.isBlankNotTaken)&&const DeepCollectionEquality().equals(other.days, _this.days)&&(identical(other.color, _this.color) || other.color == _this.color));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MealModel;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.icon,_this.startsOn,_this.halfPlates,_this.isBlankNotTaken,const DeepCollectionEquality().hash(_this.days));
+  return Object.hash(runtimeType,_this.id,_this.name,_this.icon,_this.startsOn,_this.halfPlates,_this.isBlankNotTaken,const DeepCollectionEquality().hash(_this.days),_this.color);
 }
 
 @override
 String toString() {
   final _this = this as MealModel;
-  return 'MealModel(id: ${_this.id}, name: ${_this.name}, icon: ${_this.icon}, startsOn: ${_this.startsOn}, halfPlates: ${_this.halfPlates}, isBlankNotTaken: ${_this.isBlankNotTaken}, days: ${_this.days})';
+  return 'MealModel(id: ${_this.id}, name: ${_this.name}, icon: ${_this.icon}, startsOn: ${_this.startsOn}, halfPlates: ${_this.halfPlates}, isBlankNotTaken: ${_this.isBlankNotTaken}, days: ${_this.days}, color: ${_this.color})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $MealModelCopyWith<$Res>  {
   factory $MealModelCopyWith(MealModel value, $Res Function(MealModel) _then) = _$MealModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, MealIcon icon, DateTime startsOn, int halfPlates, bool isBlankNotTaken, List<MealDayModel> days
+ String id, String name, MealIcon icon, DateTime startsOn, int halfPlates, bool isBlankNotTaken, List<MealDayModel> days, LabelColor? color
 });
 
 
@@ -71,7 +71,7 @@ class _$MealModelCopyWithImpl<$Res>
 
 /// Create a copy of MealModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? startsOn = null,Object? halfPlates = null,Object? isBlankNotTaken = null,Object? days = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? startsOn = null,Object? halfPlates = null,Object? isBlankNotTaken = null,Object? days = null,Object? color = freezed,}) {
   return _then(MealModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -80,7 +80,8 @@ as MealIcon,startsOn: null == startsOn ? _self.startsOn : startsOn // ignore: ca
 as DateTime,halfPlates: null == halfPlates ? _self.halfPlates : halfPlates // ignore: cast_nullable_to_non_nullable
 as int,isBlankNotTaken: null == isBlankNotTaken ? _self.isBlankNotTaken : isBlankNotTaken // ignore: cast_nullable_to_non_nullable
 as bool,days: null == days ? _self.days : days // ignore: cast_nullable_to_non_nullable
-as List<MealDayModel>,
+as List<MealDayModel>,color: freezed == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
+as LabelColor?,
   ));
 }
 
@@ -165,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  MealIcon icon,  DateTime startsOn,  int halfPlates,  bool isBlankNotTaken,  List<MealDayModel> days)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  MealIcon icon,  DateTime startsOn,  int halfPlates,  bool isBlankNotTaken,  List<MealDayModel> days,  LabelColor? color)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MealModel() when $default != null:
-return $default(_that.id,_that.name,_that.icon,_that.startsOn,_that.halfPlates,_that.isBlankNotTaken,_that.days);case _:
+return $default(_that.id,_that.name,_that.icon,_that.startsOn,_that.halfPlates,_that.isBlankNotTaken,_that.days,_that.color);case _:
   return orElse();
 
 }
@@ -186,10 +187,10 @@ return $default(_that.id,_that.name,_that.icon,_that.startsOn,_that.halfPlates,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  MealIcon icon,  DateTime startsOn,  int halfPlates,  bool isBlankNotTaken,  List<MealDayModel> days)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  MealIcon icon,  DateTime startsOn,  int halfPlates,  bool isBlankNotTaken,  List<MealDayModel> days,  LabelColor? color)  $default,) {final _that = this;
 switch (_that) {
 case _MealModel():
-return $default(_that.id,_that.name,_that.icon,_that.startsOn,_that.halfPlates,_that.isBlankNotTaken,_that.days);case _:
+return $default(_that.id,_that.name,_that.icon,_that.startsOn,_that.halfPlates,_that.isBlankNotTaken,_that.days,_that.color);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +207,10 @@ return $default(_that.id,_that.name,_that.icon,_that.startsOn,_that.halfPlates,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  MealIcon icon,  DateTime startsOn,  int halfPlates,  bool isBlankNotTaken,  List<MealDayModel> days)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  MealIcon icon,  DateTime startsOn,  int halfPlates,  bool isBlankNotTaken,  List<MealDayModel> days,  LabelColor? color)?  $default,) {final _that = this;
 switch (_that) {
 case _MealModel() when $default != null:
-return $default(_that.id,_that.name,_that.icon,_that.startsOn,_that.halfPlates,_that.isBlankNotTaken,_that.days);case _:
+return $default(_that.id,_that.name,_that.icon,_that.startsOn,_that.halfPlates,_that.isBlankNotTaken,_that.days,_that.color);case _:
   return null;
 
 }
@@ -221,7 +222,7 @@ return $default(_that.id,_that.name,_that.icon,_that.startsOn,_that.halfPlates,_
 @JsonSerializable()
 
 class _MealModel extends MealModel {
-  const _MealModel({required this.id, required this.name, required this.icon, required this.startsOn, required this.halfPlates, required this.isBlankNotTaken, required  List<MealDayModel> days}): _days = days,super._();
+  const _MealModel({required this.id, required this.name, required this.icon, required this.startsOn, required this.halfPlates, required this.isBlankNotTaken, required  List<MealDayModel> days, this.color}): _days = days,super._();
   factory _MealModel.fromJson(Map<String, dynamic> json) => _$MealModelFromJson(json);
 
 @override final  String id;
@@ -237,6 +238,7 @@ class _MealModel extends MealModel {
   return EqualUnmodifiableListView(_days);
 }
 
+@override final  LabelColor? color;
 
 /// Create a copy of MealModel
 /// with the given fields replaced by the non-null parameter values.
@@ -251,18 +253,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MealModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.startsOn, startsOn) || other.startsOn == startsOn)&&(identical(other.halfPlates, halfPlates) || other.halfPlates == halfPlates)&&(identical(other.isBlankNotTaken, isBlankNotTaken) || other.isBlankNotTaken == isBlankNotTaken)&&const DeepCollectionEquality().equals(other.days, _days));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MealModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.startsOn, startsOn) || other.startsOn == startsOn)&&(identical(other.halfPlates, halfPlates) || other.halfPlates == halfPlates)&&(identical(other.isBlankNotTaken, isBlankNotTaken) || other.isBlankNotTaken == isBlankNotTaken)&&const DeepCollectionEquality().equals(other.days, _days)&&(identical(other.color, color) || other.color == color));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,icon,startsOn,halfPlates,isBlankNotTaken,const DeepCollectionEquality().hash(_days));
+    return Object.hash(runtimeType,id,name,icon,startsOn,halfPlates,isBlankNotTaken,const DeepCollectionEquality().hash(_days),color);
 }
 
 @override
 String toString() {
-    return 'MealModel(id: $id, name: $name, icon: $icon, startsOn: $startsOn, halfPlates: $halfPlates, isBlankNotTaken: $isBlankNotTaken, days: $days)';
+    return 'MealModel(id: $id, name: $name, icon: $icon, startsOn: $startsOn, halfPlates: $halfPlates, isBlankNotTaken: $isBlankNotTaken, days: $days, color: $color)';
 }
 
 
@@ -273,7 +275,7 @@ abstract mixin class _$MealModelCopyWith<$Res> implements $MealModelCopyWith<$Re
   factory _$MealModelCopyWith(_MealModel value, $Res Function(_MealModel) _then) = __$MealModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, MealIcon icon, DateTime startsOn, int halfPlates, bool isBlankNotTaken, List<MealDayModel> days
+ String id, String name, MealIcon icon, DateTime startsOn, int halfPlates, bool isBlankNotTaken, List<MealDayModel> days, LabelColor? color
 });
 
 
@@ -290,7 +292,7 @@ class __$MealModelCopyWithImpl<$Res>
 
 /// Create a copy of MealModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? startsOn = null,Object? halfPlates = null,Object? isBlankNotTaken = null,Object? days = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? startsOn = null,Object? halfPlates = null,Object? isBlankNotTaken = null,Object? days = null,Object? color = freezed,}) {
   return _then(_MealModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -299,7 +301,8 @@ as MealIcon,startsOn: null == startsOn ? _self.startsOn : startsOn // ignore: ca
 as DateTime,halfPlates: null == halfPlates ? _self.halfPlates : halfPlates // ignore: cast_nullable_to_non_nullable
 as int,isBlankNotTaken: null == isBlankNotTaken ? _self.isBlankNotTaken : isBlankNotTaken // ignore: cast_nullable_to_non_nullable
 as bool,days: null == days ? _self._days : days // ignore: cast_nullable_to_non_nullable
-as List<MealDayModel>,
+as List<MealDayModel>,color: freezed == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
+as LabelColor?,
   ));
 }
 

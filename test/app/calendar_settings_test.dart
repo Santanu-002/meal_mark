@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/theme/app_colors.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/calendar_day.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/calendar_legend.dart';
@@ -24,11 +27,20 @@ void main() {
         id: 'tiffin',
         name: 'Tiffin',
         icon: VendorIcon.tiffin,
-        color: VendorColor.brown,
+        color: LabelColor.brown,
       ),
     );
     await app.addMeal(Guest.id, vendorId: 'tiffin');
-    await app.addMeal(Guest.id, id: 'dinner', name: 'Dinner');
+    await app.database.mealSource.saveMeal(
+      Guest.id,
+      Meal(
+        id: 'dinner',
+        name: 'Dinner',
+        icon: MealIcon.dinner,
+        color: LabelColor.pink,
+        startsOn: DateTime.utc(2026),
+      ),
+    );
     await app.pump(tester, session: const Guest());
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
@@ -69,6 +81,10 @@ void main() {
     final byMeal = legend();
     expect(byMeal.keys, ['Lunch', 'Dinner']);
     expect(dotsOfDay(), byMeal.values);
-    expect(byMeal.values.first, isNot(byProvider.values.first));
+    final palette = AppColors.of(Brightness.light).vendors;
+    expect(byMeal, {
+      'Lunch': palette.first,
+      'Dinner': palette[LabelColor.pink.index],
+    });
   });
 }

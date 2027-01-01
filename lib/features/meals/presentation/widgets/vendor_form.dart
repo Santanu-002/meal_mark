@@ -6,6 +6,7 @@ import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/form_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/entities/week_times.dart';
@@ -59,11 +60,11 @@ class _VendorFormState extends State<VendorForm> {
     },
   };
 
-  VendorColor get _unusedColor =>
-      VendorColor.values.firstOrNullWhere(
+  LabelColor get _unusedColor =>
+      LabelColor.values.firstOrNullWhere(
         (color) => widget.others.none((vendor) => vendor.color == color),
       ) ??
-      VendorColor.values.first;
+      LabelColor.values.first;
 
   @override
   void dispose() {
@@ -113,7 +114,7 @@ class _VendorFormState extends State<VendorForm> {
             OptionPicker(
               label: MealsStrings.color,
               selected: _vendor.color,
-              options: VendorColor.values,
+              options: LabelColor.values,
               labelOf: MealsStrings.colorOf,
               builder: (color) => RoundIcon(null, color: color.of(context)),
               onSelected: (color) =>

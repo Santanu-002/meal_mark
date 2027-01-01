@@ -171,6 +171,22 @@ void main() {
     expect(await database.select(database.profilePictures).get(), isEmpty);
   });
 
+  test('version 10 keeps its meals, in the colors the app chooses', () async {
+    final database = await openFrom(10, [
+      ...version2Rows,
+      'UPDATE meals SET auto_from = 1798569000, auto_delay = 60',
+      "INSERT INTO sync_accounts VALUES ('1', 1, 'daily', 7, NULL, NULL)",
+    ]);
+
+    final meal = await database.select(database.meals).getSingle();
+    expect(meal.name, 'Lunch');
+    expect(meal.autoDelay, 60);
+    expect(meal.color, isNull);
+    expect(await database.select(database.mealMarks).get(), hasLength(1));
+    final account = await database.select(database.syncAccounts).getSingle();
+    expect(account.revision, 7);
+  });
+
   test('an upgrade that fails changes nothing', () async {
     final schema = await verifier.schemaAt(3);
     version2Rows.forEach(schema.rawDatabase.execute);

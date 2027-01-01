@@ -25,6 +25,9 @@ class Meals extends Table {
   BoolColumn get notifiesWhenMarked =>
       boolean().withDefault(const Constant(false))();
 
+  /// Null if the app chooses it.
+  TextColumn get color => text().nullable()();
+
   /// Kept for past marks, and hidden everywhere else.
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
 

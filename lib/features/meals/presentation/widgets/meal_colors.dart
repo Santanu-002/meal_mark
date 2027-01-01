@@ -18,6 +18,8 @@ Color? mealColorOf(BuildContext context, WidgetRef ref, DayMeal item) {
     return ref.watch(vendorsByIdProvider)[item.vendorId]?.color.of(context);
   }
 
+  if (item.meal.color case final color?) return color.of(context);
+
   final meals = ref.watch(mealsProvider).value ?? const <Meal>[];
   final index = meals.indexWhere((meal) => meal.id == item.meal.id);
   final palette = context.colors.vendors;

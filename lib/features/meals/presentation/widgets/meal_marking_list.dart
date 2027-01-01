@@ -40,7 +40,10 @@ class MealMarkingList extends StatelessWidget {
           for (final meal in meals)
             AppCardTile(
               key: ValueKey(meal.id),
-              leading: RoundIcon(meal.icon.data),
+              leading: RoundIcon(
+                meal.icon.data,
+                color: meal.color?.of(context),
+              ),
               title: meal.name,
               subtitle: Text(MarkingStrings.summaryOf(markingOf(meal))),
               onTap: () => open(meal),

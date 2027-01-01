@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 
@@ -27,6 +28,6 @@ extension VendorIconVisual on VendorIcon {
   };
 }
 
-extension VendorColorVisual on VendorColor {
+extension LabelColorVisual on LabelColor {
   Color of(BuildContext context) => context.colors.vendors[index];
 }

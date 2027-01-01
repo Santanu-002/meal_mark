@@ -13,13 +13,14 @@ import 'package:meal_mark/core/database/rows.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/screens/day_screen.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/calendar_day.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
-import 'package:meal_mark/features/survey/data/models/survey_draft_model.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/menu_form.dart';
+import 'package:meal_mark/features/survey/data/models/survey_draft_model.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 
 import '../local_data_sources.dart';
@@ -688,7 +689,7 @@ void main() {
 
     Future<void> addVendor() => app.database.mealSource.saveVendor(
       Guest.id,
-      const Vendor(id: 'sharma', name: 'Sharma', color: VendorColor.orange),
+      const Vendor(id: 'sharma', name: 'Sharma', color: LabelColor.orange),
     );
 
     /// A lunch from a vendor that costs ₹80.
@@ -843,7 +844,7 @@ void main() {
           ).withVendor('sharma'),
         ],
         vendors: const [
-          Vendor(id: 'sharma', name: 'Sharma', color: VendorColor.orange),
+          Vendor(id: 'sharma', name: 'Sharma', color: LabelColor.orange),
         ],
         payments: [
           PaymentSetup(
@@ -1224,7 +1225,7 @@ void main() {
     for (final name in names) {
       await app.database.mealSource.saveVendor(
         Guest.id,
-        Vendor(id: name, name: name, color: VendorColor.orange),
+        Vendor(id: name, name: name, color: LabelColor.orange),
       );
     }
     await app.addMeal(Guest.id, vendorId: names.first);
@@ -1270,7 +1271,7 @@ void main() {
   testWidgets('one provider needs no filter', (tester) async {
     await app.database.mealSource.saveVendor(
       Guest.id,
-      const Vendor(id: 'sharma', name: 'Sharma', color: VendorColor.orange),
+      const Vendor(id: 'sharma', name: 'Sharma', color: LabelColor.orange),
     );
     await app.addMeal(Guest.id, vendorId: 'sharma');
     await app.pump(tester, session: const Guest());

@@ -28,7 +28,7 @@ class MealListItem extends StatelessWidget {
     child: ReorderableDelayedDragStartListener(
       index: index,
       child: AppCardTile(
-        leading: RoundIcon(meal.icon.data),
+        leading: RoundIcon(meal.icon.data, color: meal.color?.of(context)),
         title: meal.name,
         subtitle: Text(
           [

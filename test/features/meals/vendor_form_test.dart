@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_theme.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/vendor_form.dart';
@@ -10,7 +11,7 @@ import 'package:meal_mark/features/meals/presentation/widgets/weekday_tile.dart'
 
 void main() {
   const one = 13 * 60;
-  const gupta = Vendor(id: 'g', name: 'Gupta', color: VendorColor.green);
+  const gupta = Vendor(id: 'g', name: 'Gupta', color: LabelColor.green);
   Meal meal(MealIcon icon) => Meal(
     id: icon.name,
     name: icon.name,

@@ -12,6 +12,7 @@ import 'package:meal_mark/features/meals/data/repositories/holiday_repository_im
 import 'package:meal_mark/features/meals/data/repositories/mark_repository_impl.dart';
 import 'package:meal_mark/features/meals/data/repositories/meal_repository_impl.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/mark_change.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
@@ -25,7 +26,7 @@ void main() {
   const sharma = Vendor(
     id: 'sharma',
     name: 'Sharma Tiffin',
-    color: VendorColor.orange,
+    color: LabelColor.orange,
   );
   final lunch = Meal(
     id: 'lunch',
@@ -92,6 +93,18 @@ void main() {
       expect(await mealsOf('2'), isEmpty);
     });
 
+    test('keep the color the user gives them, until it is removed', () async {
+      Future<LabelColor?> colorAfterSaving(Meal meal) async {
+        await meals.saveMeal('1', meal);
+        return (await meals.watchMeals('1').first).single.color;
+      }
+
+      final pink = dinner.copyWith(color: LabelColor.pink);
+      expect(await colorAfterSaving(dinner), isNull);
+      expect(await colorAfterSaving(pink), LabelColor.pink);
+      expect(await colorAfterSaving(dinner), isNull);
+    });
+
     test('keep their place when edited, and can be reordered', () async {
       await setUpFor('1');
       final renamed = lunch.copyWith(name: 'Thali');
@@ -106,7 +119,7 @@ void main() {
       'save a vendor together with the days and times it provides',
       () async {
         await setUpFor('1');
-        const gupta = Vendor(id: 'g', name: 'Gupta', color: VendorColor.green);
+        const gupta = Vendor(id: 'g', name: 'Gupta', color: LabelColor.green);
         final changed = dinner.withTimesFrom('g', {1: 1200, 3: 1230});
         await meals.saveVendor('1', gupta, meals: [changed]);
         expect((await mealsOf('1')).last, changed);

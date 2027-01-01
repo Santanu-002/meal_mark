@@ -7,6 +7,7 @@ import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/home/presentation/widgets/banner_page_dots.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
+import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 
 import '../local_data_sources.dart';
@@ -66,7 +67,7 @@ void main() {
       () async {
         await app.database.mealSource.saveVendor(
           Guest.id,
-          const Vendor(id: 'sharma', name: 'Sharma', color: VendorColor.orange),
+          const Vendor(id: 'sharma', name: 'Sharma', color: LabelColor.orange),
         );
         await app.addMeal(
           Guest.id,

@@ -67,7 +67,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -133,5 +133,7 @@ class AppDatabase extends _$AppDatabase {
     },
     from9To10: (migrator, schema) =>
         migrator.createTable(schema.profilePictures),
+    from10To11: (migrator, schema) =>
+        migrator.addColumn(schema.meals, schema.meals.color),
   );
 }
