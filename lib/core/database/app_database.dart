@@ -3,7 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import 'package:meal_mark/core/database/app_database.steps.dart';
 import 'package:meal_mark/core/database/converters/date_converter.dart';
-import 'package:meal_mark/core/database/sync/sync_queue.dart';
+import 'package:meal_mark/core/database/sync/sync_triggers.dart';
 import 'package:meal_mark/core/database/tables/holiday_rules.dart';
 import 'package:meal_mark/core/database/tables/mark_history.dart';
 import 'package:meal_mark/core/database/tables/meal_days.dart';
@@ -22,7 +22,8 @@ import 'package:meal_mark/core/database/tables/vendors.dart';
 
 part 'app_database.g.dart';
 
-/// The database on this device. Local data sources query it.
+/// The database on this device: its connection, tables and migrations. Only the
+/// services in `core/services/database/` query it.
 ///
 /// A new table has to be in `syncTables`, or in the test's list of those that
 /// stay on the phone.

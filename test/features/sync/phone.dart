@@ -10,19 +10,15 @@ import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/database/sync/sync_table.dart';
 import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/core/services/preferences/app_preferences.dart';
-import 'package:meal_mark/features/meals/data/datasources/guest_meals_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/mark_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/meal_settings_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/repositories/guest_meals_repository_impl.dart';
 import 'package:meal_mark/features/meals/data/repositories/mark_repository_impl.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
-import 'package:meal_mark/features/sync/data/datasources/sync_account_local_datasource.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_remote_datasource.dart';
-import 'package:meal_mark/features/sync/data/datasources/sync_rows_local_datasource.dart';
 import 'package:meal_mark/features/sync/data/repositories/sync_repository_impl.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_run.dart';
+
+import '../../local_data_sources.dart';
 
 const asha = 'asha';
 
@@ -42,13 +38,13 @@ class Phone {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     marks = MarkRepositoryImpl(markSource, meals, holidays);
     guest = GuestMealsRepositoryImpl(
-      GuestMealsLocalDataSource(database),
+      database.guestMealsSource,
       MealSettingsLocalDataSource(preferences),
     );
     sync = SyncRepositoryImpl(
       server,
-      SyncAccountLocalDataSource(database, preferences),
-      SyncRowsLocalDataSource(database),
+      database.syncAccountSource(preferences),
+      database.syncRowsSource,
       marks,
       guest,
     );
@@ -75,9 +71,9 @@ class Phone {
   final AppPreferences preferences;
 
   final AppDatabase database;
-  late final markSource = MarkLocalDataSource(database);
-  late final meals = MealLocalDataSource(database);
-  late final holidays = HolidayLocalDataSource(database);
+  late final markSource = database.markSource;
+  late final meals = database.mealSource;
+  late final holidays = database.holidaySource;
   late final MarkRepositoryImpl marks;
   late final GuestMealsRepositoryImpl guest;
   late final SyncRepositoryImpl sync;

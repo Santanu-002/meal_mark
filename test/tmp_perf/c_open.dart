@@ -9,7 +9,6 @@ import 'package:meal_mark/app/bootstrap/app_bootstrap.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/home/presentation/providers/home_di_providers.dart';
 import 'package:meal_mark/features/home/presentation/providers/home_ready_provider.dart';
-import 'package:meal_mark/features/meals/data/datasources/mark_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/price_list.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/payments/domain/ledger.dart';
@@ -17,6 +16,7 @@ import 'package:meal_mark/features/payments/presentation/providers/payments_prov
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
 
+import '../local_data_sources.dart';
 import 'perf.dart';
 import 'perf_app.dart';
 
@@ -129,9 +129,11 @@ void main() {
       final entries = container.read(vendorEntriesProvider).requireValue;
       final prices = container.read(vendorPricesProvider).requireValue;
       final today = container.read(todayProvider);
-      final marks = await MarkLocalDataSource(
-        db,
-      ).getMarks(owner, from: terms.map((t) => t.countFrom).min()!, to: today);
+      final marks = await db.markSource.getMarks(
+        owner,
+        from: terms.map((t) => t.countFrom).min()!,
+        to: today,
+      );
       List<Ledger> ledgers() => [
         for (final t in terms)
           Ledger(

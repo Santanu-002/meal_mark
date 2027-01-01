@@ -12,11 +12,11 @@ import 'package:meal_mark/core/error/app_exception.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
-import 'package:meal_mark/features/profile/data/datasources/picture_local_datasource.dart';
 import 'package:meal_mark/features/profile/data/datasources/picture_picker_local_datasource.dart';
 import 'package:meal_mark/features/profile/data/repositories/picture_repository_impl.dart';
 import 'package:meal_mark/features/profile/domain/entities/picture_source.dart';
 
+import '../../local_data_sources.dart';
 import 'fake_picture_server.dart';
 
 class MockPicker extends Mock implements PicturePickerLocalDataSource {}
@@ -31,11 +31,7 @@ void main() {
   PictureRepositoryImpl newPhone() {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
-    return PictureRepositoryImpl(
-      server,
-      PictureLocalDataSource(database),
-      picker,
-    );
+    return PictureRepositoryImpl(server, database.pictureSource, picker);
   }
 
   Future<Result<Unit>> choose(

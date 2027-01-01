@@ -10,22 +10,22 @@ import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/di/core_providers.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/extensions/stream_extensions.dart';
-import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
+import 'package:meal_mark/core/services/database/mark_db_service.dart';
 import 'package:meal_mark/features/meals/data/datasources/mark_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/repositories/mark_repository_impl.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_di_providers.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
 
+import '../local_data_sources.dart';
 import 'e_ledger.dart' show FastPriceList;
 import 'perf.dart';
 import 'perf_app.dart';
 
 /// The same query and the same rows, read by hand.
 class HandMarks extends MarkLocalDataSource {
-  HandMarks(this.db, this.fastDates) : super(db);
+  HandMarks(this.db, this.fastDates) : super(MarkDbService(db));
   final AppDatabase db;
   final bool fastDates;
 
@@ -77,8 +77,8 @@ Override marksBy(bool fastDates) => markRepositoryProvider.overrideWith((ref) {
   final db = ref.watch(appDatabaseProvider);
   return MarkRepositoryImpl(
     HandMarks(db, fastDates),
-    MealLocalDataSource(db),
-    HolidayLocalDataSource(db),
+    db.mealSource,
+    db.holidaySource,
   );
 });
 final sorted = priceListProvider.overrideWith(

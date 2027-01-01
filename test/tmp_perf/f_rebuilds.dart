@@ -142,7 +142,7 @@ void main() {
     }, then: const Duration(seconds: 2));
     await scenario(
       'reload',
-      () async => container.read(syncAccountForPerf).reload(),
+      () async => container.read(syncRowsForPerf).reload(),
     );
     await tester.ensureVisible(find.byTooltip('Previous month'));
     await scenario(

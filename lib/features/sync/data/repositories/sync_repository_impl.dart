@@ -167,7 +167,7 @@ class SyncRepositoryImpl implements SyncRepository {
     final run = _Run(ownerId, cancelled);
     if (isDue) await _waitForTurn(run);
     // The phone's job may have saved something since the last sync.
-    _account.reload();
+    _rows.reload();
     if (!isDue || run.isCancelled) return;
 
     final id = await _account.startRun(

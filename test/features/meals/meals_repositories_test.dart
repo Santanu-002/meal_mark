@@ -6,10 +6,6 @@ import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/services/preferences/app_preferences.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
-import 'package:meal_mark/features/meals/data/datasources/guest_meals_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/mark_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/meal_settings_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/repositories/guest_meals_repository_impl.dart';
 import 'package:meal_mark/features/meals/data/repositories/holiday_repository_impl.dart';
@@ -21,6 +17,8 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_mark.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal_settings.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
+
+import '../../local_data_sources.dart';
 
 void main() {
   final today = DateTime.utc(2026, 12, 30);
@@ -61,17 +59,14 @@ void main() {
     );
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
-    meals = MealRepositoryImpl(MealLocalDataSource(database));
+    meals = MealRepositoryImpl(database.mealSource);
     marks = MarkRepositoryImpl(
-      MarkLocalDataSource(database),
-      MealLocalDataSource(database),
-      HolidayLocalDataSource(database),
+      database.markSource,
+      database.mealSource,
+      database.holidaySource,
     );
-    holidays = HolidayRepositoryImpl(HolidayLocalDataSource(database));
-    guest = GuestMealsRepositoryImpl(
-      GuestMealsLocalDataSource(database),
-      settings,
-    );
+    holidays = HolidayRepositoryImpl(database.holidaySource);
+    guest = GuestMealsRepositoryImpl(database.guestMealsSource, settings);
   });
 
   Future<void> setUpFor(String ownerId) async {

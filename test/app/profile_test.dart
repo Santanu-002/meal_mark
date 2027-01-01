@@ -8,9 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/error/app_exception.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
-import 'package:meal_mark/features/profile/data/datasources/picture_local_datasource.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 
+import '../local_data_sources.dart';
 import 'test_app.dart';
 
 void main() {
@@ -234,7 +234,7 @@ void main() {
   testWidgets('a guest who signs in keeps their picture', (tester) async {
     app.stored.add(asha);
     app.syncReturns(right(asha));
-    await PictureLocalDataSource(app.database).saveUnsent(Guest.id, red);
+    await app.database.pictureSource.saveUnsent(Guest.id, red);
 
     await openSettings(tester, session: const SignedIn('1'));
 

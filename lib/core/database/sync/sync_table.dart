@@ -66,6 +66,9 @@ class SyncTable {
 
   /// Between the parts of a key that has several.
   static const separator = '|';
+
+  /// In SQL, as the milliseconds of `SyncRows.changedAt`.
+  static const now = "CAST(unixepoch('subsec') * 1000 AS INTEGER)";
 }
 
 extension SyncTables on AppDatabase {

@@ -25,12 +25,12 @@ lib/
     common/            AppHaptic, mixins/, and reusable widgets in widgets/<category>/
     config/            Env: build-time settings
     constants/         AppStrings, AppAssets
-    database/          drift AppDatabase, with one file per table in tables/, converters/, and the queue in sync/
+    database/          drift AppDatabase: only its connection, tables/, converters/, migrations, and the triggers in sync/
     di/                providers for services
     error/             AppException, AppFailure, Result
     extensions/        shortcuts for BuildContext, dates, times, money, forms and async values
     network/           Dio client, interceptors, endpoints, response envelope
-    services/          wrappers around device storage and other packages
+    services/          wrappers around device storage and other packages, and every query in database/
     theme/             colors, tokens, light and dark themes
   features/<name>/
     constants/         <name>_strings.dart, or one per topic in a large feature
@@ -44,8 +44,12 @@ lib/
 Service → data source → repository → provider → screen. Each layer uses only the one before it.
 `test/architecture_test.dart` enforces this.
 
-- **Services** (Dio, `AppDatabase`, Supabase, Google, `AppPreferences`) come from `core/di/`. Only data sources
+- **Services** (Dio, the database services, Supabase, Google, `AppPreferences`) come from `core/di/`. Only data sources
   use them, never the UI.
+- **Database:** `AppDatabase` only opens the connection, creates the tables and migrates them. Every query is in an
+  `XDbService` in `core/services/database/`, one per topic, which takes and returns rows. Local data sources turn rows
+  into entities and hold the rules, with the row classes from `core/database/rows.dart`. They never import drift. To
+  save with several services at once, use `transaction` of any of them.
 - **Data sources** are `XRemoteDataSource` and `XLocalDataSource`, in `x_remote_datasource.dart` and
   `x_local_datasource.dart`. They throw `AppException`. API calls go through `performApiCall` in
   `BaseRemoteDataSource`, with paths from `ApiEndpoints`.
@@ -94,7 +98,8 @@ Service → data source → repository → provider → screen. Each layer uses 
   Notifiers that change the plan use `changePlan` from `PlanChanger`, so that the old plan counts until then.
 - `Meal` alone changes its days, such as with `withTimesFrom`. Do not edit `days` in widgets. Times are
   minutes after midnight, and `WeekTimes` maps weekdays to them.
-- To save a drift row that may lose a value, use `toCompanion(false)`. A plain row skips nulls on update.
+- To save a drift row that may lose a value, a database service uses `toCompanion(false)`. A plain row skips nulls on
+  update.
 - A mark keeps its own vendor and plates. Every change to it adds a `mark_history` row in the same
   transaction.
 - Meals and vendors are archived, never deleted, because past marks need them. Only `GuestMealsRepository` deletes
@@ -245,7 +250,8 @@ Service → data source → repository → provider → screen. Each layer uses 
 ## Tests
 
 - Use `flutter_test` and `mocktail`. Mock services to test data sources, data sources to test
-  repositories, and repositories to test screens. For drift, use an in-memory database instead of a mock.
+  repositories, and repositories to test screens. For drift, use an in-memory database instead of a mock, with the data sources of
+  `test/local_data_sources.dart`.
 - Test whole flows with `TestApp` in `test/app/`: the real app on its own database, with a `FakeSyncServer`.
 - `two_phones_test.dart` also runs against the real backend, as its README says. Do that after changing either side.
 

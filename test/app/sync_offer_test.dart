@@ -8,10 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:meal_mark/core/error/app_exception.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
-import 'package:meal_mark/features/profile/data/datasources/picture_local_datasource.dart';
 import 'package:meal_mark/features/sync/presentation/widgets/sync_offer_sheet.dart';
 
 import '../features/sync/phone.dart' hide asha;
+import '../local_data_sources.dart';
 import 'test_app.dart';
 
 /// Someone signed in, and was never asked about sync.
@@ -247,7 +247,7 @@ void main() {
       await other.addMeal('dinner', owner: 'asha', days: 2);
       await other.syncNow();
       app.pictures.put('1', forest);
-      await PictureLocalDataSource(app.database).saveUnsent('1', beach);
+      await app.database.pictureSource.saveUnsent('1', beach);
       app.offerSync();
     });
 
@@ -267,7 +267,7 @@ void main() {
         expect(find.text(question), findsNothing);
         expect(app.server.keysOf('meals'), {meal});
         expect(app.pictures.pictures['1']!.bytes, picture);
-        final here = await PictureLocalDataSource(app.database).getPicture('1');
+        final here = await app.database.pictureSource.getPicture('1');
         expect(here!.bytes, picture);
       });
     }

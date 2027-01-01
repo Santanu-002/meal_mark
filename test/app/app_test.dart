@@ -11,7 +11,6 @@ import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
-import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/screens/day_screen.dart';
@@ -21,6 +20,7 @@ import 'package:meal_mark/features/survey/data/models/survey_draft_model.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/menu_form.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 
+import '../local_data_sources.dart';
 import 'test_app.dart';
 
 void main() {
@@ -566,7 +566,7 @@ void main() {
       matching: find.byType(TextFormField),
     );
 
-    Future<void> addVendor() => MealLocalDataSource(app.database).saveVendor(
+    Future<void> addVendor() => app.database.mealSource.saveVendor(
       Guest.id,
       const Vendor(id: 'sharma', name: 'Sharma', color: VendorColor.orange),
     );
@@ -1104,7 +1104,7 @@ void main() {
   ) async {
     const names = ['Sharma Tiffin', 'Verma Mess', 'Office canteen', 'Gupta'];
     for (final name in names) {
-      await MealLocalDataSource(app.database).saveVendor(
+      await app.database.mealSource.saveVendor(
         Guest.id,
         Vendor(id: name, name: name, color: VendorColor.orange),
       );
@@ -1150,7 +1150,7 @@ void main() {
   });
 
   testWidgets('one provider needs no filter', (tester) async {
-    await MealLocalDataSource(app.database).saveVendor(
+    await app.database.mealSource.saveVendor(
       Guest.id,
       const Vendor(id: 'sharma', name: 'Sharma', color: VendorColor.orange),
     );

@@ -10,10 +10,11 @@ import 'package:meal_mark/core/error/app_exception.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
-import 'package:meal_mark/features/profile/data/datasources/profile_local_datasource.dart';
 import 'package:meal_mark/features/profile/data/datasources/profile_remote_datasource.dart';
 import 'package:meal_mark/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
+
+import '../../local_data_sources.dart';
 
 class MockRemote extends Mock implements ProfileRemoteDataSource {}
 
@@ -34,10 +35,7 @@ void main() {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     remote = MockRemote();
-    repository = ProfileRepositoryImpl(
-      remote,
-      ProfileLocalDataSource(database),
-    );
+    repository = ProfileRepositoryImpl(remote, database.profileSource);
     when(() => remote.getProfile(cancelled: any(named: 'cancelled')))
         .thenAnswer((_) async => asha);
   });

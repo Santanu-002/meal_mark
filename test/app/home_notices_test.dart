@@ -6,11 +6,10 @@ import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/home/presentation/widgets/banner_page_dots.dart';
-import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/holiday_rule.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 
+import '../local_data_sources.dart';
 import 'test_app.dart';
 
 /// The banners on home.
@@ -28,7 +27,7 @@ void main() {
   DateTime daysAgo(int days) => DateTime.now().subtract(Duration(days: days));
 
   /// From today.
-  Future<void> goAway() => HolidayLocalDataSource(app.database).saveRule(
+  Future<void> goAway() => app.database.holidaySource.saveRule(
     Guest.id,
     HolidayRule(
       id: 'away',
@@ -65,7 +64,7 @@ void main() {
     (
       payments,
       () async {
-        await MealLocalDataSource(app.database).saveVendor(
+        await app.database.mealSource.saveVendor(
           Guest.id,
           const Vendor(id: 'sharma', name: 'Sharma', color: VendorColor.orange),
         );

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:meal_mark/core/di/core_providers.dart';
+import 'package:meal_mark/core/di/database_providers.dart';
 import 'package:meal_mark/core/di/network_providers.dart';
 import 'package:meal_mark/features/profile/data/datasources/picture_local_datasource.dart';
 import 'package:meal_mark/features/profile/data/datasources/picture_picker_local_datasource.dart';
@@ -17,7 +18,7 @@ final profileRemoteDataSourceProvider = Provider<ProfileRemoteDataSource>(
 );
 
 final profileLocalDataSourceProvider = Provider<ProfileLocalDataSource>(
-  (ref) => ProfileLocalDataSource(ref.watch(appDatabaseProvider)),
+  (ref) => ProfileLocalDataSource(ref.watch(profileDbServiceProvider)),
 );
 
 final profileRepositoryProvider = Provider<ProfileRepository>(
@@ -32,7 +33,7 @@ final pictureRemoteDataSourceProvider = Provider<PictureRemoteDataSource>(
 );
 
 final pictureLocalDataSourceProvider = Provider<PictureLocalDataSource>(
-  (ref) => PictureLocalDataSource(ref.watch(appDatabaseProvider)),
+  (ref) => PictureLocalDataSource(ref.watch(pictureDbServiceProvider)),
 );
 
 final picturePickerDataSourceProvider = Provider<PicturePickerLocalDataSource>(

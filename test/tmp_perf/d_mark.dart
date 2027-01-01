@@ -127,7 +127,7 @@ void main() {
       );
       await scenario(
         'reload every query',
-        (i) async => container.read(syncAccountForPerf).reload(),
+        (i) async => container.read(syncRowsForPerf).reload(),
         details: size == '3 years',
       );
       await container.read(syncWorkerProvider.notifier).syncNow();

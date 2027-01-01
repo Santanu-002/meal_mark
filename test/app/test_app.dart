@@ -20,7 +20,6 @@ import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/domain/repositories/auth_repository.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers.dart';
-import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/profile/data/datasources/picture_picker_local_datasource.dart';
 import 'package:meal_mark/features/profile/domain/entities/picture_source.dart';
@@ -31,6 +30,7 @@ import 'package:meal_mark/features/sync/presentation/providers/sync_di_providers
 
 import '../features/profile/fake_picture_server.dart';
 import '../features/sync/fake_sync_server.dart';
+import '../local_data_sources.dart';
 import 'fake_background_service.dart';
 import 'fake_notification_service.dart';
 
@@ -134,7 +134,7 @@ class TestApp {
     DateTime? autoFrom,
     bool notifies = false,
     String? vendorId,
-  }) => MealLocalDataSource(database).saveMeal(
+  }) => database.mealSource.saveMeal(
     ownerId,
     Meal(
       id: id,

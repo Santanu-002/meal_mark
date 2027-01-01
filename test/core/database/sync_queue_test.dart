@@ -3,7 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
-import 'package:meal_mark/core/database/sync/sync_queue.dart';
+import 'package:meal_mark/core/services/database/sync_queue_db_service.dart';
 import 'package:meal_mark/core/database/sync/sync_table.dart';
 
 /// Tables that stay on the phone. The profile and its picture have their own
@@ -239,8 +239,8 @@ void main() {
     await send();
     await run("DELETE FROM sync_rows WHERE key != 'h'");
 
-    await database.queueUnknown('asha');
-    await database.queueUnknown('guest');
+    await SyncQueueDbService(database).queueUnknown('asha');
+    await SyncQueueDbService(database).queueUnknown('guest');
 
     final rows = await queue();
     expect(

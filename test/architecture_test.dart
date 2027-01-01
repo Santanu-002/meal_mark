@@ -36,6 +36,17 @@ void main() {
           files: (path) => path.contains('/data/repositories/'),
           bans: services,
         ),
+        'data sources reach the database only through its services': (
+          files: (path) =>
+              path.contains('/features/') || path.contains('/app/'),
+          bans: [
+            'package:drift',
+            'core/database/app_database',
+            'core/database/converters/',
+            'core/database/sync/',
+            'core/database/tables/',
+          ],
+        ),
         'domain depends on no other layer': (
           files: (path) => path.contains('/domain/'),
           bans: [...services, '/data/', '/presentation/', 'package:flutter'],
@@ -120,4 +131,17 @@ void main() {
       expect(violations, isEmpty);
     });
   }
+
+  test('only the database services use the database', () {
+    final users = [
+      for (final (path, file) in sources)
+        if (!path.contains('/core/database/') &&
+            !path.contains('/core/services/database/') &&
+            !path.contains('/core/di/') &&
+            file.readAsStringSync().contains(RegExp('[aA]ppDatabase')))
+          path,
+    ];
+
+    expect(users, isEmpty);
+  });
 }

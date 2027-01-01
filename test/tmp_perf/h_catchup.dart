@@ -3,12 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:meal_mark/app/bootstrap/app_bootstrap.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
-import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/mark_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/repositories/mark_repository_impl.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 
+import '../local_data_sources.dart';
 import 'perf.dart';
 import 'perf_app.dart';
 
@@ -40,9 +38,9 @@ void main() {
           ]);
           if (i.isEven) {
             final marks = MarkRepositoryImpl(
-              MarkLocalDataSource(db),
-              MealLocalDataSource(db),
-              HolidayLocalDataSource(db),
+              db.markSource,
+              db.mealSource,
+              db.holidaySource,
             );
             final blocked = Blocked();
             final t = i < 3 ? Times() : repository;

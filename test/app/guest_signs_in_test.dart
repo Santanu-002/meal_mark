@@ -10,13 +10,12 @@ import 'package:rxdart/rxdart.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
-import 'package:meal_mark/features/profile/data/datasources/picture_local_datasource.dart';
-import 'package:meal_mark/features/profile/data/datasources/profile_local_datasource.dart';
 import 'package:meal_mark/features/profile/data/repositories/profile_repository_impl.dart';
 
 import '../features/profile/fake_profile_server.dart';
 import '../features/sync/fake_sync_server.dart';
 import '../features/sync/phone.dart' hide asha;
+import '../local_data_sources.dart';
 import 'test_app.dart';
 
 /// Signing in only gives what is on this phone a backup, so that comes first. If
@@ -54,8 +53,8 @@ void main() {
     });
     picksAccount('1');
     await app.addMeal(Guest.id);
-    await ProfileLocalDataSource(app.database).saveUnsentName(Guest.id, 'Ravi');
-    await PictureLocalDataSource(app.database).saveUnsent(Guest.id, red);
+    await app.database.profileSource.saveUnsentName(Guest.id, 'Ravi');
+    await app.database.pictureSource.saveUnsent(Guest.id, red);
   });
 
   /// Unless they are open.
@@ -72,7 +71,7 @@ void main() {
       changes: session.stream,
       profileRepository: ProfileRepositoryImpl(
         names,
-        ProfileLocalDataSource(app.database),
+        app.database.profileSource,
       ),
     );
     await openSettings(tester);
@@ -158,8 +157,8 @@ void main() {
     await tester.tapText('Sign out');
     expectShown(tester, 'Ravi', red);
 
-    await ProfileLocalDataSource(app.database).saveUnsentName(Guest.id, 'Rav');
-    await PictureLocalDataSource(app.database).saveUnsent(Guest.id, black);
+    await app.database.profileSource.saveUnsentName(Guest.id, 'Rav');
+    await app.database.pictureSource.saveUnsent(Guest.id, black);
     await tester.pumpAndSettle();
     expectShown(tester, 'Rav', black);
     await signIn(tester);

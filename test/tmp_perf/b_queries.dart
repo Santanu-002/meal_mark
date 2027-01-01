@@ -6,15 +6,8 @@ import 'package:sqlite3/sqlite3.dart' as raw;
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/services/preferences/app_preferences.dart';
-import 'package:meal_mark/features/meals/data/datasources/guest_meals_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/holiday_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/mark_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/price_local_datasource.dart';
-import 'package:meal_mark/features/payments/data/datasources/payment_local_datasource.dart';
-import 'package:meal_mark/features/sync/data/datasources/sync_account_local_datasource.dart';
-import 'package:meal_mark/features/sync/data/datasources/sync_rows_local_datasource.dart';
 
+import '../local_data_sources.dart';
 import 'perf.dart';
 
 void main() {
@@ -27,9 +20,9 @@ void main() {
     };
 
     Map<String, Future<void> Function()> queries(AppDatabase db, String size) {
-      final marks = MarkLocalDataSource(db);
-      final meals = MealLocalDataSource(db);
-      final payments = PaymentLocalDataSource(db);
+      final marks = db.markSource;
+      final meals = db.mealSource;
+      final payments = db.paymentSource;
       final lastMonth = today.monthAfter(-1).wholeMonth;
       return {
         'marks of a month': () => marks
@@ -42,20 +35,17 @@ void main() {
             marks.watchHistory(owner, today.plusDays(-3)).first,
         'meals': () => meals.watchMeals(owner).first,
         'vendors': () => meals.watchVendors(owner).first,
-        'prices': () => PriceLocalDataSource(db).watchPrices(owner).first,
+        'prices': () => db.priceSource.watchPrices(owner).first,
         'terms': () => payments.watchTerms(owner).first,
         'entries': () => payments.watchEntries(owner).first,
-        'days off': () => HolidayLocalDataSource(db).watchRules(owner).first,
+        'days off': () => db.holidaySource.watchRules(owner).first,
         'has guest meals': () =>
-            GuestMealsLocalDataSource(db).watchHasMeals('guest').first,
-        'sync status': () => SyncAccountLocalDataSource(
-          db,
-          preferences,
-        ).watchStatus(owner).first,
+            db.guestMealsSource.watchHasMeals('guest').first,
+        'sync status': () =>
+            db.syncAccountSource(preferences).watchStatus(owner).first,
         'sync: next changes (20)': () =>
-            SyncRowsLocalDataSource(db).nextChanges(owner, 200),
-        'sync: retry refused': () =>
-            SyncRowsLocalDataSource(db).retryRefused(owner),
+            db.syncRowsSource.nextChanges(owner, 200),
+        'sync: retry refused': () => db.syncRowsSource.retryRefused(owner),
         'sync: unsent automatic marks': () =>
             marks.getUnsentAutomaticMarks(owner),
       };

@@ -4,18 +4,17 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
-import 'package:meal_mark/features/meals/data/datasources/guest_meals_local_datasource.dart';
 import 'package:meal_mark/features/meals/data/datasources/meal_local_datasource.dart';
-import 'package:meal_mark/features/meals/data/datasources/price_local_datasource.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/meals/domain/price_list.dart';
-import 'package:meal_mark/features/payments/data/datasources/payment_local_datasource.dart';
 import 'package:meal_mark/features/payments/data/models/payment_setup_model.dart';
 import 'package:meal_mark/features/payments/data/repositories/payment_repository_impl.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
 import 'package:meal_mark/features/payments/domain/entities/vendor_entry.dart';
+
+import '../../local_data_sources.dart';
 
 void main() {
   final january = DateTime.utc(2026);
@@ -47,8 +46,8 @@ void main() {
       ),
     );
     addTearDown(database.close);
-    payments = PaymentRepositoryImpl(PaymentLocalDataSource(database));
-    meals = MealLocalDataSource(database);
+    payments = PaymentRepositoryImpl(database.paymentSource);
+    meals = database.mealSource;
     await meals.saveVendor(
       'me',
       const Vendor(id: 'sharma', name: 'Sharma', color: VendorColor.orange),
@@ -72,7 +71,7 @@ void main() {
 
     expect(await payments.watchTerms('me').first, [perPlate.newTerms]);
     expect((await entries()).single.amountPaise, 300000);
-    final prices = await PriceLocalDataSource(database).watchPrices('me').first;
+    final prices = await database.priceSource.watchPrices('me').first;
     expect(prices.single.pricePaise, 8000);
     expect(await payments.watchTerms('other').first, isEmpty);
     expect(await entries('other'), isEmpty);
@@ -84,10 +83,7 @@ void main() {
 
     expect(await payments.watchTerms('me').first, isEmpty);
     expect(await entries(), isEmpty);
-    expect(
-      await PriceLocalDataSource(database).watchPrices('me').first,
-      isEmpty,
-    );
+    expect(await database.priceSource.watchPrices('me').first, isEmpty);
   });
 
   test('clears a value that no longer applies', () async {
@@ -129,7 +125,7 @@ void main() {
       fixed.changing(perPlate.newTerms, DateTime.utc(2026, 3, 10)),
     );
 
-    final prices = await PriceLocalDataSource(database).watchPrices('me').first;
+    final prices = await database.priceSource.watchPrices('me').first;
     expect(
       [for (final price in prices) (price.startsOn, price.pricePaise)],
       [(DateTime.utc(2026, 4), 0), (march5, 9000), (january, 8000)],
@@ -166,12 +162,12 @@ void main() {
       pricePaise: 12000,
       dish: 'Rajma rice',
     );
-    await PriceLocalDataSource(database).savePrices([base]);
+    await database.priceSource.savePrices([base]);
     await payments.change(
       fixed.changing(perPlate.newTerms, DateTime.utc(2026, 3, 10)),
     );
 
-    final prices = await PriceLocalDataSource(database).watchPrices('me').first;
+    final prices = await database.priceSource.watchPrices('me').first;
     int? priceOn(DateTime date) =>
         PriceList(prices)
             .find(vendorId: 'sharma', mealId: 'lunch', date: date)
@@ -182,7 +178,7 @@ void main() {
   });
 
   test('a saved menu replaces the whole one it was, and no price', () async {
-    final prices = PriceLocalDataSource(database);
+    final prices = database.priceSource;
     VendorPrice onDay(String id, int? weekday) => VendorPrice(
       id: id,
       vendorId: 'sharma',
@@ -243,7 +239,7 @@ void main() {
     test('go on as before in place of what an account had', () async {
       await save(fixed);
       final before = await payments.watchTerms('me').first;
-      await GuestMealsLocalDataSource(database).replace(from: 'me', to: '1');
+      await database.guestMealsSource.replace(from: 'me', to: '1');
       expect(await payments.watchTerms('1').first, before);
 
       await payments.chargeFixed('1', march5);

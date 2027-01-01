@@ -17,7 +17,7 @@ import 'package:meal_mark/features/auth/domain/repositories/auth_repository.dart
 import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers.dart';
 import 'package:meal_mark/features/profile/data/datasources/profile_remote_datasource.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
-import 'package:meal_mark/features/sync/data/datasources/sync_account_local_datasource.dart';
+import 'package:meal_mark/features/sync/data/datasources/sync_rows_local_datasource.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_remote_datasource.dart';
 import 'package:meal_mark/features/sync/data/models/sync_row_models.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_di_providers.dart';
@@ -25,6 +25,7 @@ import 'package:meal_mark/features/sync/presentation/providers/sync_di_providers
 import '../app/fake_background_service.dart';
 import '../app/fake_notification_service.dart';
 import '../features/profile/fake_picture_server.dart';
+import '../local_data_sources.dart';
 import 'perf.dart';
 
 class PerfAuth implements AuthRepository {
@@ -204,11 +205,8 @@ class PerfApp {
   }
 }
 
-final syncAccountForPerf = Provider<SyncAccountLocalDataSource>(
-  (ref) => SyncAccountLocalDataSource(
-    ref.watch(appDatabaseProvider),
-    ref.watch(appPreferencesProvider),
-  ),
+final syncRowsForPerf = Provider<SyncRowsLocalDataSource>(
+  (ref) => ref.watch(appDatabaseProvider).syncRowsSource,
 );
 
 final sharedForPerf = Provider<SharedPreferences>(
