@@ -32,6 +32,9 @@ class AppSwitchField extends StatelessWidget {
       type: MaterialType.transparency,
       child: SwitchListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        // Material's 72 would add space to what is already between the fields.
+        minTileHeight: AppSizes.minTouchTarget,
+        minVerticalPadding: AppSpacing.xs,
         title: Text(
           label,
           style: context.textTheme.titleSmall?.copyWith(

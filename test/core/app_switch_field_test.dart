@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_theme.dart';
+import 'package:meal_mark/core/theme/app_tokens.dart';
 
 void main() {
   testWidgets('a switch in a sheet can be tapped at its very edge', (
@@ -45,5 +46,40 @@ void main() {
     await tester.tapAt(field.centerLeft + const Offset(1, 0));
     await tester.pumpAndSettle();
     expect(value, isTrue);
+  });
+
+  group('a switch', () {
+    Future<Rect> pump(WidgetTester tester, String help) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Material(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: AppSwitchField(
+                label: 'Sync',
+                help: help,
+                value: true,
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getRect(find.byType(AppSwitchField));
+    }
+
+    testWidgets('is only as tall as needed to tap it', (tester) async {
+      final field = await pump(tester, 'Short');
+      expect(field.height, AppSizes.minTouchTarget);
+    });
+
+    testWidgets('leaves a little space around longer text', (tester) async {
+      final field = await pump(tester, 'Much longer ' * 20);
+      expect(
+        tester.getTopLeft(find.text('Sync')).dy - field.top,
+        AppSpacing.xs,
+      );
+    });
   });
 }
