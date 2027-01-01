@@ -1,8 +1,21 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:meal_mark/core/extensions/date_extensions.dart';
+
 part 'meal_settings.freezed.dart';
 
-enum CalendarView { month, week }
+enum CalendarView {
+  month,
+  week;
+
+  /// The dates that show together with [date]. A week starts on
+  /// [firstWeekday], from 0 for Sunday.
+  DateRange rangeOf(DateTime date, {required int firstWeekday}) =>
+      switch (this) {
+        month => date.wholeMonth,
+        week => date.wholeWeek(firstWeekday),
+      };
+}
 
 /// What the colors in the calendar stand for.
 enum CalendarColors { vendor, meal }

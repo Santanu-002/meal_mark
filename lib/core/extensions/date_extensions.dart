@@ -1,6 +1,14 @@
 /// Calendar dates, both included.
 typedef DateRange = ({DateTime from, DateTime to});
 
+extension DateRangeExtensions on DateRange {
+  Iterable<DateTime> get dates sync* {
+    for (var date = from; !date.isAfter(to); date = date.plusDays(1)) {
+      yield date;
+    }
+  }
+}
+
 extension DateExtensions on DateTime {
   /// The calendar date, at midnight UTC so that no day is 23 or 25 hours long.
   DateTime get dateOnly => DateTime.utc(year, month, day);

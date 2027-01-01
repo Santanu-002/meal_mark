@@ -65,6 +65,7 @@ abstract final class MealsStrings {
   static const allProviders = 'All';
   static const calendar = 'Calendar';
   static const calendarColors = 'Colors show';
+  static const example = 'Example';
   static const eaten = 'Eaten';
   static const skip = 'Skip';
   static const skipped = 'Skipped';

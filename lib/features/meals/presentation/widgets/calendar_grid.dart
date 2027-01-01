@@ -30,10 +30,12 @@ class CalendarGrid extends ConsumerWidget {
 
   /// Whole weeks. The dates of other months are null, and leave a gap.
   List<DateTime?> _datesFrom(int firstWeekday) {
-    final first = range.from.wholeWeek(firstWeekday).from;
-    final last = range.to.wholeWeek(firstWeekday).to;
+    final weeks = (
+      from: range.from.wholeWeek(firstWeekday).from,
+      to: range.to.wholeWeek(firstWeekday).to,
+    );
     return [
-      for (var date = first; !date.isAfter(last); date = date.plusDays(1))
+      for (final date in weeks.dates)
         date.isBefore(range.from) || date.isAfter(range.to) ? null : date,
     ];
   }

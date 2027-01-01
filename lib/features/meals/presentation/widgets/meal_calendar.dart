@@ -36,12 +36,10 @@ class _MealCalendarState extends ConsumerState<MealCalendar>
 
   CalendarView get _view => ref.read(mealSettingsProvider).view;
 
-  DateRange _rangeOf(DateTime date) => switch (_view) {
-    CalendarView.month => date.wholeMonth,
-    CalendarView.week => date.wholeWeek(
-      context.localizations.firstDayOfWeekIndex,
-    ),
-  };
+  DateRange _rangeOf(DateTime date) => _view.rangeOf(
+    date,
+    firstWeekday: context.localizations.firstDayOfWeekIndex,
+  );
 
   /// In the month or week [count] after the one of [_date].
   DateTime _dateAfter(int count) => switch (_view) {
