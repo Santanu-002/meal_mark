@@ -20,4 +20,6 @@ abstract class Profile with _$Profile {
   static bool isNameTooLong(String name) => name.runes.length > maxNameLength;
 
   bool get isRegistered => displayName != null;
+
+  String? get firstName => displayName?.trim().split(RegExp(r'\s+')).first;
 }

@@ -1,3 +1,5 @@
+import 'package:meal_mark/features/home/domain/entities/day_part.dart';
+
 /// Text for the home feature.
 abstract final class HomeStrings {
   static const settings = 'Settings';
@@ -10,6 +12,19 @@ abstract final class HomeStrings {
   static const notificationsTitle = 'Know when your meals are marked';
   static const notificationsMessage =
       'Get a notification each time, so you can change it if you didn’t eat.';
+
+  static String greetingFor(DayPart part) => switch (part) {
+    DayPart.morning => 'Good morning',
+    DayPart.afternoon => 'Good afternoon',
+    DayPart.evening => 'Good evening',
+  };
+
+  /// Short, so that it fits beside the buttons of the app bar.
+  static String greetingOf(String firstName, DayPart part) => switch (part) {
+    DayPart.morning => 'Morning, $firstName',
+    DayPart.afternoon => 'Afternoon, $firstName',
+    DayPart.evening => 'Evening, $firstName',
+  };
 
   static String versionOf(String version) => 'Version $version';
 }

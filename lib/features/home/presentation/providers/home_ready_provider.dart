@@ -4,6 +4,7 @@ import 'package:meal_mark/core/extensions/async_extensions.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
+import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
 
 /// Loads everything home shows. Startup waits for it behind the splash screen,
@@ -22,5 +23,6 @@ final homeReadyProvider = Provider<AsyncValue<void>>((ref) {
     ref.watch(paymentTermsProvider),
     ref.watch(accountsProvider),
     ref.watch(syncStatusProvider),
+    ref.watch(profileProvider),
   ].whenAllLoaded(() {});
 });
