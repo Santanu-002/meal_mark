@@ -117,6 +117,16 @@ class DayMeal extends Equatable {
   ];
 }
 
+extension DayMeals on List<DayMeal> {
+  /// Whether every meal the user has by then is off. One that was eaten anyway
+  /// makes it a usual day.
+  bool get isDayOff {
+    final started = where((item) => item.state != DayMealState.notStarted);
+    return started.isNotEmpty &&
+        started.every((item) => item.state == DayMealState.off);
+  }
+}
+
 /// Works out which meals apply on a date. Every screen uses it, so they always
 /// agree.
 class MealPlan {

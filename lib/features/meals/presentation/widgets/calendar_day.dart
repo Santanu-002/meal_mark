@@ -85,7 +85,7 @@ class CalendarDay extends StatelessWidget {
             child: Column(
               spacing: AppSpacing.sm,
               children: [
-                CalendarDayNumber(date.day),
+                CalendarDayNumber(date.day, isDayOff: dayMeals.isDayOff),
                 if (hasIcons)
                   CalendarDayIcons(_shown, colorOf: colorOf)
                 else

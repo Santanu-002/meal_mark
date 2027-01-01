@@ -57,6 +57,26 @@ void main() {
     expect(meal.usualVendorId, 'a');
   });
 
+  test('a day is off if every meal is, and none was eaten', () {
+    final off = lunch.copyWith(
+      days: List.filled(DateTime.daysPerWeek, const MealDay(isOff: true)),
+    );
+    final dinner = lunch.copyWith(id: 'dinner');
+    final later = dinner.copyWith(startsOn: today);
+    bool isDayOff(List<Meal> meals, [List<MealMark> marks = const []]) =>
+        MealPlan(
+          meals: meals,
+          marks: marks,
+          today: today,
+        ).on(yesterday).isDayOff;
+
+    expect(isDayOff([off]), isTrue);
+    expect(isDayOff([off, later]), isTrue);
+    expect(isDayOff([off, dinner]), isFalse);
+    expect(isDayOff([later]), isFalse);
+    expect(isDayOff([off], [mark(MarkStatus.eaten)]), isFalse);
+  });
+
   test('a mark keeps its own vendor and plates, even on a day off', () {
     final meal = lunch.copyWith(
       days: List.filled(7, const MealDay(isOff: true)),
