@@ -10,38 +10,26 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
+import 'package:meal_mark/features/payments/domain/price_change.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/price_effect_text.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/priced_meal_dropdown.dart';
 
-/// Adds a price that starts on a date, or edits [price].
+/// Adds a price that starts on a date, or edits one.
 class PriceSheet extends StatefulWidget {
   const PriceSheet({
-    required this.vendorId,
+    required this.change,
     required this.meals,
-    required this.today,
-    required this.earliest,
-    required this.previewOf,
     required this.onSaved,
     required this.onRemoved,
-    this.price,
     super.key,
   });
 
-  final String vendorId;
+  final PriceChange change;
 
   /// Including those that were removed, which may still have a price.
   final List<Meal> meals;
-  final DateTime today;
-
-  /// The first date it can start. One from before it stays on its dates,
-  /// because the vendor charged in another way after that.
-  final DateTime earliest;
-
-  /// What saving the prices would do.
-  final PricePreview Function(List<VendorPrice> prices) previewOf;
   final ValueChanged<VendorPrice> onSaved;
   final VoidCallback onRemoved;
-  final VendorPrice? price;
 
   @override
   State<PriceSheet> createState() => _PriceSheetState();
@@ -49,18 +37,19 @@ class PriceSheet extends StatefulWidget {
 
 class _PriceSheetState extends State<PriceSheet> {
   final _form = GlobalKey<FormState>();
-  late int? _paise = widget.price?.pricePaise;
-  late DateTime? _startsOn = widget.price?.startsOn;
-  late String? _mealId = widget.price?.mealId;
+  late final _old = widget.change.old.firstOrNull;
+  late int? _paise = _old?.pricePaise;
+  late DateTime? _startsOn = _old?.startsOn;
+  late String? _mealId = _old?.mealId;
 
   /// Null while something is missing.
   VendorPrice? get _price => switch ((_startsOn, _paise)) {
     (final startsOn?, final paise?) => VendorPrice(
-      id: widget.price?.id ?? const Uuid().v4(),
-      vendorId: widget.vendorId,
+      id: _old?.id ?? const Uuid().v4(),
+      vendorId: widget.change.terms.vendorId,
       mealId: _mealId,
       startsOn: startsOn,
-      endsOn: switch (widget.price?.endsOn) {
+      endsOn: switch (_old?.endsOn) {
         final endsOn? when !endsOn.isBefore(startsOn) => endsOn,
         _ => null,
       },
@@ -77,13 +66,12 @@ class _PriceSheetState extends State<PriceSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final price = widget.price;
-    final isEarlier = price?.startsOn.isBefore(widget.earliest) ?? false;
+    final PriceChange(:today, :earliest, :previewOf) = widget.change;
+    final isNew = _old == null;
+    final isEarlier = _old?.startsOn.isBefore(earliest) ?? false;
 
     return AppSheet(
-      title: price == null
-          ? PaymentsStrings.addPrice
-          : PaymentsStrings.editPrice,
+      title: isNew ? PaymentsStrings.addPrice : PaymentsStrings.editPrice,
       children: [
         Form(
           key: _form,
@@ -102,9 +90,9 @@ class _PriceSheetState extends State<PriceSheet> {
                   label: PaymentsStrings.startsOn,
                   value: _startsOn,
                   isEnabled: !isEarlier,
-                  firstDate: widget.earliest,
-                  lastDate: widget.today
-                      .orLater(widget.earliest)
+                  firstDate: earliest,
+                  lastDate: today
+                      .orLater(earliest)
                       .monthAfter(PaymentSetup.maxMonths),
                   validator: AppDateField.required,
                   onChanged: (date) => setState(() => _startsOn = date),
@@ -120,12 +108,12 @@ class _PriceSheetState extends State<PriceSheet> {
           ),
         ),
         ?PriceEffectText.of(switch (_price) {
-          final price? => widget.previewOf([price]),
+          final price? => previewOf([price]),
           null => null,
         }),
         EditActions(
           onSave: _save,
-          onRemove: price == null ? null : widget.onRemoved,
+          onRemove: isNew ? null : widget.onRemoved,
           removeTitle: PaymentsStrings.removePriceTitle,
           removeMessage: PaymentsStrings.removePriceMessage,
         ),

@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
-import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
@@ -13,16 +12,18 @@ import 'package:meal_mark/features/meals/presentation/providers/meals_providers.
 import 'package:meal_mark/features/payments/constants/menu_strings.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
+import 'package:meal_mark/features/payments/domain/price_change.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
-import 'package:meal_mark/features/payments/presentation/widgets/menu_sheet.dart';
-import 'package:meal_mark/features/payments/presentation/widgets/price_effect_text.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/price_sheet.dart';
 
 /// What a plate from a vendor costs since when, and their weekly menus.
 class PriceListSection extends ConsumerWidget {
-  const PriceListSection(this.terms, {super.key});
+  const PriceListSection(this.terms, {required this.onOpenMenu, super.key});
 
   final PaymentTerms terms;
+
+  /// Opens the menu with this ID, which is that of its first price, or a new one.
+  final ValueChanged<String?> onOpenMenu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,59 +31,29 @@ class PriceListSection extends ConsumerWidget {
     final vendorId = terms.vendorId;
     final localizations = context.localizations;
     final meals = ref.watch(mealsProvider).value ?? const [];
-    final [
-      menuPrices,
-      prices,
-    ] = (ref.watch(vendorPricesProvider).value ?? const <VendorPrice>[])
-        .where((price) => price.vendorId == vendorId)
-        .partition((price) => price.isOnMenu);
-    final menus = menuPrices
-        .groupBy((price) => (price.mealId, price.startsOn))
-        .values
-        .toList();
+    final all = (ref.watch(vendorPricesProvider).value ?? const <VendorPrice>[])
+        .where((price) => price.vendorId == vendorId);
+    final prices = all.whereNot((price) => price.isOnMenu);
+    final menus = all.menus;
     final notifier = ref.read(priceProvider.notifier);
 
-    /// Opens a menu, or a price, to put another in place of [old].
-    void open({required bool isMenu, List<VendorPrice> old = const []}) {
-      void save(List<VendorPrice> added) => notifier.save(added, removed: old);
-      final others = [...prices, ...menuPrices].except(old);
-      PricePreview previewOf(List<VendorPrice> added) => (
-        effect: ref
-            .read(ledgersProvider)
-            .value?[vendorId]
-            ?.effectOf(PriceList(others.changed(added: added))),
-        replacesOther: others.any((price) => added.any(price.replaces)),
-      );
-      final today = ref.read(todayProvider);
-      final yearAgo = today.monthAfter(-12);
-      final start = old.firstOrNull?.startsOn ?? yearAgo;
-      final earliest = (start.isBefore(yearAgo) ? start : yearAgo).orLater(
-        terms.fixedFrom,
+    /// Opens a price, to put another in place of [old].
+    void open([VendorPrice? old]) {
+      final change = PriceChange(
+        terms,
+        prices: all,
+        today: ref.read(todayProvider),
+        old: [?old],
+        ledger: ref.read(ledgersProvider).value?[vendorId],
       );
       showAppSheet(
         context,
-        isMenu
-            ? MenuSheet(
-                vendorId: vendorId,
-                menu: old,
-                last: menus.firstOrNull ?? const [],
-                meals: meals,
-                today: today,
-                earliest: earliest,
-                previewOf: previewOf,
-                onSaved: save,
-                onRemoved: () => notifier.remove(old),
-              )
-            : PriceSheet(
-                vendorId: vendorId,
-                price: old.firstOrNull,
-                meals: meals,
-                today: today,
-                earliest: earliest,
-                previewOf: previewOf,
-                onSaved: (price) => save([price]),
-                onRemoved: () => notifier.remove(old),
-              ),
+        PriceSheet(
+          change: change,
+          meals: meals,
+          onSaved: (price) => notifier.save([price], removed: change.old),
+          onRemoved: () => notifier.remove(change.old),
+        ),
       );
     }
 
@@ -113,13 +84,13 @@ class PriceListSection extends ConsumerWidget {
                 key: ValueKey(price.id),
                 title: MealsStrings.perPlate(price.pricePaise),
                 subtitle: Text(detailsOf(mealOf(price), price)),
-                onTap: () => open(isMenu: false, old: [price]),
+                onTap: () => open(price),
               ),
             AppButton(
               label: PaymentsStrings.addPrice,
               variant: AppButtonVariant.tonal,
               icon: const Icon(Icons.add_rounded),
-              onPressed: () => open(isMenu: false),
+              onPressed: open,
             ),
           ],
         ),
@@ -137,13 +108,13 @@ class PriceListSection extends ConsumerWidget {
                 subtitle: Text(
                   detailsOf(PaymentsStrings.daysOf(menu.length), menu.first),
                 ),
-                onTap: () => open(isMenu: true, old: menu),
+                onTap: () => onOpenMenu(menu.first.id),
               ),
             AppButton(
               label: MenuStrings.add,
               variant: AppButtonVariant.tonal,
               icon: const Icon(Icons.add_rounded),
-              onPressed: () => open(isMenu: true),
+              onPressed: () => onOpenMenu(null),
             ),
           ],
         ),

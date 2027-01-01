@@ -18,6 +18,7 @@ class VendorAccountScreen extends ConsumerWidget {
     required this.onEdit,
     required this.onEditTerms,
     required this.onOpenBills,
+    required this.onOpenMenu,
     super.key,
   });
 
@@ -27,6 +28,9 @@ class VendorAccountScreen extends ConsumerWidget {
   /// Opens how the vendor is paid, also to set it up.
   final ValueChanged<Vendor> onEditTerms;
   final ValueChanged<Vendor> onOpenBills;
+
+  /// Opens the menu with this ID, or a new one.
+  final void Function(Vendor vendor, String? menuId) onOpenMenu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -74,6 +78,7 @@ class VendorAccountScreen extends ConsumerWidget {
                   account: account,
                   onEditTerms: () => onEditTerms(vendor),
                   onOpenBills: () => onOpenBills(vendor),
+                  onOpenMenu: (menuId) => onOpenMenu(vendor, menuId),
                 )
               else if (!vendor.isArchived)
                 AppMessageCard(

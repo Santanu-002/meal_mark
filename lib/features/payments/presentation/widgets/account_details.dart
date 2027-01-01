@@ -22,6 +22,7 @@ class AccountDetails extends ConsumerWidget {
     required this.account,
     required this.onEditTerms,
     required this.onOpenBills,
+    required this.onOpenMenu,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class AccountDetails extends ConsumerWidget {
   final Account account;
   final VoidCallback onEditTerms;
   final VoidCallback onOpenBills;
+
+  /// Opens the menu with this ID, or a new one.
+  final ValueChanged<String?> onOpenMenu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -89,7 +93,8 @@ class AccountDetails extends ConsumerWidget {
             ),
           ],
         ),
-        if (terms.charging == Charging.perPlate) PriceListSection(terms),
+        if (terms.charging == Charging.perPlate)
+          PriceListSection(terms, onOpenMenu: onOpenMenu),
         EntryList(
           entries: entries,
           onOpen: (entry) => open([entry.kind], entry),

@@ -45,6 +45,13 @@ class PriceList {
 }
 
 extension PriceChanges on Iterable<VendorPrice> {
+  /// The menus of a vendor among them, each as the prices of its days.
+  List<List<VendorPrice>> get menus =>
+      where((price) => price.isOnMenu)
+          .groupBy((price) => (price.mealId, price.startsOn))
+          .values
+          .toList();
+
   /// These prices once [added] take the place of those they replace.
   List<VendorPrice> changed({required List<VendorPrice> added}) => [
     for (final price in this)

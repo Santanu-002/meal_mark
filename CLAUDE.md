@@ -198,6 +198,7 @@ Service → data source → repository → provider → screen. Each layer uses 
   than a tap, and wrap the callback of any other tappable widget in `AppHaptic.tap.on(...)`.
 - Show a state with `AppStatusBadge`, and any other small detail with `AppTag`.
 - Open them with `showAppSheet` and `showAppDialog`. A dialog is one short question. Anything longer is a sheet.
+  A form longer than the screen, such as a weekly menu, is a page of its own, with its buttons in the `footer`.
 - Ask with `showConfirmDialog` before removing something. If the title says it all, leave out the message.
 - Field labels stay above the field. Do not use Material's floating `labelText`.
 - Put every input in a `Form`, and check its key with `validate()` from `form_extensions.dart` before

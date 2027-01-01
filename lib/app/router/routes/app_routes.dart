@@ -18,6 +18,7 @@ import 'package:meal_mark/features/onboarding/presentation/screens/welcome_scree
 import 'package:meal_mark/features/payments/presentation/screens/bill_screen.dart';
 import 'package:meal_mark/features/payments/presentation/screens/vendor_account_screen.dart';
 import 'package:meal_mark/features/payments/presentation/screens/vendor_bills_screen.dart';
+import 'package:meal_mark/features/payments/presentation/screens/vendor_menu_screen.dart';
 import 'package:meal_mark/features/payments/presentation/screens/vendor_payment_screen.dart';
 import 'package:meal_mark/features/survey/presentation/screens/survey_payment_screen.dart';
 import 'package:meal_mark/features/survey/presentation/screens/survey_screen.dart';
@@ -71,6 +72,13 @@ final appRoutes = [
           _openVendor(context, AppRoute.vendorPayment, vendor),
       onOpenBills: (vendor) =>
           _openVendor(context, AppRoute.vendorBills, vendor),
+      onOpenMenu: (vendor, menuId) => context.pushNamed(
+        AppRoute.vendorMenu.name,
+        queryParameters: {
+          AppRoute.idParameter: vendor.id,
+          AppRoute.menuParameter: ?menuId,
+        },
+      ),
     ),
   ),
   GoRoute(
@@ -95,6 +103,14 @@ final appRoutes = [
     path: AppRoute.vendorPayment.path,
     name: AppRoute.vendorPayment.name,
     builder: (_, state) => VendorPaymentScreen(vendorId: _vendorIdOf(state)),
+  ),
+  GoRoute(
+    path: AppRoute.vendorMenu.path,
+    name: AppRoute.vendorMenu.name,
+    builder: (_, state) => VendorMenuScreen(
+      vendorId: _vendorIdOf(state),
+      menuId: state.uri.queryParameters[AppRoute.menuParameter],
+    ),
   ),
   GoRoute(
     path: AppRoute.daysOff.path,

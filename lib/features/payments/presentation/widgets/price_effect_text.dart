@@ -1,10 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/features/payments/constants/menu_strings.dart';
-import 'package:meal_mark/features/payments/domain/ledger.dart';
-
-/// What saving a price would do. The effect is null if there are no meals yet.
-typedef PricePreview = ({PriceEffect? effect, bool replacesOther});
+import 'package:meal_mark/features/payments/domain/price_change.dart';
 
 /// Says what a new price replaces, and what it changes about meals that are
 /// marked already.

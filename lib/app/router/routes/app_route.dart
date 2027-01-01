@@ -8,6 +8,7 @@ enum AppRoute {
   vendor('/settings/provider'),
   vendorAccount('/settings/provider/account'),
   vendorPayment('/settings/provider/payment'),
+  vendorMenu('/settings/provider/menu'),
   vendorBills('/settings/provider/bills'),
   bill('/settings/provider/bills/:$dateParameter'),
   daysOff('/settings/days-off'),
@@ -27,6 +28,9 @@ enum AppRoute {
   /// The ID of a vendor, in the query. A page that edits vendors adds one
   /// without it.
   static const idParameter = 'id';
+
+  /// The ID of a menu of that vendor, in the query. Without it, one is added.
+  static const menuParameter = 'menu';
 
   final String path;
 }

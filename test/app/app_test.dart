@@ -18,7 +18,7 @@ import 'package:meal_mark/features/meals/presentation/screens/day_screen.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/calendar_day.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/survey/data/models/survey_draft_model.dart';
-import 'package:meal_mark/features/payments/presentation/widgets/menu_sheet.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/menu_form.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 
 import 'test_app.dart';
@@ -871,13 +871,21 @@ void main() {
       }
 
       await tester.tapText('Add a menu');
+      expect(find.byType(BottomSheet), findsNothing);
       await startToday();
-      await tester.tapText('Save');
-      expect(find.text('Enter the price of at least one day'), findsOneWidget);
       final day = DateTime.now().weekday - 1;
       final fields = find.descendant(
-        of: find.byType(MenuSheet),
+        of: find.byType(MenuForm),
         matching: find.byType(TextFormField),
+      );
+      // Saving stays in view at the end of the week, and shows what is missing.
+      await tester.ensureVisible(fields.last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save').hitTestable());
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Enter the price of at least one day').hitTestable(),
+        findsOneWidget,
       );
       await tester.ensureVisible(fields.at(day * 2));
       await tester.enterText(fields.at(day * 2), 'Rajma rice');
@@ -888,10 +896,34 @@ void main() {
         findsOneWidget,
       );
       await tester.tapText('Save');
-      expect(find.textContaining('1 day · From'), findsOneWidget);
+      final menu = find.textContaining('1 day · From');
+      expect(menu, findsOneWidget);
       await goHome(tester);
       expect(find.text('₹200 due · ₹100 on this bill'), findsOneWidget);
       expect(find.textContaining('Rajma rice'), findsOneWidget);
+
+      // The same page changes and removes it.
+      Future<void> edit() async {
+        await tester.ensureVisible(menu);
+        await tester.tap(menu);
+        await tester.pumpAndSettle();
+        expect(find.text('Edit menu'), findsOneWidget);
+        expect(find.text('Rajma rice'), findsOneWidget);
+      }
+
+      await tester.tapText('₹200 due · ₹100 on this bill');
+      await edit();
+      await tester.ensureVisible(fields.at(day * 2 + 1));
+      await tester.enterText(fields.at(day * 2 + 1), '90');
+      await tester.tapText('Save');
+      expect(menu, findsOneWidget);
+      await edit();
+      await tester.tapText('Remove');
+      expect(find.text('Remove this menu?'), findsOneWidget);
+      await tester.tapText('Remove');
+      expect(menu, findsNothing);
+      await goHome(tester);
+      expect(find.text('₹200 due · ₹80 on this bill'), findsOneWidget);
     });
 
     testWidgets('have bills that can match the total of the provider', (

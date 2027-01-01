@@ -11,13 +11,25 @@ import 'package:meal_mark/features/meals/presentation/providers/meals_providers.
 import 'package:meal_mark/features/meals/presentation/widgets/mark_detail_fields.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/plates_dropdown.dart';
 import 'package:meal_mark/features/payments/constants/menu_strings.dart';
+import 'package:meal_mark/features/payments/domain/entities/payment_terms.dart';
+import 'package:meal_mark/features/payments/domain/price_change.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/menu_day_fields.dart';
-import 'package:meal_mark/features/payments/presentation/widgets/menu_sheet.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/menu_form.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/price_sheet.dart';
 
 /// Something that has nothing to say leaves no gap where it would be.
 void main() {
   final today = DateTime.utc(2027);
+  final change = PriceChange(
+    PaymentTerms(
+      vendorId: 'sharma',
+      countFrom: today,
+      billFrom: today,
+      fixedFrom: today,
+    ),
+    prices: const [],
+    today: today,
+  );
 
   Future<void> pump(WidgetTester tester, Widget child) async {
     tester.view
@@ -42,11 +54,8 @@ void main() {
     await pump(
       tester,
       PriceSheet(
-        vendorId: 'sharma',
+        change: change,
         meals: const [],
-        today: today,
-        earliest: today,
-        previewOf: (_) => (effect: null, replacesOther: false),
         onSaved: (_) {},
         onRemoved: () {},
       ),
@@ -57,30 +66,30 @@ void main() {
     );
   });
 
-  testWidgets('above the buttons of a menu, unless a price is missing', (
+  testWidgets('above the days of a menu, unless a price is missing', (
     tester,
   ) async {
     await pump(
       tester,
-      MenuSheet(
-        vendorId: 'sharma',
-        menu: const [],
-        last: const [],
-        meals: const [],
-        today: today,
-        earliest: today,
-        previewOf: (_) => (effect: null, replacesOther: false),
-        onSaved: (_) {},
-        onRemoved: () {},
+      SizedBox(
+        height: 2400,
+        child: MenuForm(
+          change: change,
+          last: const [],
+          meals: const [],
+          onSaved: (_, {removed = const []}) {},
+        ),
       ),
     );
-    final lastDay = find.byType(MenuDayFields);
-    expect(gap(tester, lastDay, find.byType(EditActions)), AppSpacing.lg);
+    final dates = find.byType(SideBySide).first;
+    final monday = find.byType(MenuDayFields).first;
+    expect(gap(tester, dates, monday), AppSpacing.md);
 
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     final error = find.text(MenuStrings.dayRequired);
-    expect(gap(tester, lastDay, error), AppSpacing.md);
+    expect(gap(tester, dates, error), AppSpacing.md);
+    expect(gap(tester, error, monday), AppSpacing.md);
   });
 
   testWidgets('above the plates of a meal, without any provider', (
