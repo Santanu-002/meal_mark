@@ -9,6 +9,7 @@ class AppButtonContent extends StatelessWidget {
   const AppButtonContent({
     required this.label,
     required this.icon,
+    required this.isIconLast,
     required this.trailingIcon,
     required this.isLoading,
     super.key,
@@ -16,6 +17,7 @@ class AppButtonContent extends StatelessWidget {
 
   final String label;
   final Widget? icon;
+  final bool isIconLast;
   final Widget? trailingIcon;
   final bool isLoading;
 
@@ -31,13 +33,14 @@ class AppButtonContent extends StatelessWidget {
               : MainAxisSize.max,
           spacing: AppSpacing.sm,
           children: [
-            ?icon,
+            if (!isIconLast) ?icon,
             if (trailingIcon == null)
               Flexible(child: Text(label, textAlign: TextAlign.center))
             else ...[
               Expanded(child: Text(label)),
               ?trailingIcon,
             ],
+            if (isIconLast) ?icon,
           ],
         ),
       ),

@@ -53,6 +53,7 @@ class AppButton extends StatelessWidget {
     this.variant = AppButtonVariant.primary,
     this.shape = AppButtonShape.rounded,
     this.icon,
+    this.isIconLast = false,
     this.trailingIcon,
     this.isLoading = false,
     this.haptic = AppHaptic.tap,
@@ -64,6 +65,9 @@ class AppButton extends StatelessWidget {
   final AppButtonVariant variant;
   final AppButtonShape shape;
   final Widget? icon;
+
+  /// Puts [icon] after the label, such as an arrow to the next page.
+  final bool isIconLast;
 
   /// At the far end, such as the arrow of a menu. The label then starts at the
   /// other end, and the button fills its width, like a field.
@@ -80,6 +84,7 @@ class AppButton extends StatelessWidget {
     final child = AppButtonContent(
       label: label,
       icon: icon,
+      isIconLast: isIconLast,
       trailingIcon: trailingIcon,
       isLoading: isLoading,
     );

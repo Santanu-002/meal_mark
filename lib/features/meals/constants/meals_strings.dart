@@ -60,6 +60,9 @@ abstract final class MealsStrings {
 
   static const today = 'Today';
   static const backToToday = 'Back to today';
+  static const chooseDate = 'Choose a date';
+  static const previousDay = 'Previous day';
+  static const nextDay = 'Next day';
   static const previousMonth = 'Previous month';
   static const nextMonth = 'Next month';
   static const previousWeek = 'Previous week';
