@@ -65,29 +65,37 @@ void main() {
     );
 
     expect(find.text('30'), findsOneWidget);
-    final dots = find.descendant(
-      of: find.byType(CalendarGrid),
-      matching: find.bySubtype<Bone>(),
-    );
-    expect(dots, findsNWidgets(30));
+    expect(find.bySubtype<Bone>(), findsNWidgets(30));
   });
 
   testWidgets('says below the dates what the colors stand for', (tester) async {
     await pumpCalendar(
       tester,
-      startsOn: DateTime.utc(2026, 6, 8),
+      startsOn: DateTime.utc(2026, 6),
       marks: () => Stream.value(const []),
     );
     await tester.pumpAndSettle();
-    final name = find.text('No provider').hitTestable();
-    expect(
-      tester.getTopLeft(name).dy,
-      greaterThan(tester.getBottomLeft(find.text('30')).dy),
+    final name = find.text('No provider');
+    final place = tester.getTopLeft(name);
+    expect(place.dy, greaterThan(tester.getBottomLeft(find.text('30')).dy));
+
+    // It stays there while the dates slide.
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byType(CalendarGrid)),
     );
+    await finger.moveBy(const Offset(-40, 0));
+    await finger.moveBy(const Offset(-100, 0));
+    await tester.pump();
+    expect(find.byType(CalendarGrid), findsNWidgets(2));
+    expect(tester.getTopLeft(name), place);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(name), place);
 
     // Nothing shows before the first meal.
     await tester.tap(find.byTooltip('Previous month'));
     await tester.pumpAndSettle();
+    expect(find.text('May 2026'), findsOneWidget);
     expect(name, findsNothing);
   });
 

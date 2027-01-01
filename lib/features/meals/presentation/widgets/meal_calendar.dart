@@ -119,29 +119,28 @@ class _MealCalendarState extends ConsumerState<MealCalendar>
                     key: ValueKey(range),
                     range: range,
                     hidesOnlyMarks: true,
-                    builder: (plan) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: AppSpacing.md,
-                      children: [
-                        CalendarGrid(
-                          range: range,
-                          plan: plan,
-                          view: view,
-                          vendorId: widget.vendorId,
-                          onDayTap: widget.onDayTap,
-                        ),
-                        CalendarLegend(
-                          range: range,
-                          plan: plan,
-                          vendorId: widget.vendorId,
-                        ),
-                      ],
+                    builder: (plan) => CalendarGrid(
+                      range: range,
+                      plan: plan,
+                      view: view,
+                      vendorId: widget.vendorId,
+                      onDayTap: widget.onDayTap,
                     ),
                   );
                 },
               ),
             ),
           ],
+        ),
+        // Stays in place while the dates slide. Some months have no meals yet.
+        KeepHeight(
+          child: CalendarLegend(
+            range: range,
+            plan:
+                ref.watch(mealPlanProvider(range)).value ??
+                ref.watch(usualPlanProvider),
+            vendorId: widget.vendorId,
+          ),
         ),
       ],
     );

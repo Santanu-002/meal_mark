@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
-import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/meal_plan.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 
@@ -31,15 +30,7 @@ class MealPlanView extends ConsumerWidget {
       ..invalidate(holidayRulesProvider)
       ..invalidate(marksProvider),
     loading: hidesOnlyMarks
-        ? AppSkeleton.partial(
-            child: builder(
-              MealPlan(
-                meals: ref.watch(mealsProvider).value ?? const <Meal>[],
-                marks: const [],
-                today: ref.watch(todayProvider),
-              ),
-            ),
-          )
+        ? AppSkeleton.partial(child: builder(ref.watch(usualPlanProvider)))
         : const ListSkeleton(),
     builder: builder,
   );

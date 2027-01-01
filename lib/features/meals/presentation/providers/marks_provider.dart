@@ -32,6 +32,15 @@ final marksAroundProvider = Provider.autoDispose
       ].whenAllLoaded(() {}),
     );
 
+/// The meals on any date, to show while their marks load.
+final usualPlanProvider = Provider.autoDispose<MealPlan>(
+  (ref) => MealPlan(
+    meals: ref.watch(mealsProvider).value ?? const [],
+    marks: const [],
+    today: ref.watch(todayProvider),
+  ),
+);
+
 /// What to show on any date of a range within two months.
 final mealPlanProvider = Provider.autoDispose
     .family<AsyncValue<MealPlan>, DateRange>((ref, range) {
