@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
-import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/example_plan.dart';
@@ -55,11 +54,7 @@ class CalendarExample extends ConsumerWidget {
                 ),
               ),
             ),
-            CalendarLegend([
-              for (final date in range.dates)
-                for (final item in plan.on(date))
-                  if (item.isMarked) item,
-            ]),
+            CalendarLegend(range: range, plan: plan, vendorId: null),
           ],
         ),
       ),

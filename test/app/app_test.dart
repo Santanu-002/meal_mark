@@ -1275,7 +1275,8 @@ void main() {
     await app.addMeal(Guest.id, vendorId: 'sharma');
     await app.pump(tester, session: const Guest());
 
-    expect(find.text('Sharma'), findsOneWidget);
+    // For today's meal, and below the calendar.
+    expect(find.text('Sharma'), findsNWidgets(2));
     expect(find.byType(ChoiceChip), findsNothing);
   });
 

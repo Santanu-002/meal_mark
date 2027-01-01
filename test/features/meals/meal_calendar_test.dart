@@ -65,7 +65,30 @@ void main() {
     );
 
     expect(find.text('30'), findsOneWidget);
-    expect(find.bySubtype<Bone>(), findsNWidgets(30));
+    final dots = find.descendant(
+      of: find.byType(CalendarGrid),
+      matching: find.bySubtype<Bone>(),
+    );
+    expect(dots, findsNWidgets(30));
+  });
+
+  testWidgets('says below the dates what the colors stand for', (tester) async {
+    await pumpCalendar(
+      tester,
+      startsOn: DateTime.utc(2026, 6, 8),
+      marks: () => Stream.value(const []),
+    );
+    await tester.pumpAndSettle();
+    final name = find.text('No provider').hitTestable();
+    expect(
+      tester.getTopLeft(name).dy,
+      greaterThan(tester.getBottomLeft(find.text('30')).dy),
+    );
+
+    // Nothing shows before the first meal.
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    expect(name, findsNothing);
   });
 
   testWidgets('what is below stays in place on moving to other dates', (

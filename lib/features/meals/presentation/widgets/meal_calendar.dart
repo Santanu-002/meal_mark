@@ -9,6 +9,7 @@ import 'package:meal_mark/features/meals/domain/entities/meal_settings.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/calendar_grid.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/calendar_header.dart';
+import 'package:meal_mark/features/meals/presentation/widgets/calendar_legend.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/meal_plan_view.dart';
 import 'package:meal_mark/features/meals/presentation/widgets/weekday_letters.dart';
 
@@ -118,12 +119,23 @@ class _MealCalendarState extends ConsumerState<MealCalendar>
                     key: ValueKey(range),
                     range: range,
                     hidesOnlyMarks: true,
-                    builder: (plan) => CalendarGrid(
-                      range: range,
-                      plan: plan,
-                      view: view,
-                      vendorId: widget.vendorId,
-                      onDayTap: widget.onDayTap,
+                    builder: (plan) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.md,
+                      children: [
+                        CalendarGrid(
+                          range: range,
+                          plan: plan,
+                          view: view,
+                          vendorId: widget.vendorId,
+                          onDayTap: widget.onDayTap,
+                        ),
+                        CalendarLegend(
+                          range: range,
+                          plan: plan,
+                          vendorId: widget.vendorId,
+                        ),
+                      ],
                     ),
                   );
                 },
