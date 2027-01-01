@@ -86,9 +86,9 @@ class SyncRepositoryImpl implements SyncRepository {
       if (isRestored) {
         onStep?.call(AccountOpeningStep.saving);
         await _start(ownerId, rows);
+        onStep?.call(AccountOpeningStep.finishing);
       }
     }
-    onStep?.call(AccountOpeningStep.finishing);
     (await _meals.moveToEmptyAccount(ownerId)).orThrow;
     await _account.saveOpened(ownerId);
     return isRestored;

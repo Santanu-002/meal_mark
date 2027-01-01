@@ -138,6 +138,9 @@ Service → data source → repository → provider → screen. Each layer uses 
 - `shouldSync` alone decides whether to sync now, from what is saved at that moment. `nextJobAt` says when Android has
   to do it without the app (`BackgroundService`, `backgroundEntry`). If the app is still in memory, the job lets
   the app do it.
+- From the welcome page, someone new goes straight to the survey: the page stays, with its button spinning, until the
+  server has answered. Only an account with a backup sees the page that gets it back. If that fails, it offers to try
+  again, and never the survey.
 - `accountOpenerProvider` brings the meals back after signing in, before the survey can start. If both the phone
   and the account have meals, the user chooses, and everything on the other side is deleted, on the server too.
   `SyncRepository.turnOn` asks and does the same for someone who turns sync on later.

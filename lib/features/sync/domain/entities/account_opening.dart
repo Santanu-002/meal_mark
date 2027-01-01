@@ -23,6 +23,11 @@ class AccountOpeningProgress extends Equatable {
     AccountOpeningStep.finishing => 0.95,
   };
 
+  /// Whether an account that has come this far has meals to bring back. Until
+  /// then, it may be that of someone new.
+  static bool isRestoring(num? fraction) =>
+      (fraction ?? 0) > const AccountOpeningProgress().fraction;
+
   @override
   List<Object?> get props => [step, downloadProgress];
 }

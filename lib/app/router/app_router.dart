@@ -10,6 +10,7 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
+import 'package:meal_mark/features/sync/domain/entities/account_opening.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
 
 /// Moves between screens by itself when the user signs in, registers, finishes
@@ -37,6 +38,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         opened,
         hasGuestMeals,
         isAuthBusy: isAuthBusy,
+        isAccountUnknown: ref.read(_isAccountUnknownProvider),
         isSetupFinished: isSetupFinished,
       );
 
@@ -82,12 +84,25 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       (_, _) => router.refresh(),
     )
+    ..listen(_isAccountUnknownProvider, (_, _) => router.refresh())
     ..listen(
       hasGuestMealsProvider.select((has) => has.value ?? false),
       (_, _) => router.refresh(),
     )
     ..onDispose(router.dispose);
   return router;
+});
+
+/// Whether it is not clear yet if the account that signed in is a new one.
+final _isAccountUnknownProvider = Provider<bool>((ref) {
+  if (ref.watch(sessionProvider) is! SignedIn) return false;
+  // What was known before signing in does not count.
+  final opened = ref.watch(accountOpenerProvider).unwrapPrevious();
+  final profile = ref.watch(profileSyncProvider).unwrapPrevious();
+  final needsProfile = ref.watch(needsProfileProvider);
+  if (opened.hasError || needsProfile && profile.hasError) return false;
+  return (needsProfile || !opened.hasValue) &&
+      !AccountOpeningProgress.isRestoring(opened.progress);
 });
 
 final _surveyPaths = {
@@ -111,6 +126,7 @@ String? _redirect(
   AsyncValue<void> opened,
   bool hasGuestMeals, {
   bool isAuthBusy = false,
+  bool isAccountUnknown = false,
   bool isSetupFinished = false,
 }) {
   // Hold the current screen while signing in, signing out, or switching
@@ -123,6 +139,9 @@ String? _redirect(
     }
     return _unlessAt(location, AppRoute.welcome);
   }
+
+  // Someone new goes straight from there to the survey.
+  if (isAccountUnknown && location == AppRoute.welcome.path) return null;
 
   // Wait for what is on this device, which takes a moment to read.
   if (profile.isLoading) return null;

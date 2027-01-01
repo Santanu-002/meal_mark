@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 
+import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/error/app_exception.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
@@ -36,6 +37,32 @@ void main() {
     app = TestApp(server: server);
     app.stored.add(asha);
     app.syncReturns(right(asha));
+  }
+
+  /// Opens the welcome page, where the user can sign in.
+  Future<void> openWelcome(WidgetTester tester) async {
+    final session = BehaviorSubject<UserSession>.seeded(const SignedOut());
+    when(() => app.auth.signInWithGoogle()).thenAnswer((_) async {
+      session.add(const SignedIn('1'));
+      return right(unit);
+    });
+    await app.pump(tester, changes: session.stream);
+  }
+
+  /// Signs in there, while the server takes its time.
+  Future<void> signInSlowly(WidgetTester tester) async {
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  void expectWelcomeIsBusy(WidgetTester tester) {
+    final buttons = tester.widgetList<AppButton>(find.byType(AppButton));
+    expect(
+      [for (final button in buttons) (button.label, button.isLoading)],
+      [('Continue with Google', true), ('Skip for now', false)],
+    );
+    expect(buttons.last.onPressed, isNull);
   }
 
   final loading = find.byType(LinearProgressIndicator);
@@ -91,6 +118,29 @@ void main() {
       expect(find.text('Keep your meals in your account?'), findsNothing);
     });
 
+    testWidgets('sees that only once it is clear that there are some', (
+      tester,
+    ) async {
+      server.pageSize = 4;
+      var answer = Completer<void>();
+      server.before = (_) => answer.future;
+      await openWelcome(tester);
+      await signInSlowly(tester);
+      expectWelcomeIsBusy(tester);
+
+      final first = answer;
+      answer = Completer();
+      first.complete();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Getting your meals back…'), findsOneWidget);
+
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect(home, findsOneWidget);
+      expect(find.text('Dinner'), findsOneWidget);
+    });
+
     testWidgets('can try again without internet', (tester) async {
       server.before = (_) async => throw const NetworkException();
       await app.pump(tester, session: const SignedIn('1'));
@@ -104,13 +154,8 @@ void main() {
 
     testWidgets('can try again if signing in on the welcome page cannot get '
         'them', (tester) async {
-      final session = BehaviorSubject<UserSession>.seeded(const SignedOut());
-      when(() => app.auth.signInWithGoogle()).thenAnswer((_) async {
-        session.add(const SignedIn('1'));
-        return right(unit);
-      });
       server.before = (_) async => throw const NetworkException();
-      await app.pump(tester, changes: session.stream);
+      await openWelcome(tester);
 
       await tester.tapText('Continue with Google');
       expect(find.text(const NetworkFailure().message), findsOneWidget);
@@ -212,6 +257,28 @@ void main() {
 
   group('someone new', () {
     setUp(createApp);
+
+    testWidgets('goes straight from the welcome page to the survey', (
+      tester,
+    ) async {
+      app
+        ..stored.add(null)
+        ..syncReturns(right(newUser));
+      final answer = Completer<void>();
+      server.before = (_) => answer.future;
+      await openWelcome(tester);
+      await signInSlowly(tester);
+      expectWelcomeIsBusy(tester);
+
+      answer.complete();
+      for (var frame = 0; frame < 60; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(find.text('Setting up your account…'), findsNothing);
+        expect(find.text('Getting your meals back…'), findsNothing);
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('What should we call you?'), findsOneWidget);
+    });
 
     testWidgets('sets everything up, and it is synced', (tester) async {
       app

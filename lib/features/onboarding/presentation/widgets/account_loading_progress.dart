@@ -4,6 +4,7 @@ import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/sync/constants/sync_strings.dart';
+import 'package:meal_mark/features/sync/domain/entities/account_opening.dart';
 
 /// How far preparing the account on this phone has come.
 class AccountLoadingProgress extends StatelessWidget {
@@ -15,7 +16,9 @@ class AccountLoadingProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = value > 0.1 ? SyncStrings.restoring : SyncStrings.opening;
+    final title = AccountOpeningProgress.isRestoring(value)
+        ? SyncStrings.restoring
+        : SyncStrings.opening;
 
     return Center(
       child: Column(

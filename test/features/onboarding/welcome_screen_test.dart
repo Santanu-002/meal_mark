@@ -1,9 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import 'package:meal_mark/core/theme/app_theme.dart';
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
+import 'package:meal_mark/features/auth/domain/repositories/auth_repository.dart';
+import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers.dart';
 import 'package:meal_mark/features/onboarding/presentation/screens/welcome_screen.dart';
+
+class MockAuthRepository extends Mock implements AuthRepository {}
 
 void main() {
   const screens = {
@@ -23,8 +29,13 @@ void main() {
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
+      final auth = MockAuthRepository();
+      when(() => auth.session).thenReturn(const SignedOut());
+      when(auth.watchSession).thenAnswer((_) => const Stream.empty());
+
       await tester.pumpWidget(
         ProviderScope(
+          overrides: [authRepositoryProvider.overrideWithValue(auth)],
           child: MaterialApp(
             theme: AppTheme.light,
             home: const WelcomeScreen(),
