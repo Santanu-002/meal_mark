@@ -125,7 +125,6 @@ It works offline and as a guest. With a Google account, the data is also kept on
 - [ ] Battery settings on realme, which can delay background work
 
 **Before real users join**
-- [ ] Change the database password, because it was once posted in chat
 - [ ] Add **Delete account**, and a web page to ask for it, which Google Play requires
 - [ ] Privacy policy and Play Store data form: they must say that meals and payments are stored on our server
 - [ ] Think about the server's sleep: the first request after a quiet time took more than 25 seconds
