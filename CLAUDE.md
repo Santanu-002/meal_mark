@@ -184,7 +184,7 @@ Service → data source → repository → provider → screen. Each layer uses 
 
 - Build screens from `AppScaffold` and `AppButton`, bottom sheets from `AppSheet`, dialogs from `AppDialog`, and inputs from
   `AppTextField`, `AppDropdown`, `AppDateField`, `AppTimeField`, `AppSwitchField`, `AppMoneyField`,
-  `AppOptionGroup` and `OptionPicker`.
+  `AppOptionGroup` and `OptionPicker`. Parts of a sheet that take turns go in `AppTabs`.
   Style them, and any other Material widget, in `AppTheme` rather than where they are used.
 - Pages and sheets add their own padding, inside what scrolls, so that content never stops short of the
   app bar. What stays above the page goes in the scaffold's `header`. A list in an `AppScaffold` with `hasPadding: false` uses `AppScaffold.padding` itself. In an

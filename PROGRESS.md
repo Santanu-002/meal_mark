@@ -26,7 +26,10 @@ It works offline and as a guest. With a Google account, the data is also kept on
 
 **Meals**
 - Any meals, each with its own provider, time and plates, also different by weekday
-- Month and week calendar that you swipe through, filtered by provider
+- Month and week calendar that you swipe through, filtered by provider. Days off have a red date, and a legend
+  explains the colors
+- An icon and a color for each meal and provider. Without one, the app picks a meal's color
+- Home greets you by name, by the time of day
 - Mark a meal as eaten or skipped, change plates, price or provider, and give an optional reason
 - Every change is kept in that day's history
 
