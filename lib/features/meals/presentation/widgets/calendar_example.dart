@@ -31,32 +31,30 @@ class CalendarExample extends ConsumerWidget {
 
     return LabeledField(
       label: MealsStrings.example,
-      child: AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.md,
-          children: [
-            // Only to look at. A screen reader gets the legend.
-            IgnorePointer(
-              child: ExcludeSemantics(
-                child: Column(
-                  spacing: AppSpacing.xs,
-                  children: [
-                    const WeekdayLetters(),
-                    CalendarGrid(
-                      range: range,
-                      plan: plan,
-                      view: view,
-                      vendorId: null,
-                      onDayTap: (_) {},
-                    ),
-                  ],
-                ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: [
+          // Only to look at. A screen reader gets the legend.
+          IgnorePointer(
+            child: ExcludeSemantics(
+              child: Column(
+                spacing: AppSpacing.xs,
+                children: [
+                  const WeekdayLetters(),
+                  CalendarGrid(
+                    range: range,
+                    plan: plan,
+                    view: view,
+                    vendorId: null,
+                    onDayTap: (_) {},
+                  ),
+                ],
               ),
             ),
-            CalendarLegend(range: range, plan: plan, vendorId: null),
-          ],
-        ),
+          ),
+          CalendarLegend(range: range, plan: plan, vendorId: null),
+        ],
       ),
     );
   }
