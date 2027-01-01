@@ -10,6 +10,7 @@ import 'package:meal_mark/features/meals/presentation/screens/calendar_settings_
 import 'package:meal_mark/features/meals/presentation/screens/day_screen.dart';
 import 'package:meal_mark/features/meals/presentation/screens/days_off_screen.dart';
 import 'package:meal_mark/features/meals/presentation/screens/marking_settings_screen.dart';
+import 'package:meal_mark/features/meals/presentation/screens/meal_screen.dart';
 import 'package:meal_mark/features/meals/presentation/screens/meals_screen.dart';
 import 'package:meal_mark/features/meals/presentation/screens/vendor_screen.dart';
 import 'package:meal_mark/features/meals/presentation/screens/vendors_screen.dart';
@@ -20,6 +21,7 @@ import 'package:meal_mark/features/payments/presentation/screens/vendor_account_
 import 'package:meal_mark/features/payments/presentation/screens/vendor_bills_screen.dart';
 import 'package:meal_mark/features/payments/presentation/screens/vendor_menu_screen.dart';
 import 'package:meal_mark/features/payments/presentation/screens/vendor_payment_screen.dart';
+import 'package:meal_mark/features/survey/presentation/screens/survey_meal_screen.dart';
 import 'package:meal_mark/features/survey/presentation/screens/survey_payment_screen.dart';
 import 'package:meal_mark/features/survey/presentation/screens/survey_screen.dart';
 import 'package:meal_mark/features/survey/presentation/screens/survey_vendor_screen.dart';
@@ -44,7 +46,13 @@ final appRoutes = [
   GoRoute(
     path: AppRoute.meals.path,
     name: AppRoute.meals.name,
-    builder: (_, _) => const MealsScreen(),
+    builder: (context, _) =>
+        MealsScreen(onOpen: (meal) => _open(context, AppRoute.meal, meal?.id)),
+  ),
+  GoRoute(
+    path: AppRoute.meal.path,
+    name: AppRoute.meal.name,
+    builder: (_, state) => MealScreen(mealId: _idOf(state)),
   ),
   GoRoute(
     path: AppRoute.vendors.path,
@@ -60,13 +68,13 @@ final appRoutes = [
   GoRoute(
     path: AppRoute.vendor.path,
     name: AppRoute.vendor.name,
-    builder: (_, state) => VendorScreen(vendorId: _vendorIdOf(state)),
+    builder: (_, state) => VendorScreen(vendorId: _idOf(state)),
   ),
   GoRoute(
     path: AppRoute.vendorAccount.path,
     name: AppRoute.vendorAccount.name,
     builder: (context, state) => VendorAccountScreen(
-      vendorId: _vendorIdOf(state),
+      vendorId: _idOf(state),
       onEdit: (vendor) => _openVendor(context, AppRoute.vendor, vendor),
       onEditTerms: (vendor) =>
           _openVendor(context, AppRoute.vendorPayment, vendor),
@@ -85,7 +93,7 @@ final appRoutes = [
     path: AppRoute.vendorBills.path,
     name: AppRoute.vendorBills.name,
     builder: (context, state) => VendorBillsScreen(
-      vendorId: _vendorIdOf(state),
+      vendorId: _idOf(state),
       onOpen: (bill) => context.pushNamed(
         AppRoute.bill.name,
         pathParameters: {AppRoute.dateParameter: bill.dates.from.isoDate},
@@ -97,18 +105,18 @@ final appRoutes = [
     path: AppRoute.bill.path,
     name: AppRoute.bill.name,
     builder: (_, state) =>
-        BillScreen(vendorId: _vendorIdOf(state), date: _dateOf(state)),
+        BillScreen(vendorId: _idOf(state), date: _dateOf(state)),
   ),
   GoRoute(
     path: AppRoute.vendorPayment.path,
     name: AppRoute.vendorPayment.name,
-    builder: (_, state) => VendorPaymentScreen(vendorId: _vendorIdOf(state)),
+    builder: (_, state) => VendorPaymentScreen(vendorId: _idOf(state)),
   ),
   GoRoute(
     path: AppRoute.vendorMenu.path,
     name: AppRoute.vendorMenu.name,
     builder: (_, state) => VendorMenuScreen(
-      vendorId: _vendorIdOf(state),
+      vendorId: _idOf(state),
       menuId: state.uri.queryParameters[AppRoute.menuParameter],
     ),
   ),
@@ -146,6 +154,7 @@ final appRoutes = [
     path: AppRoute.survey.path,
     name: AppRoute.survey.name,
     builder: (context, _) => SurveyScreen(
+      onOpenMeal: (meal) => _open(context, AppRoute.surveyMeal, meal?.id),
       onOpenVendor: (vendor) =>
           _openVendor(context, AppRoute.surveyVendor, vendor),
       onOpenPayment: (vendor) =>
@@ -153,25 +162,30 @@ final appRoutes = [
     ),
   ),
   GoRoute(
+    path: AppRoute.surveyMeal.path,
+    name: AppRoute.surveyMeal.name,
+    builder: (_, state) => SurveyMealScreen(mealId: _idOf(state)),
+  ),
+  GoRoute(
     path: AppRoute.surveyVendor.path,
     name: AppRoute.surveyVendor.name,
-    builder: (_, state) => SurveyVendorScreen(vendorId: _vendorIdOf(state)),
+    builder: (_, state) => SurveyVendorScreen(vendorId: _idOf(state)),
   ),
   GoRoute(
     path: AppRoute.surveyPayment.path,
     name: AppRoute.surveyPayment.name,
-    builder: (_, state) => SurveyPaymentScreen(vendorId: _vendorIdOf(state)),
+    builder: (_, state) => SurveyPaymentScreen(vendorId: _idOf(state)),
   ),
 ];
 
-String? _vendorIdOf(GoRouterState state) =>
+String? _idOf(GoRouterState state) =>
     state.uri.queryParameters[AppRoute.idParameter];
 
 DateTime _dateOf(GoRouterState state) =>
     parseIsoDate(state.pathParameters[AppRoute.dateParameter]!);
 
 void _openVendor(BuildContext context, AppRoute route, Vendor? vendor) =>
-    context.pushNamed(
-      route.name,
-      queryParameters: {AppRoute.idParameter: ?vendor?.id},
-    );
+    _open(context, route, vendor?.id);
+
+void _open(BuildContext context, AppRoute route, String? id) =>
+    context.pushNamed(route.name, queryParameters: {AppRoute.idParameter: ?id});

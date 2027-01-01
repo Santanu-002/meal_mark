@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
+import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/survey/constants/survey_strings.dart';
@@ -21,10 +22,14 @@ import 'package:meal_mark/features/survey/presentation/widgets/vendors_step.dart
 /// Sets up the user's meals, one question at a time.
 class SurveyScreen extends ConsumerStatefulWidget {
   const SurveyScreen({
+    required this.onOpenMeal,
     required this.onOpenVendor,
     required this.onOpenPayment,
     super.key,
   });
+
+  /// Null adds one.
+  final ValueChanged<Meal?> onOpenMeal;
 
   /// Null adds one.
   final ValueChanged<Vendor?> onOpenVendor;
@@ -70,7 +75,9 @@ class _SurveyScreenState extends ConsumerState<SurveyScreen> {
                     child: NameStep(formKey: _nameForm),
                   ),
                   SurveyStep.marking => const MarkingStep(),
-                  SurveyStep.meals => const SidePadding(child: MealsStep()),
+                  SurveyStep.meals => SidePadding(
+                    child: MealsStep(onOpenMeal: widget.onOpenMeal),
+                  ),
                   SurveyStep.vendors => SidePadding(
                     child: VendorsStep(onOpenVendor: widget.onOpenVendor),
                   ),

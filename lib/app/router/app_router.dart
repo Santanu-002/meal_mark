@@ -107,6 +107,7 @@ final _isAccountUnknownProvider = Provider<bool>((ref) {
 
 final _surveyPaths = {
   AppRoute.survey.path,
+  AppRoute.surveyMeal.path,
   AppRoute.surveyVendor.path,
   AppRoute.surveyPayment.path,
 };

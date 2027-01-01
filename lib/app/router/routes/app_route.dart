@@ -4,6 +4,7 @@ enum AppRoute {
   day('/day/:$dateParameter'),
   settings('/settings'),
   meals('/settings/meals'),
+  meal('/settings/meal'),
   vendors('/settings/providers'),
   vendor('/settings/provider'),
   vendorAccount('/settings/provider/account'),
@@ -18,6 +19,7 @@ enum AppRoute {
   welcome('/welcome'),
   registration('/registration'),
   survey('/survey'),
+  surveyMeal('/survey/meal'),
   surveyVendor('/survey/provider'),
   surveyPayment('/survey/payment');
 
@@ -25,7 +27,7 @@ enum AppRoute {
 
   static const dateParameter = 'date';
 
-  /// The ID of a vendor, in the query. A page that edits vendors adds one
+  /// The ID of a meal or vendor, in the query. A page that edits them adds one
   /// without it.
   static const idParameter = 'id';
 
