@@ -6,10 +6,9 @@ import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
-import 'package:meal_mark/features/meals/presentation/widgets/vendor_tile.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
-import 'package:meal_mark/features/payments/presentation/widgets/balance_text.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/balance_tile.dart';
 
 /// Where the user stands with each vendor they pay.
 class BalanceList extends ConsumerWidget {
@@ -52,10 +51,10 @@ class BalanceList extends ConsumerWidget {
               spacing: AppSpacing.sm,
               children: [
                 for (final (vendor, account) in shown)
-                  VendorTile(
+                  BalanceTile(
                     vendor,
+                    account,
                     key: ValueKey(vendor.id),
-                    subtitle: BalanceText(account),
                     onTap: () => onOpen(vendor),
                   ),
               ],

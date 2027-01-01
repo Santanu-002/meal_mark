@@ -56,7 +56,7 @@ class AccountCard extends StatelessWidget {
             ),
           if (advance > 0)
             AmountRow(
-              label: PaymentsStrings.paidAhead,
+              label: PaymentsStrings.advanceLeft,
               amount: advance.asRupees,
               status: AppStatus.success,
             ),

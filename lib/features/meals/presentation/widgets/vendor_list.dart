@@ -40,7 +40,7 @@ class VendorList extends StatelessWidget {
         VendorTile(
           vendor,
           key: ValueKey(vendor.id),
-          subtitle: Text(_mealsOf(vendor)),
+          subtitle: _mealsOf(vendor),
           onTap: () => onOpen(vendor),
         ),
       AppButton(

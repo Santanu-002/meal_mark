@@ -705,7 +705,7 @@ void main() {
       await tester.tapText('No, and I have old dues');
       await tester.enterText(field('How much do you owe today?'), '200');
       await tester.tapText('Save');
-      await tester.tapText('₹200 due');
+      await tester.tapText('Due now');
       expect(find.text('Due now'), findsOneWidget);
     }
 
@@ -766,8 +766,9 @@ void main() {
       await tester.tapText('By hand');
       await tester.tapText('Finish');
 
-      expect(find.text('₹2,500 due'), findsOneWidget);
-      expect(find.text('₹500 paid ahead'), findsOneWidget);
+      tester
+        ..expectBalance('₹2,500', 'Due now')
+        ..expectBalance('₹500', 'Advance left');
     });
 
     testWidgets('mark the past that was paid for, without days off', (
@@ -821,7 +822,7 @@ void main() {
       await tester.tapText('Save');
       await tester.tapText('Finish');
 
-      expect(find.text('₹2,440 paid ahead'), findsOneWidget);
+      tester.expectBalance('₹2,440', 'Advance left');
       final marks = await app.database.select(app.database.mealMarks).get();
       expect(marks, hasLength(7));
     });
@@ -874,7 +875,7 @@ void main() {
 
     testWidgets('mark the days since a survey was left', (tester) async {
       await resumeSurvey(tester, isAutomatic: false);
-      expect(find.text('₹2,760 paid ahead'), findsOneWidget);
+      tester.expectBalance('₹2,760', 'Advance left');
     });
 
     testWidgets('also count a meal from earlier today', (tester) async {
@@ -903,19 +904,19 @@ void main() {
     testWidgets('follow what is eaten and paid', (tester) async {
       await addPaidLunch(tester);
       await goHome(tester);
-      expect(find.text('₹200 due'), findsOneWidget);
+      tester.expectBalance('₹200', 'Due now');
       await tester.tap(find.byTooltip('Eaten'));
       await tester.pumpAndSettle();
-      expect(find.text('₹200 due · ₹80 on this bill'), findsOneWidget);
+      tester.expectBalance('₹200', 'Due now · ₹80 later');
 
-      await tester.tapText('₹200 due · ₹80 on this bill');
+      await tester.tapText('Due now · ₹80 later');
       await tester.tapText('Add a payment');
       await tester.tapText('Save');
       expect(find.text('Enter an amount'), findsOneWidget);
       await tester.enterText(field('Amount'), '300');
       await tester.tapText('Save');
       expect(find.text('Nothing due'), findsOneWidget);
-      expect(find.text('Paid ahead'), findsOneWidget);
+      expect(find.text('Advance left'), findsOneWidget);
       expect(find.text('₹20'), findsOneWidget);
 
       await tester.tapText('Payment');
@@ -971,7 +972,7 @@ void main() {
       expect(find.textContaining('· Still charged'), findsOneWidget);
       await tester.tapAt(const Offset(20, 20));
       await tester.pumpAndSettle();
-      expect(find.text('₹200 due · ₹95.50 on this bill'), findsOneWidget);
+      tester.expectBalance('₹200', 'Due now · ₹95.50 later');
     });
 
     testWidgets('follow a weekly menu, and say what a late price changes', (
@@ -981,7 +982,7 @@ void main() {
       await goHome(tester);
       await tester.tap(find.byTooltip('Eaten'));
       await tester.pumpAndSettle();
-      await tester.tapText('₹200 due · ₹80 on this bill');
+      await tester.tapText('Due now · ₹80 later');
 
       Future<void> startToday() async {
         await tester.tap(find.byIcon(AppIcons.calendar).hitTestable().first);
@@ -1018,7 +1019,7 @@ void main() {
       final menu = find.textContaining('1 day · From');
       expect(menu, findsOneWidget);
       await goHome(tester);
-      expect(find.text('₹200 due · ₹100 on this bill'), findsOneWidget);
+      tester.expectBalance('₹200', 'Due now · ₹100 later');
       expect(find.textContaining('Rajma rice'), findsOneWidget);
 
       // The same page changes and removes it.
@@ -1030,7 +1031,7 @@ void main() {
         expect(find.text('Rajma rice'), findsOneWidget);
       }
 
-      await tester.tapText('₹200 due · ₹100 on this bill');
+      await tester.tapText('Due now · ₹100 later');
       await edit();
       await tester.ensureVisible(fields.at(day * 2 + 1));
       await tester.enterText(fields.at(day * 2 + 1), '90');
@@ -1042,7 +1043,7 @@ void main() {
       await tester.tapText('Remove');
       expect(menu, findsNothing);
       await goHome(tester);
-      expect(find.text('₹200 due · ₹80 on this bill'), findsOneWidget);
+      tester.expectBalance('₹200', 'Due now · ₹80 later');
     });
 
     testWidgets('have bills that can match the total of the provider', (
@@ -1052,7 +1053,7 @@ void main() {
       await goHome(tester);
       await tester.tap(find.byTooltip('Eaten'));
       await tester.pumpAndSettle();
-      await tester.tapText('₹200 due · ₹80 on this bill');
+      await tester.tapText('Due now · ₹80 later');
       await tester.tapText('Bills');
       await tester.tapText('1 meal · ₹280 due');
       expect(find.text('So far'), findsOneWidget);

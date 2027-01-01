@@ -33,7 +33,7 @@ abstract final class BillsStrings {
   static String balanceOf(int paise) => switch (paise) {
     0 => PaymentsStrings.nothingDue,
     > 0 => PaymentsStrings.dueOf(paise),
-    _ => PaymentsStrings.aheadOf(-paise),
+    _ => PaymentsStrings.advanceOf(-paise),
   };
 
   static String summaryOf(Bill bill) => [

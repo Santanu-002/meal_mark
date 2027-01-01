@@ -24,6 +24,7 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/profile/data/datasources/picture_picker_local_datasource.dart';
 import 'package:meal_mark/features/profile/domain/entities/picture_source.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/balance_tile.dart';
 import 'package:meal_mark/features/profile/domain/repositories/profile_repository.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_di_providers.dart';
@@ -227,6 +228,15 @@ extension TapText on WidgetTester {
     await tap(find.text(text).last);
     await pumpAndSettle();
   }
+
+  /// Checks the payment card that says [text] on home.
+  void expectBalance(String amount, String text) => expect(
+    find.descendant(
+      of: find.widgetWithText(BalanceTile, text),
+      matching: find.text(amount),
+    ),
+    findsOneWidget,
+  );
 
   /// Taps outside of it.
   Future<void> closeSheet() async {

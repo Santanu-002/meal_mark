@@ -44,7 +44,8 @@ abstract final class PaymentsStrings {
   static const nothingDue = 'Nothing due';
   static const due = 'Due now';
   static const thisBill = 'This bill so far';
-  static const paidAhead = 'Paid ahead';
+  static const advanceLeft = 'Advance left';
+  static const notDueYet = 'Not due yet';
   static const removedProvider = 'You removed this provider.';
   static const removedWithPayments =
       'You removed this provider. If their last bill is still open, you can add '
@@ -181,6 +182,6 @@ abstract final class PaymentsStrings {
   ].join(' · ');
 
   static String dueOf(int paise) => '${paise.asRupees} due';
-  static String aheadOf(int paise) => '${paise.asRupees} paid ahead';
-  static String onThisBill(int paise) => '${paise.asRupees} on this bill';
+  static String advanceOf(int paise) => '${paise.asRupees} advance';
+  static String laterOf(int paise) => '${paise.asRupees} later';
 }
