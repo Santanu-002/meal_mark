@@ -26,7 +26,6 @@ class _MarkingSettingsState extends ConsumerState<MarkingSettings> {
   @override
   Widget build(BuildContext context) {
     final meals = ref.watch(activeMealsProvider);
-    final differs = Marking.differs(meals);
     final hasSeveral = meals.length > 1;
     final editor = ref.read(mealEditorProvider.notifier);
 
@@ -49,15 +48,12 @@ class _MarkingSettingsState extends ConsumerState<MarkingSettings> {
               onChanged: editor.setMarkingOf,
             ),
           )
-        else ...[
-          if (differs)
-            const SidePadding(child: Text(MarkingStrings.differsHelp)),
+        else
           MarkingChoice(
             marking: Marking.usualOf(meals),
-            isUndecided: differs,
+            isUndecided: Marking.differs(meals),
             onChanged: editor.markAll,
           ),
-        ],
       ],
     );
   }

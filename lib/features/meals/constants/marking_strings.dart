@@ -30,9 +30,6 @@ abstract final class MarkingStrings {
 
   static const settings = 'Marking & notifications';
   static const differs = 'Different for each meal';
-  static const differsHelp =
-      'Not all meals are marked the same way. What you choose here changes all '
-      'of them.';
   static const noMeals = 'Add a meal first.';
 
   static const offTitle = 'Notifications are off on this phone';

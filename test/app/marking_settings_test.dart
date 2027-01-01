@@ -15,7 +15,6 @@ void main() {
   late TestApp app;
 
   const blocked = 'Notifications are off on this phone';
-  const differs = 'Not all meals are marked the same way.';
   const alike = 'Same for all meals';
 
   setUp(() => app = TestApp());
@@ -74,7 +73,6 @@ void main() {
       await addDinner(autoFrom: DateTime.now());
       await app.pump(tester, session: const Guest());
       await openSettings(tester, 'Marking & notifications');
-      expect(find.textContaining(differs), findsNothing);
       await tester.tapText('By hand');
 
       final meals = await savedMeals();
@@ -100,12 +98,10 @@ void main() {
       expect(find.text('Automatically'), findsNothing);
       await tester.tapText(alike);
       // Nothing changes before the user chooses.
-      expect(find.textContaining(differs), findsOneWidget);
       expect(find.text('Mark it'), findsNothing);
       expect((await savedMeals()).last.autoFrom, isNull);
 
       await tester.tapText('Automatically');
-      expect(find.textContaining(differs), findsNothing);
       await tester.tapText('30 minutes after its time');
       await tester.tapText('1 hour after its time');
       await tester.tap(switchOf('Notify me when it’s done'));
