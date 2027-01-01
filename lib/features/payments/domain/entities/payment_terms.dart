@@ -85,20 +85,18 @@ abstract class PaymentTerms with _$PaymentTerms {
   PaymentTerms withNextPlan(BillPlan plan, DateTime today) {
     if (plan == billPlan) return this;
 
-    final isWaiting = planStartsAfter(today) != null;
-    final isUndone = isWaiting && plan.isSameAs(pastPlans.last);
+    final until = billOf(today)?.to ?? today.plusDays(-1);
+    final before = pastPlans.lastOrNull;
+    final hasBeenUsed = before?.until?.isBefore(until) ?? true;
     return copyWith(
       cycle: plan.cycle,
       billFrom: plan.billFrom,
       cycleDays: plan.cycleDays,
-      pastPlans: isUndone
+      pastPlans: hasBeenUsed
+          ? [...pastPlans, billPlan.copyWith(until: until)]
+          : plan.isSameAs(before!)
           ? pastPlans.dropLast(1)
-          : isWaiting
-          ? pastPlans
-          : [
-              ...pastPlans,
-              billPlan.copyWith(until: billOf(today)?.to ?? today.plusDays(-1)),
-            ],
+          : pastPlans,
     );
   }
 

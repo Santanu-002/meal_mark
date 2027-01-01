@@ -137,7 +137,9 @@ abstract class PaymentSetup with _$PaymentSetup {
         fixedFrom: start,
       ),
     );
-    return terms.copyWith(fixedFrom: terms.billOf(start)?.from ?? start);
+    // Plates can have a price from the first meal on, paid ahead or not.
+    final first = isFixed ? start : terms.countFrom;
+    return terms.copyWith(fixedFrom: terms.billOf(first)?.from ?? first);
   }
 
   /// Changes [terms] to these answers. The running bill of a fixed amount stays

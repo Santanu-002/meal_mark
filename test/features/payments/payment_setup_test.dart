@@ -32,6 +32,13 @@ void main() {
     expect(paid.newTerms.paysInAdvance, isTrue);
   });
 
+  test('meals before those that are paid ahead can have a price', () {
+    final later = paid.copyWith(useFrom: DateTime.utc(2027, 2));
+    expect(later.newTerms.fixedFrom, DateTime.utc(2026, 12));
+    final fixed = later.copyWith(charging: Charging.fixed);
+    expect(fixed.newTerms.fixedFrom, DateTime.utc(2027, 2));
+  });
+
   test('paid earlier counts in full, from the date it applies', () {
     final december22 = DateTime.utc(2026, 12, 22);
     final earlier = paid.copyWith(paidOn: december22, useFrom: december22);

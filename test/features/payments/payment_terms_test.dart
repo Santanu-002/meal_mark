@@ -68,6 +68,15 @@ void main() {
       expect(weekly.withNextPlan(monthly.billPlan, january20), monthly);
     });
 
+    test('keeps the bills before one that did not last a day', () {
+      final february1 = DateTime.utc(2027, 2);
+      final none = monthly.withNextPlan(plan(BillCycle.none), january20);
+      final weekly = none.withNextPlan(plan(BillCycle.weekly), february1);
+      expect(weekly.pastPlans, none.pastPlans);
+      expect(billOn(weekly, 1, 31), '2027-01-01 2027-01-31');
+      expect(none.withNextPlan(monthly.billPlan, february1), monthly);
+    });
+
     test('leaves every day in one period, whatever came before', () {
       var changed = monthly;
       for (final (index, cycle) in [
