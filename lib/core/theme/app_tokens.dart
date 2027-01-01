@@ -62,9 +62,6 @@ abstract final class AppSizes {
   /// Below this, illustrations scroll instead of shrinking.
   static const double illustrationMinHeight = 200;
 
-  /// The user's picture and name, in the middle of a page.
-  static const double profileMaxWidth = 240;
-
   /// Keeps pages readable on tablets and in landscape.
   static const double contentMaxWidth = 480;
 }

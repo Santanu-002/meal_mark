@@ -23,7 +23,7 @@ class ProfileHeader extends ConsumerWidget {
     return Center(
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: AppSizes.profileMaxWidth),
+        constraints: BoxConstraints(maxWidth: context.width * 0.6),
         child: Column(
           children: [
             const EditableProfileAvatar(),
