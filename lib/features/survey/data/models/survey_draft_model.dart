@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'package:meal_mark/core/network/model/api_response.dart';
 import 'package:meal_mark/features/meals/data/models/holiday_rule_model.dart';
+import 'package:meal_mark/features/meals/data/models/marking_model.dart';
 import 'package:meal_mark/features/meals/data/models/meal_model.dart';
 import 'package:meal_mark/features/meals/data/models/vendor_model.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
@@ -26,6 +27,8 @@ abstract class SurveyDraftModel with _$SurveyDraftModel {
     @Default(true) bool isAutomatic,
     @Default(Meal.usualAutoDelay) int autoDelay,
     @Default(false) bool notifiesWhenMarked,
+    @Default(true) bool marksAlike,
+    @Default({}) Map<String, MarkingModel> markings,
     @Default([]) List<HolidayRuleModel> rules,
     bool? tracksPayments,
     @Default([]) List<PaymentSetupModel> payments,
@@ -43,6 +46,11 @@ abstract class SurveyDraftModel with _$SurveyDraftModel {
     isAutomatic: draft.isAutomatic,
     autoDelay: draft.autoDelay,
     notifiesWhenMarked: draft.notifiesWhenMarked,
+    marksAlike: draft.marksAlike,
+    markings: {
+      for (final MapEntry(key: mealId, :value) in draft.markings.entries)
+        mealId: MarkingModel.fromEntity(value),
+    },
     rules: draft.rules.map(HolidayRuleModel.fromEntity).toList(),
     tracksPayments: draft.tracksPayments,
     payments: draft.payments.map(PaymentSetupModel.fromEntity).toList(),
@@ -59,6 +67,11 @@ abstract class SurveyDraftModel with _$SurveyDraftModel {
     isAutomatic: isAutomatic,
     autoDelay: autoDelay,
     notifiesWhenMarked: notifiesWhenMarked,
+    marksAlike: marksAlike,
+    markings: {
+      for (final MapEntry(key: mealId, :value) in markings.entries)
+        mealId: value.toEntity(),
+    },
     rules: rules.map((rule) => rule.toEntity()).toList(),
     tracksPayments: tracksPayments ?? true,
     payments: payments.map((setup) => setup.toEntity()).toList(),

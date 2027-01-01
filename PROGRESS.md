@@ -31,7 +31,7 @@ It works offline and as a guest. With a Google account, the data is also kept on
 - Every change is kept in that day's history
 
 **Automatic marking and days off**
-- Meals are marked by themselves after their time, with a delay you choose
+- Meals are marked by themselves after their time, with a delay you choose for all of them or for each
 - The app never replaces a mark that already exists, and asks first after a gap of more than 7 days
 - Days off, alternate Saturdays, other times for one date, and "I'm away"
 

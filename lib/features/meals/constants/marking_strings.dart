@@ -1,3 +1,5 @@
+import 'package:meal_mark/features/meals/domain/entities/marking.dart';
+
 /// Text for how meals are marked.
 abstract final class MarkingStrings {
   static const automatic = 'Automatically';
@@ -64,6 +66,10 @@ abstract final class MarkingStrings {
   }
 
   static String mealsOf(int count) => count == 1 ? '1 meal' : '$count meals';
+
+  /// For a meal in a list.
+  static String summaryOf(Marking marking) =>
+      marking.isAutomatic ? delayOf(marking.autoDelay) : byHand;
 
   static String delayOf(int minutes) => switch (minutes) {
     0 => 'At its time',

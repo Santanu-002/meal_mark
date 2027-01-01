@@ -40,6 +40,12 @@ abstract class SurveyDraft with _$SurveyDraft {
     @Default(true) bool isAutomatic,
     @Default(Meal.usualAutoDelay) int autoDelay,
     @Default(false) bool notifiesWhenMarked,
+
+    /// Whether [marking] is for all meals, or only for those not in [markings].
+    @Default(true) bool marksAlike,
+
+    /// By meal ID.
+    @Default({}) Map<String, Marking> markings,
     @Default([]) List<Meal> meals,
     @Default([]) List<Vendor> vendors,
     @Default(true) bool tracksPayments,
@@ -58,7 +64,7 @@ abstract class SurveyDraft with _$SurveyDraft {
     SurveyStep.vendors,
     if (vendors.isNotEmpty) SurveyStep.payments,
     SurveyStep.marking,
-    if (isAutomatic || marksPast) SurveyStep.daysOff,
+    if (marksAutomatically || marksPast) SurveyStep.daysOff,
     if (asksSync) SurveyStep.sync,
   ];
 
@@ -68,12 +74,26 @@ abstract class SurveyDraft with _$SurveyDraft {
     notifies: notifiesWhenMarked,
   );
 
+  bool get asksMarksAlike => isAutomatic && meals.length > 1;
+
+  bool get marksSeparately => asksMarksAlike && !marksAlike;
+
+  Marking markingOf(Meal meal) =>
+      marksSeparately ? markings[meal.id] ?? marking : marking;
+
+  /// Whether any meal is marked automatically.
+  bool get marksAutomatically => marksSeparately
+      ? meals.any((meal) => markingOf(meal).isAutomatic)
+      : isAutomatic;
+
   bool get marksPast =>
       tracksPayments && payments.any((setup) => setup.paysForPast);
 
   /// Whether to offer notifications before going on, as they are off.
   bool get offersToNotify =>
-      step == SurveyStep.marking && isAutomatic && !notifiesWhenMarked;
+      step == SurveyStep.marking &&
+      marksAutomatically &&
+      !meals.map(markingOf).any((marking) => marking.tells);
 
   bool get isFirstStep => step == steps.first;
 

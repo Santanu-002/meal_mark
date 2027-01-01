@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/constants/app_icons.dart';
+import 'package:meal_mark/core/database/rows.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/core/extensions/date_extensions.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
@@ -421,6 +422,108 @@ void main() {
       expect(meal.autoDelay, 60);
       expect(meal.notifiesWhenMarked, isFalse);
       expect(app.phone.scheduled, isEmpty);
+    });
+  });
+
+  group('marking in the survey', () {
+    final alike = find.widgetWithText(AppSwitchField, 'Same for all meals');
+    Finder tileWith(String marking) =>
+        find.widgetWithText(AppCardTile, marking);
+    final usual = tileWith('30 minutes after its time');
+
+    Future<void> openStep(WidgetTester tester, List<String> meals) async {
+      await app.pump(tester, session: const Guest());
+      await tester.tapText('Continue');
+      for (final meal in meals) {
+        await tester.tapText(meal);
+      }
+      await tester.tapText('Continue');
+      await tester.tapText('Skip');
+    }
+
+    Future<Map<String, MealRow>> savedMeals() async => {
+      for (final meal in await app.database.select(app.database.meals).get())
+        meal.name: meal,
+    };
+
+    testWidgets('sets up each meal on its own', (tester) async {
+      await openStep(tester, ['Lunch', 'Dinner']);
+      expect(tester.widget<AppSwitchField>(alike).value, isTrue);
+      expect(usual, findsNothing);
+
+      await tester.tapText('Same for all meals');
+      expect(usual, findsNWidgets(2));
+      expect(find.text('Notify me when it’s done'), findsNothing);
+
+      await tester.tapText('Dinner');
+      await tester.tapText('By hand');
+      await tester.tapText('Save');
+      expect(usual, findsOneWidget);
+      await tester.tapText('Lunch');
+      await tester.tapText('30 minutes after its time');
+      await tester.tapText('1 hour after its time');
+      await tester.tapText('Save');
+      expect(tileWith('1 hour after its time'), findsOneWidget);
+      expect(tileWith('By hand'), findsOneWidget);
+
+      // No meal notifies, so that is offered, and days off still apply.
+      await tester.tapText('Continue');
+      await tester.tapText('Turn on');
+      expect(find.text('Add days off'), findsOneWidget);
+      await tester.tapText('Finish');
+      final {'Lunch': lunch, 'Dinner': dinner} = await savedMeals();
+      expect(lunch.autoFrom, isNotNull);
+      expect(lunch.autoDelay, 60);
+      expect(lunch.notifiesWhenMarked, isTrue);
+      expect(dinner.autoFrom, isNull);
+      expect(dinner.notifiesWhenMarked, isFalse);
+    });
+
+    testWidgets('needs no days off if each meal is by hand', (tester) async {
+      await openStep(tester, ['Lunch', 'Dinner']);
+      await tester.tapText('Same for all meals');
+      for (final meal in ['Lunch', 'Dinner']) {
+        await tester.tapText(meal);
+        await tester.tapText('By hand');
+        await tester.tapText('Save');
+      }
+
+      await tester.tapText('Finish');
+      expect((await savedMeals()).values.map((meal) => meal.autoFrom), [
+        null,
+        null,
+      ]);
+    });
+
+    testWidgets('goes back to the same for all', (tester) async {
+      await openStep(tester, ['Lunch', 'Dinner']);
+      await tester.tapText('Same for all meals');
+      await tester.tapText('Dinner');
+      await tester.tapText('By hand');
+      await tester.tapText('Save');
+      await tester.tapText('Same for all meals');
+      expect(usual, findsNothing);
+
+      await tester.tapText('Continue');
+      await tester.tapText('Not now');
+      await tester.tapText('Finish');
+      expect(
+        (await savedMeals()).values.map((meal) => meal.autoFrom),
+        everyElement(isNotNull),
+      );
+    });
+
+    testWidgets('asks nothing more for one meal, or by hand', (tester) async {
+      await openStep(tester, ['Lunch']);
+      expect(alike, findsNothing);
+      await tester.tapText('Back');
+      await tester.tapText('Back');
+      await tester.tapText('Dinner');
+      await tester.tapText('Continue');
+      await tester.tapText('Skip');
+      expect(alike, findsOneWidget);
+      await tester.tapText('By hand');
+      expect(alike, findsNothing);
     });
   });
 

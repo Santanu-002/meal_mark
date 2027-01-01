@@ -256,9 +256,9 @@ class MonthlyHoliday extends HolidayDates {
   
 
  final  int weekday;
-/// From 1 for the first to 5 for the fifth.
+/// From 1 for the first to [HolidayDates.maxWeeks] for the last.
  final  Set<int> _weeks;
-/// From 1 for the first to 5 for the fifth.
+/// From 1 for the first to [HolidayDates.maxWeeks] for the last.
  Set<int> get weeks {
   if (_weeks is EqualUnmodifiableSetView) return _weeks;
   // ignore: implicit_dynamic_type

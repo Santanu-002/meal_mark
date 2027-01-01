@@ -8,6 +8,9 @@ abstract final class SurveyStrings {
   static const markingTitle = 'How should meals be marked?';
   static const markingMessage = 'You can change this in the settings later.';
 
+  static const marksAlike = 'Same for all meals';
+  static const marksAlikeHelp = 'Turn off to set up each meal on its own.';
+
   static const mealsTitle = 'Which meals do you take?';
   static const mealsMessage = 'Tap to add. You can rename and reorder them.';
   static const mealsRequired = 'Add at least one meal to continue';

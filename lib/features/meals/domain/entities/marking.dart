@@ -21,6 +21,9 @@ abstract class Marking with _$Marking {
 
   const Marking._();
 
+  /// By hand, there is nothing to tell.
+  bool get tells => isAutomatic && notifies;
+
   /// What most [meals] do, and so what a new one starts with.
   factory Marking.usualOf(Iterable<Meal> meals) {
     final automatic = meals.count((meal) => meal.isAutomatic);

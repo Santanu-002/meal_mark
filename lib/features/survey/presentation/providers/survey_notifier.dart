@@ -72,6 +72,26 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
     setMeals(state.meals);
   }
 
+  void setMarksAlike({required bool marksAlike}) {
+    state = state.copyWith(marksAlike: marksAlike);
+    setMeals(state.meals);
+  }
+
+  void setMarkingOf(Meal meal, Marking marking) {
+    state = state.copyWith(markings: {...state.markings, meal.id: marking});
+    setMeals(state.meals);
+  }
+
+  /// Notifies the user of every meal that is marked automatically.
+  void turnOnNotifications() => state = state.copyWith(
+    notifiesWhenMarked: true,
+    markings: {
+      for (final MapEntry(key: mealId, value: marking)
+          in state.markings.entries)
+        mealId: marking.copyWith(notifies: true),
+    },
+  );
+
   void setSyncs({required bool syncs}) => state = state.copyWith(syncs: syncs);
 
   void setTracksPayments({required bool tracksPayments}) =>
@@ -100,11 +120,15 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
       setMeals(_upsert(state.meals, meal, (meal) => meal.id));
 
   /// Automatic marking needs times.
-  void setMeals(List<Meal> meals) => state = state.copyWith(
-    meals: state.isAutomatic
-        ? [for (final meal in meals) meal.withUsualTimes()]
-        : meals,
-  );
+  void setMeals(List<Meal> meals) {
+    final draft = state.copyWith(meals: meals);
+    state = draft.copyWith(
+      meals: [
+        for (final meal in meals)
+          draft.markingOf(meal).isAutomatic ? meal.withUsualTimes() : meal,
+      ],
+    );
+  }
 
   void removeMeal(String mealId) {
     _removeRules((rule) => rule.mealId == mealId);
@@ -153,8 +177,10 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
           if (setup.paysFor(today)) setup.vendorId,
     };
     final meals = [
-      for (final meal in state.meals)
-        (state.isAutomatic
+      for (final (meal, marking) in state.meals.map(
+        (meal) => (meal, state.markingOf(meal)),
+      ))
+        (marking.isAutomatic
                 ? meal.markedFrom(
                     paidVendorIds.contains(meal.dayOn(today).vendorId)
                         ? DateTime(now.year, now.month, now.day)
@@ -163,8 +189,8 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
                 : meal)
             .copyWith(
               startsOn: today,
-              autoDelay: state.autoDelay,
-              notifiesWhenMarked: state.isAutomatic && state.notifiesWhenMarked,
+              autoDelay: marking.autoDelay,
+              notifiesWhenMarked: marking.tells,
             ),
     ];
     final rules = state.steps.contains(SurveyStep.daysOff)

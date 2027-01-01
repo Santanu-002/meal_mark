@@ -92,7 +92,8 @@ Service → data source → repository → provider → screen. Each layer uses 
 - `findMarkNotices` says what to tell the user in the coming week, by the same `MealPlan`. `markNoticeProvider`
   gives it to the phone, which notifies on time even if the app is closed. `NotificationService` alone knows the package.
 - `Marking` is how meals are marked. The settings change it for all of them with `markAll`, and a new meal starts
-  with what most others do (`Marking.usualOf`).
+  with what most others do (`Marking.usualOf`). The survey asks once for all meals, or for each of them
+  (`SurveyDraft.markingOf`).
 - Before turning notifications on, call `requestNotifications`. It asks for permission, and offers the phone's
   settings after a refusal.
   Notifiers that change the plan use `changePlan` from `PlanChanger`, so that the old plan counts until then.

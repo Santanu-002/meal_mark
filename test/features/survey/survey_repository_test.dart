@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:meal_mark/core/services/preferences/app_preferences.dart';
+import 'package:meal_mark/features/meals/domain/entities/marking.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/survey/data/datasources/survey_local_datasource.dart';
@@ -84,6 +85,31 @@ void main() {
 
     expect(repository.getDraft('1')!.syncs, isTrue);
   });
+
+  test(
+    'keeps how each meal is marked, and marks an older draft alike',
+    () async {
+      final separate = draft.copyWith(
+        marksAlike: false,
+        markings: const {
+          'lunch': Marking(isAutomatic: true, autoDelay: 60, notifies: true),
+          'dinner': Marking(isAutomatic: false),
+        },
+      );
+      final json = SurveyDraftModel.fromEntity(separate).toJson();
+      final repository = await build({
+        'survey_draft_1': jsonEncode(json),
+        'survey_draft_2': jsonEncode(
+          json
+            ..remove('marks_alike')
+            ..remove('markings'),
+        ),
+      });
+
+      expect(repository.getDraft('1'), separate);
+      expect(repository.getDraft('2'), draft);
+    },
+  );
 
   test('starts again when a draft cannot be read', () async {
     final repository = await build({'survey_draft_1': '{"step": "gone"}'});
