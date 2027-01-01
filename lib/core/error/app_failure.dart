@@ -16,6 +16,7 @@ sealed class AppFailure extends Equatable {
     UpgradeRequiredException(:final message) => UpgradeRequiredFailure(message),
     NotFoundException(:final message) ||
     ServerException(:final message) => ServerFailure(message),
+    UnknownException(:final message) => UnknownFailure(message),
     _ => const UnknownFailure(),
   };
 
