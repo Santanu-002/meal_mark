@@ -121,6 +121,21 @@ void main() {
     expect(dotOf(tester), 0);
   });
 
+  testWidgets('says which banner each dot is for', (tester) async {
+    await openAsGuest(tester);
+    for (final (label, isSelected) in [
+      ('Message 1 of 2', true),
+      ('Message 2 of 2', false),
+    ]) {
+      final dot = find.bySemanticsLabel(label);
+      expect(
+        tester.getSemantics(dot),
+        isSemantics(isButton: true, isSelected: isSelected, hasTapAction: true),
+      );
+      expect(tester.getSize(dot).shortestSide, greaterThanOrEqualTo(24));
+    }
+  });
+
   testWidgets('goes where a dot says', (tester) async {
     await openAsGuest(tester);
     Future<void> tapDot(int index) async {

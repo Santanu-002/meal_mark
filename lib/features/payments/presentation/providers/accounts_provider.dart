@@ -100,7 +100,7 @@ void reloadAccounts(WidgetRef ref) => ref
   ..invalidate(holidayRulesProvider)
   ..invalidate(marksProvider);
 
-/// Whether to offer tracking payments, which the survey did not always ask.
+/// Whether to offer tracking payments to someone who has not said yet.
 final offersPaymentsProvider = Provider<bool>(
   (ref) =>
       !ref.watch(mealSettingsProvider).hasChosenPayments &&

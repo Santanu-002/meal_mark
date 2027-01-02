@@ -25,7 +25,7 @@ final syncRunsProvider = StreamProvider.autoDispose<List<SyncRun>>(
   },
 );
 
-/// Whether to ask someone who finished the survey before it asked about sync.
+/// Whether to ask someone with meals who has not said yet if they should sync.
 final offersSyncProvider = Provider<bool>(
   (ref) =>
       ref.watch(sessionProvider) is SignedIn &&

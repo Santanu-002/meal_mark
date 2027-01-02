@@ -28,7 +28,7 @@ lib/
     database/          drift AppDatabase: only its connection, tables/, converters/, migrations, and the triggers in sync/
     di/                providers for services
     error/             AppException, AppFailure, Result
-    extensions/        shortcuts for BuildContext, dates, times, money, forms and async values
+    extensions/        shortcuts for BuildContext, Ref, dates, times, money, lists, forms and async values
     network/           Dio client, interceptors, endpoints, response envelope
     services/          wrappers around device storage and other packages, and every query in database/
     theme/             colors, tokens, light and dark themes
@@ -70,10 +70,14 @@ Service → data source → repository → provider → screen. Each layer uses 
   (`suggestedNameProvider`). Guests have a profile too, only on the device.
 - **Signing in** only gives what is on the phone a backup, so that comes first. `guestProfileTriggerProvider` gives the
   account the guest's name and picture once the user has settled on it, never as soon as they sign in.
+- **Signing out** first moves the meals to the guest, and stops if that fails, so that nothing is ever lost with the
+  account. The app then goes on as a guest. If the server ends the session instead, `SyncRepository.openGuest` moves
+  those of the account that was used last. The welcome page is only for someone without meals.
+- **Signing in** needs the internet: `checkConnection` asks `ConnectionService` before Google's own screen opens.
 - **Pictures:** show the user with `ProfileAvatar`, which reads the picture from the database, and anyone else with
   `AppProfileAvatar`. It is a small JPEG without the details of the photo, such as where it was taken.
-- **Features** depend one way: any may use `auth`, `payments` and `sync` use `meals`, `home` and `survey` use all
-  of these, and `home`, `onboarding` and `survey` use `profile`. Never the reverse.
+- **Features** depend one way: any may use `auth`, `payments` and `sync` use `meals`, `onboarding` uses `meals` and
+  `sync`, `home` and `survey` use all of these, and all three use `profile`. Never the reverse.
 - **Domain** imports no Flutter, service or data code.
 - **Models** (`data/models/`) handle JSON and convert with `toEntity` and `fromEntity`. Entities have
   no JSON code.
@@ -231,6 +235,9 @@ Service → data source → repository → provider → screen. Each layer uses 
 - Show loaded data with `AsyncView`, and failed actions with `ref.showErrorsOf`. A sheet covers that snack bar,
   so wrap a button that runs its action in a sheet in `ErrorBelow`. Show other messages with
   `context.showSnackBar(message, type: ...)`.
+- A page that needs data before it knows its own title or buttons is an `AsyncPage`. If what it is about is gone, show
+  `NotFoundPage`, never an empty page. What is wrong with a part of a form is an `ErrorText`. Other content that
+  cannot show is an `ErrorMessage`, with one thing to do about it in `onAction`.
 - While data loads, `AsyncView` shimmers as a `ListSkeleton`. Pass `loading:` where the content has another
   shape, built from `AppSkeleton`. Use `AppSkeleton.partial` to show what is known, such as dates, and wrap only
   what is not in `Skeleton.replace` with a `Bone`. A shimmer never has colors of its own. One line of text that

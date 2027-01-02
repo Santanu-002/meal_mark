@@ -44,4 +44,22 @@ void main() {
     await tester.tapText('Go back');
     expect(find.byTooltip('Settings'), findsOneWidget);
   });
+
+  testWidgets('a bill that is gone says so, and leads back', (tester) async {
+    await app.addMeal(Guest.id);
+    await app.pump(tester, session: const Guest());
+    final context = tester.element(find.byType(AppScaffold).first);
+    unawaited(
+      GoRouter.of(context).pushNamed(
+        AppRoute.bill.name,
+        pathParameters: {AppRoute.dateParameter: '2026-12-01'},
+        queryParameters: {AppRoute.idParameter: 'gone'},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('This page is not there'), findsOneWidget);
+
+    await tester.tapText('Go back');
+    expect(find.byTooltip('Settings'), findsOneWidget);
+  });
 }
