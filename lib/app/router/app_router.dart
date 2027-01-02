@@ -11,7 +11,6 @@ import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/profile/domain/entities/profile.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
-import 'package:meal_mark/features/sync/domain/entities/account_opening.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
 
 /// Moves between screens by itself when the user signs in, registers, finishes
@@ -105,7 +104,8 @@ final _isAccountUnknownProvider = Provider<bool>((ref) {
   final needsProfile = ref.watch(needsProfileProvider);
   if (opened.hasError || needsProfile && profile.hasError) return false;
   return (needsProfile || !opened.hasValue) &&
-      !AccountOpeningProgress.isRestoring(opened.progress);
+      // Only an account with meals gets this far.
+      opened.progress == null;
 });
 
 final _surveyPaths = {

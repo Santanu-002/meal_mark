@@ -14,7 +14,6 @@ import 'package:meal_mark/features/sync/data/datasources/sync_account_local_data
 import 'package:meal_mark/features/sync/data/datasources/sync_remote_datasource.dart';
 import 'package:meal_mark/features/sync/data/datasources/sync_rows_local_datasource.dart';
 import 'package:meal_mark/features/sync/data/models/sync_row_models.dart';
-import 'package:meal_mark/features/sync/domain/entities/account_opening.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_frequency.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_run.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_status.dart';
@@ -66,20 +65,15 @@ class SyncRepositoryImpl implements SyncRepository {
     String ownerId, {
     required Future<void> cancelled,
     void Function(double progress)? onProgress,
-    void Function(AccountOpeningStep step)? onStep,
   }) => runCatching(() async {
     var isRestored = false;
-    onStep?.call(AccountOpeningStep.checking);
     if (_account.lastOpened != ownerId && (await _mealIdsOf(ownerId)).isEmpty) {
       final rows =
           await _pullAll(
             ownerId,
             0,
             cancelled: cancelled,
-            onProgress: (progress) {
-              onStep?.call(AccountOpeningStep.downloading);
-              onProgress?.call(progress);
-            },
+            onProgress: onProgress,
           ) ??
           const [];
       // A guest who has them signed out of this account. The next sync adds
@@ -87,13 +81,11 @@ class SyncRepositoryImpl implements SyncRepository {
       final isHere = await _meals.hasAny({for (final row in rows) row.key});
       isRestored = _rows.mealIdsIn(rows).isNotEmpty && !isHere.orThrow;
       if (isRestored) {
-        onStep?.call(AccountOpeningStep.saving);
         await _account.transaction(() async {
           // From before the meals of this account left the phone.
           await _rows.forgetAll(ownerId);
           await _start(ownerId, rows);
         });
-        onStep?.call(AccountOpeningStep.finishing);
       }
     }
     (await _meals.moveToEmptyAccount(ownerId)).orThrow;

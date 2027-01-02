@@ -5,21 +5,20 @@ import 'package:meal_mark/core/constants/app_icons.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/sync/constants/sync_strings.dart';
-import 'package:meal_mark/features/sync/domain/entities/account_opening.dart';
 
 /// How far preparing the account on this phone has come.
 class AccountLoadingProgress extends StatelessWidget {
-  const AccountLoadingProgress(this.value, {super.key});
+  const AccountLoadingProgress(this.restored, {super.key});
 
-  /// Overall progress from 0 to 1 across checking, downloading, saving and
-  /// finishing.
-  final double value;
+  /// How much of the account's meals is here, from 0 to 1. Null as long as the
+  /// account may be new, without any.
+  final num? restored;
 
   @override
   Widget build(BuildContext context) {
-    final title = AccountOpeningProgress.isRestoring(value)
-        ? SyncStrings.restoring
-        : SyncStrings.opening;
+    final title = restored == null
+        ? SyncStrings.opening
+        : SyncStrings.restoring;
 
     return Center(
       child: Column(
@@ -32,7 +31,11 @@ class AccountLoadingProgress extends StatelessWidget {
             style: context.textTheme.titleLarge,
             textAlign: TextAlign.center,
           ),
-          LinearProgressIndicator(value: value, semanticsLabel: title),
+          LinearProgressIndicator(
+            // Shows that it has started.
+            value: 0.1 + 0.9 * (restored ?? 0),
+            semanticsLabel: title,
+          ),
           Text(
             SyncStrings.openingHelp,
             style: TextStyle(color: context.colorScheme.onSurfaceVariant),

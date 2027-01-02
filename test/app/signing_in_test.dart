@@ -106,7 +106,7 @@ void main() {
       expect(find.text('Getting your meals back…'), findsOneWidget);
       expect(
         tester.widget<LinearProgressIndicator>(loading).value,
-        closeTo(0.425, 0.001),
+        closeTo(0.55, 0.001),
       );
 
       answer.complete();

@@ -9,7 +9,6 @@ import 'package:meal_mark/features/meals/presentation/providers/meals_providers.
 import 'package:meal_mark/features/onboarding/presentation/widgets/account_loading_progress.dart';
 import 'package:meal_mark/features/onboarding/presentation/widgets/guest_meals_choice_view.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_providers.dart';
-import 'package:meal_mark/features/sync/domain/entities/account_opening.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_providers.dart';
 
 /// Waits for the profile and meals of someone who has just signed in, and
@@ -46,9 +45,7 @@ class _AccountLoadingViewState extends ConsumerState<AccountLoadingView> {
       return const GuestMealsChoiceView();
     }
 
-    final fraction =
-        meals.progress?.toDouble() ?? const AccountOpeningProgress().fraction;
-    final progress = AccountLoadingProgress(fraction);
+    final progress = AccountLoadingProgress(meals.progress);
     final value = needsProfile && profile.hasError ? profile : meals;
 
     return AppScaffold(

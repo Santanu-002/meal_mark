@@ -6,12 +6,11 @@ import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
-import 'package:meal_mark/features/sync/domain/entities/account_opening.dart';
 import 'package:meal_mark/features/sync/presentation/providers/sync_di_providers.dart';
 
 /// Gets an account ready on this device after signing in: its meals come back
 /// from the server, or a guest's move to it. Until then, someone without meals
-/// must not start the survey.
+/// must not start the survey. Has progress once there are meals to bring back.
 final accountOpenerProvider = AsyncNotifierProvider<AccountOpener, void>(
   AccountOpener.new,
 );
@@ -29,29 +28,15 @@ class AccountOpener extends AsyncNotifier<void> {
 
     final cancelled = Completer<void>();
     ref.onDispose(cancelled.complete);
-    // Track progress inside this notifier's AsyncLoading.progress so nothing
-    // mutates another provider while building.
-    var isBuilding = true;
-    void report(AccountOpeningProgress progress) {
-      if (isBuilding || !ref.mounted) return;
-      state = AsyncLoading(progress: progress.fraction);
-    }
-
-    final work = ref
+    final result = await ref
         .watch(syncRepositoryProvider)
         .openAccount(
           session.userId,
           cancelled: cancelled.future,
-          onStep: (step) => report(AccountOpeningProgress(step: step)),
-          onProgress: (progress) => report(
-            AccountOpeningProgress(
-              step: AccountOpeningStep.downloading,
-              downloadProgress: progress,
-            ),
-          ),
+          onProgress: (progress) {
+            if (ref.mounted) state = AsyncLoading(progress: progress);
+          },
         );
-    isBuilding = false;
-    final result = await work;
     if (!ref.mounted) return;
     final isRestored = result.orThrow;
 

@@ -2,7 +2,6 @@ import 'package:fpdart/fpdart.dart';
 
 import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/features/meals/domain/entities/meals_to_keep.dart';
-import 'package:meal_mark/features/sync/domain/entities/account_opening.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_frequency.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_run.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_status.dart';
@@ -23,15 +22,14 @@ abstract interface class SyncRepository {
   });
 
   /// Brings back the account's meals on a device that has none, and turns sync
-  /// on for them. Returns whether there were any, and tells how far it is, from
-  /// 0 to 1. A guest's meals move to an account that has none anywhere, or that
+  /// on for them. Returns whether there were any, and tells how much of them is
+  /// here, from 0 to 1. A guest's meals move to an account that has none anywhere, or that
   /// they came from. Nothing is asked of the server for the account that was
   /// used here last.
   Future<Result<bool>> openAccount(
     String ownerId, {
     required Future<void> cancelled,
     void Function(double progress)? onProgress,
-    void Function(AccountOpeningStep step)? onStep,
   });
 
   /// Lets a guest without meals go on with those of the account that was used
