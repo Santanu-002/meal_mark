@@ -7,6 +7,8 @@ targets:
           field_rename: snake
       drift_dev:
         options:
+          # Queries are written with `select`, `update` and `delete`.
+          generate_manager: false
           # For `dart run drift_dev make-migrations`.
           databases:
             app_database: lib/core/database/app_database.dart
