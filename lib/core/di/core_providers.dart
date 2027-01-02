@@ -8,17 +8,19 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:workmanager/workmanager.dart';
 
+import 'package:meal_mark/core/config/env.dart';
 import 'package:meal_mark/core/database/app_database.dart';
 import 'package:meal_mark/core/services/background/background_service.dart';
+import 'package:meal_mark/core/services/connection/connection_service.dart';
 import 'package:meal_mark/core/services/notifications/notification_service.dart';
 import 'package:meal_mark/core/services/preferences/app_preferences.dart';
 
 // Services. Only data sources may use them.
 
-/// Overridden at startup with the result of `AppBootstrap`.
+/// Overridden at startup by `createAppContainer`.
 final sharedPreferencesProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError(
-    'sharedPreferencesProvider must be overridden in ProviderScope.',
+    'sharedPreferencesProvider must be overridden in the container.',
   ),
 );
 
@@ -51,6 +53,10 @@ final backgroundServiceProvider = Provider<BackgroundService>(
 /// Set up at startup by `AppBootstrap`.
 final notificationServiceProvider = Provider<NotificationService>(
   (ref) => NotificationService(FlutterLocalNotificationsPlugin()),
+);
+
+final connectionServiceProvider = Provider<ConnectionService>(
+  (ref) => ConnectionService(Uri.parse(Env.supabaseUrl).host),
 );
 
 final supabaseAuthProvider = Provider<GoTrueClient>(

@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/features/auth/constants/auth_strings.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
+import 'package:meal_mark/features/auth/presentation/widgets/sign_out_button.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
 import 'package:meal_mark/features/onboarding/presentation/widgets/account_loading_progress.dart';
 import 'package:meal_mark/features/onboarding/presentation/widgets/guest_meals_choice_view.dart';
@@ -47,10 +49,15 @@ class _AccountLoadingViewState extends ConsumerState<AccountLoadingView> {
     final fraction =
         meals.progress?.toDouble() ?? const AccountOpeningProgress().fraction;
     final progress = AccountLoadingProgress(fraction);
+    final value = needsProfile && profile.hasError ? profile : meals;
 
     return AppScaffold(
+      // What is on the phone is of use without the account too.
+      footer: value.hasError && !value.isLoading
+          ? const SignOutButton(label: AuthStrings.continueWithoutAccount)
+          : null,
       body: AsyncView(
-        value: needsProfile && profile.hasError ? profile : meals,
+        value: value,
         onRetry: () {
           if (profile.hasError) ref.invalidate(profileSyncProvider);
           if (meals.hasError) ref.invalidate(accountOpenerProvider);

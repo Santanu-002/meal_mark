@@ -20,20 +20,22 @@ class AuthRepositoryImpl implements AuthRepository {
       _remote.watchSession().map((session) => session ?? _withoutAccount);
 
   @override
-  Future<Result<Unit>> signInWithGoogle() => runCatching(() async {
+  Future<Result<Unit>> checkConnection() =>
+      runCatchingUnit(_remote.checkConnection);
+
+  @override
+  Future<Result<Unit>> signInWithGoogle() => runCatchingUnit(() async {
     await _remote.signInWithGoogle();
-    // Once they sign out, they are not a guest again.
-    if (_remote.session != null) await setGuest(isGuest: false);
-    return unit;
+    // If the server ever ends the session, they go on as a guest.
+    if (_remote.session != null) await setGuest(isGuest: true);
   });
 
   @override
-  Future<Result<Unit>> signOut() => runCatching(() async {
+  Future<Result<Unit>> signOut() => runCatchingUnit(() async {
     // Mark as guest BEFORE signing out so Supabase's auth event never emits
     // SignedOut and flashes the Welcome screen.
     await setGuest(isGuest: true);
     await _remote.signOut();
-    return unit;
   });
 
   @override

@@ -93,10 +93,15 @@ class SettingsScreen extends ConsumerWidget {
                 // Sends what is waiting, then keeps this device's data as guest
                 // data while unbinding the remote account.
                 beforeSignOut: () async {
-                  await ref.read(syncWorkerProvider.notifier).sendWaiting();
-                  await ref.read(guestMealsProvider.notifier).moveToGuest();
-                  await ref.read(profileSyncProvider.notifier).copyToGuest();
-                  await ref.read(pictureSyncProvider.notifier).copyToGuest();
+                  // Read first, as the user may leave this page meanwhile.
+                  final sync = ref.read(syncWorkerProvider.notifier);
+                  final profile = ref.read(profileSyncProvider.notifier);
+                  final picture = ref.read(pictureSyncProvider.notifier);
+                  final meals = ref.read(guestMealsProvider.notifier);
+                  await sync.sendWaiting();
+                  await profile.copyToGuest();
+                  await picture.copyToGuest();
+                  await meals.moveToGuest();
                 },
               ),
             ],

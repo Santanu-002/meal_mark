@@ -11,5 +11,13 @@ abstract final class AuthStrings {
   static const signInSheetMessage =
       'Sign in with Google to keep your meals and payments safe in your account.';
 
+  static const continueWithoutAccount = 'Continue without an account';
+
   static const googleSignInFailed = 'Google sign-in failed. Please try again.';
+  static const noGoogleAccount =
+      'Google found no account to sign in with. Add one in the settings of this '
+      'phone, then try again.';
+  static const googleRefusedApp =
+      'Google could not confirm this app. Try again, or install its latest '
+      'version.';
 }

@@ -6,6 +6,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:meal_mark/core/error/app_exception.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
 import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/meals/domain/entities/meals_to_keep.dart';
 import 'package:meal_mark/features/meals/domain/repositories/guest_meals_repository.dart';
 import 'package:meal_mark/features/meals/domain/repositories/mark_repository.dart';
@@ -69,8 +70,7 @@ class SyncRepositoryImpl implements SyncRepository {
   }) => runCatching(() async {
     var isRestored = false;
     onStep?.call(AccountOpeningStep.checking);
-    if (!_account.isLastOpened(ownerId) &&
-        (await _mealIdsOf(ownerId)).isEmpty) {
+    if (_account.lastOpened != ownerId && (await _mealIdsOf(ownerId)).isEmpty) {
       final rows =
           await _pullAll(
             ownerId,
@@ -99,6 +99,18 @@ class SyncRepositoryImpl implements SyncRepository {
     (await _meals.moveToEmptyAccount(ownerId)).orThrow;
     await _account.saveOpened(ownerId);
     return isRestored;
+  });
+
+  @override
+  Future<Result<bool>> openGuest() => runCatching(() async {
+    final ownerId = _account.lastOpened;
+    if (ownerId == null ||
+        (await _mealIdsOf(ownerId)).isEmpty ||
+        (await _mealIdsOf(Guest.id)).isNotEmpty) {
+      return false;
+    }
+    (await _meals.moveToGuest(ownerId)).orThrow;
+    return true;
   });
 
   @override

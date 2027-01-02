@@ -29,6 +29,23 @@ void main() {
     expect(repository.session, const SignedIn('1'));
   });
 
+  test('goes on as a guest if the server ends the session', () async {
+    SharedPreferences.setMockInitialValues({});
+    final remote = MockRemote();
+    final repository = AuthRepositoryImpl(
+      remote,
+      AuthLocalDataSource(
+        AppPreferences(await SharedPreferences.getInstance()),
+      ),
+    );
+    when(remote.signInWithGoogle).thenAnswer((_) async {});
+    when(() => remote.session).thenReturn(const SignedIn('1'));
+    await repository.signInWithGoogle();
+
+    when(() => remote.session).thenReturn(null);
+    expect(repository.session, const Guest());
+  });
+
   test('a guest who signs in continues as a guest after signing out', () async {
     SharedPreferences.setMockInitialValues({'is_guest': true});
     final remote = MockRemote();

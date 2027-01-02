@@ -6,7 +6,6 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
-import 'package:meal_mark/features/survey/constants/survey_strings.dart';
 import 'package:meal_mark/features/survey/domain/entities/survey_draft.dart';
 import 'package:meal_mark/features/survey/presentation/providers/survey_providers.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/days_off_step.dart';
@@ -14,6 +13,7 @@ import 'package:meal_mark/features/survey/presentation/widgets/marking_step.dart
 import 'package:meal_mark/features/survey/presentation/widgets/meals_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/name_step.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/payments_step.dart';
+import 'package:meal_mark/features/survey/presentation/widgets/survey_back_button.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/survey_next_button.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/survey_progress.dart';
 import 'package:meal_mark/features/survey/presentation/widgets/sync_step.dart';
@@ -48,8 +48,6 @@ class _SurveyScreenState extends ConsumerState<SurveyScreen> {
   Widget build(BuildContext context) {
     ref.showErrorsOf(mealEditorProvider);
     final step = ref.watch(surveyProvider.select((draft) => draft.step));
-    final survey = ref.read(surveyProvider.notifier);
-    void goBack() => survey.move(-1);
     final isFirst = ref.watch(
       surveyProvider.select((draft) => draft.isFirstStep),
     );
@@ -57,7 +55,7 @@ class _SurveyScreenState extends ConsumerState<SurveyScreen> {
     return PopScope(
       canPop: isFirst,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) goBack();
+        if (!didPop) ref.read(surveyProvider.notifier).move(-1);
       },
       child: AppScaffold(
         hasSidePadding: false,
@@ -91,13 +89,7 @@ class _SurveyScreenState extends ConsumerState<SurveyScreen> {
             ),
             SidePadding(
               child: AppButtonRow(
-                secondary: isFirst
-                    ? null
-                    : AppButton(
-                        label: SurveyStrings.back,
-                        variant: AppButtonVariant.tonal,
-                        onPressed: goBack,
-                      ),
+                secondary: const SurveyBackButton(),
                 primary: SurveyNextButton(nameForm: _nameForm),
               ),
             ),

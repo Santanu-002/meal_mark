@@ -10,6 +10,7 @@ final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>(
   (ref) => AuthRemoteDataSource(
     ref.watch(supabaseAuthProvider),
     ref.watch(googleSignInProvider),
+    ref.watch(connectionServiceProvider),
   ),
 );
 

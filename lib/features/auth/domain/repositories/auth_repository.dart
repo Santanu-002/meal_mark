@@ -9,6 +9,9 @@ abstract interface class AuthRepository {
   /// Emits the session whenever the user signs in or out.
   Stream<UserSession> watchSession();
 
+  /// Fails without internet.
+  Future<Result<Unit>> checkConnection();
+
   /// Succeeds without signing in if the user closes the account picker.
   Future<Result<Unit>> signInWithGoogle();
 

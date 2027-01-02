@@ -1,12 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fpdart/fpdart.dart';
 
 import 'package:meal_mark/core/common/mixins/action_runner.dart';
 import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/domain/repositories/auth_repository.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_di_providers.dart';
+import 'package:meal_mark/features/auth/presentation/providers/session_notifier.dart';
 
 /// Which control started a sign-in or sign-out, so only that one spins and
 /// reports its error.
@@ -15,6 +16,7 @@ enum AuthSource {
   accountTile,
   signInSheet,
   signOutButton,
+  survey,
   syncBanner,
 }
 
@@ -50,33 +52,43 @@ class AuthNotifier extends AsyncNotifier<void> with ActionRunner {
   @override
   FutureOr<void> build() {}
 
-  Future<void> signIn({AuthSource? from}) =>
-      _runFrom(from, _repository.signInWithGoogle);
+  Future<void> signIn({AuthSource? from}) => _runFrom(
+    from,
+    () async => (await _repository.signInWithGoogle()).orThrow,
+  );
 
+  /// Stays signed in if [before] fails.
   Future<void> signOut({Future<void> Function()? before, AuthSource? from}) =>
       _runFrom(from, () async {
         await before?.call();
-        return _repository.signOut();
+        (await _repository.signOut()).orThrow;
       });
 
   /// Signs out of the current account and immediately opens Google's account
   /// picker so the user can choose another one without leaving the screen.
   Future<void> switchAccount({AuthSource? from}) => _runFrom(from, () async {
-    final signOutResult = await _repository.signOut();
-    if (signOutResult.isLeft()) return signOutResult;
-    return _repository.signInWithGoogle();
+    // Signing out works without internet too, but not what follows.
+    (await _repository.checkConnection()).orThrow;
+    (await _repository.signOut()).orThrow;
+    (await _repository.signInWithGoogle()).orThrow;
   });
 
-  Future<void> _runFrom(
-    AuthSource? from,
-    Future<Result<Unit>> Function() action,
-  ) {
+  /// Returns to the welcome page, such as to choose another account after all.
+  Future<void> startOver({AuthSource? from}) => _runFrom(from, () async {
+    if (ref.read(sessionProvider) is SignedIn) {
+      (await _repository.signOut()).orThrow;
+    }
+    await ref.read(sessionProvider.notifier).leaveGuest();
+  });
+
+  /// Shows anything that [action] throws as an error.
+  Future<void> _runFrom(AuthSource? from, Future<void> Function() action) {
     if (state.isLoading) return Future.value();
     // Clear the previous source before clearing any old error, so the new
     // control never flashes an error from the previous one.
     ref.read(_authSourceProvider.notifier).set(null);
     state = const AsyncData(null);
     ref.read(_authSourceProvider.notifier).set(from);
-    return run(action);
+    return run(() => runCatchingUnit(action));
   }
 }

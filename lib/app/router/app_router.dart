@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:meal_mark/app/router/routes/app_route.dart';
 import 'package:meal_mark/app/router/routes/app_routes.dart';
+import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/core/di/core_providers.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
@@ -20,6 +21,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: AppRoute.home.path,
     routes: appRoutes,
+    errorBuilder: (context, _) =>
+        NotFoundPage(onLeave: () => context.goNamed(AppRoute.home.name)),
     redirect: (_, state) {
       final location = state.matchedLocation;
       final session = ref.read(sessionProvider);
@@ -126,36 +129,26 @@ String? _redirect(
   AsyncValue<List<Meal>> meals,
   AsyncValue<void> opened,
   bool hasGuestMeals, {
-  bool isAuthBusy = false,
-  bool isAccountUnknown = false,
-  bool isSetupFinished = false,
+  required bool isAuthBusy,
+  required bool isAccountUnknown,
+  required bool isSetupFinished,
 }) {
   // Hold the current screen while signing in, signing out, or switching
   // accounts so nothing flashes underneath the native Google picker.
   if (isAuthBusy) return null;
 
-  if (session is SignedOut) {
-    if (isSetupFinished) {
-      return _setupPaths.contains(location) ? AppRoute.home.path : null;
-    }
-    return _unlessAt(location, AppRoute.welcome);
-  }
+  if (session is SignedOut) return _unlessAt(location, AppRoute.welcome);
 
   // Someone new goes straight from there to the survey.
   if (isAccountUnknown && location == AppRoute.welcome.path) return null;
 
   // Wait for what is on this device, which takes a moment to read.
   if (profile.isLoading) return null;
-  if (session is SignedIn && profile.value == null) {
-    return _unlessAt(location, AppRoute.registration);
-  }
 
-  // Wait until the account is open, and stay if that fails, to try again. What
-  // Riverpod keeps from before signing in does not count.
-  if (session is SignedIn && !opened.hasValue) {
-    return _unlessAt(location, AppRoute.registration);
-  }
-  if (session is SignedIn && hasGuestMeals) {
+  // That page gets the account ready, offers to try again if it fails, and asks
+  // what to keep if the phone has meals too.
+  if (session is SignedIn &&
+      (profile.value == null || !opened.hasValue || hasGuestMeals)) {
     return _unlessAt(location, AppRoute.registration);
   }
 

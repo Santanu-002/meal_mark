@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:meal_mark/core/common/mixins/action_runner.dart';
+import 'package:meal_mark/core/error/result.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/meals/domain/repositories/guest_meals_repository.dart';
@@ -40,9 +41,10 @@ class GuestMealsNotifier extends AsyncNotifier<void>
 
   Future<void> keepAccountMeals() => run(_repository.dismiss);
 
+  /// Throws if it fails, as the meals would be out of sight.
   Future<void> moveToGuest() async {
     final ownerId = ref.read(ownerIdProvider);
     if (ownerId == null || ownerId == Guest.id) return;
-    await _repository.moveToGuest(ownerId);
+    (await _repository.moveToGuest(ownerId)).orThrow;
   }
 }

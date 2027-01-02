@@ -34,6 +34,10 @@ abstract interface class SyncRepository {
     void Function(AccountOpeningStep step)? onStep,
   });
 
+  /// Lets a guest without meals go on with those of the account that was used
+  /// here last, if the server ended its session. Returns whether there were any.
+  Future<Result<bool>> openGuest();
+
   /// Turns sync on for the first time. Returns false, without doing so, if both
   /// this device and the account have meals and [keep] does not say which to go
   /// on with. Everything on the other side is deleted.

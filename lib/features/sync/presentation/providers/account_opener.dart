@@ -20,7 +20,12 @@ class AccountOpener extends AsyncNotifier<void> {
   @override
   Future<void> build() async {
     final session = ref.watch(sessionProvider);
-    if (session is! SignedIn) return;
+    if (session is SignedOut) return;
+    if (session is! SignedIn) {
+      final result = await ref.watch(syncRepositoryProvider).openGuest();
+      if (ref.mounted && result.orThrow) ref.invalidate(mealSettingsProvider);
+      return;
+    }
 
     final cancelled = Completer<void>();
     ref.onDispose(cancelled.complete);

@@ -22,8 +22,8 @@ class SyncAccountLocalDataSource {
   final SyncQueueDbService _queue;
   final AppPreferences _preferences;
 
-  /// Whether no other account was used here since.
-  bool isLastOpened(String ownerId) => _preferences.openedAccount == ownerId;
+  /// The account that was used here last.
+  String? get lastOpened => _preferences.openedAccount;
 
   Future<void> saveOpened(String ownerId) =>
       _preferences.setOpenedAccount(ownerId);

@@ -87,6 +87,7 @@ class TestApp {
         .thenAnswer((_) async => false);
     when(() => profiles.watch('1')).thenAnswer((_) => stored.stream);
     when(() => auth.signOut()).thenAnswer((_) async => right(unit));
+    when(() => auth.checkConnection()).thenAnswer((_) async => right(unit));
   }
 
   final FakeSyncServer server;

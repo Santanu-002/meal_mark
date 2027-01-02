@@ -195,10 +195,9 @@ void main() {
       );
       expect(find.byTooltip('Settings'), findsOneWidget);
 
-      // Once setup finished, signing out never returns to Welcome.
       sessions.add(const SignedOut());
       await tester.pumpAndSettle();
-      expect(find.text('Continue with Google'), findsNothing);
+      expect(find.text('Continue with Google'), findsOneWidget);
 
       sessions.add(const SignedIn('2'));
       await tester.pumpAndSettle();
@@ -247,6 +246,23 @@ void main() {
   });
 
   group('a guest', () {
+    testWidgets('can go back from the survey to sign in after all', (
+      tester,
+    ) async {
+      when(() => app.auth.setGuest(isGuest: any(named: 'isGuest')))
+          .thenAnswer((call) async {
+            final isGuest = call.namedArguments[#isGuest] as bool;
+            when(() => app.auth.session)
+                .thenReturn(isGuest ? const Guest() : const SignedOut());
+          });
+      await app.pump(tester);
+      await tester.tapText('Skip for now');
+      expect(find.text('What should we call you?'), findsOneWidget);
+
+      await tester.tapText('Back');
+      expect(find.text('Continue with Google'), findsOneWidget);
+    });
+
     testWidgets('has to give a name in the survey', (tester) async {
       app.storedGuest.add(null);
       await app.pump(tester, session: const Guest());
