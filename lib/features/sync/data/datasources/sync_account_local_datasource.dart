@@ -22,10 +22,11 @@ class SyncAccountLocalDataSource {
   final SyncQueueDbService _queue;
   final AppPreferences _preferences;
 
-  bool isOpened(String ownerId) => _preferences.isAccountOpened(ownerId);
+  /// Whether no other account was used here since.
+  bool isLastOpened(String ownerId) => _preferences.openedAccount == ownerId;
 
   Future<void> saveOpened(String ownerId) =>
-      _preferences.setAccountOpened(ownerId);
+      _preferences.setOpenedAccount(ownerId);
 
   Future<T> transaction<T>(Future<T> Function() action) =>
       _accounts.transaction(action);

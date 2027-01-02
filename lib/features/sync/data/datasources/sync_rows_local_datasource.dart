@@ -120,6 +120,9 @@ class SyncRowsLocalDataSource {
     ]);
   });
 
+  /// Drops every note, once none of the rows are here.
+  Future<void> forgetAll(String ownerId) => _queue.removeAll(ownerId);
+
   /// Drops the notes about rows that are not among the [rows] of the server. If
   /// they were deleted here, it does not have to know.
   Future<void> forgetUnknown(String ownerId, List<SyncedRowModel> rows) async {

@@ -6,6 +6,7 @@ class AppPreferences {
 
   static const _isGuestKey = 'is_guest';
   static const _hasFinishedSetupKey = 'has_finished_setup';
+  static const _openedAccountKey = 'opened_account';
   static const _launchesKey = 'launches';
 
   final SharedPreferences _prefs;
@@ -38,12 +39,11 @@ class AppPreferences {
   Future<void> setMealSettings(String ownerId, String settings) =>
       _prefs.setString(_settingsKey(ownerId), settings);
 
-  /// Whether [ownerId]'s meals were looked for on the server.
-  bool isAccountOpened(String ownerId) =>
-      _prefs.getBool(_openedKey(ownerId)) ?? false;
+  /// The last account whose meals were looked for on the server.
+  String? get openedAccount => _prefs.getString(_openedAccountKey);
 
-  Future<void> setAccountOpened(String ownerId) =>
-      _prefs.setBool(_openedKey(ownerId), true);
+  Future<void> setOpenedAccount(String ownerId) =>
+      _prefs.setString(_openedAccountKey, ownerId);
 
   /// How many times the app was opened.
   int get launches => _prefs.getInt(_launchesKey) ?? 0;
@@ -72,8 +72,6 @@ class AppPreferences {
   static String _closedAtKey(String banner) => 'banner_closed_at_$banner';
 
   static String _closedInKey(String banner) => 'banner_closed_in_$banner';
-
-  static String _openedKey(String ownerId) => 'account_opened_$ownerId';
 
   static String _settingsKey(String ownerId) => 'meal_settings_$ownerId';
 

@@ -18,6 +18,11 @@ class GuestMealsLocalDataSource {
     for (final meal in await _meals.getActive(ownerId)) meal.id,
   };
 
+  /// Also of the meals that were removed.
+  Future<Set<String>> getAllMealIds(String ownerId) async => {
+    for (final (:meal, days: _) in await _meals.getAll(ownerId)) meal.id,
+  };
+
   Future<void> move({required String from, required String to}) =>
       _tables.transaction(() async {
         await _tables.moveAll(from: from, to: to);

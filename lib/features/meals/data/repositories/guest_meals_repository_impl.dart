@@ -15,7 +15,7 @@ class GuestMealsRepositoryImpl implements GuestMealsRepository {
   @override
   Future<Result<Unit>> moveToEmptyAccount(String userId) =>
       runCatchingUnit(() async {
-        if ((await _local.getMealIds(Guest.id)).isEmpty ||
+        if ((await _local.getAllMealIds(Guest.id)).isEmpty ||
             (await _local.getMealIds(userId)).isNotEmpty) {
           return;
         }
@@ -25,7 +25,7 @@ class GuestMealsRepositoryImpl implements GuestMealsRepository {
 
   @override
   Future<Result<Unit>> moveToGuest(String userId) => runCatchingUnit(() async {
-    if ((await _local.getMealIds(userId)).isEmpty) return;
+    if ((await _local.getAllMealIds(userId)).isEmpty) return;
     await _local.move(from: userId, to: Guest.id);
     await _settings.copySettings(from: userId, to: Guest.id);
   });
@@ -33,6 +33,11 @@ class GuestMealsRepositoryImpl implements GuestMealsRepository {
   @override
   Future<Result<Set<String>>> getMealIds(String ownerId) =>
       runCatching(() => _local.getMealIds(ownerId));
+
+  @override
+  Future<Result<bool>> hasAny(Set<String> ids) => runCatching(
+    () async => (await _local.getAllMealIds(Guest.id)).any(ids.contains),
+  );
 
   @override
   Future<Result<Unit>> delete(String ownerId) =>

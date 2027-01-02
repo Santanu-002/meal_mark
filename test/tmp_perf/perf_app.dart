@@ -182,7 +182,7 @@ class PerfApp {
       buildSignature: '',
     );
     SharedPreferences.setMockInitialValues({
-      'account_opened_$owner': true,
+      'opened_account': owner,
       'meal_settings_$owner': '{"view":"month","colors":"vendor","has_chosen_marking":true,"has_chosen_payments":true}',
     });
     return ProviderContainer(

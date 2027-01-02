@@ -61,9 +61,6 @@ class SyncRepositoryImpl implements SyncRepository {
   );
 
   @override
-  bool isAccountOpened(String ownerId) => _account.isOpened(ownerId);
-
-  @override
   Future<Result<bool>> openAccount(
     String ownerId, {
     required Future<void> cancelled,
@@ -72,20 +69,30 @@ class SyncRepositoryImpl implements SyncRepository {
   }) => runCatching(() async {
     var isRestored = false;
     onStep?.call(AccountOpeningStep.checking);
-    if (!isAccountOpened(ownerId) && (await _mealIdsOf(ownerId)).isEmpty) {
-      final rows = await _pullAll(
-        ownerId,
-        0,
-        cancelled: cancelled,
-        onProgress: (progress) {
-          onStep?.call(AccountOpeningStep.downloading);
-          onProgress?.call(progress);
-        },
-      );
-      isRestored = rows != null && _rows.mealIdsIn(rows).isNotEmpty;
+    if (!_account.isLastOpened(ownerId) &&
+        (await _mealIdsOf(ownerId)).isEmpty) {
+      final rows =
+          await _pullAll(
+            ownerId,
+            0,
+            cancelled: cancelled,
+            onProgress: (progress) {
+              onStep?.call(AccountOpeningStep.downloading);
+              onProgress?.call(progress);
+            },
+          ) ??
+          const [];
+      // A guest who has them signed out of this account. The next sync adds
+      // what changed on either side since.
+      final isHere = await _meals.hasAny({for (final row in rows) row.key});
+      isRestored = _rows.mealIdsIn(rows).isNotEmpty && !isHere.orThrow;
       if (isRestored) {
         onStep?.call(AccountOpeningStep.saving);
-        await _start(ownerId, rows);
+        await _account.transaction(() async {
+          // From before the meals of this account left the phone.
+          await _rows.forgetAll(ownerId);
+          await _start(ownerId, rows);
+        });
         onStep?.call(AccountOpeningStep.finishing);
       }
     }

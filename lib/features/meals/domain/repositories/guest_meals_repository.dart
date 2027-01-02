@@ -14,6 +14,9 @@ abstract interface class GuestMealsRepository {
   /// The IDs of the meals [ownerId] has now.
   Future<Result<Set<String>>> getMealIds(String ownerId);
 
+  /// Whether the guest has or had a meal with one of these [ids].
+  Future<Result<bool>> hasAny(Set<String> ids);
+
   /// Deletes everything [ownerId] has on this device, with its marks, history and
   /// payments.
   Future<Result<Unit>> delete(String ownerId);

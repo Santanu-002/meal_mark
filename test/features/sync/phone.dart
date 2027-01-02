@@ -79,11 +79,12 @@ class Phone {
   late final SyncRepositoryImpl sync;
 
   Future<Result<Unit>> syncNow({
+    String owner = asha,
     SyncCause cause = SyncCause.byHand,
     int attempt = 1,
     Future<void>? cancelled,
   }) => sync.sync(
-    asha,
+    owner,
     cause,
     askedAt: DateTime.now(),
     attempt: attempt,

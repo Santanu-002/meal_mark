@@ -40,7 +40,7 @@ void main() {
           ..revision = full.revision;
         final container = await PerfApp(db, server: server).container();
         await db.customSelect('SELECT 1').get();
-        container.read(sharedForPerf).remove('account_opened_$owner');
+        container.read(sharedForPerf).remove('opened_account');
         log.statements.clear();
         final blocked = Blocked();
         final watch = Stopwatch()..start();

@@ -24,16 +24,15 @@ abstract interface class SyncRepository {
 
   /// Brings back the account's meals on a device that has none, and turns sync
   /// on for them. Returns whether there were any, and tells how far it is, from
-  /// 0 to 1. A guest's meals move to an account that has none anywhere.
+  /// 0 to 1. A guest's meals move to an account that has none anywhere, or that
+  /// they came from. Nothing is asked of the server for the account that was
+  /// used here last.
   Future<Result<bool>> openAccount(
     String ownerId, {
     required Future<void> cancelled,
     void Function(double progress)? onProgress,
     void Function(AccountOpeningStep step)? onStep,
   });
-
-  /// Whether [openAccount] has nothing left to do for [ownerId].
-  bool isAccountOpened(String ownerId);
 
   /// Turns sync on for the first time. Returns false, without doing so, if both
   /// this device and the account have meals and [keep] does not say which to go
