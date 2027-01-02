@@ -255,6 +255,7 @@ void main() {
       tester,
     ) async {
       app.phone.allowed = false;
+      await app.addMeal(Guest.id, id: 'dinner', autoFrom: DateTime.now());
       await launch(tester);
       expect(find.text(signIn), findsOneWidget);
       expect(find.text(notifications), findsOneWidget);
@@ -276,6 +277,16 @@ void main() {
       await launch(tester, session: session);
 
       expect(find.text(signIn), findsNothing);
+      expect(find.text(notifications), findsNothing);
+    });
+
+    testWidgets('who marks by hand has nothing to be notified of', (
+      tester,
+    ) async {
+      app.phone.allowed = false;
+      await app.addMeal('1');
+      await launch(tester, session: session);
+
       expect(find.text(notifications), findsNothing);
     });
 

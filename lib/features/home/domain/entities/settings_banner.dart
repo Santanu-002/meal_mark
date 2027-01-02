@@ -6,6 +6,7 @@ enum SettingsBanner {
   /// To those who signed in, but were never asked about sync.
   sync,
 
-  /// To those whose meals are marked without telling them.
+  /// To those whose meals are marked automatically, if the phone does not let
+  /// the app tell them.
   notifications,
 }

@@ -26,7 +26,8 @@ class SettingsBannerNotifier extends Notifier<List<SettingsBanner>> {
     final candidates = [
       if (ref.watch(sessionProvider) is Guest) SettingsBanner.signIn,
       if (ref.watch(offersSyncProvider)) SettingsBanner.sync,
-      if (!(ref.watch(notificationPermissionProvider).value ?? true))
+      if (ref.watch(activeMealsProvider).any((meal) => meal.isAutomatic) &&
+          !(ref.watch(notificationPermissionProvider).value ?? true))
         SettingsBanner.notifications,
     ];
     return [
