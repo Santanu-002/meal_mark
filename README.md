@@ -24,9 +24,15 @@
 - **Knows your days off**, such as every second Saturday, a different time on one day, or a trip.
 - **Backs up if you want it.** Sign in with Google to keep a copy and to use it on another phone.
 
-Meal Mark is still in development, and there is no release to download yet.
+## Download
 
-## Run it
+**[Download Meal Mark 1.0.0](https://drive.google.com/file/d/10izIiltg5lCvE4FjR1h_zn5d6ws3FMqA/view?usp=sharing)** (APK,
+47 MB, from Google Drive). It needs Android 7.0 or newer.
+
+Open the file on your phone to install it. Android may first ask you to allow installing apps from your browser or from
+Drive, because Meal Mark is not on Google Play.
+
+## Run it from the code
 
 You need [Flutter](https://docs.flutter.dev/get-started/install) with Dart 3.14.2 or newer, and an Android phone or
 emulator.
