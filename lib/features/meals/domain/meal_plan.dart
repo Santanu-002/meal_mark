@@ -91,11 +91,11 @@ class DayMeal extends Equatable {
   };
 
   /// A mark by the user.
-  MealMark toMark(MarkStatus status, {int? halfPlates}) => MealMark(
+  MealMark toMark(MarkStatus status) => MealMark(
     mealId: meal.id,
     date: date,
     status: status,
-    halfPlates: halfPlates ?? this.halfPlates,
+    halfPlates: halfPlates,
     vendorId: vendorId,
     minute: minute,
     pricePaise: pricePaise,

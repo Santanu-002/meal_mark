@@ -41,7 +41,6 @@ class AppDateField extends StatelessWidget {
   Widget build(BuildContext context) => AppPickerField(
     label: label,
     value: value,
-    hint: AppStrings.select,
     icon: AppIcons.calendar,
     format: context.localizations.formatShortDate,
     pick: () => pickDate(

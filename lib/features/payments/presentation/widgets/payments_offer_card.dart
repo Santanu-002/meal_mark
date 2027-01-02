@@ -5,11 +5,7 @@ import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 
 /// Offers to track payments to someone who does not do so yet.
 class PaymentsOfferCard extends StatelessWidget {
-  const PaymentsOfferCard({
-    required this.onSetUp,
-    this.onClose,
-    super.key,
-  });
+  const PaymentsOfferCard({required this.onSetUp, this.onClose, super.key});
 
   final VoidCallback onSetUp;
 

@@ -208,9 +208,8 @@ Service → data source → repository → provider → screen. Each layer uses 
 - Ask with `showConfirmDialog` before removing something. If the title says it all, leave out the message.
 - Field labels stay above the field. Do not use Material's floating `labelText`.
 - Put every input in a `Form`, and check its key with `validate()` from `form_extensions.dart` before
-  submitting. Wrap related fields in an `AutofillGroup`.
-- Give `AppTextField` its `autofillHints` whenever the device may know the value. Its keyboard starts
-  in sentence case; pass `TextCapitalization.none` for emails, codes and the like.
+  submitting.
+- Give `AppTextField` its `autofillHints` whenever the device may know the value.
 - Show a running action with `isLoading` on its `AppButton`. A null `onPressed` disables the button.
 - Look things up through `context`: `theme`, `colorScheme`, `textTheme`, `isDarkMode`, `width`, `height`,
   `textScaler`, `hasNoAnimations`, `localizations` and `navigator`. Do not call `Theme.of`, `MediaQuery.sizeOf`,

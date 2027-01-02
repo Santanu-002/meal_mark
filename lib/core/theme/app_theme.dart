@@ -77,7 +77,6 @@ abstract final class AppTheme {
       ),
       // Tonal buttons use the filled button theme too.
       filledButtonTheme: const FilledButtonThemeData(style: _button),
-      elevatedButtonTheme: const ElevatedButtonThemeData(style: _button),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: _button.copyWith(
           padding: const WidgetStatePropertyAll(

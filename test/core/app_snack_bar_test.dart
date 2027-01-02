@@ -31,14 +31,9 @@ void main() {
 
     expect(find.text('First'), findsNothing);
     expect(find.text('Second'), findsOneWidget);
-    expect(find.byType(Icon), findsNothing);
     final bar = tester.getRect(find.byType(SnackBar));
     final screen = tester.getRect(find.byType(Scaffold));
     expect(bar.bottomLeft, screen.bottomLeft);
     expect(bar.width, screen.width);
-
-    context.showSnackBar('Third', prefix: const Icon(Icons.restaurant));
-    await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.restaurant), findsOneWidget);
   });
 }

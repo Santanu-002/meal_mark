@@ -14,11 +14,11 @@ class AppPickerField<T extends Object> extends StatelessWidget {
   const AppPickerField({
     required this.label,
     required this.value,
-    required this.hint,
     required this.icon,
     required this.format,
     required this.pick,
     required this.onChanged,
+    this.hint = AppStrings.select,
     this.onCleared,
     this.validator,
     this.isEnabled = true,

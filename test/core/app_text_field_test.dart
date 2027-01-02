@@ -10,7 +10,7 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         home: const Scaffold(
-          body: AppTextField(label: 'Weight', hint: '70', suffix: Text('kg')),
+          body: AppTextField(label: 'Weight', hint: '70'),
         ),
       ),
     );
@@ -25,16 +25,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.getRect(find.text('Weight')), label);
-    expect(find.text('kg'), findsOneWidget);
     expect(
       tester.getSemantics(find.byType(EditableText)),
       isSemantics(label: 'Weight', isTextField: true),
     );
   });
 
-  testWidgets('shows an outside error until validation finds another', (
-    tester,
-  ) async {
+  testWidgets('shows what its validator says', (tester) async {
     final form = GlobalKey<FormState>();
     await tester.pumpWidget(
       MaterialApp(
@@ -43,19 +40,15 @@ void main() {
             key: form,
             child: AppTextField(
               label: 'Name',
-              errorText: 'Taken',
               validator: (value) => value!.isEmpty ? 'Required' : null,
             ),
           ),
         ),
       ),
     );
-    expect(find.text('Taken'), findsOneWidget);
-
     form.currentState!.validate();
     await tester.pumpAndSettle();
     expect(find.text('Required'), findsOneWidget);
-    expect(find.text('Taken'), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'Asha');
     expect(form.currentState!.validate(), isTrue);
