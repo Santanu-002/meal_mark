@@ -32,12 +32,6 @@ class _DayScreenState extends ConsumerState<DayScreen>
   late final _position = AnimationController.unbounded(vsync: this);
 
   @override
-  void didUpdateWidget(DayScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.date != oldWidget.date) _show(widget.date);
-  }
-
-  @override
   void dispose() {
     _position.dispose();
     super.dispose();

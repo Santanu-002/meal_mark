@@ -28,12 +28,15 @@ class MealMarkApp extends ConsumerWidget {
       ..listen(markNoticeProvider, (_, _) {})
       ..listen(openedNoticeProvider, (_, opened) {
         if (opened case AsyncData(value: final date)) {
-          ref
-              .read(goRouterProvider)
-              .pushNamed(
-                AppRoute.day.name,
-                pathParameters: {AppRoute.dateParameter: date.isoDate},
-              );
+          final router = ref.read(goRouterProvider);
+          // One page for all of them, so that Back leaves it at once.
+          final open = router.state.name == AppRoute.day.name
+              ? router.pushReplacementNamed
+              : router.pushNamed;
+          open(
+            AppRoute.day.name,
+            pathParameters: {AppRoute.dateParameter: date.isoDate},
+          );
         }
       });
 

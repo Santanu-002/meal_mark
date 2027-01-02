@@ -714,6 +714,17 @@ void main() {
       app.phone.openedNow.add('2026-12-30');
       await tester.pumpAndSettle();
       expect(find.byType(DayScreen), findsOneWidget);
+
+      // Another one while that page shows.
+      app.phone.openedNow.add('2026-12-31');
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<DayScreen>(find.byType(DayScreen)).date,
+        DateTime.utc(2026, 12, 31),
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(DayScreen), findsNothing);
     });
   });
 
