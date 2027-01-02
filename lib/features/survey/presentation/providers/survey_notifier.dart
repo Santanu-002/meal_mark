@@ -159,12 +159,19 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
     );
   }
 
-  /// The router then opens home, as there are meals.
-  Future<void> finish() async {
+  Future<void>? _finishing;
+
+  /// Saves everything once, however often the user taps. The router then opens
+  /// home, as there are meals.
+  Future<void> finish() =>
+      _finishing ??= _save().whenComplete(() => _finishing = null);
+
+  Future<void> _save() async {
     final ownerId = ref.read(ownerIdProvider)!;
     final repository = ref.read(surveyRepositoryProvider);
     final today = ref.read(todayProvider);
     final now = DateTime.now();
+    final startOfToday = DateTime(now.year, now.month, now.day);
     final settings = ref.read(mealSettingsProvider);
     final settingsNotifier = ref.read(mealSettingsProvider.notifier);
     final paymentNotifier = ref.read(paymentProvider.notifier);
@@ -177,21 +184,16 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
           if (setup.paysFor(today)) setup.vendorId,
     };
     final meals = [
-      for (final (meal, marking) in state.meals.map(
-        (meal) => (meal, state.markingOf(meal)),
-      ))
-        (marking.isAutomatic
-                ? meal.markedFrom(
-                    paidVendorIds.contains(meal.dayOn(today).vendorId)
-                        ? DateTime(now.year, now.month, now.day)
-                        : now,
-                  )
-                : meal)
-            .copyWith(
-              startsOn: today,
-              autoDelay: marking.autoDelay,
-              notifiesWhenMarked: marking.tells,
-            ),
+      for (final meal in state.meals)
+        state
+            .markingOf(meal)
+            .applyTo(
+              meal,
+              paidVendorIds.contains(meal.dayOn(today).vendorId)
+                  ? startOfToday
+                  : now,
+            )
+            .copyWith(startsOn: today),
     ];
     final rules = state.steps.contains(SurveyStep.daysOff)
         ? state.rules

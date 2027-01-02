@@ -617,6 +617,29 @@ void main() {
       expect(find.text('Add days off'), findsOneWidget);
     });
 
+    testWidgets('turn on after a visit to the settings, with a marking for '
+        'each meal', (tester) async {
+      app.phone
+        ..allowed = false
+        ..agrees = false;
+      await app.pump(tester, session: const Guest());
+      await tester.tapText('Continue');
+      await tester.tapText('Lunch');
+      await tester.tapText('Dinner');
+      await tester.tapText('Continue');
+      await tester.tapText('Skip');
+      await tester.tapText('Same for all meals');
+      await tester.tapText('Continue');
+      await tester.tapText('Turn on');
+      await tester.tapText('Open settings');
+      app.phone.allowed = true;
+      await visitSettings(tester);
+
+      await tester.tapText('Finish');
+      final meals = await app.database.select(app.database.meals).get();
+      expect(meals.map((meal) => meal.notifiesWhenMarked), [true, true]);
+    });
+
     testWidgets('turn on after allowing them in the settings', (tester) async {
       app.phone
         ..allowed = false
@@ -764,6 +787,8 @@ void main() {
       await tester.tapText('Save');
       await tester.tapText('Continue');
       await tester.tapText('By hand');
+      // Twice at once still saves the advance once.
+      await tester.tap(find.text('Finish'));
       await tester.tapText('Finish');
 
       tester
