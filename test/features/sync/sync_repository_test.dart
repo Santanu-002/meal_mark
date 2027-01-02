@@ -189,6 +189,21 @@ void main() {
     });
   });
 
+  test('keeps marks from before this phone had those days off', () async {
+    await addMeal(phone);
+    await phone.syncNow();
+    final other = await newPhone();
+    await other.syncNow();
+    await mark(phone, MarkStatus.eaten, isAutomatic: true);
+    // From now on, but the plan does not remember what it was before.
+    await phone.run('UPDATE meal_days SET is_off = 1');
+    await other.run("UPDATE meals SET name = 'Tiffin'");
+    await other.syncNow();
+    await phone.syncNow();
+
+    expect(await marksOf(phone), ['eaten']);
+  });
+
   test('a change made while it syncs is sent too', () async {
     await addMeal(phone);
     server.before = (request) async {

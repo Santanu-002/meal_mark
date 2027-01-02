@@ -31,9 +31,11 @@ abstract interface class MarkRepository {
     bool isPlanChanging = false,
   });
 
-  /// Removes automatic marks that no other phone has seen, on days that turn
-  /// out to be off.
-  Future<Result<Unit>> removeUnsentOnDaysOff(String ownerId);
+  /// The automatic marks that no other phone has seen, on days that are off.
+  Future<Result<Set<MealMark>>> getUnsentOnDaysOff(String ownerId);
+
+  /// Removes [marks] made by the app, unless the user has changed them since.
+  Future<Result<Unit>> removeAutomaticMarks(Set<MealMark> marks);
 
   /// The changes to every meal on [date], newest first.
   Stream<List<MarkChange>> watchHistory(String ownerId, DateTime date);

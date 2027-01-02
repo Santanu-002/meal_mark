@@ -75,24 +75,29 @@ class MarkRepositoryImpl implements MarkRepository {
   );
 
   @override
-  Future<Result<Unit>> removeUnsentOnDaysOff(String ownerId) => runCatchingUnit(
-    () => _local.transaction(() async {
-      final marks = await _local.getUnsentAutomaticMarks(ownerId);
-      if (marks.isEmpty) return;
+  Future<Result<Set<MealMark>>> getUnsentOnDaysOff(String ownerId) =>
+      runCatching(
+        () => _local.transaction(() async {
+          final marks = await _local.getUnsentAutomaticMarks(ownerId);
+          if (marks.isEmpty) return const {};
 
-      final plan = MealPlan(
-        meals: await _meals.getMeals(ownerId),
-        marks: const [],
-        rules: await _holidays.getRules(ownerId),
-        today: DateTime.now().dateOnly,
+          final plan = MealPlan(
+            meals: await _meals.getMeals(ownerId),
+            marks: const [],
+            rules: await _holidays.getRules(ownerId),
+            today: DateTime.now().dateOnly,
+          );
+          return {
+            for (final mark in marks)
+              if (plan.find(mark.mealId, mark.date)?.state == DayMealState.off)
+                mark,
+          };
+        }),
       );
-      await _local.removeAutomaticMarks([
-        for (final mark in marks)
-          if (plan.find(mark.mealId, mark.date)?.state == DayMealState.off)
-            mark,
-      ]);
-    }),
-  );
+
+  @override
+  Future<Result<Unit>> removeAutomaticMarks(Set<MealMark> marks) =>
+      runCatchingUnit(() => _local.removeAutomaticMarks(marks));
 
   @override
   Stream<List<MarkChange>> watchHistory(String ownerId, DateTime date) =>

@@ -234,14 +234,16 @@ class SyncRepositoryImpl implements SyncRepository {
     }
     if (news.isEmpty) return;
 
+    // Those were marked before this phone had them off, so they stay.
+    final offHere = (await _marks.getUnsentOnDaysOff(ownerId)).orThrow;
     run.received = await _rows.save(
       ownerId,
       news,
       revision: news.last.revision,
     );
     // Another phone may have had a day off that was marked here meanwhile.
-    final dropped = await _marks.removeUnsentOnDaysOff(ownerId);
-    dropped.orThrow;
+    final off = (await _marks.getUnsentOnDaysOff(ownerId)).orThrow;
+    (await _marks.removeAutomaticMarks(off.difference(offHere))).orThrow;
   }
 
   /// Everything that changed after [revision], or null if the account has no
