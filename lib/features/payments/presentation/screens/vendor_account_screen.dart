@@ -39,7 +39,7 @@ class VendorAccountScreen extends ConsumerWidget {
       ..showErrorsOf(paymentProvider)
       ..showErrorsOf(mealEditorProvider);
     final vendor = ref.watch(vendorsByIdProvider)[vendorId];
-    if (vendor == null) return const AppScaffold(body: SizedBox.shrink());
+    if (vendor == null) return const NotFoundPage();
 
     return AppScaffold(
       title: vendor.name,

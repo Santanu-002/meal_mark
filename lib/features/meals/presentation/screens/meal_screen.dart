@@ -16,10 +16,9 @@ class MealScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final editor = ref.read(mealEditorProvider.notifier);
 
-    return AsyncView(
+    return AsyncPage(
       value: ref.watch(mealsProvider),
       onRetry: () => ref.invalidate(mealsProvider),
-      loading: const AppScaffold(body: ListSkeleton()),
       builder: (_) {
         final meals = ref.watch(activeMealsProvider);
         return MealForm(

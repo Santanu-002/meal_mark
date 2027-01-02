@@ -30,45 +30,36 @@ class VendorMenuScreen extends ConsumerWidget {
     final allPrices = ref.watch(vendorPricesProvider);
     final ledgers = ref.watch(ledgersProvider);
     final meals = ref.watch(mealsProvider);
-    final loaded = [
-      allTerms,
-      allPrices,
-      ledgers,
-      meals,
-    ].whenAllLoaded(() => null);
-    if (!loaded.hasValue) {
-      return AppScaffold(
-        title: MenuStrings.title,
-        body: AsyncView(
-          value: loaded,
-          onRetry: () => reloadAccounts(ref),
-          builder: (_) => const SizedBox.shrink(),
+
+    return AsyncPage(
+      title: MenuStrings.title,
+      value: [allTerms, allPrices, ledgers, meals].whenAllLoaded(
+        () => allTerms.requireValue.firstOrNullWhere(
+          (terms) => terms.vendorId == vendorId,
         ),
-      );
-    }
-
-    final terms = allTerms.requireValue.firstOrNullWhere(
-      (terms) => terms.vendorId == vendorId,
-    );
-    if (terms == null) return const AppScaffold(body: SizedBox.shrink());
-
-    final prices = allPrices.requireValue.where(
-      (price) => price.vendorId == vendorId,
-    );
-    final menus = prices.menus;
-    return MenuForm(
-      change: PriceChange(
-        terms,
-        prices: prices,
-        today: ref.watch(todayProvider),
-        old:
-            menus.firstOrNullWhere((menu) => menu.first.id == menuId) ??
-            const [],
-        ledger: ledgers.requireValue[vendorId],
       ),
-      last: menus.firstOrNull ?? const [],
-      meals: meals.requireValue,
-      onSaved: ref.read(priceProvider.notifier).save,
+      onRetry: () => reloadAccounts(ref),
+      builder: (terms) {
+        if (terms == null) return const NotFoundPage();
+        final prices = allPrices.requireValue.where(
+          (price) => price.vendorId == vendorId,
+        );
+        final menus = prices.menus;
+        return MenuForm(
+          change: PriceChange(
+            terms,
+            prices: prices,
+            today: ref.watch(todayProvider),
+            old:
+                menus.firstOrNullWhere((menu) => menu.first.id == menuId) ??
+                const [],
+            ledger: ledgers.requireValue[vendorId],
+          ),
+          last: menus.firstOrNull ?? const [],
+          meals: meals.requireValue,
+          onSaved: ref.read(priceProvider.notifier).save,
+        );
+      },
     );
   }
 }

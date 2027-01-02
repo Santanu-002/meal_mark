@@ -21,7 +21,7 @@ class VendorPaymentScreen extends ConsumerWidget {
     final payments = ref.read(paymentProvider.notifier);
     final today = ref.watch(todayProvider);
     final vendor = ref.watch(vendorsByIdProvider)[vendorId];
-    if (vendor == null) return const AppScaffold(body: SizedBox.shrink());
+    if (vendor == null) return const NotFoundPage();
 
     final allTerms = ref.watch(paymentTermsProvider);
     final marks = ref.watch(
@@ -30,40 +30,32 @@ class VendorPaymentScreen extends ConsumerWidget {
         to: today,
       )),
     );
-    final loaded = [
-      allTerms,
-      marks,
-      ref.watch(holidayRulesProvider),
-    ].whenAllLoaded(() => null);
-    if (!loaded.hasValue) {
-      return AppScaffold(
-        title: vendor.name,
-        body: AsyncView(
-          value: loaded,
-          onRetry: () => reloadAccounts(ref),
-          builder: (_) => const SizedBox.shrink(),
-        ),
-      );
-    }
+    final rules = ref.watch(holidayRulesProvider);
 
-    final terms = allTerms.requireValue.firstOrNullWhere(
-      (terms) => terms.vendorId == vendor.id,
-    );
-    return PaymentForm(
-      vendorName: vendor.name,
-      today: today,
-      terms: terms,
-      asksCountFrom: true,
-      setup: terms == null
-          ? PaymentSetup.usual(vendor.id, today)
-          : PaymentSetup.of(terms),
-      meals: ref.watch(activeMealsProvider),
-      rules: ref.watch(holidayRulesProvider).value ?? const [],
-      marks: marks.requireValue,
-      onSaved: (start) => terms == null
-          ? payments.start([start])
-          : payments.change(terms, start.setup),
-      onRemoved: terms == null ? null : () => payments.stop(vendor.id),
+    return AsyncPage(
+      title: vendor.name,
+      value: [allTerms, marks, rules].whenAllLoaded(
+        () => allTerms.requireValue.firstOrNullWhere(
+          (terms) => terms.vendorId == vendor.id,
+        ),
+      ),
+      onRetry: () => reloadAccounts(ref),
+      builder: (terms) => PaymentForm(
+        vendorName: vendor.name,
+        today: today,
+        terms: terms,
+        asksCountFrom: true,
+        setup: terms == null
+            ? PaymentSetup.usual(vendor.id, today)
+            : PaymentSetup.of(terms),
+        meals: ref.watch(activeMealsProvider),
+        rules: rules.requireValue,
+        marks: marks.requireValue,
+        onSaved: (start) => terms == null
+            ? payments.start([start])
+            : payments.change(terms, start.setup),
+        onRemoved: terms == null ? null : () => payments.stop(vendor.id),
+      ),
     );
   }
 }

@@ -4,12 +4,18 @@ import 'package:meal_mark/core/common/widgets/buttons/app_button.dart';
 import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
-/// Fills in for content that could not be loaded.
+/// Fills in for content that could not be loaded, with one thing to do about it.
 class ErrorMessage extends StatelessWidget {
-  const ErrorMessage({required this.message, required this.onRetry, super.key});
+  const ErrorMessage({
+    required this.message,
+    required this.onAction,
+    this.actionLabel = AppStrings.tryAgain,
+    super.key,
+  });
 
   final String message;
-  final VoidCallback onRetry;
+  final String actionLabel;
+  final VoidCallback onAction;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -21,9 +27,9 @@ class ErrorMessage extends StatelessWidget {
         children: [
           Text(message, textAlign: TextAlign.center),
           AppButton(
-            label: AppStrings.tryAgain,
+            label: actionLabel,
             variant: AppButtonVariant.tonal,
-            onPressed: onRetry,
+            onPressed: onAction,
           ),
         ],
       ),

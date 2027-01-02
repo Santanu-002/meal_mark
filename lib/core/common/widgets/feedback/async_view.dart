@@ -28,7 +28,7 @@ class AsyncView<T> extends StatelessWidget {
     AsyncValue(isLoading: true) => loading,
     AsyncValue(:final error) => ErrorMessage(
       message: AppFailure.fromException(error!).message,
-      onRetry: onRetry,
+      onAction: onRetry,
     ),
   };
 }

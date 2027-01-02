@@ -17,10 +17,7 @@ class StartupErrorApp extends StatelessWidget {
     theme: AppTheme.light,
     darkTheme: AppTheme.dark,
     home: AppScaffold(
-      body: ErrorMessage(
-        message: AppStrings.somethingWentWrong,
-        onRetry: onRetry,
-      ),
+      body: ErrorMessage(message: AppStrings.cannotStart, onAction: onRetry),
     ),
   );
 }

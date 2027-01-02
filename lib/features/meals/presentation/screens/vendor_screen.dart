@@ -16,10 +16,9 @@ class VendorScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final editor = ref.read(mealEditorProvider.notifier);
 
-    return AsyncView(
+    return AsyncPage(
       value: ref.watch(vendorsProvider),
       onRetry: () => ref.invalidate(vendorsProvider),
-      loading: const AppScaffold(body: ListSkeleton()),
       builder: (_) {
         final vendors = ref.watch(activeVendorsProvider);
         return VendorForm(

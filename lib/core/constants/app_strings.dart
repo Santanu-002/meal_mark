@@ -17,6 +17,16 @@ abstract final class AppStrings {
   static const amountRequired = 'Enter an amount';
   static const amountInvalid = 'Enter an amount such as 80 or 80.50';
 
+  static const goBack = 'Go back';
+  static const goHome = 'Go to home';
+  static const notFoundTitle = 'Page not found';
+  static const notFound =
+      'This page is not there any more, or never was. Your meals are safe.';
+  static const cannotStart =
+      'Meal Mark could not start. Your meals are safe. Please try again.';
+  static const partIsBroken =
+      'This part could not be shown. Close the app and open it again.';
+
   static const somethingWentWrong = 'Something went wrong. Please try again.';
   static const noInternetConnection =
       'Could not connect. Check your internet and try again.';

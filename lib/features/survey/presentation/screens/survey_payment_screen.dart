@@ -23,7 +23,7 @@ class SurveyPaymentScreen extends ConsumerWidget {
     final vendor = draft.vendors.firstOrNullWhere(
       (vendor) => vendor.id == vendorId,
     );
-    if (vendor == null) return const AppScaffold(body: SizedBox.shrink());
+    if (vendor == null) return const NotFoundPage();
 
     final setups = draft.payments.associateBy((setup) => setup.vendorId);
     final setup = setups[vendor.id];
