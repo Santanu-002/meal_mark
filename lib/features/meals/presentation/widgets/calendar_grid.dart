@@ -34,10 +34,7 @@ class CalendarGrid extends ConsumerWidget {
       from: range.from.wholeWeek(firstWeekday).from,
       to: range.to.wholeWeek(firstWeekday).to,
     );
-    return [
-      for (final date in weeks.dates)
-        date.isBefore(range.from) || date.isAfter(range.to) ? null : date,
-    ];
+    return [for (final date in weeks.dates) range.contains(date) ? date : null];
   }
 
   @override

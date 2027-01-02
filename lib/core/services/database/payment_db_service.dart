@@ -69,9 +69,8 @@ class PaymentDbService extends DbService {
     }
   });
 
-  Future<void> _removePastPlans(String vendorId) => (db.delete(
-    db.pastBillPlans,
-  )..where((row) => row.vendorId.equals(vendorId))).go();
+  Future<void> _removePastPlans(String vendorId) =>
+      db.pastBillPlans.deleteWhere((row) => row.vendorId.equals(vendorId));
 
   /// Latest first.
   Stream<List<VendorEntryRow>> watchEntries(String ownerId) =>
@@ -92,22 +91,18 @@ class PaymentDbService extends DbService {
             (rows) => [for (final row in rows) row.readTable(db.vendorEntries)],
           );
 
-  Future<void> saveEntry(VendorEntryRow entry) => db
-      .into(db.vendorEntries)
-      .insertOnConflictUpdate(entry.toCompanion(false));
+  Future<void> saveEntry(VendorEntryRow entry) =>
+      db.vendorEntries.insertOnConflictUpdate(entry.toCompanion(false));
 
-  Future<void> removeEntry(String entryId) => (db.delete(
-    db.vendorEntries,
-  )..where((row) => row.id.equals(entryId))).go();
+  Future<void> removeEntry(String entryId) =>
+      db.vendorEntries.deleteWhere((row) => row.id.equals(entryId));
 
   /// Removes the entries of [vendorId] and how they are paid.
   Future<void> removeAll(String vendorId) => db.transaction(() async {
-    await (db.delete(
-      db.vendorEntries,
-    )..where((row) => row.vendorId.equals(vendorId))).go();
-    await (db.delete(
-      db.paymentTermsTable,
-    )..where((row) => row.vendorId.equals(vendorId))).go();
+    await db.vendorEntries.deleteWhere((row) => row.vendorId.equals(vendorId));
+    await db.paymentTermsTable.deleteWhere(
+      (row) => row.vendorId.equals(vendorId),
+    );
     await _removePastPlans(vendorId);
   });
 }

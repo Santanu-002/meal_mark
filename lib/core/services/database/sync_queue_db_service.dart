@@ -80,9 +80,8 @@ class SyncQueueDbService extends DbService {
     }
   });
 
-  Future<void> removeAll(String ownerId) => (db.delete(
-    db.syncRows,
-  )..where((row) => row.ownerId.equals(ownerId))).go();
+  Future<void> removeAll(String ownerId) =>
+      db.syncRows.deleteWhere((row) => row.ownerId.equals(ownerId));
 
   /// Sets a change aside, unless the row has changed since.
   Future<void> saveRefused(

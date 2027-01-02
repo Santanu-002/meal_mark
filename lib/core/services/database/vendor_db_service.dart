@@ -13,7 +13,7 @@ class VendorDbService extends DbService {
           .watch();
 
   Future<void> save(VendorRow vendor) =>
-      db.into(db.vendors).insertOnConflictUpdate(vendor);
+      db.vendors.insertOnConflictUpdate(vendor);
 
   Future<VendorRow> archive(String vendorId) async {
     final archived =

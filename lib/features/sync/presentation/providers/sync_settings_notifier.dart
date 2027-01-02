@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart' show unit;
 
 import 'package:meal_mark/core/common/mixins/action_runner.dart';
+import 'package:meal_mark/core/extensions/ref_extensions.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/meals/domain/entities/meals_to_keep.dart';
 import 'package:meal_mark/features/sync/domain/entities/sync_frequency.dart';
@@ -42,9 +43,7 @@ class SyncSettingsNotifier extends AsyncNotifier<void> with ActionRunner {
   @override
   FutureOr<void> build() {
     ref.watch(ownerIdProvider);
-    final cancelled = Completer<void>();
-    ref.onDispose(cancelled.complete);
-    _cancelled = cancelled.future;
+    _cancelled = ref.whenDisposed();
   }
 
   /// Returns whether the user first has to choose which meals to [keep].

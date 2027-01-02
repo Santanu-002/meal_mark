@@ -45,9 +45,8 @@ class PictureDbService extends DbService {
   );
 
   Future<void> _save(ProfilePicturesCompanion picture) =>
-      db.into(db.profilePictures).insertOnConflictUpdate(picture);
+      db.profilePictures.insertOnConflictUpdate(picture);
 
-  Future<void> remove(String ownerId) => (db.delete(
-    db.profilePictures,
-  )..where((row) => row.ownerId.equals(ownerId))).go();
+  Future<void> remove(String ownerId) =>
+      db.profilePictures.deleteWhere((row) => row.ownerId.equals(ownerId));
 }

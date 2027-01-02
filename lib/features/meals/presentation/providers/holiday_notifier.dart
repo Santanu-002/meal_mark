@@ -20,9 +20,6 @@ class HolidayNotifier extends AsyncNotifier<void>
     with ActionRunner, PlanChanger {
   HolidayRepository get _repository => ref.read(holidayRepositoryProvider);
 
-  @override
-  FutureOr<void> build() {}
-
   Future<bool> save(HolidayRule rule) =>
       changePlan(() => _repository.saveRule(ref.read(ownerIdProvider)!, rule));
 

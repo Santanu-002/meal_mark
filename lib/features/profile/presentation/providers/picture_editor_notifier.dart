@@ -17,9 +17,6 @@ final pictureEditorProvider =
 class PictureEditorNotifier extends AsyncNotifier<void> with ActionRunner {
   PictureRepository get _repository => ref.read(pictureRepositoryProvider);
 
-  @override
-  FutureOr<void> build() {}
-
   Future<void> choose(PictureSource source) =>
       run(() => _repository.choose(ref.read(ownerIdProvider)!, source));
 

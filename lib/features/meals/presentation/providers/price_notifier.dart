@@ -12,9 +12,6 @@ final priceProvider = AsyncNotifierProvider<PriceNotifier, void>(
 
 /// Changes what a plate costs.
 class PriceNotifier extends AsyncNotifier<void> with ActionRunner {
-  @override
-  FutureOr<void> build() {}
-
   /// Adds [prices], such as a menu, in place of [removed].
   Future<bool> save(
     List<VendorPrice> prices, {

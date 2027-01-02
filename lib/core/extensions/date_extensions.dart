@@ -7,6 +7,8 @@ extension DateRangeExtensions on DateRange {
       yield date;
     }
   }
+
+  bool contains(DateTime date) => !date.isBefore(from) && !date.isAfter(to);
 }
 
 extension DateExtensions on DateTime {

@@ -84,13 +84,7 @@ class Ledger {
       bill: bill,
       billTotal: bill == null
           ? 0
-          : _sum(
-              billed.where(
-                (charge) =>
-                    !charge.date.isBefore(bill.from) &&
-                    !charge.date.isAfter(bill.to),
-              ),
-            ),
+          : _sum(billed.where((charge) => bill.contains(charge.date))),
       unpricedMeals: _meals.count((mark) => _costOf(mark) == null),
     );
   }

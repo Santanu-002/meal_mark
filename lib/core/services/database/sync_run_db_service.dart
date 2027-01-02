@@ -63,5 +63,5 @@ class SyncRunDbService extends DbService {
   );
 
   Future<void> remove(int id) =>
-      (db.delete(db.syncRuns)..where((row) => row.id.equals(id))).go();
+      db.syncRuns.deleteWhere((row) => row.id.equals(id));
 }

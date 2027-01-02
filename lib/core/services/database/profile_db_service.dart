@@ -16,12 +16,11 @@ class ProfileDbService extends DbService {
       db.select(db.profiles)..where((row) => row.id.equals(userId));
 
   Future<void> save(ProfileRow profile) =>
-      db.into(db.profiles).insertOnConflictUpdate(profile);
+      db.profiles.insertOnConflictUpdate(profile);
 
   /// Keeps the email, if there is one.
-  Future<void> saveUnsentName(String userId, String name) => db
-      .into(db.profiles)
-      .insertOnConflictUpdate(
+  Future<void> saveUnsentName(String userId, String name) =>
+      db.profiles.insertOnConflictUpdate(
         ProfilesCompanion.insert(
           id: userId,
           displayName: Value(name),
@@ -30,5 +29,5 @@ class ProfileDbService extends DbService {
       );
 
   Future<void> remove(String userId) =>
-      (db.delete(db.profiles)..where((row) => row.id.equals(userId))).go();
+      db.profiles.deleteWhere((row) => row.id.equals(userId));
 }

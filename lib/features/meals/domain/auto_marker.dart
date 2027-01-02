@@ -53,7 +53,7 @@ class AutoMarker {
       if (from == null || meal.isArchived) continue;
 
       DateTime? unfinished;
-      for (final date in _datesUntil(today, from.dateOnly)) {
+      for (final date in (from: from.dateOnly, to: today).dates) {
         final dayMeal = _plan.find(meal.id, date)!;
         if (!_plan.isAutoMarked(dayMeal)) continue;
 
@@ -94,10 +94,4 @@ class AutoMarker {
 
   static DateTime _startOf(DateTime date) =>
       DateTime(date.year, date.month, date.day);
-
-  static Iterable<DateTime> _datesUntil(DateTime last, DateTime first) sync* {
-    for (var date = first; !date.isAfter(last); date = date.plusDays(1)) {
-      yield date;
-    }
-  }
 }

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/core/extensions/ref_extensions.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
@@ -22,12 +23,10 @@ class ProfileSyncNotifier extends AsyncNotifier<void> {
 
     final lifecycle = AppLifecycleListener(onShow: ref.invalidateSelf);
     ref.onDispose(lifecycle.dispose);
-    final cancelled = Completer<void>();
-    ref.onDispose(cancelled.complete);
 
     final result = await ref
         .watch(profileRepositoryProvider)
-        .sync(session.userId, cancelled: cancelled.future);
+        .sync(session.userId, cancelled: ref.whenDisposed());
     result.orThrow;
   }
 

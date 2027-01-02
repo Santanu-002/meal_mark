@@ -1,6 +1,7 @@
 import 'package:dartx/dartx.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:meal_mark/core/extensions/iterable_extensions.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 
 part 'marking.freezed.dart';
@@ -38,10 +39,9 @@ abstract class Marking with _$Marking {
     return Marking(
       isAutomatic: isAutomatic,
       autoDelay:
-          _mostCommon(alike.map((meal) => meal.autoDelay)) ??
-          Meal.usualAutoDelay,
+          alike.map((meal) => meal.autoDelay).mostCommon ?? Meal.usualAutoDelay,
       notifies:
-          _mostCommon(alike.map((meal) => meal.notifiesWhenMarked)) ?? false,
+          alike.map((meal) => meal.notifiesWhenMarked).mostCommon ?? false,
     );
   }
 
@@ -66,10 +66,4 @@ abstract class Marking with _$Marking {
       notifiesWhenMarked: notifies,
     );
   }
-
-  static T? _mostCommon<T>(Iterable<T> values) => values
-      .groupBy((value) => value)
-      .values
-      .maxBy((same) => same.length)
-      ?.first;
 }

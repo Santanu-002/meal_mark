@@ -28,9 +28,6 @@ class GuestMealsNotifier extends AsyncNotifier<void>
   GuestMealsRepository get _repository =>
       ref.read(guestMealsRepositoryProvider);
 
-  @override
-  FutureOr<void> build() {}
-
   Future<void> useGuestMeals() => changePlan(() async {
     final result = await _repository.replaceAccountMeals(
       ref.read(ownerIdProvider)!,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:meal_mark/core/extensions/ref_extensions.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/profile/presentation/providers/profile_di_providers.dart';
@@ -20,9 +21,7 @@ class PictureSyncNotifier extends AsyncNotifier<void> {
   @override
   Future<void> build() async {
     final session = ref.watch(sessionProvider);
-    final cancelled = Completer<void>();
-    ref.onDispose(cancelled.complete);
-    _cancelled = cancelled.future;
+    _cancelled = ref.whenDisposed();
 
     final ownerId = session.ownerId;
     if (ownerId == null) return;

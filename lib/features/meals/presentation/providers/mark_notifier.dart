@@ -20,9 +20,6 @@ final markProvider = AsyncNotifierProvider<MarkNotifier, void>(
 class MarkNotifier extends AsyncNotifier<void> with ActionRunner {
   MarkRepository get _repository => ref.read(markRepositoryProvider);
 
-  @override
-  FutureOr<void> build() {}
-
   Future<void> save(MealMark mark, {ChangeReason? reason, String? note}) async {
     final isSaved = await run(
       () => _repository.saveMarks([mark], reason: reason, note: note),

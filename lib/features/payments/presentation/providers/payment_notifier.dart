@@ -19,9 +19,6 @@ final paymentProvider = AsyncNotifierProvider<PaymentNotifier, void>(
 class PaymentNotifier extends AsyncNotifier<void> with ActionRunner {
   PaymentRepository get _repository => ref.read(paymentRepositoryProvider);
 
-  @override
-  FutureOr<void> build() {}
-
   /// Starts tracking the payments of vendors that had none.
   Future<bool> start(List<PaymentStart> starts) => run(
     () => _repository.save(

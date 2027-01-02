@@ -25,9 +25,6 @@ class MealEditorNotifier extends AsyncNotifier<void>
 
   String get _ownerId => ref.read(ownerIdProvider)!;
 
-  @override
-  FutureOr<void> build() {}
-
   Future<bool> saveSetup({
     required List<Meal> meals,
     required List<Vendor> vendors,

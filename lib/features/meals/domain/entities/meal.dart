@@ -1,6 +1,7 @@
 import 'package:dartx/dartx.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:meal_mark/core/extensions/iterable_extensions.dart';
 import 'package:meal_mark/features/meals/domain/entities/label_color.dart';
 import 'package:meal_mark/features/meals/domain/entities/week_times.dart';
 
@@ -127,12 +128,8 @@ abstract class Meal with _$Meal {
   }
 
   /// The vendor of most days, if any.
-  String? get usualVendorId => days
-      .where((day) => !day.isOff)
-      .groupBy((day) => day.vendorId)
-      .entries
-      .maxBy((entry) => entry.value.length)
-      ?.key;
+  String? get usualVendorId =>
+      days.where((day) => !day.isOff).map((day) => day.vendorId).mostCommon;
 
   /// Replaces the usual vendor, and leaves the days of others alone.
   Meal withVendor(String? vendorId) {

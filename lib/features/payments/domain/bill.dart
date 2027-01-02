@@ -103,8 +103,7 @@ class Bill extends Equatable {
 
   bool isRunning(DateTime today) => !dates.to.isBefore(today);
 
-  bool contains(DateTime date) =>
-      !date.isBefore(dates.from) && !date.isAfter(dates.to);
+  bool contains(DateTime date) => dates.contains(date);
 
   /// What to add so that [closing] becomes [total]. Null if it already
   /// is.

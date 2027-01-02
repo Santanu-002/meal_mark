@@ -49,9 +49,6 @@ class _AuthSourceNotifier extends Notifier<AuthSource?> {
 class AuthNotifier extends AsyncNotifier<void> with ActionRunner {
   AuthRepository get _repository => ref.read(authRepositoryProvider);
 
-  @override
-  FutureOr<void> build() {}
-
   Future<void> signIn({AuthSource? from}) => _runFrom(
     from,
     () async => (await _repository.signInWithGoogle()).orThrow,

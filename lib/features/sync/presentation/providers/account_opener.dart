@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:meal_mark/core/error/result.dart';
+import 'package:meal_mark/core/extensions/ref_extensions.dart';
 import 'package:meal_mark/features/auth/domain/entities/user_session.dart';
 import 'package:meal_mark/features/auth/presentation/providers/auth_providers.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
@@ -26,13 +27,11 @@ class AccountOpener extends AsyncNotifier<void> {
       return;
     }
 
-    final cancelled = Completer<void>();
-    ref.onDispose(cancelled.complete);
     final result = await ref
         .watch(syncRepositoryProvider)
         .openAccount(
           session.userId,
-          cancelled: cancelled.future,
+          cancelled: ref.whenDisposed(),
           onProgress: (progress) {
             if (ref.mounted) state = AsyncLoading(progress: progress);
           },

@@ -12,9 +12,6 @@ final projectLinkProvider = AsyncNotifierProvider<ProjectLinkNotifier, void>(
 
 /// Opens the pages of this project, outside the app.
 class ProjectLinkNotifier extends AsyncNotifier<void> with ActionRunner {
-  @override
-  FutureOr<void> build() {}
-
   Future<bool> open(ProjectLink link) =>
       run(() => ref.read(settingsRepositoryProvider).openLink(link));
 }
