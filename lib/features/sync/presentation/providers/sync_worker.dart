@@ -74,7 +74,7 @@ class SyncWorker extends Notifier<bool> {
     final before = previous?.value;
     if (before == null || !before.isOn) {
       _wake(SyncCause.opened);
-    } else if (status.waiting > before.waiting) {
+    } else if (status.unsent > before.unsent) {
       _wake(SyncCause.change, _changeDelay);
     } else if (status.frequency != before.frequency) {
       _wake(SyncCause.timer);

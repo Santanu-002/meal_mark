@@ -24,8 +24,10 @@ class SyncStatus extends Equatable {
   /// How many of those the server did not take.
   final int refused;
 
-  /// Whether a sync has something to send.
-  bool get hasUnsent => waiting > refused;
+  /// How many changes the next sync sends.
+  int get unsent => waiting - refused;
+
+  bool get hasUnsent => unsent > 0;
 
   @override
   List<Object?> get props => [isOn, frequency, syncedAt, waiting, refused];

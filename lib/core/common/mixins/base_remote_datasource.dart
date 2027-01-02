@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 
@@ -35,9 +36,10 @@ mixin BaseRemoteDataSource {
   AppException _toException(DioException error) {
     final response = error.response;
     if (response == null) {
-      return error.type == DioExceptionType.unknown
-          ? const UnknownException()
-          : const NetworkException();
+      // Such as a connection that closed halfway.
+      final isConnection =
+          error.type != DioExceptionType.unknown || error.error is IOException;
+      return isConnection ? const NetworkException() : const UnknownException();
     }
 
     final message = switch (response.data) {

@@ -109,6 +109,26 @@ void main() {
       expect(message, findsNWidgets(2));
     });
 
+    testWidgets('and the settings say what only the user can solve', (
+      tester,
+    ) async {
+      await turnOn(tester);
+      const update = UpgradeRequiredException('Please update the app');
+      server.before = (_) async => throw update;
+      await tester.tapText('Sync now');
+      await tester.pageBack();
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+      expect(find.text(update.message), findsOneWidget);
+
+      server.before = null;
+      await tester.tapText('Sync and backup');
+      await tester.tapText('Sync now');
+      await tester.pageBack();
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+      expect(find.text(update.message), findsNothing);
+      expect(find.textContaining('Last synced today, '), findsOneWidget);
+    });
+
     testWidgets('syncs only by hand if the user wants', (tester) async {
       await turnOn(tester);
       await tester.tapText('After every change');
