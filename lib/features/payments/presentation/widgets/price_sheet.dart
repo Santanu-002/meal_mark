@@ -8,6 +8,7 @@ import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/constants/meals_strings.dart';
 import 'package:meal_mark/features/meals/domain/entities/meal.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
+import 'package:meal_mark/features/payments/constants/menu_strings.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
 import 'package:meal_mark/features/payments/domain/price_change.dart';
@@ -69,6 +70,10 @@ class _PriceSheetState extends State<PriceSheet> {
     final PriceChange(:today, :earliest, :previewOf) = widget.change;
     final isNew = _old == null;
     final isEarlier = _old?.startsOn.isBefore(earliest) ?? false;
+    final effect = switch (_price) {
+      final price? => MenuStrings.previewOf(previewOf([price])),
+      null => null,
+    };
 
     return AppSheet(
       title: isNew ? PaymentsStrings.addPrice : PaymentsStrings.editPrice,
@@ -107,10 +112,7 @@ class _PriceSheetState extends State<PriceSheet> {
             ],
           ),
         ),
-        ?PriceEffectText.of(switch (_price) {
-          final price? => previewOf([price]),
-          null => null,
-        }),
+        if (effect != null) PriceEffectText(effect),
         EditActions(
           onSave: _save,
           onRemove: isNew ? null : widget.onRemoved,

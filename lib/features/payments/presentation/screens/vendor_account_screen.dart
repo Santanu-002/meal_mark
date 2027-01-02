@@ -11,6 +11,7 @@ import 'package:meal_mark/features/meals/presentation/providers/meals_providers.
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/presentation/providers/payments_providers.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/account_details.dart';
+import 'package:meal_mark/features/payments/presentation/widgets/payments_offer_card.dart';
 
 /// What the user owes a vendor and has paid them.
 class VendorAccountScreen extends ConsumerWidget {
@@ -82,17 +83,7 @@ class VendorAccountScreen extends ConsumerWidget {
                   onOpenMenu: (menuId) => onOpenMenu(vendor, menuId),
                 )
               else if (!vendor.isArchived)
-                AppMessageCard(
-                  title: PaymentsStrings.offerTitle,
-                  message: PaymentsStrings.offerMessage,
-                  actions: [
-                    AppButton(
-                      label: PaymentsStrings.setUp,
-                      variant: AppButtonVariant.tonal,
-                      onPressed: () => onEditTerms(vendor),
-                    ),
-                  ],
-                ),
+                PaymentsOfferCard(onSetUp: () => onEditTerms(vendor)),
             ],
           );
         },

@@ -14,6 +14,7 @@ import 'package:meal_mark/features/meals/presentation/widgets/weekday_names.dart
 import 'package:meal_mark/features/payments/constants/menu_strings.dart';
 import 'package:meal_mark/features/payments/constants/payments_strings.dart';
 import 'package:meal_mark/features/payments/domain/entities/payment_setup.dart';
+import 'package:meal_mark/features/payments/domain/menu_day.dart';
 import 'package:meal_mark/features/payments/domain/price_change.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/menu_day_fields.dart';
 import 'package:meal_mark/features/payments/presentation/widgets/price_effect_text.dart';
@@ -95,6 +96,9 @@ class _MenuFormState extends State<MenuForm> {
         .orLater(earliest)
         .monthAfter(PaymentSetup.maxMonths);
     final prices = _prices;
+    final effect = prices.isEmpty
+        ? null
+        : MenuStrings.previewOf(_change.previewOf(prices));
 
     return AppScaffold(
       title: isNew ? MenuStrings.add : MenuStrings.edit,
@@ -166,12 +170,7 @@ class _MenuFormState extends State<MenuForm> {
                   builder: (field) => switch (field.errorText) {
                     final error? when prices.isEmpty => Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                      child: Text(
-                        error,
-                        style: TextStyle(
-                          color: context.colors.errorMessage.text,
-                        ),
-                      ),
+                      child: ErrorText(error),
                     ),
                     _ => const SizedBox.shrink(),
                   },
@@ -191,9 +190,7 @@ class _MenuFormState extends State<MenuForm> {
                 ),
               ],
             ),
-            ?PriceEffectText.of(
-              prices.isEmpty ? null : _change.previewOf(prices),
-            ),
+            if (effect != null) PriceEffectText(effect),
           ],
         ),
       ),

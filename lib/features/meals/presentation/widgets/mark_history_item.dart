@@ -29,8 +29,6 @@ class MarkHistoryItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final MarkChange(:mark, :reason, :note) = change;
     final vendor = ref.watch(vendorsByIdProvider)[mark.vendorId];
-    final localizations = context.localizations;
-    final time = TimeOfDay.fromDateTime(change.changedAt);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,8 +37,8 @@ class MarkHistoryItem extends ConsumerWidget {
         Text(_title, style: context.textTheme.titleMedium),
         Text(
           [
-            localizations.formatShortMonthDay(change.changedAt),
-            localizations.formatTimeOfDay(time),
+            context.localizations.formatShortMonthDay(change.changedAt),
+            change.changedAt.formatTime(context),
             if (mark.status == MarkStatus.planned)
               ?mark.minute?.asTime.format(context),
             if (mark.status == MarkStatus.eaten ||

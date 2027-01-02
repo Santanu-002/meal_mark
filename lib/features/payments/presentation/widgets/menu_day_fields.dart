@@ -3,19 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
 import 'package:meal_mark/features/meals/domain/entities/vendor_price.dart';
 import 'package:meal_mark/features/payments/constants/menu_strings.dart';
-
-/// What the user enters for a weekday.
-class MenuDay {
-  MenuDay.of(VendorPrice? price)
-    : _dish = price?.dish ?? '',
-      pricePaise = price?.pricePaise;
-
-  String _dish;
-  int? pricePaise;
-
-  /// Null if it is empty.
-  String? get dish => _dish.trim().isEmpty ? null : _dish.trim();
-}
+import 'package:meal_mark/features/payments/domain/menu_day.dart';
 
 /// Asks for the dish and price of a weekday, and puts them in [day].
 class MenuDayFields extends StatelessWidget {
@@ -40,11 +28,11 @@ class MenuDayFields extends StatelessWidget {
       first: AppTextField(
         label: label,
         hint: MenuStrings.dishHint,
-        initialValue: day._dish,
+        initialValue: day.dishText,
         maxLength: VendorPrice.maxDishLength,
         textInputAction: TextInputAction.next,
         onChanged: (dish) {
-          day._dish = dish;
+          day.dishText = dish;
           onChanged();
         },
       ),

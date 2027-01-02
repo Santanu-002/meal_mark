@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:meal_mark/core/common/widgets/feedback/error_text.dart';
 import 'package:meal_mark/core/common/widgets/inputs/app_option_tile.dart';
-import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Asks for one of a few large answers. The form needs one if there is a
@@ -45,13 +45,7 @@ class AppOptionGroup<T extends Object> extends StatelessWidget {
               onChanged(option);
             },
           ),
-        if (field.errorText case final error?)
-          Text(
-            error,
-            style: context.textTheme.bodySmall?.copyWith(
-              color: context.colors.errorMessage.text,
-            ),
-          ),
+        if (field.errorText case final error?) ErrorText(error),
       ],
     ),
   );

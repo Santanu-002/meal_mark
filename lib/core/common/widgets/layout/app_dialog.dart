@@ -36,6 +36,8 @@ class AppDialog extends StatelessWidget {
   Widget build(BuildContext context) => AlertDialog(
     title: Text(title),
     content: content,
+    // With large text on a small phone.
+    scrollable: true,
     actions: [
       AppButton(
         label: AppStrings.cancel,

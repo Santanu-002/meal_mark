@@ -31,5 +31,7 @@ abstract final class HomeStrings {
     DayPart.evening => 'Evening, $firstName',
   };
 
+  static String bannerOf(int number, int count) => 'Message $number of $count';
+
   static String versionOf(String version) => 'Version $version';
 }

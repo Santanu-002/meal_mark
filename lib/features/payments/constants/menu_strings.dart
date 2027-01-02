@@ -1,6 +1,7 @@
 import 'package:meal_mark/core/extensions/money_extensions.dart';
 import 'package:meal_mark/features/meals/constants/marking_strings.dart';
 import 'package:meal_mark/features/payments/domain/ledger.dart';
+import 'package:meal_mark/features/payments/domain/price_change.dart';
 
 /// Text for menus, and for what a changed price does.
 abstract final class MenuStrings {
@@ -27,6 +28,16 @@ abstract final class MenuStrings {
       'Menu prices come first, unless a meal has its own price.';
 
   static String until(String date) => 'Until $date';
+
+  /// What a new price replaces, and what it changes about meals that are marked
+  /// already. Null if that is nothing.
+  static String? previewOf(PricePreview preview) {
+    final text = [
+      if (preview.replacesOther) replacesOther,
+      if (preview.effect case final effect?) effectOf(effect),
+    ].where((part) => part.isNotEmpty).join(' ');
+    return text.isEmpty ? null : text;
+  }
 
   /// Such as `This changes 5 meals you already had: ₹50 more to pay.`
   static String effectOf(PriceEffect effect) => [

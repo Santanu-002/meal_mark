@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/widgets/common_widgets.dart';
+import 'package:meal_mark/core/constants/app_strings.dart';
 import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 import 'package:meal_mark/features/meals/presentation/providers/meals_providers.dart';
@@ -35,7 +36,13 @@ class BillScreen extends ConsumerWidget {
         loading: const ListSkeleton(padding: AppScaffold.padding),
         builder: (bills) {
           final bill = bills.firstOrNullWhere((bill) => bill.contains(date));
-          if (bill == null) return const SizedBox.shrink();
+          if (bill == null) {
+            return ErrorMessage(
+              message: AppStrings.notFound,
+              actionLabel: AppStrings.goBack,
+              onAction: context.navigator.maybePop,
+            );
+          }
           final lines = bill.lines;
 
           return ListView.separated(

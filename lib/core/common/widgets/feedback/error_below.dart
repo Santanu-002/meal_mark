@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:meal_mark/core/common/app_haptic.dart';
+import 'package:meal_mark/core/common/widgets/feedback/error_text.dart';
 import 'package:meal_mark/core/error/app_failure.dart';
-import 'package:meal_mark/core/extensions/context_extensions.dart';
 import 'package:meal_mark/core/theme/app_tokens.dart';
 
 /// Says below [child] why an action in [provider] failed, until the next try.
@@ -42,16 +42,7 @@ class _ErrorBelowState extends ConsumerState<ErrorBelow> {
       spacing: AppSpacing.sm,
       children: [
         widget.child,
-        if (_message case final message?)
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              message,
-              style: context.textTheme.bodySmall?.copyWith(
-                color: context.colors.errorMessage.text,
-              ),
-            ),
-          ),
+        if (_message case final message?) ErrorText(message),
       ],
     );
   }
