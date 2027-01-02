@@ -48,15 +48,12 @@ class _SurveyScreenState extends ConsumerState<SurveyScreen> {
   Widget build(BuildContext context) {
     ref.showErrorsOf(mealEditorProvider);
     final step = ref.watch(surveyProvider.select((draft) => draft.step));
-    final isFirst = ref.watch(
-      surveyProvider.select((draft) => draft.isFirstStep),
-    );
 
     return PopScope(
-      canPop: isFirst,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) ref.read(surveyProvider.notifier).move(-1);
-      },
+      // The phone's Back does the same as the button.
+      canPop: false,
+      onPopInvokedWithResult: (_, _) =>
+          ref.read(surveyProvider.notifier).goBack(),
       child: AppScaffold(
         hasSidePadding: false,
         body: Column(

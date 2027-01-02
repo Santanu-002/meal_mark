@@ -256,11 +256,17 @@ void main() {
                 .thenReturn(isGuest ? const Guest() : const SignedOut());
           });
       await app.pump(tester);
-      await tester.tapText('Skip for now');
-      expect(find.text('What should we call you?'), findsOneWidget);
-
-      await tester.tapText('Back');
-      expect(find.text('Continue with Google'), findsOneWidget);
+      for (final goBack in [
+        () => tester.tapText('Back'),
+        // The phone's own.
+        tester.binding.handlePopRoute,
+      ]) {
+        await tester.tapText('Skip for now');
+        expect(find.text('What should we call you?'), findsOneWidget);
+        await goBack();
+        await tester.pumpAndSettle();
+        expect(find.text('Continue with Google'), findsOneWidget);
+      }
     });
 
     testWidgets('has to give a name in the survey', (tester) async {

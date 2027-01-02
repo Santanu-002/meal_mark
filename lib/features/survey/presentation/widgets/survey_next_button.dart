@@ -36,7 +36,7 @@ class SurveyNextButton extends ConsumerWidget {
       if ((wantsIt ?? false) && await requestNotifications(context, ref)) {
         survey.turnOnNotifications();
       }
-      if (context.mounted) survey.move(1);
+      if (context.mounted) survey.goOn();
     }
 
     void next() {
@@ -52,7 +52,7 @@ class SurveyNextButton extends ConsumerWidget {
       } else if (draft.offersToNotify) {
         offerNotifications();
       } else {
-        survey.move(1);
+        survey.goOn();
       }
     }
 

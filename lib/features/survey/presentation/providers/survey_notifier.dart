@@ -53,14 +53,22 @@ class SurveyNotifier extends Notifier<SurveyDraft> {
 
   void goTo(SurveyStep step) => state = state.copyWith(step: step);
 
-  /// Goes to the next question that applies, or back with -1.
-  void move(int count) =>
+  /// Goes to the next question that applies.
+  void goOn() => _move(1);
+
+  /// Goes to the question before, or from the first to the welcome page, for
+  /// those who want to sign in after all, or with another account.
+  void goBack() => state.isFirstStep
+      ? ref.read(authProvider.notifier).startOver(from: AuthSource.survey)
+      : _move(-1);
+
+  void _move(int count) =>
       goTo(state.steps[state.steps.indexOf(state.step) + count]);
 
   /// Saves the name straight away, as it does not need the other answers.
   Future<void> saveName(String name) async {
     await ref.read(profileSyncProvider.notifier).saveName(name);
-    if (ref.mounted) move(1);
+    if (ref.mounted) goOn();
   }
 
   void setMarking(Marking marking) {
